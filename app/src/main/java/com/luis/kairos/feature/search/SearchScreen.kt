@@ -4,16 +4,16 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -47,10 +48,13 @@ import com.luis.kairos.core.data.UpcomingExam
 import com.luis.kairos.core.data.matchRange
 import com.luis.kairos.core.data.textLocale
 import com.luis.kairos.core.designsystem.KairosDialog
+import com.luis.kairos.core.designsystem.KairosIconButton
 import com.luis.kairos.core.designsystem.KairosSearchField
 import com.luis.kairos.core.designsystem.KairosSearchSuggestions
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.SearchSuggestion
+import com.luis.kairos.core.designsystem.pressable
+import com.luis.kairos.core.designsystem.rowMotion
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -112,25 +116,34 @@ internal fun SearchScreen(
     }
     Column(modifier.fillMaxSize()) {
         KairosSearchField(query, onSearch, onBack, Modifier.padding(start = margin, top = 4.dp, end = margin), focus)
-        Column(
-            Modifier
-                .verticalScroll(rememberScrollState())
-                .padding(margin),
-            verticalArrangement = Arrangement.spacedBy(margin),
-        ) {
-            if (state.results.isNotEmpty()) {
-                KairosSearchSuggestions(state.query, state.results.map { it.suggestion(state.query) }, { onOpen(state.results[it]) })
-            } else if (state.query.isNotBlank()) {
-                Text(
-                    stringResource(R.string.search_empty, state.query.trim()),
-                    Modifier
-                        .padding(4.dp)
-                        .semantics { liveRegion = LiveRegionMode.Polite },
-                    color = KairosTheme.colors.onSurfaceVariant,
-                    style = KairosTheme.type.body,
-                )
+        LazyColumn(contentPadding = PaddingValues(margin)) {
+            // Juntos: si los resultados llegaran como otra fila, la lista se quedaría anclada a las recientes.
+            item(key = 0) {
+                Column {
+                    if (state.results.isNotEmpty()) {
+                        KairosSearchSuggestions(
+                            state.query,
+                            state.results.map { it.suggestion(state.query) },
+                            { onOpen(state.results[it]) },
+                            Modifier.padding(bottom = margin),
+                        )
+                    } else if (state.query.isNotBlank()) {
+                        Text(
+                            stringResource(R.string.search_empty, state.query.trim()),
+                            Modifier
+                                .padding(start = 4.dp, top = 4.dp, end = 4.dp, bottom = margin + 4.dp)
+                                .semantics { liveRegion = LiveRegionMode.Polite },
+                            color = KairosTheme.colors.onSurfaceVariant,
+                            style = KairosTheme.type.body,
+                        )
+                    }
+                    if (state.recents.isNotEmpty()) RecentsHeader(onClearRecents)
+                }
             }
-            if (state.recents.isNotEmpty()) Recents(state.recents, onSearch, onForget, onClearRecents)
+            items(state.recents, key = { it }) {
+                // Al escribir, los resultados crecen encima: ahí las filas no rebotan con cada letra.
+                Recent(it, onSearch, onForget, Modifier.rowMotion(this, moves = state.query.isBlank()))
+            }
         }
     }
 }
@@ -150,67 +163,36 @@ private fun SearchResult.suggestion(query: String): SearchSuggestion = when (thi
 }
 
 @Composable
-private fun Recents(
-    recents: List<String>,
-    onSearch: (String) -> Unit,
-    onForget: (String) -> Unit,
-    onClear: () -> Unit,
-) {
+private fun RecentsHeader(onClear: () -> Unit) {
     val colors = KairosTheme.colors
     val type = KairosTheme.type
     var clearing by rememberSaveable { mutableStateOf(false) }
-    Column {
-        Row(
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(R.string.search_recents),
             Modifier
-                .fillMaxWidth()
-                .padding(start = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .weight(1f)
+                .semantics { heading() },
+            color = colors.onSurface,
+            style = type.body.copy(fontWeight = FontWeight.SemiBold),
+        )
+        Box(
+            Modifier
+                .heightIn(min = KairosTheme.spacing.minTouch)
+                .pressable(KairosTheme.shapes.control, Color.Transparent, flat = true) { clearing = true }
+                .padding(horizontal = 4.dp),
+            contentAlignment = Alignment.Center,
         ) {
             Text(
-                stringResource(R.string.search_recents),
-                Modifier
-                    .weight(1f)
-                    .semantics { heading() },
-                color = colors.onSurface,
-                style = type.body.copy(fontWeight = FontWeight.SemiBold),
+                stringResource(R.string.search_recents_clear),
+                color = colors.primary,
+                style = type.support.copy(fontWeight = FontWeight.SemiBold),
             )
-            Box(
-                Modifier
-                    .heightIn(min = KairosTheme.spacing.minTouch)
-                    .clip(KairosTheme.shapes.control)
-                    .clickable(role = Role.Button) { clearing = true }
-                    .padding(horizontal = 4.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    stringResource(R.string.search_recents_clear),
-                    color = colors.primary,
-                    style = type.support.copy(fontWeight = FontWeight.SemiBold),
-                )
-            }
-        }
-        recents.forEach { recent ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 52.dp)
-                    .clip(KairosTheme.shapes.control)
-                    .clickable(role = Role.Button) { onSearch(recent) }
-                    .padding(start = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(painterResource(R.drawable.ic_clock), contentDescription = null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
-                Text(recent, Modifier.weight(1f), color = colors.onSurface, style = type.body)
-                IconButton({ onForget(recent) }) {
-                    Icon(
-                        painterResource(R.drawable.ic_close),
-                        stringResource(R.string.search_recent_forget, recent),
-                        Modifier.size(18.dp),
-                        tint = colors.onSurfaceVariant,
-                    )
-                }
-            }
         }
     }
     if (clearing) {
@@ -220,6 +202,31 @@ private fun Recents(
             stringResource(R.string.search_recents_clear),
             onConfirm = { clearing = false; onClear() },
             onDismiss = { clearing = false },
+        )
+    }
+}
+
+@Composable
+private fun Recent(recent: String, onSearch: (String) -> Unit, onForget: (String) -> Unit, modifier: Modifier) {
+    val colors = KairosTheme.colors
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .clip(KairosTheme.shapes.control)
+            .clickable(role = Role.Button) { onSearch(recent) }
+            .padding(start = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(R.drawable.ic_clock), contentDescription = null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
+        Text(recent, Modifier.weight(1f), color = colors.onSurface, style = KairosTheme.type.body)
+        KairosIconButton(
+            R.drawable.ic_close,
+            stringResource(R.string.search_recent_forget, recent),
+            { onForget(recent) },
+            size = 18.dp,
+            tint = colors.onSurfaceVariant,
         )
     }
 }

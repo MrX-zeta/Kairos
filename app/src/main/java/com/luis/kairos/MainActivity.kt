@@ -9,8 +9,8 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -59,7 +59,10 @@ class MainActivity : ComponentActivity() {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
             settings?.let { current ->
                 KairosTheme(current.theme) {
-                    Crossfade(current.onboardingSeen, animationSpec = tween(KairosMotion.SCREEN_ENTER)) { seen ->
+                    AnimatedContent(
+                        current.onboardingSeen,
+                        transitionSpec = { KairosMotion.screenEnter togetherWith KairosMotion.screenExit },
+                    ) { seen ->
                         if (seen) {
                             KairosNavHost(container, current, opened, onOpened = { opened = null })
                         } else {

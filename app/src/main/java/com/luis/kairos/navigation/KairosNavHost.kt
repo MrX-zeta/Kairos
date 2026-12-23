@@ -2,9 +2,6 @@ package com.luis.kairos.navigation
 
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -103,8 +100,8 @@ fun KairosNavHost(
     // En el primer cuadro todavía no hay destino: sin esto, la barra aparecería tarde.
     val route = entry?.destination?.route ?: TopDestination.HOME.route
     val top = TopDestination.entries.find { it.route == route }
-    val enter = fadeIn(tween(KairosMotion.SCREEN_ENTER, easing = KairosMotion.easeOut))
-    val exit = fadeOut(tween(KairosMotion.SCREEN_EXIT, easing = KairosMotion.easeOut))
+    val enter = KairosMotion.screenEnter
+    val exit = KairosMotion.screenExit
     var notice by rememberSaveable { mutableStateOf<String?>(null) }
     var barHeight by remember { mutableIntStateOf(0) }
     val barDp = with(LocalDensity.current) { barHeight.toDp() }

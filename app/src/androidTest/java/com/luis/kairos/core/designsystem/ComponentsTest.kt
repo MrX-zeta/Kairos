@@ -17,7 +17,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
+import androidx.test.espresso.action.ViewActions
+import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import androidx.test.platform.app.InstrumentationRegistry
 import com.luis.kairos.R
 import org.junit.Assert.assertEquals
@@ -128,7 +132,8 @@ class ComponentsTest {
 
         rule.runOnIdle { visible = true }
         rule.onNodeWithText("Título").assertIsDisplayed()
-        pressBack()
+        // En la ventana del diálogo: si todavía no tiene el foco, Espresso elegiría la de abajo.
+        onView(isRoot()).inRoot(isDialog()).perform(ViewActions.pressBack())
         rule.onNodeWithText("Título").assertDoesNotExist()
         assertEquals(listOf("confirmar", "cerrar", "cerrar"), events)
     }

@@ -1,8 +1,5 @@
 package com.luis.kairos.feature.exams
 
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,7 +25,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -44,10 +40,10 @@ import com.luis.kairos.core.designsystem.FabClearance
 import com.luis.kairos.core.designsystem.FittedText
 import com.luis.kairos.core.designsystem.KairosAddCard
 import com.luis.kairos.core.designsystem.KairosDialog
-import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosSwipeRow
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.rememberTimeFormat
+import com.luis.kairos.core.designsystem.rowMotion
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -84,12 +80,7 @@ internal fun ExamsTab(
                 onClick = { onEdit(upcoming.exam.id) },
                 onArchive = { onArchive(upcoming.exam) },
                 onDelete = { deleting = upcoming.exam.id },
-                // La fila sale y las demás suben con resorte.
-                Modifier.animateItem(
-                    fadeInSpec = tween(KairosMotion.SCREEN_ENTER, easing = KairosMotion.easeOut),
-                    placementSpec = spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow, IntOffset(1, 1)),
-                    fadeOutSpec = tween(KairosMotion.SCREEN_EXIT, easing = KairosMotion.easeOut),
-                ),
+                Modifier.rowMotion(this),
             )
         }
     }

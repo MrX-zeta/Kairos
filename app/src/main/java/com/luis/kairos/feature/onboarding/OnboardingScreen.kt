@@ -11,8 +11,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -122,8 +120,7 @@ internal fun OnboardingScreen(
             .fillMaxSize()
             .background(KairosTheme.colors.background),
         transitionSpec = {
-            fadeIn(tween(KairosMotion.SCREEN_ENTER, easing = KairosMotion.easeOut)) togetherWith
-                fadeOut(tween(KairosMotion.SCREEN_EXIT, easing = KairosMotion.easeOut))
+            KairosMotion.screenEnter togetherWith KairosMotion.screenExit
         },
     ) {
         when (it) {
