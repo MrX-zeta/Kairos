@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -74,17 +73,31 @@ internal fun SuggestionCard(
             color = colors.onSurfaceVariant,
             style = type.support.copy(fontWeight = FontWeight.Normal),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenCards)) {
-            Choice(stringResource(R.string.suggestion_dismiss), colors.surface, colors.onSurface, onDismiss)
-            Choice(stringResource(R.string.suggestion_add), colors.primary, colors.onPrimary, onAdd)
+        val dismiss = @Composable { modifier: Modifier ->
+            Choice(stringResource(R.string.suggestion_dismiss), colors.surface, colors.onSurface, onDismiss, modifier)
+        }
+        val add = @Composable { modifier: Modifier ->
+            Choice(stringResource(R.string.suggestion_add), colors.primary, colors.onPrimary, onAdd, modifier)
+        }
+        val gap = Arrangement.spacedBy(KairosTheme.spacing.betweenCards)
+        // Lado a lado, con letra grande, uno se parte en dos renglones y el otro no.
+        if (KairosTheme.largeFont) {
+            Column(verticalArrangement = gap) {
+                add(Modifier.fillMaxWidth())
+                dismiss(Modifier.fillMaxWidth())
+            }
+        } else {
+            Row(horizontalArrangement = gap) {
+                dismiss(Modifier.weight(1f))
+                add(Modifier.weight(1f))
+            }
         }
     }
 }
 
 @Composable
-private fun RowScope.Choice(text: String, color: Color, ink: Color, onClick: () -> Unit) = Box(
-    Modifier
-        .weight(1f)
+private fun Choice(text: String, color: Color, ink: Color, onClick: () -> Unit, modifier: Modifier) = Box(
+    modifier
         .heightIn(min = KairosTheme.spacing.minTouch)
         .pressable(KairosTheme.shapes.control, color, flat = true, onClick = onClick)
         .padding(horizontal = 12.dp, vertical = 8.dp),
