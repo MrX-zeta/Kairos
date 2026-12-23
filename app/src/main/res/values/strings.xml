@@ -25,6 +25,21 @@
     <string name="timer_starts_long_break">Empieza el descanso largo.</string>
     <string name="timer_tap_to_continue">Toca para continuar.</string>
 
+    <!-- Avisos de exámenes y sesiones programadas -->
+    <string name="reminder_exams_channel">Exámenes</string>
+    <string name="reminder_sessions_channel">Sesiones programadas</string>
+    <string name="reminder_exam_week">Examen de %1$s en una semana</string>
+    <string name="reminder_exam_tomorrow">Examen de %1$s mañana</string>
+    <!-- Patrón de DateTimeFormatter: «martes 29 de diciembre» -->
+    <string name="reminder_date_pattern">EEEE d \'de\' MMMM</string>
+    <string name="reminder_exam_date">%1$s.</string>
+    <string name="reminder_exam_date_time">%1$s, %2$s.</string>
+    <string name="reminder_session">Hora de estudiar %1$s</string>
+    <plurals name="reminder_session_count">
+        <item quantity="one">Programaste %d sesión.</item>
+        <item quantity="other">Programaste %d sesiones.</item>
+    </plurals>
+
     <!-- Barra inferior y componentes -->
     <string name="nav_home">Inicio</string>
     <string name="nav_sessions">Sesiones</string>

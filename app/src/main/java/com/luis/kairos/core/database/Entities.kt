@@ -100,6 +100,14 @@ data class SubjectWithTimes(
     @Relation(parentColumn = "id", entityColumn = "subject_id") val times: List<ClassTimeEntity>,
 )
 
+/** `next_exam` es el día de su examen más cercano sin archivar. */
+data class SubjectWithStudy(
+    @Embedded val subject: SubjectWithTimes,
+    val sessions: Int,
+    @ColumnInfo("focus_ms") val focusMs: Long,
+    @ColumnInfo("next_exam") val nextExam: Long?,
+)
+
 data class ExamWithSubject(
     @Embedded val exam: ExamEntity,
     @Relation(SubjectEntity::class, parentColumn = "subject_id", entityColumn = "id") val subject: SubjectWithTimes,

@@ -47,6 +47,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".core.reminders.ReminderReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".core.timer.SystemEventReceiver"
             android:exported="false">
             <intent-filter>

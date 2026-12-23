@@ -14,6 +14,21 @@ interface SubjectDao {
     @Query("SELECT * FROM subjects ORDER BY name COLLATE LOCALIZED")
     fun observeAll(): Flow<List<SubjectWithTimes>>
 
+    @Transaction
+    @Query(
+        """
+        SELECT subjects.*,
+            (SELECT COUNT(*) FROM session_log
+                WHERE subject_id = subjects.id AND phase = 'FOCUS' AND completed) AS sessions,
+            (SELECT COALESCE(SUM(active_ms), 0) FROM session_log
+                WHERE subject_id = subjects.id AND phase = 'FOCUS') AS focus_ms,
+            (SELECT MIN(date) FROM exams
+                WHERE subject_id = subjects.id AND archived_at IS NULL AND date >= :today) AS next_exam
+        FROM subjects ORDER BY name COLLATE LOCALIZED
+        """,
+    )
+    fun observeStudy(today: Long): Flow<List<SubjectWithStudy>>
+
     @Query("SELECT * FROM subjects WHERE id = :id")
     suspend fun find(id: Long): SubjectEntity?
 

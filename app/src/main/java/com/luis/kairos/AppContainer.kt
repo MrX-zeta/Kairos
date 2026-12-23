@@ -15,12 +15,16 @@ import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.data.SettingsRepository
 import com.luis.kairos.core.data.SubjectRepository
 import com.luis.kairos.core.database.KairosDatabase
+import com.luis.kairos.core.reminders.DeviceReminderEffects
+import com.luis.kairos.core.reminders.EXAM_REMINDER_TIME
+import com.luis.kairos.core.reminders.ReminderScheduler
 import com.luis.kairos.core.timer.DeviceTimerClock
 import com.luis.kairos.core.timer.DeviceTimerEffects
 import com.luis.kairos.core.timer.TimerEngine
 import com.luis.kairos.core.timer.TimerNotifications
 import com.luis.kairos.core.timer.TimerStore
 import com.luis.kairos.core.timer.phaseMs
+import java.time.LocalTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,7 +32,8 @@ import kotlinx.coroutines.SupervisorJob
 /** Dependencias de la app, hechas a mano. Hay uno solo y vive en [KairosApp]. */
 class AppContainer(
     context: Context,
-    /** Solo la cambia la app de depuración, para no esperar 25 minutos. */
+    // Solo las cambia la app de depuración, para no esperar a las 18:00 ni 25 minutos.
+    examReminderTime: () -> LocalTime = { EXAM_REMINDER_TIME },
     phaseMs: (Settings, Phase) -> Long = Settings::phaseMs,
 ) {
     /** Para lo que debe terminar aunque se cierre la pantalla que lo pidió. */
@@ -51,6 +56,8 @@ class AppContainer(
         DeviceTimerEffects(context, settings, subjects, timerNotifications),
         phaseMs,
     )
+    val reminders =
+        ReminderScheduler(exams, plannedSessions, DeviceClock, DeviceReminderEffects(context), examReminderTime)
 
     private fun preferences(context: Context, name: String) =
         PreferenceDataStoreFactory.create(ReplaceFileCorruptionHandler { emptyPreferences() }) {
