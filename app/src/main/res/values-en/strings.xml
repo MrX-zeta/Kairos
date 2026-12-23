@@ -102,6 +102,16 @@
     <string name="classroom_expiry_text">Sign in again before %1$s.</string>
     <string name="classroom_lost_title">Classroom was disconnected</string>
     <string name="classroom_lost_text">Sign in again to keep detecting exams.</string>
+    <string name="classroom_courses">Choose subjects</string>
+    <string name="courses_hint">Check the ones you take. The rest aren\'t added.</string>
+    <string name="courses_loading">Looking for your classes in Classroom</string>
+    <string name="courses_empty">You have no active classes in Classroom.</string>
+    <string name="courses_down">Classroom didn\'t respond. Try again later.</string>
+    <string name="courses_new_subject">New subject</string>
+    <string name="courses_name_taken">You already have this subject. Choose it from the list below.</string>
+    <string name="courses_name_letters">Write a name with letters.</string>
+    <string name="courses_save">Save subjects</string>
+    <string name="courses_saved">Subjects saved</string>
     <string name="home_paused">Paused</string>
     <string name="home_session_short">%1$d of 4</string>
     <string name="home_session_done">You finished session %1$d</string>
@@ -135,6 +145,7 @@
     <!-- Sesiones -->
     <string name="sessions_schedule">Schedule</string>
     <string name="sessions_subjects">Subjects</string>
+    <string name="sessions_no_times">No schedule</string>
     <string name="sessions_exams">Exams</string>
     <string name="sessions_empty_text">You’ll see your schedule and subjects here.</string>
     <string name="sessions_edit_subject">edit the subject</string>

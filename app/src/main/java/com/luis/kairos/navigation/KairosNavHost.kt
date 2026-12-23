@@ -72,6 +72,8 @@ import com.luis.kairos.feature.sessions.SubjectFormViewModel
 import com.luis.kairos.feature.settings.AppearanceScreen
 import com.luis.kairos.feature.settings.ClassroomScreen
 import com.luis.kairos.feature.settings.ClassroomViewModel
+import com.luis.kairos.feature.settings.CoursesScreen
+import com.luis.kairos.feature.settings.CoursesViewModel
 import com.luis.kairos.feature.settings.LanguageScreen
 import com.luis.kairos.feature.settings.SettingsScreen
 import com.luis.kairos.feature.settings.SettingsViewModel
@@ -83,6 +85,7 @@ private const val SETTINGS = "settings"
 private const val APPEARANCE = "settings/appearance"
 private const val LANGUAGE = "settings/language"
 private const val CLASSROOM = "settings/classroom"
+private const val COURSES = "settings/classroom/courses"
 private const val SEARCH = "search"
 private const val PREVIOUS_EXAMS = "exams/previous"
 
@@ -274,8 +277,18 @@ fun KairosNavHost(
                 composable(CLASSROOM) {
                     ClassroomScreen(
                         viewModel { ClassroomViewModel(container.classroom) },
+                        onChooseCourses = { navController.open(COURSES) },
                         onAddExam = addExam,
                         onBack = { navController.popBackStack(CLASSROOM, inclusive = true) },
+                        Modifier.safeDrawingPadding(),
+                    )
+                }
+                composable(COURSES) {
+                    val close = { navController.popBackStack(COURSES, inclusive = true) }
+                    CoursesScreen(
+                        viewModel { CoursesViewModel(createSavedStateHandle(), container.classroom, container.subjects) },
+                        onClose = { close() },
+                        onDone = { message -> show(message); close() },
                         Modifier.safeDrawingPadding(),
                     )
                 }

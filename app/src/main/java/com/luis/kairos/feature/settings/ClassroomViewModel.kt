@@ -7,10 +7,12 @@ import androidx.lifecycle.viewModelScope
 import com.luis.kairos.core.classroom.AuthResult
 import com.luis.kairos.core.classroom.ClassroomConnection
 import com.luis.kairos.core.classroom.ClassroomState
+import com.luis.kairos.core.classroom.ClassroomStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -24,6 +26,8 @@ data class ClassroomUiState(
     val notice: ClassroomNotice? = null,
     /** La pantalla de Google que falta abrir. */
     val consent: PendingIntent? = null,
+    /** Se acaba de conectar: toca elegir las materias. */
+    val choose: Boolean = false,
 )
 
 class ClassroomViewModel(private val connection: ClassroomConnection) : ViewModel() {
@@ -35,11 +39,13 @@ class ClassroomViewModel(private val connection: ClassroomConnection) : ViewMode
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** También reconecta. */
-    fun connect() = work { attend(connection.connect()) }
+    fun connect() = work { attend { connection.connect() } }
 
     fun onConsentOpened() = progress.update { it.copy(consent = null) }
 
-    fun onConsentAnswered(data: Intent?) = work { attend(connection.finish(data)) }
+    fun onConsentAnswered(data: Intent?) = work { attend { connection.finish(data) } }
+
+    fun onChooseOpened() = progress.update { it.copy(choose = false) }
 
     fun disconnect() = work { if (connection.disconnect()) null else ClassroomNotice.ACCESS_LEFT }
 
@@ -47,13 +53,22 @@ class ClassroomViewModel(private val connection: ClassroomConnection) : ViewMode
         viewModelScope.launch { connection.setDetectExams(on) }
     }
 
-    private fun attend(result: AuthResult): ClassroomNotice? = when (result) {
-        is AuthResult.NeedsConsent -> null.also { progress.update { it.copy(consent = result.screen) } }
-        is AuthResult.Granted, AuthResult.Cancelled -> null
-        AuthResult.Incomplete -> ClassroomNotice.INCOMPLETE
-        AuthResult.Offline -> ClassroomNotice.OFFLINE
-        AuthResult.NotAvailable -> ClassroomNotice.NOT_AVAILABLE
-        AuthResult.Failed -> ClassroomNotice.FAILED
+    private suspend fun attend(attempt: suspend () -> AuthResult): ClassroomNotice? {
+        val before = connection.state.first().status
+        when (val result = attempt()) {
+            is AuthResult.NeedsConsent -> progress.update { it.copy(consent = result.screen) }
+            is AuthResult.Granted -> {
+                val connected = connection.state.first().status == ClassroomStatus.CONNECTED
+                // Al reconectar ya estaban elegidas.
+                if (connected && before != ClassroomStatus.RECONNECT) progress.update { it.copy(choose = true) }
+            }
+            AuthResult.Cancelled -> Unit
+            AuthResult.Incomplete -> return ClassroomNotice.INCOMPLETE
+            AuthResult.Offline -> return ClassroomNotice.OFFLINE
+            AuthResult.NotAvailable -> return ClassroomNotice.NOT_AVAILABLE
+            AuthResult.Failed -> return ClassroomNotice.FAILED
+        }
+        return null
     }
 
     private fun work(action: suspend () -> ClassroomNotice?) {

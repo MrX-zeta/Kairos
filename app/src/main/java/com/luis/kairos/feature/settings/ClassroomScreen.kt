@@ -53,7 +53,13 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 @Composable
-fun ClassroomScreen(viewModel: ClassroomViewModel, onAddExam: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun ClassroomScreen(
+    viewModel: ClassroomViewModel,
+    onChooseCourses: () -> Unit,
+    onAddExam: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val google = rememberLauncherForActivityResult(StartIntentSenderForResult()) { viewModel.onConsentAnswered(it.data) }
     val consent = state?.consent
@@ -63,12 +69,20 @@ fun ClassroomScreen(viewModel: ClassroomViewModel, onAddExam: () -> Unit, onBack
             google.launch(IntentSenderRequest.Builder(consent).build())
         }
     }
+    val choose = state?.choose == true
+    LaunchedEffect(choose) {
+        if (choose) {
+            viewModel.onChooseOpened()
+            onChooseCourses()
+        }
+    }
     state?.let {
         ClassroomScreen(
             it,
             onConnect = viewModel::connect,
             onDisconnect = viewModel::disconnect,
             onDetectExams = viewModel::setDetectExams,
+            onChooseCourses = onChooseCourses,
             onAddExam = onAddExam,
             onBack = onBack,
             modifier,
@@ -82,6 +96,7 @@ internal fun ClassroomScreen(
     onConnect: () -> Unit,
     onDisconnect: () -> Unit,
     onDetectExams: (Boolean) -> Unit,
+    onChooseCourses: () -> Unit,
     onAddExam: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -116,6 +131,8 @@ internal fun ClassroomScreen(
                             onDetectExams,
                             icon = R.drawable.ic_search,
                         )
+                        Line()
+                        LinkRow(R.drawable.ic_book, stringResource(R.string.classroom_courses), value = null, onChooseCourses)
                     }
                     Expiry(state.classroom.expiresAt, ready, onConnect)
                 },
@@ -274,7 +291,7 @@ private fun Notice(notice: ClassroomNotice) = Row(
 private fun PreviewOf(status: ClassroomStatus, notice: ClassroomNotice? = null) = KairosTheme {
     ClassroomScreen(
         ClassroomUiState(ClassroomState(status, authorizedAt = Instant.now()), notice = notice),
-        {}, {}, {}, {}, {},
+        {}, {}, {}, {}, {}, {},
     )
 }
 

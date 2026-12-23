@@ -11,12 +11,18 @@ import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
 class SubjectRepository(private val dao: SubjectDao, private val clock: Clock) {
     val subjects: Flow<List<Subject>> = dao.observeAll().map { rows -> rows.map(SubjectWithTimes::toModel) }
+
+    /** Las materias enlazadas a un curso de Classroom, por el id del curso. */
+    val courseLinks: Flow<Map<String, Long>> = dao.observeAll()
+        .map { rows -> rows.mapNotNull { row -> row.subject.classroomCourseId?.let { it to row.subject.id } }.toMap() }
+        .distinctUntilChanged()
 
     /** Para Inicio: primero los exámenes cercanos, por días; luego el resto, por nombre. */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -49,6 +55,26 @@ class SubjectRepository(private val dao: SubjectDao, private val clock: Clock) {
             },
         )
         return SaveResult.Saved(id)
+    }
+
+    /**
+     * Enlaza cada curso de [chosen] con su materia, que se crea si su id es 0. A los demás de [shown] solo se les
+     * quita el enlace. Se guardan todas o ninguna.
+     */
+    suspend fun importCourses(shown: List<String>, chosen: Map<String, Subject>): Boolean {
+        val saved = subjects.first()
+        val (new, existing) = chosen.mapValues { it.value.tidy() }.entries.partition { it.value.id == 0L }
+        val links = existing.associate { it.key to it.value.id }
+        val valid = new.map { it.value }.newErrors(saved).all { it.isEmpty() } &&
+            links.values.distinct().size == links.size && saved.map { it.id }.containsAll(links.values)
+        if (!valid) return false
+        val now = clock.millis()
+        dao.importCourses(
+            shown,
+            links,
+            new.map { (courseId, it) -> SubjectEntity(0, it.name, it.symbol, it.color, it.teacher, courseId, now) },
+        )
+        return true
     }
 
     /** Se lleva su horario, exámenes y sesiones programadas. El historial queda sin materia. */

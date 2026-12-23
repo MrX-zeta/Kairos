@@ -63,7 +63,8 @@ class ClassroomScreenTest {
         press(R.string.classroom_reconnect)
         val detect = rule.onNodeWithText(context.getString(R.string.classroom_detect))
         detect.performScrollTo().assertIsOn().performClick()
-        assertEquals(listOf("conectar", "detectar=false"), calls)
+        press(R.string.classroom_courses)
+        assertEquals(listOf("conectar", "detectar=false", "elegir"), calls)
         state = state.copy(classroom = state.classroom.copy(detectExams = false))
         detect.assertIsOff()
     }
@@ -86,6 +87,7 @@ class ClassroomScreenTest {
                     onConnect = { calls += "conectar" },
                     onDisconnect = { calls += "desconectar" },
                     onDetectExams = { calls += "detectar=$it" },
+                    onChooseCourses = { calls += "elegir" },
                     onAddExam = { calls += "examen" },
                     onBack = { calls += "atras" },
                 )

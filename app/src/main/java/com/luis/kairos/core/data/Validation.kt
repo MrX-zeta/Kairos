@@ -44,13 +44,19 @@ internal fun String.folded(): String = Normalizer.normalize(this, Normalizer.For
     .joinToString("")
 
 /** El mismo nombre, sin distinguir acentos, mayúsculas ni espacios. */
-private fun String.isSameNameAs(other: String): Boolean =
+internal fun String.isSameNameAs(other: String): Boolean =
     filterNot(Char::isWhitespace).folded() == other.filterNot(Char::isWhitespace).folded()
 
 /** [saved] son todas las guardadas. Sin cambiar el nombre no hay choque, ni con una repetida de antes. */
 fun Subject.isNameTaken(saved: List<Subject>): Boolean {
     val (own, others) = saved.partition { it.id == id }
     return own.none { it.name.isSameNameAs(name) } && others.any { it.name.isSameNameAs(name) }
+}
+
+/** Los errores de cada materia nueva de la lista. Tampoco se repiten entre ellas: el choque se avisa en la segunda. */
+fun List<Subject>.newErrors(saved: List<Subject>): List<Set<InputError>> = mapIndexed { index, subject ->
+    val taken = (saved + take(index)).any { it.name.isSameNameAs(subject.name) }
+    if (taken) subject.errors() + InputError.NAME_TAKEN else subject.errors()
 }
 
 fun Subject.tidy(): Subject =

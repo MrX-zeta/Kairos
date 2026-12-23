@@ -61,6 +61,7 @@ object KairosMotion {
     const val SNACKBAR_VISIBLE = 4_000L
     const val STAGGER = 40
     const val PRESS = 120
+    const val LOADER_TURN = 1_200
     const val PRESSED_SCALE = 0.97f
 
     /** Arranca rápido y frena: la respuesta se nota desde el primer cuadro. */

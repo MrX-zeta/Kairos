@@ -312,7 +312,7 @@ private fun Subjects(subjects: List<Subject>, onEditSubject: (Long) -> Unit) {
                     key(subject.id) {
                         SubjectCell(
                             subject,
-                            daysText(subject.classTimes),
+                            daysText(subject.classTimes).ifEmpty { stringResource(R.string.sessions_no_times) },
                             Modifier
                                 .weight(1f)
                                 .fillMaxHeight(),

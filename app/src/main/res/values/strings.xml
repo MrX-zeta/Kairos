@@ -105,6 +105,16 @@
     <string name="classroom_expiry_text">Entra otra vez antes del %1$s.</string>
     <string name="classroom_lost_title">Classroom se desconectó</string>
     <string name="classroom_lost_text">Vuelve a entrar para seguir detectando exámenes.</string>
+    <string name="classroom_courses">Elegir materias</string>
+    <string name="courses_hint">Marca las que llevas. Las demás no se agregan.</string>
+    <string name="courses_loading">Buscando tus cursos en Classroom</string>
+    <string name="courses_empty">No tienes cursos activos en Classroom.</string>
+    <string name="courses_down">Classroom no respondió. Inténtalo más tarde.</string>
+    <string name="courses_new_subject">Materia nueva</string>
+    <string name="courses_name_taken">Ya tienes esta materia. Elígela en la lista de abajo.</string>
+    <string name="courses_name_letters">Escribe un nombre con letras.</string>
+    <string name="courses_save">Guardar materias</string>
+    <string name="courses_saved">Materias guardadas</string>
     <string name="home_paused">En pausa</string>
     <string name="home_session_short">%1$d de 4</string>
     <string name="home_session_done">Terminaste la sesión %1$d</string>
@@ -138,6 +148,7 @@
     <!-- Sesiones -->
     <string name="sessions_schedule">Horario</string>
     <string name="sessions_subjects">Materias</string>
+    <string name="sessions_no_times">Sin horario</string>
     <string name="sessions_exams">Exámenes</string>
     <string name="sessions_empty_text">Aquí verás tu horario y tus materias.</string>
     <string name="sessions_edit_subject">editar la materia</string>

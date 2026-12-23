@@ -1,0 +1,209 @@
+package com.luis.kairos.feature.settings
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.luis.kairos.R
+import com.luis.kairos.core.classroom.Course
+import com.luis.kairos.core.data.InputError
+import com.luis.kairos.core.data.MAX_TEXT_LENGTH
+import com.luis.kairos.core.data.Subject
+import com.luis.kairos.core.data.SubjectColor
+import com.luis.kairos.core.designsystem.FocusBorder
+import com.luis.kairos.core.designsystem.KairosButton
+import com.luis.kairos.core.designsystem.KairosFormScreen
+import com.luis.kairos.core.designsystem.KairosLoader
+import com.luis.kairos.core.designsystem.KairosSubjectField
+import com.luis.kairos.core.designsystem.KairosSubscreenHeader
+import com.luis.kairos.core.designsystem.KairosTextField
+import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.elevated
+
+/** Qué cursos de Classroom se agregan y a qué materia va cada uno. */
+@Composable
+fun CoursesScreen(viewModel: CoursesViewModel, onClose: () -> Unit, onDone: (String) -> Unit, modifier: Modifier = Modifier) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val saved = stringResource(R.string.courses_saved)
+    val closed = state as? CoursesUiState.Closed
+    LaunchedEffect(closed) { if (closed != null) if (closed.saved) onDone(saved) else onClose() }
+    CoursesScreen(state, viewModel::change, viewModel::load, viewModel::save, onClose, modifier)
+}
+
+@Composable
+internal fun CoursesScreen(
+    state: CoursesUiState,
+    onChange: (String, CourseChoice) -> Unit,
+    onRetry: () -> Unit,
+    onSave: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val title = stringResource(R.string.classroom_courses)
+    if (state is CoursesUiState.Ready && state.items.isNotEmpty()) {
+        KairosFormScreen(
+            title,
+            stringResource(R.string.courses_save),
+            ready = state.changed && state.isValid,
+            changed = state.changed,
+            onSave,
+            onClose,
+            modifier,
+        ) {
+            Text(stringResource(R.string.courses_hint), color = KairosTheme.colors.onSurfaceVariant, style = KairosTheme.type.body)
+            state.items.forEach { item -> key(item.course.id) { CourseCard(item) { onChange(item.course.id, it) } } }
+        }
+        return
+    }
+    Column(modifier.fillMaxSize()) {
+        KairosSubscreenHeader(title, onClose)
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(KairosTheme.spacing.screenMargin)
+                .semantics { liveRegion = LiveRegionMode.Polite },
+            Arrangement.spacedBy(KairosTheme.spacing.screenMargin, Alignment.CenterVertically),
+            Alignment.CenterHorizontally,
+        ) {
+            val failed = state as? CoursesUiState.Failed
+            if (state == CoursesUiState.Loading) KairosLoader()
+            Text(
+                stringResource(
+                    when {
+                        failed?.offline == true -> R.string.classroom_offline
+                        failed != null -> R.string.courses_down
+                        state is CoursesUiState.Ready -> R.string.courses_empty
+                        else -> R.string.courses_loading
+                    },
+                ),
+                color = KairosTheme.colors.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                style = KairosTheme.type.body,
+            )
+            if (failed != null) KairosButton(stringResource(R.string.classroom_retry), onRetry, secondary = true)
+        }
+    }
+}
+
+/** El nombre como está en Classroom; al marcarlo, cómo se llamará y a qué materia va. */
+@Composable
+private fun CourseCard(item: CourseItem, onChange: (CourseChoice) -> Unit) {
+    val colors = KairosTheme.colors
+    val shape = KairosTheme.shapes.card
+    val choice = CourseChoice(item.marked, item.name, item.subject.id)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            // Marcada sube de tono, y sus campos se distinguen.
+            .elevated(shape, if (item.marked) colors.surfaceContainerHigh else colors.surface)
+            .clip(shape),
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .toggleable(item.marked, role = Role.Checkbox) { onChange(choice.copy(marked = it)) }
+                .heightIn(min = 64.dp)
+                .padding(horizontal = 18.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                // Sin nombre no habría qué leer.
+                item.course.name.ifBlank { stringResource(R.string.courses_new_subject) },
+                Modifier.weight(1f),
+                color = colors.onSurface,
+                style = KairosTheme.type.body.copy(fontWeight = FontWeight.Medium),
+            )
+            if (item.marked) {
+                ChosenMark()
+            } else {
+                Spacer(
+                    Modifier
+                        .size(24.dp)
+                        .border(FocusBorder, colors.onSurfaceVariant, CircleShape),
+                )
+            }
+        }
+        if (item.marked) {
+            val isNew = item.subject.id == 0L
+            Column(
+                Modifier.padding(start = 18.dp, end = 18.dp, bottom = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                if (isNew) {
+                    KairosTextField(
+                        stringResource(R.string.subject_name),
+                        item.name,
+                        { onChange(choice.copy(name = it)) },
+                        error = item.errors.text(),
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    )
+                }
+                val new = item.newSubject().copy(name = stringResource(R.string.courses_new_subject))
+                KairosSubjectField(
+                    listOf(new) + item.options,
+                    if (isNew) new else item.subject,
+                    { onChange(choice.copy(subjectId = it.id)) },
+                )
+            }
+        }
+    }
+}
+
+/** Con el símbolo y el color que tendría. */
+private fun CourseItem.newSubject() = if (subject.id == 0L) subject else Subject(name = "", symbol = "+", color = subject.color)
+
+@Composable
+private fun Set<InputError>.text(): String? = when {
+    InputError.NAME_EMPTY in this -> stringResource(R.string.subject_name_empty)
+    InputError.NAME_TOO_LONG in this -> stringResource(R.string.subject_text_too_long, MAX_TEXT_LENGTH)
+    InputError.NAME_TAKEN in this -> stringResource(R.string.courses_name_taken)
+    InputError.SYMBOL_INVALID in this -> stringResource(R.string.courses_name_letters)
+    else -> null
+}
+
+@Preview(widthDp = 412, heightDp = 917)
+@Composable
+private fun CoursesPreview() = KairosTheme {
+    val networks = Subject(1, "Redes", "Re", SubjectColor.TURQUOISE)
+    val courses = listOf(Course("2", "7A-REDES"), Course("1", "7A-BASES DE DATOS"), Course("0", "MAT-101"))
+    CoursesScreen(
+        coursesUiState(courses, listOf(networks), mapOf("2" to 1), mapOf("1" to CourseChoice(true, "Bases de datos", 0))),
+        { _, _ -> },
+        {},
+        {},
+        {},
+    )
+}
+
+@Preview(widthDp = 412, heightDp = 917)
+@Composable
+private fun CoursesOfflinePreview() = KairosTheme { CoursesScreen(CoursesUiState.Failed(offline = true), { _, _ -> }, {}, {}, {}) }
