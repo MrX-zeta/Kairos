@@ -1,0 +1,76 @@
+# Seguridad de Kairos
+
+## Quién entra
+
+No hay cuentas, servidor ni inicio de sesión propio. Entra quien tiene el teléfono desbloqueado, y Android aísla los datos de la app.
+
+El único inicio de sesión es el de **Google para Classroom**, es opcional y ocurre en la pantalla de Google. Kairos nunca ve la contraseña. El límite de intentos y la verificación en dos pasos también son de Google.
+
+## Quién puede qué
+
+| Quién | Puede | No puede |
+|---|---|---|
+| Dueño del teléfono | Todo | |
+| Kairos en Classroom | Leer cursos y anuncios | Publicar, entregar tareas o ver calificaciones |
+| Otras apps | Abrir Kairos | Leer sus datos o controlar el cronómetro |
+| Administrador de la escuela | Bloquear la conexión | Ver los datos de Kairos |
+
+## Permisos
+
+| Permiso | Para |
+|---|---|
+| `POST_NOTIFICATIONS` | Cronómetro y avisos |
+| `FOREGROUND_SERVICE` y `FOREGROUND_SERVICE_SPECIAL_USE` | Cronómetro con la app cerrada |
+| `SCHEDULE_EXACT_ALARM` (hasta Android 12L) y `USE_EXACT_ALARM` (desde Android 13) | Terminar cada fase a tiempo |
+| `RECEIVE_BOOT_COMPLETED` | Reprogramar avisos al reiniciar |
+| `VIBRATE` | Vibrar al terminar |
+| `INTERNET` | Solo Classroom; se agrega en su tarea |
+
+Si se niega un permiso, la app explica qué deja de funcionar y sigue. En Classroom solo se piden `classroom.courses.readonly` y `classroom.announcements.readonly`. No incluyen el nombre del profesor, así que se escribe a mano.
+
+## Secretos
+
+- La app **no contiene secretos**: un APK se puede abrir y leer. El identificador de cliente de Google no es secreto; un *client secret* nunca va en la app.
+- La llave de firma y sus contraseñas viven fuera del repositorio, con respaldo. Si se pierde, no se podrá actualizar la app instalada.
+- Los tokens de acceso los entrega Google Play Services al momento y no se guardan.
+- Si un secreto llega al repositorio, se revoca. Borrar el commit no basta.
+
+## Lo que entra
+
+No hay servidor que valide, así que valida la app, en el repositorio y no solo en la pantalla.
+
+| Entrada | Regla |
+|---|---|
+| Nombre y profesor | Sin espacios sobrantes, hasta 80 caracteres; el nombre no puede quedar vacío |
+| Símbolo | 1 o 2 letras |
+| Horas | Fin mayor que inicio |
+| Examen | De hoy a un año |
+| Sesiones programadas | 1 a 12 |
+| Búsqueda | Hasta 80 caracteres; siempre con parámetros de Room, nunca SQL armado con texto |
+| Respuestas de Classroom | Se tratan como texto no confiable: tamaño limitado, campos opcionales y fechas dentro de rango. Nunca crean un examen solas |
+| Intents y enlaces | Solo los propios; cualquier dato extra desconocido se ignora |
+
+## Componentes de Android
+
+- Solo `MainActivity` es `exported="true"`. Servicios y receptores van en `false`.
+- Los `PendingIntent` son explícitos e inmutables.
+- Tráfico sin cifrar deshabilitado.
+- En la pantalla bloqueada, la notificación respeta la configuración de privacidad del teléfono.
+
+## Nunca en los registros
+
+Correos, tokens, nombres de profesores, texto de anuncios, nombres de materias, contenido de la base, ni rutas o valores de la llave de firma. En la versión publicada solo quedan errores, sin datos del usuario.
+
+## Antes de publicar
+
+- [ ] `git log` y `git ls-files` sin llaves, `.env` ni `client_secret*.json`.
+- [ ] APK de *release*, firmado con la llave propia y sin `debuggable`.
+- [ ] El manifiesto final solo tiene los permisos de esta tabla.
+- [ ] Solo `MainActivity` está exportada.
+- [ ] Logcat limpio durante un ciclo completo y una sincronización.
+- [ ] Dependencias sin vulnerabilidades conocidas.
+- [ ] El release incluye el SHA-256 del APK.
+
+## Reportar un problema
+
+Escríbelo en privado al autor desde GitHub. No abras un issue público con los detalles.

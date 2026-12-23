@@ -1,0 +1,100 @@
+# Arquitectura de Kairos
+
+App Android de un solo módulo (`:app`), con MVVM y flujo unidireccional: el estado baja de las ViewModel a las pantallas y los eventos suben como llamadas. No hay servidor.
+
+> Describe la arquitectura objetivo. Cada parte se construye en su tarea.
+
+## Tecnologías
+
+| Para | Se usa |
+|---|---|
+| Interfaz | Jetpack Compose y Material 3 |
+| Navegación | Navigation Compose |
+| Datos | Room y DataStore |
+| Cronómetro | Servicio en primer plano y alarmas exactas |
+| Recordatorios | AlarmManager |
+| Revisión de Classroom | WorkManager |
+| Dependencias | A mano, con `AppContainer` |
+
+## Paquetes
+
+Código en `app/src/main/java/com/luis/kairos/`.
+
+| Paquete | Responsabilidad |
+|---|---|
+| `core/designsystem` | Temas, tipografía, formas, movimiento y componentes reutilizables |
+| `core/database` | Room: entidades, DAO y migraciones |
+| `core/data` | Repositorios, ajustes y sugerencia de símbolo y color |
+| `core/timer` | Motor del cronómetro, servicio y notificación |
+| `core/reminders` | Avisos de exámenes y sesiones programadas |
+| `core/classroom` | Autorización, lectura y detección de exámenes |
+| `navigation` | Rutas y barra inferior |
+| `feature/*` | `home`, `sessions`, `exams`, `search`, `stats`, `settings` y `onboarding` |
+
+## Dependencias entre capas
+
+```mermaid
+flowchart TD
+    N[navigation] --> F["feature/*"]
+    F --> C["core/data y core/timer"]
+    F --> D[core/designsystem]
+    C --> B[core/database]
+    R[core/reminders] --> C
+    G[core/classroom] --> C
+```
+
+- `core` nunca depende de `feature`.
+- Una `feature` no conoce a otra ni a `navigation`: recibe lambdas para navegar.
+- Las pantallas no tocan DAO, DataStore ni alarmas. Pasan por un repositorio o por el motor.
+- `KairosApp` crea un solo `AppContainer`. Cada ViewModel recibe solo lo que usa.
+
+## Estado de una pantalla
+
+Cada pantalla tiene un `UiState` inmutable expuesto como `StateFlow`. Lo que ocurre una sola vez, como un snackbar, también forma parte del estado y se marca como atendido.
+
+## Cronómetro
+
+La verdad es **la hora de fin guardada**, no un contador que resta segundos.
+
+```mermaid
+flowchart LR
+    UI[Inicio] -- órdenes --> E[TimerEngine]
+    NO[Notificación] -- órdenes --> E
+    AL[Alarma exacta] -- fin de fase --> E
+    E -- guarda --> S[(DataStore)]
+    E -- fase terminada --> R[(Room)]
+    E -- estado --> UI
+    E -- estado --> NO
+```
+
+1. Al iniciar, `TimerEngine` guarda la fase y la hora de fin, programa la alarma y arranca el servicio.
+2. La interfaz calcula lo que falta con esa hora. Si no está visible, nadie cuenta.
+3. La notificación usa la cuenta regresiva del sistema; no se actualiza cada segundo.
+4. La alarma cierra la fase, la registra una sola vez y pasa a la siguiente, según el ajuste de inicio automático.
+5. Al pausar se guarda lo que falta y se cancela la alarma.
+6. Si el proceso muere, al volver se lee lo guardado. Si la fase ya terminó, se cierra con su hora real de fin.
+
+**Relojes:** dentro de un mismo arranque se usa `elapsedRealtime`, que ignora los cambios de hora. Tras reiniciar el teléfono se usa la hora del sistema.
+
+`TimerEngine` recibe el reloj como parámetro para poder probarlo sin esperar.
+
+## Recordatorios
+
+Un examen programa hasta dos alarmas: 7 días y 1 día antes, a las 18:00. Se recalculan al guardar, editar, archivar o borrar, y también al reiniciar el teléfono, actualizar la app o cambiar la hora o la zona. Recalcular dos veces da el mismo resultado.
+
+## Classroom
+
+Opcional y de solo lectura. Un trabajo periódico revisa los anuncios cuando hay internet, busca palabras y fechas, y guarda una **sugerencia**. Nunca crea un examen por su cuenta. Si falla o la escuela lo bloquea, el resto de la app no se entera.
+
+## Dónde vive cada dato
+
+| Dato | Lugar |
+|---|---|
+| Materias, horario, exámenes, sesiones e historial | Room ([DATABASE.md](DATABASE.md)) |
+| Ajustes y apariencia | DataStore `kairos_settings` |
+| Cronómetro en curso | DataStore `kairos_timer` |
+| Permiso de Google | Lo administra Google Play Services; Kairos no guarda tokens |
+
+## Decisiones que no se cambian sin acuerdo
+
+Un solo módulo, sin Hilt, sin servidor, sin color dinámico y sin librerías nuevas para resolver unas cuantas líneas.
