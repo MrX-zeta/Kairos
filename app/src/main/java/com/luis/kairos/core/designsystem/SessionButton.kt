@@ -25,13 +25,14 @@ import androidx.compose.ui.unit.dp
 import com.luis.kairos.R
 
 enum class SessionAction(@param:StringRes internal val label: Int, @param:DrawableRes internal val icon: Int) {
+    START(R.string.timer_start, R.drawable.ic_play),
     PAUSE(R.string.timer_pause, R.drawable.ic_pause),
     RESUME(R.string.timer_resume, R.drawable.ic_play),
     BREAK(R.string.timer_rest, R.drawable.ic_skip),
     FOCUS(R.string.timer_concentrate, R.drawable.ic_skip),
 }
 
-/** Pausa y Reanudar van en `texto`; los que cambian de fase, en `elevada` con el color de esa fase. */
+/** Empezar, Pausa y Reanudar van en `texto`; los que cambian de fase, en `elevada` con el color de esa fase. */
 @Composable
 fun SessionButton(action: SessionAction, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = KairosTheme.colors

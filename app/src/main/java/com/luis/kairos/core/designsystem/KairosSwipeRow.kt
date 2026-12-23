@@ -122,7 +122,7 @@ private fun SwipeAction(text: String, @DrawableRes icon: Int, color: Color, onCl
         Modifier
             .width(ActionWidth)
             .fillMaxHeight()
-            .pressable(KairosTheme.shapes.card, color, flat = true, onClick)
+            .pressable(KairosTheme.shapes.card, color, flat = true, onClick = onClick)
             .padding(4.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,

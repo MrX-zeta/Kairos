@@ -32,13 +32,19 @@ fun Modifier.elevated(shape: Shape, color: Color): Modifier = this
 
 /** Superficie que baja a 0.97 mientras se toca. Sin [onClick] es solo la superficie; con [flat], sin sombra. */
 @Composable
-internal fun Modifier.pressable(shape: Shape, color: Color, flat: Boolean = false, onClick: (() -> Unit)?): Modifier {
+internal fun Modifier.pressable(
+    shape: Shape,
+    color: Color,
+    flat: Boolean = false,
+    onClickLabel: String? = null,
+    onClick: (() -> Unit)?,
+): Modifier {
     if (onClick == null) return elevated(shape, color)
     val interaction = remember { MutableInteractionSource() }
     return pressScale(interaction)
         .then(if (flat) Modifier.background(color, shape) else Modifier.elevated(shape, color))
         .clip(shape)
-        .clickable(interaction, LocalIndication.current, role = Role.Button, onClick = onClick)
+        .clickable(interaction, LocalIndication.current, onClickLabel = onClickLabel, role = Role.Button, onClick = onClick)
 }
 
 @Composable

@@ -82,7 +82,7 @@ private fun DialogButton(text: String, container: Color, content: Color, onClick
     Box(
         modifier
             .heightIn(min = 52.dp)
-            .pressable(KairosTheme.shapes.group, container, flat = true, onClick)
+            .pressable(KairosTheme.shapes.group, container, flat = true, onClick = onClick)
             .padding(KairosTheme.spacing.betweenCards),
         contentAlignment = Alignment.Center,
     ) {

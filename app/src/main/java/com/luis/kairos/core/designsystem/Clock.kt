@@ -134,7 +134,10 @@ fun KairosClock(
     }
 }
 
-/** Bloque de color con una celda por minuto. [remainingMs] se lee al dibujar. */
+/**
+ * Bloque de color con una celda por minuto. [remainingMs] se lee al dibujar. Solo se ve [shortDetail];
+ * TalkBack lee en su lugar [detail] y [next], como en [KairosClock].
+ */
 @Composable
 fun CesiumClock(
     phase: Phase,
@@ -142,7 +145,9 @@ fun CesiumClock(
     remainingMs: () -> Long,
     totalMs: Long,
     label: String,
+    shortDetail: String,
     detail: String,
+    next: String,
     modifier: Modifier = Modifier,
 ) {
     val colors = KairosTheme.colors
@@ -165,13 +170,13 @@ fun CesiumClock(
         modifier
             .clip(KairosTheme.shapes.card)
             .drawBehind { drawRect(block.value) }
-            .clockSemantics(remainingMs, label, detail)
+            .clockSemantics(remainingMs, label, detail, next)
             .padding(20.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(label, color = ink, style = type.clockStatus)
-            Text(detail, color = ink, style = type.clockStatus)
+            Text(shortDetail, color = ink, style = type.clockStatus)
         }
         ClockTime(
             remainingMs,
@@ -271,7 +276,7 @@ private fun ClockTime(remainingMs: () -> Long, style: TextStyle, color: Color, m
 private fun Modifier.clockSemantics(remainingMs: () -> Long, label: String, vararg details: String): Modifier {
     val minutes by remember(remainingMs) { derivedStateOf { totalMinutes(remainingMs()) } }
     val left = pluralStringResource(R.plurals.clock_remaining, minutes, minutes)
-    return clearAndSetSemantics { contentDescription = listOf(label, left, *details).joinToString(". ") }
+    return clearAndSetSemantics { contentDescription = listOf(label, left, *details).filter(String::isNotEmpty).joinToString(". ") }
 }
 
 private fun elapsedMs(remainingMs: Long, totalMs: Long) = totalMs - remainingMs.coerceIn(0, totalMs)
@@ -312,17 +317,17 @@ private fun KairosClockPausedPreview() = KairosTheme {
 @Preview
 @Composable
 private fun CesiumClockPreview() = KairosTheme(AppTheme.BLUE_LINE) {
-    CesiumClock(Phase.FOCUS, false, { 1_104_000 }, 1_500_000, "Concentración", "2 de 4")
+    CesiumClock(Phase.FOCUS, false, { 1_104_000 }, 1_500_000, "Concentración", "2 de 4", "Sesión 2 de 4", "Después, descanso de 5 minutos")
 }
 
 @Preview
 @Composable
 private fun CesiumClockBreakPreview() = KairosTheme(AppTheme.BLUE_LINE) {
-    CesiumClock(Phase.SHORT_BREAK, false, { 220_000 }, 300_000, "Descanso", "5 min")
+    CesiumClock(Phase.SHORT_BREAK, false, { 220_000 }, 300_000, "Descanso", "5 min", "Terminaste la sesión 2", "Después, sesión 3 de 4")
 }
 
 @Preview
 @Composable
 private fun CesiumClockPausedPreview() = KairosTheme(AppTheme.BLUE_LINE) {
-    CesiumClock(Phase.FOCUS, true, { 1_104_000 }, 1_500_000, "En pausa", "2 de 4")
+    CesiumClock(Phase.FOCUS, true, { 1_104_000 }, 1_500_000, "En pausa", "2 de 4", "Sesión 2 de 4", "Después, descanso de 5 minutos")
 }

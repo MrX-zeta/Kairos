@@ -13,6 +13,7 @@
     <string name="timer_cycle_done">Terminaste las 4 sesiones.</string>
     <string name="timer_running">en curso</string>
     <string name="timer_paused">en pausa, quedan %1$s</string>
+    <string name="timer_start">Empezar</string>
     <string name="timer_pause">Pausa</string>
     <string name="timer_resume">Reanudar</string>
     <string name="timer_rest">Descanso</string>
@@ -39,6 +40,31 @@
         <item quantity="one">Programaste %d sesión.</item>
         <item quantity="other">Programaste %d sesiones.</item>
     </plurals>
+    <!-- Inicio -->
+    <string name="home_settings">Ajustes</string>
+    <string name="home_paused">En pausa</string>
+    <string name="home_session_short">%1$d de 4</string>
+    <string name="home_session_done">Terminaste la sesión %1$d</string>
+    <string name="home_break_short">%1$d min</string>
+    <plurals name="home_next_break">
+        <item quantity="one">Después, descanso de %d minuto</item>
+        <item quantity="other">Después, descanso de %d minutos</item>
+    </plurals>
+    <plurals name="home_next_long_break">
+        <item quantity="one">Después, descanso largo de %d minuto</item>
+        <item quantity="other">Después, descanso largo de %d minutos</item>
+    </plurals>
+    <string name="home_hours">%1$.1f h</string>
+    <string name="home_exam_today">Hoy</string>
+    <string name="home_exam_tomorrow">Mañana</string>
+    <plurals name="home_exam_in_days">
+        <item quantity="one">En %d día</item>
+        <item quantity="other">En %d días</item>
+    </plurals>
+    <string name="home_select_subject">estudiar esta materia</string>
+    <string name="home_empty_title">Registra tu primera materia</string>
+    <string name="home_empty_text">Aquí verás sus sesiones y exámenes.</string>
+    <string name="subject_new_title">Nueva materia</string>
 
     <!-- Barra inferior y componentes -->
     <string name="nav_home">Inicio</string>
