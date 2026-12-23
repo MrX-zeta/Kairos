@@ -1,0 +1,70 @@
+# Kairos
+
+**Plataforma:** Android nativo (Kotlin y Jetpack Compose)
+**Distribución:** APK en GitHub Releases. No se publica en Play Store.
+
+En griego, *kairós* es el momento oportuno. Tú estudias; Kairos lleva el tiempo.
+
+## Problema
+
+Estudiar con el cronómetro del teléfono obliga a abrirlo, pausarlo para descansar y volver a reanudarlo. Cada cambio interrumpe, y al final no queda registro de cuánto se estudió ni de qué materia.
+
+## Para quién
+
+Estudiantes con clases entre semana y exámenes repartidos en varias materias. La usan en periodos cortos, muchas veces con el teléfono sobre la mesa y sin tocarlo durante la sesión.
+
+## Qué hace
+
+| Área | Función |
+|---|---|
+| **Inicio** | Cronómetro Pomodoro con pausa y salto entre concentración y descanso. Muestra la materia en curso y los exámenes cercanos. |
+| **Sesiones** | Horario de lunes a viernes, materias, exámenes y sesiones programadas. |
+| **Estadísticas** | Mapa de calor del mes, sesiones, días activos, tiempo de concentración y de descanso, y horas por materia. |
+| **Ajustes** | Tiempos, avisos, sonido, vibración, pantalla encendida, idioma, apariencia y Classroom. |
+
+## Reglas del producto
+
+**Cronómetro**
+- Concentración: 5, 10, **25** o 50 minutos.
+- Descanso: **5**, 10 o 15 minutos.
+- Descanso largo: **15**, 20 o 30 minutos, después de cada 4 sesiones.
+- Sigue corriendo con la app cerrada y se controla desde la notificación.
+
+**Exámenes**
+- Cada examen avisa 7 días antes y 1 día antes.
+- En Inicio, el color es prioridad: alta (7 días o menos), media (8 a 21 días) o normal.
+
+**Materias**
+- La app propone un símbolo de dos letras y un color según el nombre. Ambos se pueden cambiar.
+- Si el color sugerido ya está ocupado, propone el siguiente libre.
+
+**Classroom** (opcional)
+- Solo lee: importa materias y busca exámenes en los anuncios del tablón.
+- Un examen detectado nunca se guarda sin confirmación.
+- La escuela puede bloquear la conexión. Todo lo demás funciona sin ella.
+
+## Principios
+
+1. **No interrumpir.** Lo frecuente se resuelve con un toque o sin tocar nada.
+2. **Sin conexión primero.** Los datos viven en el teléfono. Solo Classroom usa internet.
+3. **Siempre responder.** Toda acción tiene una respuesta visible y, si borra algo, se puede deshacer o se confirma.
+4. **Pocos avisos.** Solo cambios de fase, sesiones programadas y exámenes.
+5. **Seria y clara.** Sin rachas que presionen, sin mascotas y sin publicidad.
+
+## Fuera del MVP
+
+- Inteligencia artificial y algoritmos genéticos. La detección de exámenes usa reglas simples.
+- Servidor propio, cuentas de Kairos y sincronización entre teléfonos.
+- Analítica, publicidad y rastreo.
+- Publicación en Play Store, iOS y tabletas.
+
+## Idiomas
+
+Español (castellano), inglés, francés, alemán y chino.
+
+## El MVP está listo cuando
+
+- Un ciclo de 4 sesiones termina con la app cerrada, con avisos a tiempo y registro correcto.
+- Los avisos de examen llegan aunque el teléfono se haya reiniciado.
+- Todo, salvo Classroom, funciona en modo avión.
+- La app se puede usar completa con TalkBack y con letra grande.
