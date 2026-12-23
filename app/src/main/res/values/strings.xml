@@ -127,12 +127,42 @@
     <string name="subject_delete_title">¿Eliminar %1$s?</string>
     <string name="subject_delete_text">También se borran sus exámenes y sesiones programadas. Tu historial de estudio se conserva.</string>
     <string name="subject_deleted">Se eliminó %1$s</string>
-    <string name="subject_discard_title">¿Salir sin guardar?</string>
-    <string name="subject_discard_text">Se perderán los cambios que hiciste.</string>
-    <string name="subject_discard">Salir</string>
+
+    <!-- Exámenes -->
+    <string name="exams_empty_title">Sin exámenes próximos</string>
+    <string name="exams_empty_text">Agrega uno y Kairos te avisa una semana y un día antes.</string>
+    <!-- Va debajo del número: «6 días» -->
+    <plurals name="exam_days">
+        <item quantity="one">día</item>
+        <item quantity="other">días</item>
+    </plurals>
+    <!-- «Martes 29 dic, 9:00» -->
+    <string name="exam_date_time">%1$s, %2$s</string>
+    <string name="exam_with_reminders">Con avisos</string>
+    <string name="exam_edit">editar el examen</string>
+    <string name="exam_delete_title">¿Eliminar el examen de %1$s?</string>
+    <plurals name="exam_delete_text">
+        <item quantity="one">También se borra su aviso.</item>
+        <item quantity="other">También se borran sus dos avisos.</item>
+    </plurals>
+    <string name="exam_delete_text_silent">No tiene avisos activos.</string>
+    <string name="exam_deleted">Examen de %1$s eliminado</string>
+    <string name="exam_archived">Examen de %1$s archivado</string>
+
+    <!-- Formulario de examen -->
+    <string name="exam_new_title">Nuevo examen</string>
+    <string name="exam_edit_title">Editar examen</string>
+    <string name="exam_needs_subject">El examen necesita una materia.</string>
+    <string name="exam_date_missing">Falta el día. Tócalo en el calendario.</string>
+    <string name="exam_date_past">Ese día ya pasó. Elige otro en el calendario.</string>
+    <string name="exam_hour">Hora</string>
+    <string name="exam_hour_hint">Opcional</string>
+    <string name="exam_remind_week">Avisar una semana antes</string>
+    <string name="exam_remind_day">Avisar un día antes</string>
+    <string name="exam_save">Guardar examen</string>
+    <string name="exam_saved">Se guardó el examen de %1$s</string>
 
     <!-- Pantallas que se abren desde el botón de agregar -->
-    <string name="exam_new_title">Nuevo examen</string>
     <string name="session_new_title">Programar sesión</string>
 
     <!-- Barra inferior y componentes -->
@@ -163,6 +193,17 @@
     <string name="fab_subject">Materia</string>
 
     <string name="dialog_cancel">Cancelar</string>
+    <string name="form_discard_title">¿Salir sin guardar?</string>
+    <string name="form_discard_text">Se perderán los cambios que hiciste.</string>
+    <string name="form_discard">Salir</string>
+    <string name="snackbar_undo">Deshacer</string>
+    <string name="subject_field_hint">Elige la materia</string>
+    <string name="subject_field_missing">Falta la materia. Elígela de la lista.</string>
+    <!-- Patrones de DateTimeFormatter: «enero 2027» y «martes 29 dic» -->
+    <string name="calendar_month_pattern">LLLL yyyy</string>
+    <string name="date_pattern_short">EEEE d MMM</string>
+    <string name="calendar_previous">Mes anterior</string>
+    <string name="calendar_next">Mes siguiente</string>
     <string name="time_confirm">Elegir hora</string>
 
     <string name="swipe_archive">Archivar</string>

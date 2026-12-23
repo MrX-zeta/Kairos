@@ -1,5 +1,6 @@
 package com.luis.kairos.navigation
 
+import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -30,9 +32,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -49,28 +53,37 @@ import com.luis.kairos.core.designsystem.KairosFab
 import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosSnackbar
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.reminders.ACTION_EXAMS
+import com.luis.kairos.feature.exams.ExamFormScreen
+import com.luis.kairos.feature.exams.ExamFormViewModel
+import com.luis.kairos.feature.exams.ExamsTab
+import com.luis.kairos.feature.exams.ExamsViewModel
 import com.luis.kairos.feature.home.HomeScreen
 import com.luis.kairos.feature.home.HomeViewModel
 import com.luis.kairos.feature.sessions.SessionsScreen
+import com.luis.kairos.feature.sessions.SessionsTab
 import com.luis.kairos.feature.sessions.SessionsViewModel
 import com.luis.kairos.feature.sessions.SubjectFormScreen
 import com.luis.kairos.feature.sessions.SubjectFormViewModel
+import kotlinx.coroutines.flow.first
 
 private const val SETTINGS = "settings"
 private const val SEARCH = "search"
-private const val NEW_EXAM = "exams/new"
 private const val NEW_SESSION = "planned-sessions/new"
 
-/** El mismo formulario crea y edita: sin `id`, la materia es nueva. */
+/** El mismo formulario crea y edita: sin `id`, la materia o el examen es nuevo. */
+private const val ID = "id"
 private const val SUBJECT_FORM = "subjects/form"
-private const val SUBJECT_ID = "id"
-private const val SUBJECT_FORM_ROUTE = "$SUBJECT_FORM?$SUBJECT_ID={$SUBJECT_ID}"
+private const val EXAM_FORM = "exams/form"
+private const val WITH_ID = "?$ID={$ID}"
 
 /** Las pantallas, la barra inferior y lo que va encima: el botón de agregar y los avisos. */
 @Composable
 fun KairosNavHost(
     container: AppContainer,
     settings: Settings,
+    opened: Intent?,
+    onOpened: () -> Unit,
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
 ) {
@@ -84,6 +97,22 @@ fun KairosNavHost(
     var barHeight by remember { mutableIntStateOf(0) }
     val barDp = with(LocalDensity.current) { barHeight.toDp() }
     val addSubject = { navController.open(SUBJECT_FORM) }
+    val addExam = { navController.open(EXAM_FORM) }
+    var sessionsTab by rememberSaveable { mutableStateOf(SessionsTab.SCHEDULE) }
+    val exams = viewModel { ExamsViewModel(container.exams) }
+    val removed by exams.removed.collectAsStateWithLifecycle()
+    val show = { message: String -> exams.forget(); notice = message }
+    // La actividad es pública: otra app también puede mandar esto, y lo más que logra es abrir la pestaña.
+    LaunchedEffect(opened) {
+        if (opened?.action == ACTION_EXAMS) {
+            sessionsTab = SessionsTab.EXAMS
+            // Al abrir la app desde el aviso, el grafo todavía no existe.
+            navController.currentBackStackEntryFlow.first()
+            // Encima de lo que esté abierto: un formulario a medias sigue ahí al volver.
+            navController.open(TopDestination.SESSIONS.route)
+        }
+        onOpened()
+    }
     Box(modifier) {
         Scaffold(
             bottomBar = {
@@ -120,34 +149,40 @@ fun KairosNavHost(
                 composable(TopDestination.SESSIONS.route) {
                     SessionsScreen(
                         viewModel { SessionsViewModel(container.subjects.subjects, DeviceClock) },
+                        sessionsTab,
+                        onSelectTab = { sessionsTab = it },
                         onSearch = { navController.open(SEARCH) },
                         onAddSubject = addSubject,
-                        onEditSubject = { navController.open("$SUBJECT_FORM?$SUBJECT_ID=$it") },
-                        exams = { EmptyScreen(stringResource(R.string.sessions_exams)) },
+                        onEditSubject = { navController.open("$SUBJECT_FORM?$ID=$it") },
+                        exams = { ExamsTab(exams, addExam, onEdit = { navController.open("$EXAM_FORM?$ID=$it") }) },
                         Modifier.padding(barPadding),
                     )
                 }
                 composable(TopDestination.STATS.route) {
                     EmptyScreen(stringResource(R.string.nav_stats), Modifier.padding(barPadding))
                 }
-                composable(
-                    SUBJECT_FORM_ROUTE,
-                    listOf(navArgument(SUBJECT_ID) { type = NavType.LongType; defaultValue = 0L }),
-                ) { entry ->
-                    val id = entry.arguments?.getLong(SUBJECT_ID) ?: 0L
-                    // Por su ruta y no por la de arriba: un segundo toque no cierra también la pantalla de atrás.
-                    val close = { navController.popBackStack(SUBJECT_FORM_ROUTE, inclusive = true) }
+                form(SUBJECT_FORM, navController) { id, close ->
                     SubjectFormScreen(
                         viewModel { SubjectFormViewModel(id, createSavedStateHandle(), container.subjects) },
-                        onClose = { close() },
-                        onDone = { message -> notice = message; close() },
+                        onClose = close,
+                        onDone = { message -> show(message); close() },
+                        Modifier.safeDrawingPadding(),
+                    )
+                }
+                form(EXAM_FORM, navController) { id, close ->
+                    ExamFormScreen(
+                        viewModel {
+                            ExamFormViewModel(id, createSavedStateHandle(), container.exams, container.subjects.subjects, DeviceClock)
+                        },
+                        addSubject,
+                        onClose = close,
+                        onDone = { message -> show(message); close() },
                         Modifier.safeDrawingPadding(),
                     )
                 }
                 mapOf(
                     SETTINGS to R.string.home_settings,
                     SEARCH to R.string.search_hint,
-                    NEW_EXAM to R.string.exam_new_title,
                     NEW_SESSION to R.string.session_new_title,
                 ).forEach { (route, title) ->
                     composable(route) { EmptyScreen(stringResource(title), Modifier.safeDrawingPadding()) }
@@ -158,21 +193,35 @@ fun KairosNavHost(
         AnimatedVisibility(sessions, enter = enter, exit = exit) {
             KairosFab(
                 onAddSession = { navController.open(NEW_SESSION) },
-                onAddExam = { navController.open(NEW_EXAM) },
+                onAddExam = addExam,
                 onAddSubject = addSubject,
                 bottomPadding = barDp,
             )
         }
         KairosSnackbar(
-            notice,
-            onDismiss = { notice = null },
+            removed?.let { stringResource(if (it.archived) R.string.exam_archived else R.string.exam_deleted, it.exam.subject.name) }
+                ?: notice,
+            onDismiss = { notice = null; exams.forget() },
             Modifier
                 .align(Alignment.BottomCenter)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                 .padding(horizontal = KairosTheme.spacing.screenMargin)
                 .padding(bottom = barDp + if (sessions) FabClearance else KairosTheme.spacing.screenMargin),
+            action = removed?.let { stringResource(R.string.snackbar_undo) },
+            onAction = { notice = null; exams.undo() },
+            key = removed ?: notice,
         )
     }
+}
+
+/** Un formulario con `id` opcional. */
+private fun NavGraphBuilder.form(
+    route: String,
+    navController: NavHostController,
+    content: @Composable (id: Long, close: () -> Unit) -> Unit,
+) = composable(route + WITH_ID, listOf(navArgument(ID) { type = NavType.LongType; defaultValue = 0L })) { entry ->
+    // Por su ruta y no por la de arriba: un segundo toque no cierra también la pantalla de atrás.
+    content(entry.arguments?.getLong(ID) ?: 0L) { navController.popBackStack(route + WITH_ID, inclusive = true) }
 }
 
 /** Dos toques seguidos no abren la pantalla dos veces. */

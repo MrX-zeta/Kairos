@@ -57,6 +57,7 @@ fun KairosSwipeRow(
     onArchive: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    onClickLabel: String? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val colors = KairosTheme.colors
@@ -104,7 +105,7 @@ fun KairosSwipeRow(
                 }
                 .fillMaxWidth()
                 .heightIn(min = 84.dp)
-                .pressable(KairosTheme.shapes.card, color) {
+                .pressable(KairosTheme.shapes.card, color, onClickLabel = onClickLabel) {
                     if (state.currentValue) closeThen {} else onClick()
                 }
                 .padding(horizontal = 18.dp, vertical = 14.dp),
