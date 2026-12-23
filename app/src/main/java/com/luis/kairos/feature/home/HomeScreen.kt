@@ -5,10 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,6 +28,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.HorizontalAlignmentLine
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -37,8 +37,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -61,6 +63,7 @@ import com.luis.kairos.core.designsystem.PriorityCard
 import com.luis.kairos.core.designsystem.PriorityLevel
 import com.luis.kairos.core.designsystem.SessionAction
 import com.luis.kairos.core.designsystem.SessionButton
+import com.luis.kairos.core.designsystem.placementMotion
 import com.luis.kairos.core.designsystem.totalMinutes
 import com.luis.kairos.core.timer.TimerState
 import com.luis.kairos.core.timer.TimerStatus
@@ -126,8 +129,6 @@ internal fun HomeScreen(
     val gap = KairosTheme.spacing.betweenCards
     val top = 4.dp
     val largeFont = KairosTheme.largeFont
-    val columns = if (largeFont) 2 else 3
-    val rows = state.subjects.orEmpty().chunked(columns)
     val paused = state.timer.status == TimerStatus.PAUSED
     // Si se reanuda desde la notificación, ya no hay nada que confirmar.
     var ending by rememberSaveable(paused) { mutableStateOf(false) }
@@ -146,17 +147,16 @@ internal fun HomeScreen(
                     when {
                         state.subjects == null -> Spacer(Modifier.height(CardsHeight))
                         // Sin materias, el lugar de las tarjetas invita a registrar la primera.
-                        rows.isEmpty() ->
+                        state.subjects.isEmpty() ->
                             KairosAddCard(
                                 stringResource(R.string.home_empty_title),
                                 stringResource(R.string.home_empty_text),
                                 onAddSubject,
                                 Modifier.heightIn(min = CardsHeight),
                             )
-                        else -> SubjectRow(rows.first(), columns, onSelectSubject)
+                        else -> SubjectGrid(state.subjects, columns = if (largeFont) 2 else 3, gap, onSelectSubject)
                     }
                 }
-                rows.drop(1).forEach { SubjectRow(it, columns, onSelectSubject) }
             }
         }
     }
@@ -200,7 +200,7 @@ private fun Header(onSettings: () -> Unit) {
 }
 
 /**
- * Lo que se ve al entrar: el reloj ocupa lo que dejan libre los botones y las primeras tarjetas.
+ * Lo que se ve al entrar: el reloj ocupa lo que dejan libre los botones y la primera fila de tarjetas.
  * Si no cabe, conserva su tamaño y la pantalla se desplaza.
  */
 @Composable
@@ -208,7 +208,9 @@ private fun FirstView(height: Dp, gap: Dp, clock: @Composable () -> Unit, conten
     Layout(listOf(clock, content)) { (clocks, others), constraints ->
         val space = gap.roundToPx()
         val below = others.map { it.measure(constraints) }
-        val free = height.roundToPx() - below.sumOf { space + it.height }
+        val free = height.roundToPx() - below.sumOf { other ->
+            space + (other[FirstRow].takeIf { it != AlignmentLine.Unspecified } ?: other.height)
+        }
         val clockPlaceable = clocks.single().measure(constraints.copy(minHeight = free.coerceAtLeast(0)))
         layout(constraints.maxWidth, clockPlaceable.height + below.sumOf { space + it.height }) {
             clockPlaceable.placeRelative(0, 0)
@@ -282,38 +284,52 @@ private fun Controls(timer: TimerState, stacked: Boolean, onAction: (SessionActi
     }
 }
 
+/** Dónde termina la primera fila de tarjetas. */
+private val FirstRow = HorizontalAlignmentLine(::minOf)
+
+/** Todas en un mismo contenedor: al elegir una, se ve ir a su lugar y a las demás recorrerse. */
 @Composable
-private fun SubjectRow(subjects: List<HomeSubject>, columns: Int, onSelect: (Subject?) -> Unit) {
-    Row(
-        Modifier.height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenCards),
-    ) {
-        subjects.forEach { (overview, level, detail) ->
-            val subject = overview.subject
-            val now = level == PriorityLevel.NOW
-            key(subject.id) {
-                PriorityCard(
-                    subject.symbol,
-                    subject.name,
-                    overview.sessions,
-                    when (detail) {
-                        is SubjectDetail.Studied -> stringResource(R.string.home_hours, detail.hours)
-                        SubjectDetail.ExamToday -> stringResource(R.string.home_exam_today)
-                        SubjectDetail.ExamTomorrow -> stringResource(R.string.home_exam_tomorrow)
-                        is SubjectDetail.ExamInDays ->
-                            pluralStringResource(R.plurals.home_exam_in_days, detail.days, detail.days)
-                    },
-                    level,
-                    Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                    onClickLabel = stringResource(if (now) R.string.home_clear_subject else R.string.home_select_subject),
-                    onClick = { onSelect(subject.takeUnless { now }) },
-                )
+private fun SubjectGrid(subjects: List<HomeSubject>, columns: Int, gap: Dp, onSelect: (Subject?) -> Unit) {
+    Layout({ subjects.forEach { key(it.overview.subject.id) { SubjectCard(it, onSelect) } } }) { cards, constraints ->
+        val space = gap.roundToPx()
+        val width = (constraints.maxWidth - space * (columns - 1)) / columns
+        val rows = cards.chunked(columns).map { row ->
+            val height = row.maxOf { it.minIntrinsicHeight(width) }
+            row.map { it.measure(Constraints.fixed(width, height)) }
+        }
+        val height = rows.sumOf { it.first().height } + space * (rows.size - 1)
+        layout(constraints.maxWidth, height, mapOf(FirstRow to rows.first().first().height)) {
+            rows.fold(0) { y, row ->
+                row.forEachIndexed { column, card -> card.placeRelative(column * (width + space), y) }
+                y + row.first().height + space
             }
         }
-        repeat(columns - subjects.size) { Spacer(Modifier.weight(1f)) }
     }
+}
+
+@Composable
+private fun SubjectCard(item: HomeSubject, onSelect: (Subject?) -> Unit) {
+    val (overview, level, detail) = item
+    val subject = overview.subject
+    val now = level == PriorityLevel.NOW
+    PriorityCard(
+        subject.symbol,
+        subject.name,
+        overview.sessions,
+        when (detail) {
+            is SubjectDetail.Studied -> stringResource(R.string.home_hours, detail.hours)
+            SubjectDetail.ExamToday -> stringResource(R.string.home_exam_today)
+            SubjectDetail.ExamTomorrow -> stringResource(R.string.home_exam_tomorrow)
+            is SubjectDetail.ExamInDays -> pluralStringResource(R.plurals.home_exam_in_days, detail.days, detail.days)
+        },
+        level,
+        // La elegida pasa por encima de las demás.
+        Modifier
+            .zIndex(if (now) 1f else 0f)
+            .placementMotion(),
+        onClickLabel = stringResource(if (now) R.string.home_clear_subject else R.string.home_select_subject),
+        onClick = { onSelect(subject.takeUnless { now }) },
+    )
 }
 
 @Preview(widthDp = 412, heightDp = 785)

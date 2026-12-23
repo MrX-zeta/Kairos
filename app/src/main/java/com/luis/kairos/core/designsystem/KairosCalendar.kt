@@ -3,10 +3,10 @@ package com.luis.kairos.core.designsystem
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -50,6 +50,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.luis.kairos.R
 import com.luis.kairos.core.data.textLocale
@@ -76,11 +77,11 @@ fun KairosCalendar(
         modifier
             .fillMaxWidth()
             .elevated(KairosTheme.shapes.card, colors.surface)
-            // Cada día mide 46 para tocarlo mejor; su marca, 40.
-            .padding(start = 14.dp, top = 14.dp, end = 14.dp, bottom = 11.dp),
+            // Cada día mide 48 para tocarlo mejor; su marca, 40.
+            .padding(start = 14.dp, top = 14.dp, end = 14.dp, bottom = 10.dp),
     ) {
         KairosMonthHeader(month, YearMonth.from(days.start)..YearMonth.from(days.endInclusive), { month = it })
-        Row(Modifier.padding(top = 6.dp, bottom = 5.dp)) {
+        Row(Modifier.padding(top = 6.dp, bottom = 4.dp)) {
             DayOfWeek.entries.forEach { day ->
                 FittedText(
                     day.getDisplayName(TextStyle.NARROW_STANDALONE, locale),
@@ -95,15 +96,7 @@ fun KairosCalendar(
         }
         AnimatedContent(
             month,
-            transitionSpec = {
-                // El mes entra por el lado hacia el que se avanza.
-                val side = if (targetState > initialState) 1 else -1
-                val enter = tween<Float>(KairosMotion.SCREEN_ENTER, easing = KairosMotion.easeOut)
-                val exit = tween<Float>(KairosMotion.SCREEN_EXIT, easing = KairosMotion.easeOut)
-                fadeIn(enter) + slideInHorizontally(tween(KairosMotion.SCREEN_ENTER, easing = KairosMotion.easeOut)) { side * it / 6 } togetherWith
-                    fadeOut(exit) + slideOutHorizontally(tween(KairosMotion.SCREEN_EXIT, easing = KairosMotion.easeOut)) { -side * it / 6 } using
-                    SizeTransform { _, _ -> tween(KairosMotion.SCREEN_ENTER, easing = KairosMotion.easeOut) }
-            },
+            transitionSpec = { monthTransition(forward = targetState > initialState) },
         ) { shown ->
             Column(Modifier.selectableGroup()) {
                 shown.weeks().forEach { week ->
@@ -116,6 +109,16 @@ fun KairosCalendar(
             }
         }
     }
+}
+
+/** El mes entra por el lado hacia el que se avanza. */
+internal fun AnimatedContentTransitionScope<*>.monthTransition(forward: Boolean): ContentTransform {
+    val side = if (forward) 1 else -1
+    val enter = tween<IntOffset>(KairosMotion.SCREEN_ENTER, easing = KairosMotion.easeOut)
+    val exit = tween<IntOffset>(KairosMotion.SCREEN_EXIT, easing = KairosMotion.easeOut)
+    return KairosMotion.screenEnter + slideInHorizontally(enter) { side * it / 6 } togetherWith
+        KairosMotion.screenExit + slideOutHorizontally(exit) { -side * it / 6 } using
+        SizeTransform { _, _ -> tween(KairosMotion.SCREEN_ENTER, easing = KairosMotion.easeOut) }
 }
 
 /** El mes con sus flechas para cambiarlo dentro de [months]. */
@@ -179,7 +182,7 @@ private fun RowScope.Day(day: LocalDate, selected: Boolean, enabled: Boolean, on
     Box(
         Modifier
             .weight(1f)
-            .height(46.dp)
+            .height(KairosTheme.spacing.minTouch)
             .clip(KairosTheme.shapes.tab)
             .selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .semantics { contentDescription = fullDate },

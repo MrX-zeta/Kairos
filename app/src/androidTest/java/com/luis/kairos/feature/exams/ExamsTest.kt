@@ -10,6 +10,7 @@ import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
@@ -95,7 +97,7 @@ class ExamsTest {
         if (tomorrow.dayOfMonth == 1) rule.onNodeWithContentDescription(text(R.string.calendar_next)).performClick()
         val locale = context.resources.configuration.locales[0]
         val day = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale).format(tomorrow)
-        rule.onNodeWithContentDescription(day).performScrollTo().performClick()
+        rule.onNodeWithContentDescription(day).performScrollTo().assertHeightIsAtLeast(48.dp).performClick()
         rule.onNodeWithText(save).performClick()
 
         rule.waitUntil { messages.isNotEmpty() }
