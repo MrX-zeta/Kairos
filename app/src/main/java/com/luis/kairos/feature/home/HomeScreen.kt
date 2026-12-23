@@ -28,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -50,20 +49,18 @@ import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.data.SubjectOverview
 import com.luis.kairos.core.designsystem.CesiumClock
+import com.luis.kairos.core.designsystem.KairosAddCard
 import com.luis.kairos.core.designsystem.KairosClock
+import com.luis.kairos.core.designsystem.KairosIconButton
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.PriorityCard
 import com.luis.kairos.core.designsystem.PriorityLevel
 import com.luis.kairos.core.designsystem.SessionAction
 import com.luis.kairos.core.designsystem.SessionButton
-import com.luis.kairos.core.designsystem.pressable
 import com.luis.kairos.core.designsystem.totalMinutes
 import com.luis.kairos.core.timer.TimerState
 import com.luis.kairos.core.timer.TimerStatus
 import kotlinx.coroutines.delay
-
-/** Desde aquí «Concentrarme» ya no cabe en media pantalla: los botones se apilan y van dos tarjetas por fila. */
-private const val LARGE_FONT = 1.3f
 
 /** Alto de las tarjetas en Figma. Se reserva desde el principio para que el reloj no cambie de tamaño al llegar. */
 private val CardsHeight = 128.dp
@@ -121,7 +118,7 @@ internal fun HomeScreen(
     val margin = KairosTheme.spacing.screenMargin
     val gap = KairosTheme.spacing.betweenCards
     val top = 4.dp
-    val largeFont = LocalDensity.current.fontScale >= LARGE_FONT
+    val largeFont = KairosTheme.largeFont
     val columns = if (largeFont) 2 else 3
     val rows = state.subjects.orEmpty().chunked(columns)
     Column(modifier.fillMaxSize()) {
@@ -138,7 +135,14 @@ internal fun HomeScreen(
                     Controls(state.timer, stacked = largeFont, onAction)
                     when {
                         state.subjects == null -> Spacer(Modifier.height(CardsHeight))
-                        rows.isEmpty() -> AddSubject(onAddSubject)
+                        // Sin materias, el lugar de las tarjetas invita a registrar la primera.
+                        rows.isEmpty() ->
+                            KairosAddCard(
+                                stringResource(R.string.home_empty_title),
+                                stringResource(R.string.home_empty_text),
+                                onAddSubject,
+                                Modifier.heightIn(min = CardsHeight),
+                            )
                         else -> SubjectRow(rows.first(), columns, onSelectSubject)
                     }
                 }
@@ -171,19 +175,7 @@ private fun Header(onSettings: () -> Unit) {
             color = colors.onSurface,
             style = KairosTheme.type.subscreenTitle,
         )
-        Box(
-            Modifier
-                .size(KairosTheme.spacing.minTouch)
-                .pressable(KairosTheme.shapes.card, colors.surface, onClick = onSettings),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_settings),
-                stringResource(R.string.home_settings),
-                Modifier.size(20.dp),
-                tint = colors.onSurface,
-            )
-        }
+        KairosIconButton(R.drawable.ic_settings, stringResource(R.string.home_settings), onSettings, filled = true)
     }
 }
 
@@ -300,27 +292,6 @@ private fun SubjectRow(subjects: List<HomeSubject>, columns: Int, onSelect: (Lon
             }
         }
         repeat(columns - subjects.size) { Spacer(Modifier.weight(1f)) }
-    }
-}
-
-/** Sin materias, el lugar de las tarjetas invita a registrar la primera. */
-@Composable
-private fun AddSubject(onClick: () -> Unit) {
-    val colors = KairosTheme.colors
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = CardsHeight)
-            .pressable(KairosTheme.shapes.card, colors.surfaceContainerHigh, onClick = onClick)
-            .padding(KairosTheme.spacing.screenMargin),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(painterResource(R.drawable.ic_plus), contentDescription = null, Modifier.size(22.dp), tint = colors.primary)
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(stringResource(R.string.home_empty_title), color = colors.onSurface, style = KairosTheme.type.title)
-            Text(stringResource(R.string.home_empty_text), color = colors.onSurfaceVariant, style = KairosTheme.type.support)
-        }
     }
 }
 

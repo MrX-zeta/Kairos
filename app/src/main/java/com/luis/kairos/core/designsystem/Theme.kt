@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalDensity
 import com.luis.kairos.core.data.AppStyle
 import com.luis.kairos.core.data.AppTheme
 
@@ -34,4 +35,7 @@ object KairosTheme {
     val shapes = KairosShapes
     val spacing = KairosSpacing
     val motion = KairosMotion
+
+    /** Desde aquí las palabras largas ya no caben en media pantalla: lo que va lado a lado se apila. */
+    val largeFont: Boolean @Composable @ReadOnlyComposable get() = LocalDensity.current.fontScale >= 1.3f
 }

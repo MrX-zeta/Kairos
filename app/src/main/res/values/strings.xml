@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Kairos</string>
 
     <!-- Notificaciones del cronómetro -->
@@ -64,7 +64,76 @@
     <string name="home_select_subject">estudiar esta materia</string>
     <string name="home_empty_title">Registra tu primera materia</string>
     <string name="home_empty_text">Aquí verás sus sesiones y exámenes.</string>
+
+    <!-- Sesiones -->
+    <string name="sessions_schedule">Horario</string>
+    <string name="sessions_subjects">Materias</string>
+    <string name="sessions_exams">Exámenes</string>
+    <string name="sessions_empty_text">Aquí verás tu horario y tus materias.</string>
+    <string name="sessions_edit_subject">editar la materia</string>
+    <!-- «7:00 a 9:00» -->
+    <string name="sessions_hours">%1$s a %2$s</string>
+    <string name="sessions_hours_now">%1$s a %2$s, ahora</string>
+    <!-- «Lun y mié, 7:00 a 9:00» -->
+    <string name="sessions_days_hours">%1$s, %2$s</string>
+    <!-- «Sin clases el miércoles» -->
+    <string name="sessions_free_day">Sin clases el %1$s. Puedes programar una sesión de estudio.</string>
+    <plurals name="sessions_free_hours">
+        <item quantity="one">%d hora libre</item>
+        <item quantity="other">%d horas libres</item>
+    </plurals>
+    <plurals name="sessions_free_minutes">
+        <item quantity="one">%d minuto libre</item>
+        <item quantity="other">%d minutos libres</item>
+    </plurals>
+    <string name="sessions_free_hours_minutes">%1$d h %2$d min libres</string>
+
+    <!-- Formulario de materia -->
     <string name="subject_new_title">Nueva materia</string>
+    <string name="subject_edit_title">Editar materia</string>
+    <string name="subject_preview_empty">Escribe el nombre y verás un color sugerido</string>
+    <string name="subject_name">Nombre</string>
+    <string name="subject_name_hint">Ej. Administración de servidores</string>
+    <string name="subject_name_empty">Falta el nombre. Escríbelo para guardar la materia.</string>
+    <string name="subject_text_too_long">Es muy largo. Acórtalo: el máximo de letras es %1$d.</string>
+    <!-- Lint lo lee como inglés mal escrito -->
+    <string name="subject_teacher" tools:ignore="Typos">Profesor</string>
+    <string name="subject_teacher_hint">Opcional</string>
+    <string name="subject_symbol">Símbolo</string>
+    <string name="subject_symbol_hint">Una o dos letras</string>
+    <string name="subject_symbol_invalid">El símbolo lleva una o dos letras, sin números ni signos.</string>
+    <string name="subject_color">Color</string>
+    <string name="subject_color_suggested">Sugerido por «%1$s»</string>
+    <string name="subject_color_green">Verde</string>
+    <string name="subject_color_turquoise">Turquesa</string>
+    <string name="subject_color_blue">Azul</string>
+    <string name="subject_color_violet">Violeta</string>
+    <string name="subject_color_pink">Rosa</string>
+    <string name="subject_color_coral">Coral</string>
+    <string name="subject_color_amber">Ámbar</string>
+    <string name="subject_color_olive">Oliva</string>
+    <string name="subject_days">Días de clase</string>
+    <string name="subject_days_missing">Elige al menos un día o la hora no se guardará.</string>
+    <string name="subject_start">Empieza</string>
+    <string name="subject_end">Termina</string>
+    <string name="subject_hour_hint">Hora</string>
+    <string name="subject_hour_mixed">Varía</string>
+    <string name="subject_hour_mixed_note">Cada día tiene su hora. Si la cambias aquí, cambia en todos.</string>
+    <string name="subject_hour_missing">Falta la hora. Tócala para elegirla.</string>
+    <string name="subject_hour_order">Termina antes de empezar. Cambia una de las dos horas.</string>
+    <string name="subject_save">Guardar materia</string>
+    <string name="subject_saved">Se guardó %1$s</string>
+    <string name="subject_delete">Eliminar materia</string>
+    <string name="subject_delete_title">¿Eliminar %1$s?</string>
+    <string name="subject_delete_text">También se borran sus exámenes y sesiones programadas. Tu historial de estudio se conserva.</string>
+    <string name="subject_deleted">Se eliminó %1$s</string>
+    <string name="subject_discard_title">¿Salir sin guardar?</string>
+    <string name="subject_discard_text">Se perderán los cambios que hiciste.</string>
+    <string name="subject_discard">Salir</string>
+
+    <!-- Pantallas que se abren desde el botón de agregar -->
+    <string name="exam_new_title">Nuevo examen</string>
+    <string name="session_new_title">Programar sesión</string>
 
     <!-- Barra inferior y componentes -->
     <string name="nav_home">Inicio</string>
@@ -94,6 +163,7 @@
     <string name="fab_subject">Materia</string>
 
     <string name="dialog_cancel">Cancelar</string>
+    <string name="time_confirm">Elegir hora</string>
 
     <string name="swipe_archive">Archivar</string>
     <string name="swipe_delete">Eliminar</string>

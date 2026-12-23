@@ -28,6 +28,7 @@ fun SubjectCard(
     subject: Subject,
     schedule: String,
     modifier: Modifier = Modifier,
+    onClickLabel: String? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val type = KairosTheme.type
@@ -37,7 +38,7 @@ fun SubjectCard(
             .semantics(mergeDescendants = true) {}
             .heightIn(min = 116.dp)
             .height(IntrinsicSize.Min)
-            .pressable(KairosTheme.shapes.card, subject.color.container, onClick = onClick)
+            .pressable(KairosTheme.shapes.card, subject.color.container, onClickLabel = onClickLabel, onClick = onClick)
             .padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -75,6 +76,7 @@ fun SubjectCell(
     subject: Subject,
     schedule: String,
     modifier: Modifier = Modifier,
+    onClickLabel: String? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val type = KairosTheme.type
@@ -83,7 +85,7 @@ fun SubjectCell(
         modifier
             .semantics(mergeDescendants = true) {}
             .heightIn(min = 158.dp)
-            .pressable(KairosTheme.shapes.card, subject.color.container, onClick = onClick)
+            .pressable(KairosTheme.shapes.card, subject.color.container, onClickLabel = onClickLabel, onClick = onClick)
             .padding(start = 16.dp, top = 14.dp, end = 14.dp, bottom = 14.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {

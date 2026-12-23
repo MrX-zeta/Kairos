@@ -18,9 +18,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -77,6 +82,7 @@ fun KairosFab(
         Column(
             Modifier
                 .align(Alignment.BottomEnd)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                 .padding(KairosTheme.spacing.screenMargin)
                 .padding(bottom = bottomPadding),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -154,6 +160,9 @@ private fun FabAction(
 }
 
 private const val SCRIM = 0.6f
+
+/** Lo que se deja libre abajo para que el botón no tape lo último de una lista: su alto y sus márgenes. */
+val FabClearance = 88.dp
 
 @Preview(heightDp = 360, widthDp = 412)
 @Composable
