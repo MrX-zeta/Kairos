@@ -8,7 +8,9 @@ import com.luis.kairos.R
 import com.luis.kairos.core.data.ClassTime
 import com.luis.kairos.core.designsystem.rememberTimeFormat
 import com.luis.kairos.core.designsystem.shortName
+import java.time.LocalDate
 import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 /** «Lun y mié» */
 @Composable
@@ -16,6 +18,20 @@ internal fun daysText(times: List<ClassTime>): String {
     val locale = LocalConfiguration.current.locales[0]
     val days = times.map { it.day }.distinct().map { it.shortName(locale) }
     return ListFormatter.getInstance(locale).format(days).replaceFirstChar { it.titlecase(locale) }
+}
+
+/** «Hoy, mié 23», «Mañana, jue 24» o «Vie 8 ene» */
+@Composable
+internal fun dayText(date: LocalDate, today: LocalDate): String {
+    val locale = LocalConfiguration.current.locales[0]
+    val near = when (date) {
+        today -> R.string.session_today
+        today.plusDays(1) -> R.string.session_tomorrow
+        else -> null
+    }
+    val pattern = stringResource(if (near == null) R.string.date_pattern_day_month else R.string.date_pattern_day)
+    val day = DateTimeFormatter.ofPattern(pattern, locale).format(date)
+    return near?.let { stringResource(it, day) } ?: day.replaceFirstChar { it.titlecase(locale) }
 }
 
 /** «7:00 a 9:00» */
