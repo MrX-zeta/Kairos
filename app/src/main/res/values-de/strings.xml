@@ -102,6 +102,16 @@
     <string name="classroom_expiry_text">Melde dich vor dem %1$s erneut an.</string>
     <string name="classroom_lost_title">Classroom wurde getrennt</string>
     <string name="classroom_lost_text">Melde dich erneut an, um weiter Prüfungen zu erkennen.</string>
+    <string name="classroom_courses">Fächer auswählen</string>
+    <string name="courses_hint">Markiere die, die du belegst. Die anderen werden nicht hinzugefügt.</string>
+    <string name="courses_loading">Deine Kurse in Classroom werden gesucht</string>
+    <string name="courses_empty">Du hast keine aktiven Kurse in Classroom.</string>
+    <string name="courses_down">Classroom hat nicht geantwortet. Versuch es später noch einmal.</string>
+    <string name="courses_new_subject">Neues Fach</string>
+    <string name="courses_name_taken">Dieses Fach hast du schon. Wähle es unten in der Liste.</string>
+    <string name="courses_name_letters">Schreib einen Namen mit Buchstaben.</string>
+    <string name="courses_save">Fächer speichern</string>
+    <string name="courses_saved">Fächer gespeichert</string>
     <string name="home_paused">Angehalten</string>
     <string name="home_session_short">%1$d von 4</string>
     <string name="home_session_done">Sitzung %1$d geschafft</string>
@@ -135,6 +145,7 @@
     <!-- Sesiones -->
     <string name="sessions_schedule">Plan</string>
     <string name="sessions_subjects">Fächer</string>
+    <string name="sessions_no_times">Ohne Stundenplan</string>
     <string name="sessions_exams">Prüfungen</string>
     <string name="sessions_empty_text">Hier siehst du deinen Stundenplan und deine Fächer.</string>
     <string name="sessions_edit_subject">Fach bearbeiten</string>

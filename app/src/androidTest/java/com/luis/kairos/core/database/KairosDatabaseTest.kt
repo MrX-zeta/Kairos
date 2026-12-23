@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -266,6 +267,40 @@ class KairosDatabaseTest {
             search.search("redes").first(),
         )
         assertEquals(listOf(SearchResult.OfSubject(saved)), search.search("rios").first())
+    }
+
+    @Test
+    fun importar_cursos_crea_enlaza_y_suelta_sin_borrar_materias() = runBlocking {
+        val saved = saveSubject()
+        val math = Subject(name = "Cálculo", symbol = "Ca", color = SubjectColor.BLUE)
+        assertTrue(subjects.importCourses(listOf("c1", "c2"), mapOf("c1" to saved, "c2" to math)))
+        val mathId = subjects.subjects.first().single { it.name == "Cálculo" }.id
+        assertEquals(mapOf("c1" to saved.id, "c2" to mathId), subjects.courseLinks.first())
+        // Enlazar no toca nada más de la materia.
+        assertEquals(saved, subjects.subjects.first().single { it.id == saved.id })
+
+        // Se cruzan, y un curso que no se mostró conserva su enlace.
+        assertTrue(subjects.importCourses(listOf("c1"), mapOf("c1" to saved)))
+        assertEquals(mapOf("c1" to saved.id, "c2" to mathId), subjects.courseLinks.first())
+        val both = subjects.subjects.first().associateBy { it.id }
+        assertTrue(subjects.importCourses(listOf("c1", "c2"), mapOf("c1" to both.getValue(mathId), "c2" to saved)))
+        assertEquals(mapOf("c1" to mathId, "c2" to saved.id), subjects.courseLinks.first())
+
+        assertTrue(subjects.importCourses(listOf("c1", "c2"), emptyMap()))
+        assertEquals(emptyMap<String, Long>(), subjects.courseLinks.first())
+        assertEquals(2, subjects.subjects.first().size)
+    }
+
+    @Test
+    fun si_una_materia_no_sirve_no_se_importa_ninguna() = runBlocking {
+        val saved = saveSubject()
+        val good = Subject(name = "Cálculo", symbol = "Ca", color = SubjectColor.BLUE)
+        listOf(good.copy(name = "calculo"), saved.copy(id = 0), good.copy(name = "")).forEach { bad ->
+            assertFalse(subjects.importCourses(listOf("c1", "c2"), mapOf("c1" to good, "c2" to bad)))
+        }
+        assertFalse(subjects.importCourses(listOf("c1", "c2"), mapOf("c1" to saved, "c2" to saved)))
+        assertEquals(listOf(saved), subjects.subjects.first())
+        assertEquals(emptyMap<String, Long>(), subjects.courseLinks.first())
     }
 
     private fun record(subjectId: Long?) = SessionRecord(

@@ -45,6 +45,20 @@ interface SubjectDao {
     @Query("DELETE FROM subjects WHERE id = :id")
     suspend fun delete(id: Long)
 
+    @Query("UPDATE subjects SET classroom_course_id = NULL WHERE classroom_course_id = :courseId")
+    suspend fun unlink(courseId: String)
+
+    @Query("UPDATE subjects SET classroom_course_id = :courseId WHERE id = :id")
+    suspend fun link(id: Long, courseId: String)
+
+    /** Primero se sueltan todos: un curso solo puede estar en una materia. */
+    @Transaction
+    suspend fun importCourses(shown: List<String>, links: Map<String, Long>, new: List<SubjectEntity>) {
+        (shown + links.keys).forEach { unlink(it) }
+        links.forEach { (courseId, id) -> link(id, courseId) }
+        new.forEach { upsert(it) }
+    }
+
     /** Guarda la materia y cambia todo su horario de una vez. */
     @Transaction
     suspend fun save(subject: SubjectEntity, times: List<ClassTimeEntity>): Long {

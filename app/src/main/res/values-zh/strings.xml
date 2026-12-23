@@ -101,6 +101,16 @@
     <string name="classroom_expiry_text">请在 %1$s 之前重新登录。</string>
     <string name="classroom_lost_title">Classroom 已断开</string>
     <string name="classroom_lost_text">请重新登录，以继续识别考试。</string>
+    <string name="classroom_courses">选择科目</string>
+    <string name="courses_hint">勾选你在上的课程。其他课程不会添加。</string>
+    <string name="courses_loading">正在 Classroom 中查找你的课程</string>
+    <string name="courses_empty">你在 Classroom 中没有进行中的课程。</string>
+    <string name="courses_down">Classroom 没有响应。请稍后再试。</string>
+    <string name="courses_new_subject">新科目</string>
+    <string name="courses_name_taken">你已有这个科目。请在下面的列表中选择。</string>
+    <string name="courses_name_letters">请输入包含文字的名称。</string>
+    <string name="courses_save">保存科目</string>
+    <string name="courses_saved">科目已保存</string>
     <string name="home_paused">已暂停</string>
     <string name="home_session_short">%1$d/4</string>
     <string name="home_session_done">你完成了第 %1$d 轮</string>
@@ -131,6 +141,7 @@
     <!-- Sesiones -->
     <string name="sessions_schedule">课程表</string>
     <string name="sessions_subjects">科目</string>
+    <string name="sessions_no_times">没有课表</string>
     <string name="sessions_exams">考试</string>
     <string name="sessions_empty_text">这里会显示你的课程表和科目。</string>
     <string name="sessions_edit_subject">编辑科目</string>

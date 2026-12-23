@@ -103,6 +103,16 @@
     <string name="classroom_expiry_text">Connecte-toi à nouveau avant le %1$s.</string>
     <string name="classroom_lost_title">Classroom s\'est déconnecté</string>
     <string name="classroom_lost_text">Connecte-toi à nouveau pour continuer à détecter les examens.</string>
+    <string name="classroom_courses">Choisir les matières</string>
+    <string name="courses_hint">Coche celles que tu suis. Les autres ne sont pas ajoutées.</string>
+    <string name="courses_loading">Recherche de tes cours dans Classroom</string>
+    <string name="courses_empty">Tu n\'as aucun cours actif dans Classroom.</string>
+    <string name="courses_down">Classroom n\'a pas répondu. Réessaie plus tard.</string>
+    <string name="courses_new_subject">Nouvelle matière</string>
+    <string name="courses_name_taken">Tu as déjà cette matière. Choisis-la dans la liste ci-dessous.</string>
+    <string name="courses_name_letters">Écris un nom avec des lettres.</string>
+    <string name="courses_save">Enregistrer les matières</string>
+    <string name="courses_saved">Matières enregistrées</string>
     <string name="home_paused">Suspendu</string>
     <string name="home_session_short">%1$d sur 4</string>
     <string name="home_session_done">Tu as terminé la session %1$d</string>
@@ -139,6 +149,7 @@
     <!-- Sesiones -->
     <string name="sessions_schedule">Horaire</string>
     <string name="sessions_subjects">Matières</string>
+    <string name="sessions_no_times">Sans horaire</string>
     <string name="sessions_exams">Examens</string>
     <string name="sessions_empty_text">Tu verras ici ton horaire et tes matières.</string>
     <string name="sessions_edit_subject">modifier la matière</string>
