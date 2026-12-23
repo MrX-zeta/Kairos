@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.luis.kairos.R
 
@@ -58,7 +59,7 @@ fun KairosSubscreenHeader(
     }
 }
 
-/** Botón de encabezado, solo con su ícono. Con [filled] va sobre `superficie`. */
+/** Botón que solo lleva su ícono. Con [filled] va sobre `superficie`. */
 @Composable
 fun KairosIconButton(
     @DrawableRes icon: Int,
@@ -66,6 +67,8 @@ fun KairosIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     filled: Boolean = false,
+    size: Dp = if (filled) 20.dp else 24.dp,
+    tint: Color = KairosTheme.colors.onSurface,
 ) {
     val colors = KairosTheme.colors
     Box(
@@ -79,7 +82,7 @@ fun KairosIconButton(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(icon), description, Modifier.size(if (filled) 20.dp else 24.dp), tint = colors.onSurface)
+        Icon(painterResource(icon), description, Modifier.size(size), tint = tint)
     }
 }
 

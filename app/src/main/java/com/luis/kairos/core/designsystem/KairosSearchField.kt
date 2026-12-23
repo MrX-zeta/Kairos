@@ -16,7 +16,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -67,9 +66,7 @@ fun KairosSearchField(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onBack) {
-            Icon(painterResource(R.drawable.ic_back), stringResource(R.string.search_back), Modifier.size(22.dp), tint = colors.onSurface)
-        }
+        KairosIconButton(R.drawable.ic_back, stringResource(R.string.search_back), onBack, size = 22.dp)
         BasicTextField(
             query,
             onQueryChange,
@@ -92,14 +89,13 @@ fun KairosSearchField(
             },
         )
         if (query.isNotEmpty()) {
-            IconButton({ onQueryChange(""); focus.requestFocus() }) {
-                Icon(
-                    painterResource(R.drawable.ic_close),
-                    stringResource(R.string.search_clear),
-                    Modifier.size(20.dp),
-                    tint = colors.onSurfaceVariant,
-                )
-            }
+            KairosIconButton(
+                R.drawable.ic_close,
+                stringResource(R.string.search_clear),
+                { onQueryChange(""); focus.requestFocus() },
+                size = 20.dp,
+                tint = colors.onSurfaceVariant,
+            )
         }
     }
 }

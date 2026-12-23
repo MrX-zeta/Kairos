@@ -1,7 +1,15 @@
 package com.luis.kairos.core.designsystem
 
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 
 object KairosShapes {
@@ -43,4 +51,16 @@ object KairosMotion {
 
     /** Arranca rápido y frena: la respuesta se nota desde el primer cuadro. */
     val easeOut = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
+
+    val screenEnter = fadeIn(tween(SCREEN_ENTER, easing = easeOut))
+    val screenExit = fadeOut(tween(SCREEN_EXIT, easing = easeOut))
+}
+
+/** Al borrar o archivar, la fila sale y las demás suben con resorte. Sin [moves] se acomodan al instante. */
+fun Modifier.rowMotion(scope: LazyItemScope, moves: Boolean = true): Modifier = with(scope) {
+    animateItem(
+        fadeInSpec = tween(KairosMotion.SCREEN_ENTER, easing = KairosMotion.easeOut),
+        placementSpec = if (moves) spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow, IntOffset(1, 1)) else null,
+        fadeOutSpec = tween(KairosMotion.SCREEN_EXIT, easing = KairosMotion.easeOut),
+    )
 }
