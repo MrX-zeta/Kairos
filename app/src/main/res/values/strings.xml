@@ -94,6 +94,7 @@
     <string name="fab_subject">Materia</string>
 
     <string name="dialog_cancel">Cancelar</string>
+    <string name="time_confirm">Elegir hora</string>
 
     <string name="swipe_archive">Archivar</string>
     <string name="swipe_delete">Eliminar</string>
