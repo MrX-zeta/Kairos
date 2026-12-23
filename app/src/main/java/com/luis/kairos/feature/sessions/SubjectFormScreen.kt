@@ -217,7 +217,7 @@ private fun Hours(state: SubjectFormUiState, onChange: (SubjectForm) -> Unit) {
     val focus = LocalFocusManager.current
     val time = rememberTimeFormat()
     val gap = Arrangement.spacedBy(KairosTheme.spacing.betweenCards)
-    val missing = stringResource(R.string.subject_hour_missing)
+    val missing = stringResource(R.string.form_hour_missing)
     val field = @Composable { hour: Hour, value: LocalTime?, error: String?, modifier: Modifier ->
         KairosPickerField(
             stringResource(hour.label),

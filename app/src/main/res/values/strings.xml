@@ -119,7 +119,7 @@
     <string name="subject_hour_hint">Hora</string>
     <string name="subject_hour_mixed">Varía</string>
     <string name="subject_hour_mixed_note">Cada día tiene su hora. Si la cambias aquí, cambia en todos.</string>
-    <string name="subject_hour_missing">Falta la hora. Tócala para elegirla.</string>
+    <string name="form_hour_missing">Falta la hora. Tócala para elegirla.</string>
     <string name="subject_hour_order">Termina antes de empezar. Cambia una de las dos horas.</string>
     <string name="subject_save">Guardar materia</string>
     <string name="subject_saved">Se guardó %1$s</string>
@@ -162,8 +162,38 @@
     <string name="exam_save">Guardar examen</string>
     <string name="exam_saved">Se guardó el examen de %1$s</string>
 
-    <!-- Pantallas que se abren desde el botón de agregar -->
+    <!-- Sesiones programadas -->
+    <string name="planned_title">Sesiones programadas</string>
+    <!-- «Hoy, mié 23, 18:00 · 4 sesiones» -->
+    <string name="planned_detail">%1$s, %2$s\u00A0· %3$s</string>
+    <plurals name="planned_count">
+        <item quantity="one">%d sesión</item>
+        <item quantity="other">%d sesiones</item>
+    </plurals>
+    <string name="planned_edit">editar la sesión</string>
+
+    <!-- Formulario de sesión programada -->
     <string name="session_new_title">Programar sesión</string>
+    <string name="session_edit_title">Editar sesión</string>
+    <string name="session_needs_subject">La sesión necesita una materia.</string>
+    <string name="session_subject_missing">Falta la materia. Toca una.</string>
+    <string name="session_day">Día</string>
+    <!-- «Hoy, mié 23» -->
+    <string name="session_today">Hoy, %1$s</string>
+    <string name="session_tomorrow">Mañana, %1$s</string>
+    <string name="session_past">Esa hora ya pasó. Elige otra.</string>
+    <string name="session_length">Sesiones de %1$d min</string>
+    <string name="session_ends">Termina a las %1$s</string>
+    <string name="session_ends_unknown">Elige la hora y verás cuándo termina</string>
+    <string name="session_fewer">Una sesión menos</string>
+    <string name="session_more">Una sesión más</string>
+    <string name="session_notify">Avisar al empezar</string>
+    <string name="session_save">Programar</string>
+    <string name="session_saved">Sesión de %1$s programada</string>
+    <string name="session_delete">Eliminar sesión</string>
+    <string name="session_delete_title">¿Eliminar la sesión de %1$s?</string>
+    <string name="session_delete_text">También se borra su aviso.</string>
+    <string name="session_deleted">Sesión de %1$s eliminada</string>
 
     <!-- Barra inferior y componentes -->
     <string name="nav_home">Inicio</string>
@@ -199,7 +229,9 @@
     <string name="snackbar_undo">Deshacer</string>
     <string name="subject_field_hint">Elige la materia</string>
     <string name="subject_field_missing">Falta la materia. Elígela de la lista.</string>
-    <!-- Patrones de DateTimeFormatter: «enero 2027» y «martes 29 dic» -->
+    <!-- Patrones de DateTimeFormatter: «mié 23», «mié 23 dic», «enero 2027» y «martes 29 dic» -->
+    <string name="date_pattern_day">EEE d</string>
+    <string name="date_pattern_day_month">EEE d MMM</string>
     <string name="calendar_month_pattern">LLLL yyyy</string>
     <string name="date_pattern_short">EEEE d MMM</string>
     <string name="calendar_previous">Mes anterior</string>
@@ -212,4 +244,13 @@
     <string name="search_hint">Buscar</string>
     <string name="search_back">Volver</string>
     <string name="search_clear">Borrar búsqueda</string>
+    <!-- También es el texto en el que se busca -->
+    <string name="search_exam">Examen de %1$s</string>
+    <string name="search_subject">Materia</string>
+    <string name="search_empty" tools:ignore="Typos">No hay nada con «%1$s». Busca una materia, un profesor o un examen.</string>
+    <string name="search_recents">Búsquedas recientes</string>
+    <string name="search_recents_clear">Borrar</string>
+    <string name="search_recents_clear_title">¿Borrar las búsquedas recientes?</string>
+    <string name="search_recents_clear_text">Tus materias y exámenes no cambian.</string>
+    <string name="search_recent_forget">Quitar «%1$s»</string>
 </resources>

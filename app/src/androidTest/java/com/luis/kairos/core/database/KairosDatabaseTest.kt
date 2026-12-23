@@ -218,7 +218,7 @@ class KairosDatabaseTest {
             override fun getZone(): ZoneId = clock.zone
             override fun withZone(zone: ZoneId): Clock = error("no se usa")
         }
-        val search = SearchRepository(subjects.subjects, exams.upcoming(), database.searchRecents(), ticking)
+        val search = SearchRepository(subjects.subjects, exams.upcoming(), database.searchRecents(), ticking) { it }
         (1..9).forEach { search.remember("Tema $it") }
         search.remember("TEMA 5")
         val expected = listOf("TEMA 5", "Tema 9", "Tema 8", "Tema 7", "Tema 6", "Tema 4", "Tema 3", "Tema 2")
@@ -234,9 +234,9 @@ class KairosDatabaseTest {
     fun la_busqueda_encuentra_la_materia_y_su_examen() = runBlocking {
         val saved = saveSubject()
         exams.save(Exam(subject = saved, date = today.plusDays(6)))
-        val search = SearchRepository(subjects.subjects, exams.upcoming(), database.searchRecents(), clock)
+        val search = SearchRepository(subjects.subjects, exams.upcoming(), database.searchRecents(), clock) { it }
         assertEquals(
-            listOf(SearchResult.OfSubject(saved), SearchResult.OfExam(exams.upcoming().first().single())),
+            listOf(SearchResult.OfSubject(saved), SearchResult.OfExam(exams.upcoming().first().single(), "Redes")),
             search.search("redes").first(),
         )
         assertEquals(listOf(SearchResult.OfSubject(saved)), search.search("rios").first())

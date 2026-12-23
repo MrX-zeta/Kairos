@@ -52,6 +52,13 @@ class SearchRepositoryTest {
     }
 
     @Test
+    fun `un examen tambien sale por su titulo`() {
+        val exams = listOf(exam(computing), exam(networks))
+        assertEquals(listOf("Examen de Informática", "Examen de Redes"), search("examen", exams = exams))
+        assertEquals(listOf("Examen de Informática"), search("EXAMEN de informatica", exams = exams))
+    }
+
+    @Test
     fun `sin texto no hay resultados y los comodines son texto`() {
         listOf("", "   ", "%", "_", "%red%").forEach { assertEquals(emptyList<String>(), search(it)) }
         assertEquals(listOf("Meta 100%"), search("0%", listOf(networks, subject("Meta 100%"))))
@@ -66,7 +73,7 @@ class SearchRepositoryTest {
     @Test
     fun `la busqueda sigue los cambios de materias`() = runTest {
         val subjects = MutableStateFlow(listOf(networks))
-        val search = SearchRepository(subjects, flowOf(emptyList()), FakeRecentDao(), clock)
+        val search = SearchRepository(subjects, flowOf(emptyList()), FakeRecentDao(), clock) { it }
         val results = search.search("info")
         assertEquals(emptyList<SearchResult>(), results.first())
         subjects.value += computing
@@ -106,14 +113,14 @@ class SearchRepositoryTest {
         query: String,
         subjects: List<Subject> = listOf(servers, computing, networks),
         exams: List<UpcomingExam> = emptyList(),
-    ) = searchIn(query, subjects, exams).map {
+    ) = searchIn(query, subjects, exams) { "Examen de $it" }.map {
         when (it) {
             is SearchResult.OfSubject -> it.subject.name
-            is SearchResult.OfExam -> "Examen de ${it.upcoming.exam.subject.name}"
+            is SearchResult.OfExam -> it.title
         }
     }
 
-    private fun recents() = SearchRepository(flowOf(emptyList()), flowOf(emptyList()), FakeRecentDao(), clock)
+    private fun recents() = SearchRepository(flowOf(emptyList()), flowOf(emptyList()), FakeRecentDao(), clock) { it }
 
     private fun subject(name: String, teacher: String? = null) =
         Subject(name = name, symbol = "Aa", color = SubjectColor.BLUE, teacher = teacher)
