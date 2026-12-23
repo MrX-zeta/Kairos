@@ -1,5 +1,6 @@
 package com.luis.kairos.feature.stats
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -7,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -41,6 +43,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.luis.kairos.R
@@ -52,6 +55,7 @@ import com.luis.kairos.core.designsystem.KairosMonthHeader
 import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.elevated
+import com.luis.kairos.core.designsystem.monthTransition
 import com.luis.kairos.core.designsystem.shortName
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -59,12 +63,20 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-private val DayHeight = 32.dp
+private val MaxDay = 48.dp
 private val Gap = 6.dp
 private val LevelAlpha = listOf(0f, 0.3f, 0.55f, 0.78f, 1f)
 
 @Composable
 internal fun HeatMap(state: StatsUiState, onMonth: (YearMonth) -> Unit, onDay: (LocalDate) -> Unit, modifier: Modifier = Modifier) {
+    // Las semanas aparecen en orden solo la primera vez que se abre.
+    var seen by rememberSaveable { mutableStateOf(false) }
+    val clock = remember { Animatable(if (seen) 1f else 0f) }
+    val total = KairosMotion.SCREEN_ENTER + KairosMotion.STAGGER * (state.weeks.size - 1)
+    LaunchedEffect(Unit) {
+        seen = true
+        clock.animateTo(1f, tween(total, easing = LinearEasing))
+    }
     Column(
         modifier
             .fillMaxWidth()
@@ -74,33 +86,34 @@ internal fun HeatMap(state: StatsUiState, onMonth: (YearMonth) -> Unit, onDay: (
     ) {
         // Las flechas miden 48 para tocarlas; su ícono queda alineado con lo demás.
         KairosMonthHeader(state.month, state.months, onMonth, Modifier.padding(horizontal = 2.dp))
-        Weeks(state, onDay, Modifier.padding(horizontal = 16.dp))
+        AnimatedContent(
+            state,
+            Modifier.padding(horizontal = 16.dp),
+            transitionSpec = { monthTransition(forward = targetState.month > initialState.month) },
+            contentKey = { it.month },
+        ) { Weeks(it, { clock.value * total }, onDay) }
         Foot(state, Modifier.padding(horizontal = 16.dp))
     }
 }
 
+/** Celdas cuadradas de hasta [MaxDay]; el ancho que sobra se reparte entre las columnas. [elapsedMs] es lo que lleva la entrada. */
 @Composable
-private fun Weeks(state: StatsUiState, onDay: (LocalDate) -> Unit, modifier: Modifier = Modifier) {
+private fun Weeks(state: StatsUiState, elapsedMs: () -> Float, onDay: (LocalDate) -> Unit) = BoxWithConstraints {
     val locale = LocalResources.current.textLocale
     val withMonth = DateTimeFormatter.ofPattern(stringResource(R.string.stats_week_pattern), locale)
-    // Las semanas aparecen en orden solo la primera vez que se abre.
-    var seen by rememberSaveable { mutableStateOf(false) }
-    val clock = remember { Animatable(if (seen) 1f else 0f) }
-    val total = KairosMotion.SCREEN_ENTER + KairosMotion.STAGGER * (state.weeks.size - 1)
-    LaunchedEffect(Unit) {
-        seen = true
-        clock.animateTo(1f, tween(total, easing = LinearEasing))
-    }
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(Gap)) {
+    // Mide 30 y crece igual que su letra de 13 sp.
+    val names = with(LocalDensity.current) { 13.sp.toDp() } * (30 / 13f)
+    val side = minOf(MaxDay, (maxWidth - names - Gap * state.weeks.size) / state.weeks.size)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Column(
-            // Mide 30 y crece igual que su letra de 13 sp. Cada celda ya se anuncia con su fecha.
+            // Cada celda ya se anuncia con su fecha.
             Modifier
-                .width(with(LocalDensity.current) { 13.sp.toDp() } * (30 / 13f))
+                .width(names)
                 .clearAndSetSemantics {},
             verticalArrangement = Arrangement.spacedBy(Gap),
         ) {
             DayOfWeek.entries.take(DayOfWeek.FRIDAY.value).forEach { day ->
-                Box(Modifier.height(DayHeight), contentAlignment = Alignment.CenterStart) {
+                Box(Modifier.height(side), contentAlignment = Alignment.CenterStart) {
                     Label(day.shortName(locale).replaceFirstChar { it.titlecase(locale) })
                 }
             }
@@ -108,16 +121,16 @@ private fun Weeks(state: StatsUiState, onDay: (LocalDate) -> Unit, modifier: Mod
         state.weeks.forEachIndexed { index, week ->
             Column(
                 Modifier
-                    .weight(1f)
+                    .width(side)
                     .graphicsLayer {
                         val start = index * KairosMotion.STAGGER
-                        val progress = ((clock.value * total - start) / KairosMotion.SCREEN_ENTER).coerceIn(0f, 1f)
+                        val progress = ((elapsedMs() - start) / KairosMotion.SCREEN_ENTER).coerceIn(0f, 1f)
                         alpha = KairosMotion.easeOut.transform(progress)
                     },
                 verticalArrangement = Arrangement.spacedBy(Gap),
             ) {
                 week.days.forEach { day ->
-                    if (day == null) Spacer(Modifier.height(DayHeight)) else Day(day, state) { onDay(day.date) }
+                    if (day == null) Spacer(Modifier.size(side)) else Day(day, state, side) { onDay(day.date) }
                 }
                 Label(
                     if (week.showMonth) withMonth.format(week.monday) else "${week.monday.dayOfMonth}",
@@ -135,12 +148,10 @@ private fun Label(text: String, modifier: Modifier = Modifier) =
     FittedText(text, KairosTheme.type.label.copy(textAlign = TextAlign.Center), KairosTheme.colors.onSurfaceVariant, modifier)
 
 @Composable
-private fun Day(day: HeatDay, state: StatsUiState, onClick: () -> Unit) {
+private fun Day(day: HeatDay, state: StatsUiState, side: Dp, onClick: () -> Unit) {
     val colors = KairosTheme.colors
     val shape = KairosTheme.shapes.heatDay
-    val size = Modifier
-        .fillMaxWidth()
-        .height(DayHeight)
+    val size = Modifier.size(side)
     if (day.date > state.today) {
         Spacer(size.border(1.dp, colors.surfaceContainerHigh, shape))
         return

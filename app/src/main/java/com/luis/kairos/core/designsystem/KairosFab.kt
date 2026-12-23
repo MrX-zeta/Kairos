@@ -37,6 +37,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -68,8 +69,8 @@ fun KairosFab(
     Box(modifier.fillMaxSize()) {
         AnimatedVisibility(
             open,
-            enter = fadeIn(tween(KairosMotion.SCREEN_ENTER)),
-            exit = fadeOut(tween(KairosMotion.SCREEN_EXIT)),
+            enter = KairosMotion.screenEnter,
+            exit = KairosMotion.screenExit,
         ) {
             Box(
                 Modifier
@@ -93,9 +94,10 @@ fun KairosFab(
             FabAction(open, 1, R.string.fab_exam, R.drawable.ic_calendar) { open = false; onAddExam() }
             FabAction(open, 0, R.string.fab_subject, R.drawable.ic_book) { open = false; onAddSubject() }
             val swap = tween<Float>(KairosMotion.ICON_SWAP, easing = KairosMotion.easeOut)
+            val tint = tween<Color>(KairosMotion.ICON_SWAP, easing = KairosMotion.easeOut)
             val turn = animateFloatAsState(if (open) 45f else 0f, swap)
-            val container by animateColorAsState(if (open) colors.surfaceContainerHigh else colors.primary)
-            val content by animateColorAsState(if (open) colors.onSurface else colors.onPrimary)
+            val container by animateColorAsState(if (open) colors.surfaceContainerHigh else colors.primary, tint)
+            val content by animateColorAsState(if (open) colors.onSurface else colors.onPrimary, tint)
             Box(
                 Modifier
                     .size(56.dp)
@@ -128,7 +130,8 @@ private fun FabAction(
         visible,
         enter = fadeIn(tween(KairosMotion.ICON_SWAP, delay, KairosMotion.easeOut)) +
             slideInVertically(tween(KairosMotion.ICON_SWAP, delay, KairosMotion.easeOut)) { it / 2 },
-        exit = fadeOut(tween(KairosMotion.PRESS)) + slideOutVertically(tween(KairosMotion.PRESS)) { it / 2 },
+        exit = fadeOut(tween(KairosMotion.PRESS, easing = KairosMotion.easeOut)) +
+            slideOutVertically(tween(KairosMotion.PRESS, easing = KairosMotion.easeOut)) { it / 2 },
     ) {
         val interaction = remember { MutableInteractionSource() }
         Row(

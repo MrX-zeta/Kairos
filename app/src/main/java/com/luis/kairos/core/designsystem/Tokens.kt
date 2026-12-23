@@ -1,16 +1,30 @@
 package com.luis.kairos.core.designsystem
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector2D
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
+import kotlinx.coroutines.launch
 
 object KairosShapes {
     val clock = RoundedCornerShape(30.dp)
@@ -54,6 +68,21 @@ object KairosMotion {
 
     val screenEnter = fadeIn(tween(SCREEN_ENTER, easing = easeOut))
     val screenExit = fadeOut(tween(SCREEN_EXIT, easing = easeOut))
+}
+
+/** Al cambiar de lugar dentro de su contenedor, va con resorte desde donde está. */
+@Composable
+internal fun Modifier.placementMotion(): Modifier {
+    val scope = rememberCoroutineScope()
+    var target by remember { mutableStateOf(IntOffset.Zero) }
+    var place by remember { mutableStateOf<Animatable<IntOffset, AnimationVector2D>?>(null) }
+    return onPlaced { target = it.positionInParent().round() }.offset {
+        val current = place ?: Animatable(target, IntOffset.VectorConverter).also { place = it }
+        if (current.targetValue != target) {
+            scope.launch { current.animateTo(target, spring(stiffness = Spring.StiffnessMediumLow)) }
+        }
+        current.value - target
+    }
 }
 
 /** Al borrar o archivar, la fila sale y las demás suben con resorte. Sin [moves] se acomodan al instante. */

@@ -83,7 +83,7 @@ Los números que cambian usan cifras tabulares (`tnum`) para que no brinquen.
 
 - **Esquinas:** reloj 30, tarjetas y botones 22, controles chicos 16, pestañas 14.
 - **Espacio:** 8 entre tarjetas, 16 de margen, 24 entre secciones.
-- **Área táctil:** 48 dp como mínimo.
+- **Área táctil:** 48 dp como mínimo. En una pantalla de 360 dp, las celdas del mapa de calor miden 47 y la separación completa el toque.
 
 ## Componentes
 
@@ -92,11 +92,14 @@ Los números que cambian usan cifras tabulares (`tnum`) para que no brinquen.
 | **Reloj Kairos** | Carátula de 100 marcas. Se apagan conforme pasa el tiempo; cada cuarta marca es más larga. En pausa, las marcas pasan a `textoSecundario` y «Terminar ciclo» toma el lugar de «Después, …». |
 | **Reloj Cesio** | Bloque de color con una celda por minuto. En pausa, el bloque pasa a `elevada` y «Terminar ciclo» toma el lugar de los minutos. |
 | **Botones de sesión** | 76 de alto. Pausa o Reanudar en `texto`; Descanso o Concentrarme en `elevada`. |
-| **Elemento** | Tarjeta de Inicio: sesiones, símbolo, nombre y dato. Estados: ahora, alta, media y normal. |
+| **Elemento** | Tarjeta de Inicio: sesiones, símbolo, nombre y dato. Estados: ahora, alta, media y normal. Tocar la de ahora la quita. |
 | **Materia** | Bloque para el horario y celda para la lista, con su color. |
 | **Navegación** | Tres destinos con ícono y etiqueta. El activo usa `concentracion` y una píldora superior. |
 | **FAB** | Círculo de 56. Se abre en tres acciones con etiqueta: sesión, examen y materia. |
 | **Snackbar** | Ícono, una línea y acción. Sube en 250 ms y se va a los 4 s. |
+| **Mapa de calor** | Una columna por semana, de lunes a viernes. Celdas cuadradas de hasta 48 dp; el ancho que sobra se reparte entre las columnas. |
+| **Calendario** | Un mes, de lunes a domingo. Filas de 48 dp con una marca de 40. |
+| **Exámenes anteriores** | Fila al final de la lista, solo si hay. Cada uno lleva Eliminar y, si se archivó y aún no pasa, Recuperar. |
 | **Diálogo** | Título, texto breve y dos botones sobre fondo oscurecido. Se cierra con Atrás, con Esc y al tocar fuera. |
 | **Deslizar** | A la izquierda aparecen Archivar y Eliminar. Las mismas acciones existen para TalkBack. |
 | **Buscador** | Sugerencias con la coincidencia en negrita y búsquedas recientes. |
@@ -131,6 +134,9 @@ Al deslizar, la ilustración sigue al dedo, un poco más lenta que el texto. La 
 | Botones al tocar | Bajan a 0.97. |
 | FAB | El signo gira a una X y las acciones suben en cascada. |
 | Borrar o archivar | La fila sale y las demás suben con resorte. |
+| Deslizar una fila | Al soltarla, sigue con la velocidad del dedo. |
+| Cambio de materia | La tarjeta elegida va a su lugar con resorte y las demás se recorren. |
+| Cambio de mes | Entra por el lado hacia el que se avanza, en el calendario y en Estadísticas. |
 | Mapa de calor | Las semanas aparecen en orden, solo la primera vez que se abre. |
 
 - Con «Quitar animaciones» activo, solo fundidos de hasta 100 ms.

@@ -1,6 +1,8 @@
 package com.luis.kairos.core.designsystem
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
 import androidx.compose.foundation.gestures.AnchoredDraggableState
@@ -45,6 +47,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 private val ActionWidth = 84.dp
+private val SettleSpec = spring<Float>(stiffness = Spring.StiffnessMediumLow)
 
 /**
  * Tarjeta que, al deslizarla a la izquierda, descubre Archivar y Eliminar. TalkBack tiene las
@@ -95,7 +98,8 @@ fun KairosSwipeRow(
                 .anchoredDraggable(
                     state,
                     Orientation.Horizontal,
-                    flingBehavior = AnchoredDraggableDefaults.flingBehavior(state, animationSpec = spec),
+                    // Con resorte y no con duración fija: sigue con la velocidad del dedo.
+                    flingBehavior = AnchoredDraggableDefaults.flingBehavior(state, animationSpec = SettleSpec),
                 )
                 .semantics(mergeDescendants = true) {
                     customActions = listOf(

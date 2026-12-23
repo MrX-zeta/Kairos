@@ -53,7 +53,7 @@ erDiagram
 |---|---|---|
 | `id` | INTEGER | Llave primaria |
 | `subject_id` | INTEGER | Se borra con la materia |
-| `day_of_week` | INTEGER | 1 lunes a 7 domingo; la interfaz muestra lunes a viernes |
+| `day_of_week` | INTEGER | 1 lunes a 7 domingo; la interfaz muestra lunes a viernes, cada día con hasta 2 clases |
 | `start_minute`, `end_minute` | INTEGER | El fin es mayor que el inicio |
 
 ### `exams` · exámenes
@@ -86,7 +86,7 @@ erDiagram
 | `local_date` | INTEGER | Día local en que empezó |
 | `planned_ms` | INTEGER | Duración elegida |
 | `active_ms` | INTEGER | Tiempo real, sin pausas |
-| `completed` | INTEGER | Falso si se saltó |
+| `completed` | INTEGER | Falso si se saltó o se terminó el ciclo en pausa |
 
 ### `exam_suggestions` · detectados en Classroom
 | Columna | Tipo | Notas |

@@ -72,7 +72,8 @@ flowchart LR
 3. La notificación usa la cuenta regresiva del sistema; no se actualiza cada segundo.
 4. La alarma cierra la fase, la registra una sola vez y pasa a la siguiente, según el ajuste de inicio automático.
 5. Al pausar se guarda lo que falta y se cancela la alarma.
-6. Si el proceso muere, al volver se lee lo guardado. Si la fase ya terminó, se cierra con su hora real de fin.
+6. Terminar el ciclo en pausa registra la fase incompleta y deja el cronómetro detenido en la sesión 1.
+7. Si el proceso muere, al volver se lee lo guardado. Si la fase ya terminó, se cierra con su hora real de fin.
 
 **Relojes:** dentro de un mismo arranque se usa `elapsedRealtime`, que ignora los cambios de hora. Tras reiniciar el teléfono se usa la hora del sistema.
 
@@ -81,6 +82,8 @@ flowchart LR
 ## Recordatorios
 
 Un examen programa hasta dos alarmas: 7 días y 1 día antes, a las 18:00. Se recalculan al guardar, editar, archivar o borrar, y también al reiniciar el teléfono, actualizar la app o cambiar la hora o la zona. Recalcular dos veces da el mismo resultado.
+
+`ReminderScheduler` guarda hasta qué momento atendió los avisos. Si el teléfono estaba apagado, al volver manda los que tocaron desde entonces: el de un examen, solo el mismo día; el de una sesión, hasta 60 minutos tarde. No repite ninguno ni manda uno anterior a la creación del examen. Los interruptores de Ajustes silencian sin cambiar lo elegido en cada examen, y un aviso silenciado cuenta como atendido.
 
 ## Classroom
 
