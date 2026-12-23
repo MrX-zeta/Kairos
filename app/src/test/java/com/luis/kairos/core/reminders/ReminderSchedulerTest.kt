@@ -1,12 +1,16 @@
 package com.luis.kairos.core.reminders
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
 import com.luis.kairos.core.data.Exam
 import com.luis.kairos.core.data.ExamRepository
 import com.luis.kairos.core.data.FakeExamDao
 import com.luis.kairos.core.data.PlannedSession
 import com.luis.kairos.core.data.PlannedSessionRepository
-import com.luis.kairos.core.data.SaveResult
 import com.luis.kairos.core.data.SUBJECT_ROW
+import com.luis.kairos.core.data.SaveResult
+import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.database.PlannedSessionDao
@@ -23,6 +27,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -35,6 +40,8 @@ class ReminderSchedulerTest {
     private val exams = ExamRepository(FakeExamDao(), clock)
     private val sessions = PlannedSessionRepository(FakePlannedSessionDao(), clock)
     private val effects = FakeEffects()
+    private val settings = MutableStateFlow(Settings())
+    private val store = ReminderStore(FakePreferences())
     private var scheduler = newScheduler()
 
     @Test
@@ -61,22 +68,150 @@ class ReminderSchedulerTest {
         saveExam(date("2026-12-23"))
         assertEquals(1, upcomingExams().size)
 
-        // El teléfono estuvo apagado a esa hora y encendió después.
+        // Primera instalación: lo de antes no se manda.
         clock.set("2026-12-25T18:05")
-        restartProcess()
         scheduler.sync()
         assertNull(effects.alarmAt)
         assertEquals(emptyList<Reminder>(), effects.shown)
     }
 
     @Test
-    fun `el mismo dia todavia avisa a las 17 59 y ya no a las 18`() = runTest {
+    fun `apagado a las 18 y encendido a las 20 avisa una sola vez`() = runTest {
+        val id = saveExam(date("2026-12-26"))
+        scheduler.sync()
+        turnOnAt("2026-12-25T20:00")
+        assertEquals(listOf(id to 1), effects.shownExams())
+        assertNull(effects.alarmAt)
+        turnOnAt("2026-12-25T21:00")
+        assertEquals(1, effects.shown.size)
+    }
+
+    @Test
+    fun `encendido al día siguiente ya no avisa`() = runTest {
+        saveExam(date("2026-12-26"))
+        scheduler.sync()
+        turnOnAt("2026-12-26T00:01")
+        assertEquals(emptyList<Reminder>(), effects.shown)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `un examen creado o movido después de las 18 para mañana no avisa`() = runTest {
+        val moved = saveExam(date("2027-01-20"))
+        backgroundScope.launch { scheduler.watch() }
+        runCurrent()
+        clock.set("2026-12-23T19:00")
+        saveExam(date("2026-12-24"))
+        saveExam(date("2026-12-24"), id = moved)
+        runCurrent()
+        turnOnAt("2026-12-23T20:00")
+        assertEquals(emptyList<Reminder>(), effects.shown)
+    }
+
+    @Test
+    fun `sync y alarma casi a la vez dan un solo aviso`() = runTest {
+        saveExam(date("2026-12-24"))
+        scheduler.sync()
+        val rung = checkNotNull(effects.alarmAt)
+        clock.now = rung.plusMillis(200)
+        listOf(launch { scheduler.sync() }, launch { scheduler.ring(rung) }, launch { scheduler.sync() }).joinAll()
+        assertEquals(1, effects.shown.size)
+        // Al revés, con la alarma unos milisegundos antes de su hora.
+        clock.set("2026-12-24T09:00")
+        saveExam(date("2026-12-25"))
+        scheduler.sync()
+        val next = checkNotNull(effects.alarmAt)
+        clock.now = next.minusMillis(5)
+        scheduler.ring(next)
+        scheduler.sync()
+        assertNull(effects.alarmAt)
+        clock.now = next.plusMillis(5)
+        scheduler.sync()
+        assertEquals(2, effects.shown.size)
+    }
+
+    @Test
+    fun `con el reloj atrasado y luego corregido no se repite ni se pierde`() = runTest {
+        val first = saveExam(date("2026-12-24"))
+        val second = saveExam(date("2026-12-25"))
+        scheduler.sync()
+        ringAlarm()
+        assertEquals(listOf(first to 1), effects.shownExams())
+        clock.set("2026-12-22T10:00")
+        scheduler.sync()
+        assertEquals("2026-12-24T18:00", effects.alarm())
+        clock.set("2026-12-23T19:00")
+        scheduler.sync()
+        assertEquals(1, effects.shown.size)
+        turnOnAt("2026-12-24T20:00")
+        assertEquals(listOf(first to 1, second to 1), effects.shownExams())
+    }
+
+    @Test
+    fun `un reloj adelantado por error no se come los avisos`() = runTest {
+        val id = saveExam(date("2026-12-24"))
+        scheduler.sync()
+        clock.set("2027-03-01T10:00")
+        scheduler.sync()
+        assertNull(effects.alarmAt)
+        clock.set("2026-12-23T10:00")
+        scheduler.sync()
+        ringAlarm()
+        assertEquals(listOf(id to 1), effects.shownExams())
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `cada interruptor silencia solo su aviso y recalcula la alarma`() = runTest {
+        saveExam(date("2027-01-20"))
+        backgroundScope.launch { scheduler.watch() }
+        runCurrent()
+        settings.value = Settings(examWeekNotice = false)
+        runCurrent()
+        assertEquals("2027-01-19T18:00", effects.alarm())
+        settings.value = Settings(examDayNotice = false)
+        runCurrent()
+        assertEquals("2027-01-13T18:00", effects.alarm())
+        settings.value = Settings(examWeekNotice = false, examDayNotice = false)
+        runCurrent()
+        assertNull(effects.alarmAt)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `apagar, dejar pasar la hora y encender no manda el que pasó`() = runTest {
+        saveExam(date("2026-12-24"))
+        backgroundScope.launch { scheduler.watch() }
+        runCurrent()
+        settings.value = Settings(examDayNotice = false)
+        runCurrent()
+        clock.set("2026-12-23T18:30")
+        settings.value = Settings()
+        runCurrent()
+        turnOnAt("2026-12-23T19:00")
+        assertEquals(emptyList<Reminder>(), effects.shown)
+    }
+
+    @Test
+    fun `una sesión programada avisa hasta 60 minutos tarde, aunque ya sea otro día`() = runTest {
+        saveSession("2026-12-23T23:30", notify = true)
+        saveSession("2026-12-24T12:00", notify = true)
+        scheduler.sync()
+        turnOnAt("2026-12-24T00:30")
+        assertEquals(1, effects.shown.size)
+        turnOnAt("2026-12-24T13:01")
+        assertEquals(1, effects.shown.size)
+    }
+
+    @Test
+    fun `el mismo dia avisa a las 18 y no queda alarma`() = runTest {
         saveExam(date("2026-12-30"), day = false)
         clock.set("2026-12-23T17:59")
         scheduler.sync()
         assertEquals("2026-12-23T18:00", effects.alarm())
         clock.set("2026-12-23T18:00")
         scheduler.sync()
+        assertEquals(1, effects.shown.size)
         assertNull(effects.alarmAt)
     }
 
@@ -201,11 +336,17 @@ class ReminderSchedulerTest {
         assertNull(effects.alarmAt)
     }
 
-    private fun newScheduler() = ReminderScheduler(exams, sessions, clock, effects)
+    private fun newScheduler() = ReminderScheduler(exams, sessions, settings, store, clock, effects)
 
     /** La alarma sigue en Android; lo que había en memoria, no. */
     private fun restartProcess() {
         scheduler = newScheduler()
+    }
+
+    private suspend fun turnOnAt(local: String) {
+        clock.set(local)
+        restartProcess()
+        scheduler.sync()
     }
 
     private suspend fun ringAlarm() {
@@ -261,6 +402,13 @@ class ReminderSchedulerTest {
         override fun instant() = now
         override fun getZone() = zoneId
         override fun withZone(zone: ZoneId): Clock = error("no se usa")
+    }
+
+    private class FakePreferences : DataStore<Preferences> {
+        override val data = MutableStateFlow(emptyPreferences())
+
+        override suspend fun updateData(transform: suspend (Preferences) -> Preferences) =
+            transform(data.value).also { data.value = it }
     }
 
     private class FakeEffects : ReminderEffects {

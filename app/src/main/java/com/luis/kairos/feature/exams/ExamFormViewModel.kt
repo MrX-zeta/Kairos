@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.luis.kairos.core.data.ExamRepository
 import com.luis.kairos.core.data.SaveResult
+import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.data.Subject
 import java.time.Clock
 import java.time.LocalDate
@@ -23,6 +24,7 @@ class ExamFormViewModel(
     savedState: SavedStateHandle,
     private val repository: ExamRepository,
     subjects: Flow<List<Subject>>,
+    settings: Flow<Settings>,
     private val clock: Clock,
 ) : ViewModel() {
     private val edited = savedState.getMutableStateFlow<ExamForm?>("form", null)
@@ -41,7 +43,7 @@ class ExamFormViewModel(
     ) { exams, subjects, edited, attempted, saved ->
         examFormUiState(edited, exams.find { it.id == id }, subjects, LocalDate.now(clock))
             .copy(showErrors = attempted, saved = saved)
-    }.stateIn(viewModelScope, SharingStarted.Lazily, null)
+    }.combine(settings) { state, settings -> state.copy(settings = settings) }.stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     fun change(form: ExamForm) {
         edited.value = form

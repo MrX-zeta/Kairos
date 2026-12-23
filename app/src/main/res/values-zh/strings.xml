@@ -175,6 +175,7 @@
     <string name="exam_hour_hint">选填</string>
     <string name="exam_remind_week">提前一周提醒</string>
     <string name="exam_remind_day">提前一天提醒</string>
+    <string name="exam_remind_off">已在设置中关闭</string>
     <string name="exam_save">保存考试</string>
     <string name="exam_saved">已保存%1$s考试</string>
 

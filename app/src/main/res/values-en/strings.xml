@@ -183,6 +183,7 @@
     <string name="exam_hour_hint">Optional</string>
     <string name="exam_remind_week">Remind me one week before</string>
     <string name="exam_remind_day">Remind me one day before</string>
+    <string name="exam_remind_off">Off in Settings</string>
     <string name="exam_save">Save exam</string>
     <string name="exam_saved">%1$s exam saved</string>
 

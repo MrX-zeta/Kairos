@@ -193,6 +193,7 @@
     <string name="exam_hour_hint">Opcional</string>
     <string name="exam_remind_week">Avisar una semana antes</string>
     <string name="exam_remind_day">Avisar un día antes</string>
+    <string name="exam_remind_off">Apagado en Ajustes</string>
     <string name="exam_save">Guardar examen</string>
     <string name="exam_saved">Se guardó el examen de %1$s</string>
 

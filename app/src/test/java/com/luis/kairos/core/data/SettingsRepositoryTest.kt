@@ -29,6 +29,8 @@ class SettingsRepositoryTest {
             notifyPhaseChange = false,
             sound = false,
             vibrate = false,
+            examWeekNotice = false,
+            examDayNotice = false,
             theme = AppTheme.PALE_GOLD,
             onboardingSeen = true,
         )

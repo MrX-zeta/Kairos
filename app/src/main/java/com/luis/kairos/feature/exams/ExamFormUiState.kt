@@ -1,6 +1,7 @@
 package com.luis.kairos.feature.exams
 
 import com.luis.kairos.core.data.Exam
+import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.errors
 import java.io.Serializable
@@ -26,6 +27,8 @@ data class ExamFormUiState(
     val exam: Exam?,
     /** Ya se intentó guardar: antes de eso, un campo vacío no es un error. */
     val showErrors: Boolean = false,
+    /** Un aviso apagado aquí no llega aunque el examen lo pida. */
+    val settings: Settings = Settings(),
     /** La pantalla lo atiende al avisar y cerrarse. */
     val saved: Boolean = false,
 ) {

@@ -192,6 +192,7 @@
     <string name="exam_hour_hint">Facultatif</string>
     <string name="exam_remind_week">Rappel une semaine avant</string>
     <string name="exam_remind_day">Rappel un jour avant</string>
+    <string name="exam_remind_off">Désactivé dans les réglages</string>
     <string name="exam_save">Enregistrer l’examen</string>
     <string name="exam_saved">Examen de %1$s enregistré</string>
 

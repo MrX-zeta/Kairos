@@ -183,6 +183,7 @@
     <string name="exam_hour_hint">Optional</string>
     <string name="exam_remind_week">Eine Woche vorher erinnern</string>
     <string name="exam_remind_day">Einen Tag vorher erinnern</string>
+    <string name="exam_remind_off">In den Einstellungen aus</string>
     <string name="exam_save">Prüfung speichern</string>
     <string name="exam_saved">Prüfung in %1$s gespeichert</string>
 
