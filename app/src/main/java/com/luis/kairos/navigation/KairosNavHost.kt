@@ -112,7 +112,7 @@ fun KairosNavHost(
     val editSubject = { id: Long -> navController.open("$SUBJECT_FORM?$ID=$id") }
     val editExam = { id: Long -> navController.open("$EXAM_FORM?$ID=$id") }
     var sessionsTab by rememberSaveable { mutableStateOf(SessionsTab.SCHEDULE) }
-    val exams = viewModel { ExamsViewModel(container.exams) }
+    val exams = viewModel { ExamsViewModel(container.exams, container.reminders.observeUpcoming()) }
     val removed by exams.removed.collectAsStateWithLifecycle()
     val home = viewModel {
         HomeViewModel(container.timer, settings, container.settings.settings, container.subjects.overviews())

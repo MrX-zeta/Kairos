@@ -10,6 +10,8 @@ import android.os.LocaleList
 import androidx.core.content.edit
 import com.luis.kairos.KairosApp
 import com.luis.kairos.R
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /** Los idiomas traducidos. [tag] es el de su carpeta de recursos. */
@@ -24,6 +26,12 @@ val Resources.language: AppLanguage
 
 /** El mismo idioma con la región del teléfono, para fechas y horas. */
 val Resources.textLocale: Locale get() = language.localeFrom(configuration.locales)
+
+/** «Martes 29 dic». Lleva el año si no es el de [today]. */
+fun Resources.shortDate(date: LocalDate, today: LocalDate = LocalDate.now(DeviceClock)): String {
+    val pattern = if (date.year == today.year) R.string.date_pattern_short else R.string.date_pattern_short_year
+    return DateTimeFormatter.ofPattern(getString(pattern), textLocale).format(date).replaceFirstChar { it.titlecase(textLocale) }
+}
 
 /** Con la región del teléfono: en México «10.5 h» y no «10,5 h». El chino tradicional no está traducido. */
 internal fun AppLanguage.localeFrom(phone: LocaleList): Locale =

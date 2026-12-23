@@ -316,6 +316,7 @@
     <string name="date_pattern_day_month">M月d日EEE</string>
     <string name="calendar_month_pattern">yyyy年M月</string>
     <string name="date_pattern_short">M月d日EEEE</string>
+    <string name="date_pattern_short_year">yyyy年M月d日EEEE</string>
     <string name="calendar_previous">上个月</string>
     <string name="calendar_next">下个月</string>
     <string name="time_confirm">选择时间</string>

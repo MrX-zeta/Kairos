@@ -46,7 +46,7 @@ import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.data.UpcomingExam
 import com.luis.kairos.core.data.matchRange
-import com.luis.kairos.core.data.textLocale
+import com.luis.kairos.core.data.shortDate
 import com.luis.kairos.core.designsystem.KairosDialog
 import com.luis.kairos.core.designsystem.KairosIconButton
 import com.luis.kairos.core.designsystem.KairosSearchField
@@ -56,7 +56,6 @@ import com.luis.kairos.core.designsystem.SearchSuggestion
 import com.luis.kairos.core.designsystem.pressable
 import com.luis.kairos.core.designsystem.rowMotion
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 
 @Composable
 fun SearchScreen(
@@ -155,11 +154,7 @@ private fun SearchResult.suggestion(query: String): SearchSuggestion = when (thi
         subject.name,
         subject.teacher?.takeIf { byTeacher(query) } ?: stringResource(R.string.search_subject),
     )
-    is SearchResult.OfExam -> {
-        val locale = LocalResources.current.textLocale
-        val date = DateTimeFormatter.ofPattern(stringResource(R.string.date_pattern_short), locale).format(upcoming.exam.date)
-        SearchSuggestion(R.drawable.ic_calendar, title, date.replaceFirstChar { it.titlecase(locale) })
-    }
+    is SearchResult.OfExam -> SearchSuggestion(R.drawable.ic_calendar, title, LocalResources.current.shortDate(upcoming.exam.date))
 }
 
 @Composable

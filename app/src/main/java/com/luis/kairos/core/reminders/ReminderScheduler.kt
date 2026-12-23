@@ -10,6 +10,7 @@ import java.time.LocalTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -47,8 +48,11 @@ class ReminderScheduler(
     /** Sonó la alarma de esa hora. Puede llegar unos milisegundos antes. */
     suspend fun ring(at: Instant) = mutex.withLock { catchUp(maxOf(at, clock.instant())) }
 
-    /** Los que faltan. */
-    suspend fun upcoming(): List<Reminder> = clock.instant().let { now -> all().first().filter { it.at > now } }
+    /** Los que faltan en este momento. */
+    suspend fun upcoming(): List<Reminder> = observeUpcoming().first()
+
+    /** Los que faltan. Se recalcula con cada cambio de los datos o de los ajustes, no al llegar la hora de uno. */
+    fun observeUpcoming(): Flow<List<Reminder>> = all().map { reminders -> reminders.filter { it.at > clock.instant() } }
 
     /** Manda los que tocaron desde la última pasada y programa el siguiente. */
     private suspend fun catchUp(now: Instant) {
