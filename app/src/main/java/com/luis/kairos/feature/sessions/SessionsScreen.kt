@@ -1,5 +1,6 @@
 package com.luis.kairos.feature.sessions
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,9 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -55,10 +53,18 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.TextStyle
 
+enum class SessionsTab(@StringRes val label: Int) {
+    SCHEDULE(R.string.sessions_schedule),
+    SUBJECTS(R.string.sessions_subjects),
+    EXAMS(R.string.sessions_exams),
+}
+
 /** [exams] llena su pestaña: una pantalla no conoce a otra. Lleva su propio desplazamiento. */
 @Composable
 fun SessionsScreen(
     viewModel: SessionsViewModel,
+    tab: SessionsTab,
+    onSelectTab: (SessionsTab) -> Unit,
     onSearch: () -> Unit,
     onAddSubject: () -> Unit,
     onEditSubject: (Long) -> Unit,
@@ -66,23 +72,22 @@ fun SessionsScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    SessionsScreen(state, viewModel::selectDay, onSearch, onAddSubject, onEditSubject, exams, modifier)
+    SessionsScreen(state, tab, onSelectTab, viewModel::selectDay, onSearch, onAddSubject, onEditSubject, exams, modifier)
 }
 
 @Composable
 internal fun SessionsScreen(
     state: SessionsUiState,
+    tab: SessionsTab,
+    onSelectTab: (SessionsTab) -> Unit,
     onSelectDay: (DayOfWeek) -> Unit,
     onSearch: () -> Unit,
     onAddSubject: () -> Unit,
     onEditSubject: (Long) -> Unit,
     exams: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    initialTab: Int = 0,
 ) {
     val margin = KairosTheme.spacing.screenMargin
-    var tab by rememberSaveable { mutableIntStateOf(initialTab) }
-    val tabs = listOf(R.string.sessions_schedule, R.string.sessions_subjects, R.string.sessions_exams)
     Column(modifier.fillMaxSize()) {
         Row(
             Modifier
@@ -102,18 +107,18 @@ internal fun SessionsScreen(
             KairosIconButton(R.drawable.ic_search, stringResource(R.string.search_hint), onSearch, filled = true)
         }
         KairosSegmented(
-            tabs.map { stringResource(it) },
-            tab,
-            onSelect = { tab = it },
+            SessionsTab.entries.map { stringResource(it.label) },
+            tab.ordinal,
+            onSelect = { onSelectTab(SessionsTab.entries[it]) },
             Modifier.padding(start = margin, top = 4.dp, end = margin),
         )
         when (tab) {
-            0 -> Page {
+            SessionsTab.SCHEDULE -> Page {
                 KairosDayChips(setOf(state.day), onSelectDay, single = true)
                 WithSubjects(state.subjects, onAddSubject) { Schedule(state, onEditSubject) }
             }
-            1 -> Page { WithSubjects(state.subjects, onAddSubject) { Subjects(it, onEditSubject) } }
-            else -> exams()
+            SessionsTab.SUBJECTS -> Page { WithSubjects(state.subjects, onAddSubject) { Subjects(it, onEditSubject) } }
+            SessionsTab.EXAMS -> exams()
         }
     }
 }
@@ -259,7 +264,7 @@ private fun SchedulePreview() = SessionsPreview()
 
 @Preview(widthDp = 412, heightDp = 785)
 @Composable
-private fun SubjectsPreview() = SessionsPreview(tab = 1)
+private fun SubjectsPreview() = SessionsPreview(SessionsTab.SUBJECTS)
 
 @Preview(widthDp = 412, heightDp = 785, fontScale = 2f)
 @Composable
@@ -270,15 +275,16 @@ private fun ScheduleLargeFontPreview() = SessionsPreview()
 private fun SessionsEmptyPreview() = SessionsPreview(subjects = emptyList())
 
 @Composable
-private fun SessionsPreview(tab: Int = 0, subjects: List<Subject> = previewSubjects) = KairosTheme {
+private fun SessionsPreview(tab: SessionsTab = SessionsTab.SCHEDULE, subjects: List<Subject> = previewSubjects) = KairosTheme {
     SessionsScreen(
         sessionsUiState(subjects, LocalDateTime.of(2026, 7, 22, 9, 30), picked = null),
+        tab,
+        onSelectTab = {},
         onSelectDay = {},
         onSearch = {},
         onAddSubject = {},
         onEditSubject = {},
         exams = {},
-        initialTab = tab,
     )
 }
 

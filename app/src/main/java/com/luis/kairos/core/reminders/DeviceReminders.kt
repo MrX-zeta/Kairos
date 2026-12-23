@@ -17,6 +17,9 @@ import com.luis.kairos.core.timer.setExactOrClosest
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 
+/** Acción del `Intent` al tocar el aviso de un examen; también es su canal. */
+const val ACTION_EXAMS = "exams"
+
 /** Id de la materia que se va a estudiar, en el `Intent` del aviso de una sesión programada. */
 const val EXTRA_SUBJECT_ID = "com.luis.kairos.SUBJECT_ID"
 
@@ -26,7 +29,7 @@ class DeviceReminderEffects(private val context: Context) : ReminderEffects {
 
     init {
         manager.createNotificationChannels(
-            listOf(EXAMS to R.string.reminder_exams_channel, SESSIONS to R.string.reminder_sessions_channel)
+            listOf(ACTION_EXAMS to R.string.reminder_exams_channel, SESSIONS to R.string.reminder_sessions_channel)
                 .map { (id, name) ->
                     NotificationChannel(id, context.getString(name), NotificationManager.IMPORTANCE_DEFAULT)
                 },
@@ -53,7 +56,7 @@ class DeviceReminderEffects(private val context: Context) : ReminderEffects {
             is Reminder.OfExam -> {
                 val title = if (reminder.daysBefore == 1) R.string.reminder_exam_tomorrow else R.string.reminder_exam_week
                 notify(
-                    EXAMS,
+                    ACTION_EXAMS,
                     reminder.exam.id,
                     context.getString(title, reminder.exam.subject.name),
                     reminder.exam.dateText(),
@@ -107,7 +110,6 @@ class DeviceReminderEffects(private val context: Context) : ReminderEffects {
     }
 
     private companion object {
-        const val EXAMS = "exams"
         const val SESSIONS = "planned_sessions"
     }
 }

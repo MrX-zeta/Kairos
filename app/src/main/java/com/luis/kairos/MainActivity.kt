@@ -1,5 +1,6 @@
 package com.luis.kairos
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -8,6 +9,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,16 +34,27 @@ class MainActivity : ComponentActivity() {
         viewModelFactory { initializer { MainViewModel(container.timer, container.settings) } }
     }
 
+    /** El aviso que se tocó, hasta que la navegación lo atiende. */
+    private var opened by mutableStateOf<Intent?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
         splash.setKeepOnScreenCondition { viewModel.settings.value == null }
         // La app es solo oscura: los íconos del sistema van claros aunque el teléfono esté en modo claro.
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
+        // Al girar el teléfono o volver desde Recientes, el mismo aviso ya se atendió.
+        val fromRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !fromRecents) opened = intent
         setContent {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
-            settings?.let { KairosTheme(it.theme) { KairosNavHost(container, it) } }
+            settings?.let { KairosTheme(it.theme) { KairosNavHost(container, it, opened, onOpened = { opened = null }) } }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        opened = intent
     }
 }
 
