@@ -33,7 +33,10 @@ import com.luis.kairos.R
 /** En Inicio el color es prioridad, no materia. */
 enum class PriorityLevel { NOW, HIGH, MEDIUM, NORMAL }
 
-/** Una materia como elemento de la tabla periódica. [detail] son las horas o los días para el examen. */
+/**
+ * Una materia como elemento de la tabla periódica. [detail] son las horas o los días para el examen;
+ * [onClickLabel] es lo que TalkBack dice que pasa al tocarla.
+ */
 @Composable
 fun PriorityCard(
     symbol: String,
@@ -42,6 +45,7 @@ fun PriorityCard(
     detail: String,
     level: PriorityLevel,
     modifier: Modifier = Modifier,
+    onClickLabel: String? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val colors = KairosTheme.colors
@@ -60,6 +64,7 @@ fun PriorityCard(
                     PriorityLevel.NORMAL -> colors.surface
                     else -> colors.surfaceContainerHigh
                 },
+                onClickLabel = onClickLabel,
                 onClick = onClick,
             )
             .padding(start = 14.dp, top = 12.dp, end = 12.dp, bottom = 14.dp),

@@ -56,6 +56,8 @@ internal fun ClockShowcase() {
     val total = if (resting) 300_000L else 1_500_000L
     val phase = if (resting) Phase.SHORT_BREAK else Phase.FOCUS
     val label = if (paused) "En pausa" else if (resting) "Descanso" else "Concentración"
+    val detail = if (resting) "Terminaste la sesión 2" else "Sesión 2 de 4"
+    val next = if (resting) "Después, sesión 3 de 4" else "Después, descanso de 5 minutos"
     val size = Modifier
         .fillMaxWidth()
         .heightIn(min = 489.dp)
@@ -69,12 +71,12 @@ internal fun ClockShowcase() {
                 total,
                 session = 2,
                 label,
-                detail = if (resting) "Terminaste la sesión 2" else "Sesión 2 de 4",
-                next = if (resting) "Después, sesión 3 de 4" else "Después, descanso de 5 minutos",
+                detail,
+                next,
                 size,
             )
         } else {
-            CesiumClock(phase, paused, { remaining }, total, label, if (resting) "5 min" else "2 de 4", size)
+            CesiumClock(phase, paused, { remaining }, total, label, if (resting) "5 min" else "2 de 4", detail, next, size)
         }
         Row(horizontalArrangement = gap) {
             SessionButton(
