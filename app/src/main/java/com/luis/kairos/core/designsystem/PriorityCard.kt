@@ -1,0 +1,134 @@
+package com.luis.kairos.core.designsystem
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.luis.kairos.R
+
+/** En Inicio el color es prioridad, no materia. */
+enum class PriorityLevel { NOW, HIGH, MEDIUM, NORMAL }
+
+/** Una materia como elemento de la tabla periódica. [detail] son las horas o los días para el examen. */
+@Composable
+fun PriorityCard(
+    symbol: String,
+    name: String,
+    sessions: Int,
+    detail: String,
+    level: PriorityLevel,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+) {
+    val colors = KairosTheme.colors
+    val type = KairosTheme.type
+    val high = level == PriorityLevel.HIGH
+    val text = if (high) colors.onTertiary else colors.onSurface
+    val quiet = if (high) colors.onTertiary else colors.onSurfaceVariant
+    val sessionsText = pluralStringResource(R.plurals.priority_card_sessions, sessions, sessions)
+    Column(
+        modifier
+            .semantics(mergeDescendants = true) {}
+            .pressable(
+                KairosTheme.shapes.card,
+                when (level) {
+                    PriorityLevel.HIGH -> colors.tertiary
+                    PriorityLevel.NORMAL -> colors.surface
+                    else -> colors.surfaceContainerHigh
+                },
+                onClick = onClick,
+            )
+            .padding(start = 14.dp, top = 12.dp, end = 12.dp, bottom = 14.dp),
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 18.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                "$sessions",
+                Modifier.clearAndSetSemantics { contentDescription = sessionsText },
+                color = quiet,
+                style = type.data,
+            )
+            when (level) {
+                PriorityLevel.NOW -> NowDot()
+                PriorityLevel.HIGH, PriorityLevel.MEDIUM -> Icon(
+                    painterResource(R.drawable.ic_calendar),
+                    stringResource(R.string.priority_card_exam),
+                    Modifier.size(15.dp),
+                    tint = if (high) colors.onTertiary else colors.tertiary,
+                )
+                PriorityLevel.NORMAL -> {}
+            }
+        }
+        FittedText(
+            symbol,
+            type.symbol,
+            when (level) {
+                PriorityLevel.NOW -> colors.primary
+                PriorityLevel.MEDIUM -> colors.tertiary
+                else -> text
+            },
+            Modifier.clearAndSetSemantics {},
+        )
+        Text(
+            name,
+            color = text,
+            overflow = TextOverflow.Ellipsis,
+            // Con letra grande una palabra ya no cabe en una línea.
+            maxLines = if (LocalDensity.current.fontScale > 1f) 2 else 1,
+            style = type.data.copy(fontWeight = FontWeight.SemiBold),
+        )
+        Text(
+            detail,
+            color = if (level == PriorityLevel.MEDIUM) colors.tertiary else quiet,
+            style = type.label.copy(lineHeight = 19.sp),
+        )
+    }
+}
+
+@Composable
+private fun NowDot() {
+    val now = stringResource(R.string.priority_card_now)
+    Box(
+        Modifier
+            .size(9.dp)
+            .background(KairosTheme.colors.primary, CircleShape)
+            .semantics { contentDescription = now },
+    )
+}
+
+@Preview
+@Composable
+private fun PriorityCardPreview() = KairosTheme {
+    Row(horizontalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenCards)) {
+        PriorityLevel.entries.forEach { PriorityCard("Da", "Datos", 12, "5.0 h", it, Modifier.width(121.dp)) }
+    }
+}
