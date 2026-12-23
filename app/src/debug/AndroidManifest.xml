@@ -29,6 +29,16 @@
             android:name=".DebugRemindersReceiver"
             android:exported="true"
             android:permission="android.permission.DUMP" />
+
+        <!-- Un Classroom de mentira que se controla desde adb. -->
+        <receiver
+            android:name=".DebugClassroomReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <activity
+            android:name=".DebugConsentActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.DeviceDefault.Dialog.NoActionBar" />
     </application>
 
 </manifest>

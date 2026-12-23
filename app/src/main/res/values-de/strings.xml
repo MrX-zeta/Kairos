@@ -70,6 +70,38 @@
 
     <!-- Inicio -->
     <string name="home_settings">Einstellungen</string>
+    <string name="classroom">Classroom</string>
+    <string name="classroom_status_off">Nicht verbunden</string>
+    <string name="classroom_status_on">Verbunden</string>
+    <string name="classroom_status_blocked">Nicht erlaubt</string>
+    <string name="classroom_connect_title">Verbinde dein Schulkonto</string>
+    <string name="classroom_connect_text">Kairos importiert deine Fächer und durchsucht den Stream nach Prüfungen. Es liest nur und veröffentlicht nie etwas.</string>
+    <string name="classroom_reads_subjects">Deine Fächer sehen</string>
+    <string name="classroom_reads_board">Ankündigungen im Stream lesen</string>
+    <string name="classroom_connect">Mit Google verbinden</string>
+    <string name="classroom_skip">Ohne Classroom weitermachen</string>
+    <string name="classroom_wait">Einen Moment…</string>
+    <string name="classroom_connected">Konto verbunden</string>
+    <string name="classroom_detect">Prüfungen in Ankündigungen erkennen</string>
+    <string name="classroom_expiry">Google verlangt alle 7 Tage eine neue Anmeldung. Du bist am %1$s dran.</string>
+    <string name="classroom_expiry_now">Google verlangt alle 7 Tage eine neue Anmeldung. Jetzt ist es so weit.</string>
+    <string name="classroom_reconnect">Neu verbinden</string>
+    <string name="classroom_disconnect">Trennen</string>
+    <string name="classroom_again_title">Melde dich erneut an</string>
+    <string name="classroom_again_text">Google hat die Verbindung beendet. Deine Fächer und Prüfungen sind noch da.</string>
+    <string name="classroom_blocked_title">Deine Schule erlaubt diese Verbindung nicht</string>
+    <string name="classroom_blocked_text">Die Administration muss Kairos freigeben. Dein Stundenplan und deine Prüfungen funktionieren weiter ohne Classroom.</string>
+    <string name="classroom_add_by_hand">Prüfungen selbst hinzufügen</string>
+    <string name="classroom_retry">Erneut versuchen</string>
+    <string name="classroom_offline">Kein Internet. Nichts wurde geändert.</string>
+    <string name="classroom_not_available">Classroom ist hier nicht verfügbar: Auf diesem Handy fehlen die Google Play-Dienste oder sie müssen aktualisiert werden.</string>
+    <string name="classroom_incomplete">Kairos braucht beide Berechtigungen: deine Fächer sehen und Ankündigungen lesen.</string>
+    <string name="classroom_failed">Verbindung nicht möglich. Versuch es noch einmal.</string>
+    <string name="classroom_access_left">Auf diesem Handy getrennt. Entferne noch den Zugriff von Kairos in deinem Google-Konto.</string>
+    <string name="classroom_expiry_title">Classroom neu verbinden</string>
+    <string name="classroom_expiry_text">Melde dich vor dem %1$s erneut an.</string>
+    <string name="classroom_lost_title">Classroom wurde getrennt</string>
+    <string name="classroom_lost_text">Melde dich erneut an, um weiter Prüfungen zu erkennen.</string>
     <string name="home_paused">Angehalten</string>
     <string name="home_session_short">%1$d von 4</string>
     <string name="home_session_done">Sitzung %1$d geschafft</string>
@@ -329,6 +361,7 @@
     <string name="calendar_month_pattern">LLLL yyyy</string>
     <string name="date_pattern_short">EEEE, d. MMM</string>
     <string name="date_pattern_short_year">EEEE, d. MMM yyyy</string>
+    <string name="date_pattern_long">d. MMMM</string>
     <string name="calendar_previous">Voriger Monat</string>
     <string name="calendar_next">Nächster Monat</string>
     <string name="time_confirm">Uhrzeit wählen</string>

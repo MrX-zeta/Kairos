@@ -60,3 +60,7 @@ fun Context.withSavedLanguage(): Context {
 /** Solo cambia el idioma: el tamaño, la letra y el giro siguen siendo los del teléfono. */
 internal fun Context.withLocale(locale: Locale): Context =
     createConfigurationContext(Configuration().apply { setLocale(locale) })
+
+/** «30 de diciembre», para dentro de una frase. */
+fun Resources.longDate(date: LocalDate): String =
+    DateTimeFormatter.ofPattern(getString(R.string.date_pattern_long), textLocale).format(date)

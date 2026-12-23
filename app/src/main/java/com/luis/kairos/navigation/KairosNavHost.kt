@@ -40,6 +40,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.luis.kairos.AppContainer
 import com.luis.kairos.R
+import com.luis.kairos.core.classroom.ClassroomState
 import com.luis.kairos.core.data.DeviceClock
 import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.designsystem.FabClearance
@@ -47,6 +48,7 @@ import com.luis.kairos.core.designsystem.KairosFab
 import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosSnackbar
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.reminders.ACTION_CLASSROOM
 import com.luis.kairos.core.reminders.ACTION_EXAMS
 import com.luis.kairos.core.reminders.ACTION_SESSION
 import com.luis.kairos.core.reminders.EXTRA_SUBJECT_ID
@@ -68,6 +70,8 @@ import com.luis.kairos.feature.sessions.SessionsViewModel
 import com.luis.kairos.feature.sessions.SubjectFormScreen
 import com.luis.kairos.feature.sessions.SubjectFormViewModel
 import com.luis.kairos.feature.settings.AppearanceScreen
+import com.luis.kairos.feature.settings.ClassroomScreen
+import com.luis.kairos.feature.settings.ClassroomViewModel
 import com.luis.kairos.feature.settings.LanguageScreen
 import com.luis.kairos.feature.settings.SettingsScreen
 import com.luis.kairos.feature.settings.SettingsViewModel
@@ -78,6 +82,7 @@ import kotlinx.coroutines.flow.first
 private const val SETTINGS = "settings"
 private const val APPEARANCE = "settings/appearance"
 private const val LANGUAGE = "settings/language"
+private const val CLASSROOM = "settings/classroom"
 private const val SEARCH = "search"
 private const val PREVIOUS_EXAMS = "exams/previous"
 
@@ -123,6 +128,11 @@ fun KairosNavHost(
     LaunchedEffect(opened) {
         val destination = when (opened?.action) {
             ACTION_EXAMS -> TopDestination.SESSIONS.also { sessionsTab = SessionsTab.EXAMS }
+            ACTION_CLASSROOM -> null.also {
+                // Espera a que exista el grafo, como abajo.
+                navController.currentBackStackEntryFlow.first()
+                navController.open(CLASSROOM)
+            }
             ACTION_SESSION -> {
                 // La actividad es pública: otra app también puede mandar esto, así que la materia debe existir.
                 val id = opened.getLongExtra(EXTRA_SUBJECT_ID, 0)
@@ -143,6 +153,7 @@ fun KairosNavHost(
         }
         onOpened()
     }
+    val classroom by container.classroom.state.collectAsStateWithLifecycle(ClassroomState())
     val timer by container.timer.state.collectAsStateWithLifecycle()
     val keepScreenOn = settings.keepScreenOn && timer.status == TimerStatus.RUNNING
     Box(if (keepScreenOn) modifier.keepScreenOn() else modifier) {
@@ -252,9 +263,19 @@ fun KairosNavHost(
                 composable(SETTINGS) {
                     SettingsScreen(
                         viewModel { SettingsViewModel(currentSettings, container.settings, container.timer) },
+                        classroom.status,
                         onAppearance = { navController.open(APPEARANCE) },
                         onLanguage = { navController.open(LANGUAGE) },
+                        onClassroom = { navController.open(CLASSROOM) },
                         onBack = { navController.popBackStack(SETTINGS, inclusive = true) },
+                        Modifier.safeDrawingPadding(),
+                    )
+                }
+                composable(CLASSROOM) {
+                    ClassroomScreen(
+                        viewModel { ClassroomViewModel(container.classroom) },
+                        onAddExam = addExam,
+                        onBack = { navController.popBackStack(CLASSROOM, inclusive = true) },
                         Modifier.safeDrawingPadding(),
                     )
                 }

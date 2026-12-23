@@ -3,6 +3,7 @@ package com.luis.kairos.feature.settings
 import android.content.Intent
 import android.provider.Settings as AndroidSettings
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -50,6 +51,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luis.kairos.R
+import com.luis.kairos.core.classroom.ClassroomStatus
 import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.designsystem.KairosSubscreenHeader
 import com.luis.kairos.core.designsystem.KairosSwitchRow
@@ -59,8 +61,10 @@ import com.luis.kairos.core.designsystem.elevated
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
+    classroom: ClassroomStatus,
     onAppearance: () -> Unit,
     onLanguage: () -> Unit,
+    onClassroom: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -72,7 +76,7 @@ fun SettingsScreen(
         noticesOn = NotificationManagerCompat.from(context).areNotificationsEnabled()
         onPauseOrDispose {}
     }
-    SettingsScreen(settings, viewModel::update, onAppearance, onLanguage, onBack, modifier, noticesOn, onAllowNotices = {
+    SettingsScreen(settings, classroom, viewModel::update, onAppearance, onLanguage, onClassroom, onBack, modifier, noticesOn, onAllowNotices = {
         context.startActivity(
             Intent(AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(AndroidSettings.EXTRA_APP_PACKAGE, context.packageName),
         )
@@ -84,9 +88,11 @@ internal val RowsPadding = PaddingValues(start = 18.dp, top = 4.dp, end = 16.dp,
 @Composable
 internal fun SettingsScreen(
     settings: Settings,
+    classroom: ClassroomStatus,
     onUpdate: ((Settings) -> Settings) -> Unit,
     onAppearance: () -> Unit,
     onLanguage: () -> Unit,
+    onClassroom: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     noticesOn: Boolean = true,
@@ -98,6 +104,8 @@ internal fun SettingsScreen(
             LinkRow(R.drawable.ic_drop, stringResource(R.string.appearance), settings.theme.fullName(), onAppearance)
             Line()
             LinkRow(R.drawable.ic_globe, stringResource(R.string.language), languageName(), onLanguage)
+            Line()
+            LinkRow(R.drawable.ic_cap, stringResource(R.string.classroom), stringResource(classroom.label), onClassroom)
         }
         Section(stringResource(R.string.settings_times)) {
             Card(PaddingValues(18.dp), arrangement = Arrangement.spacedBy(18.dp)) {
@@ -165,6 +173,15 @@ internal fun SettingsScreen(
     }
 }
 
+@get:StringRes
+private val ClassroomStatus.label
+    get() = when (this) {
+        ClassroomStatus.DISCONNECTED -> R.string.classroom_status_off
+        ClassroomStatus.CONNECTED -> R.string.classroom_status_on
+        ClassroomStatus.RECONNECT -> R.string.classroom_reconnect
+        ClassroomStatus.BLOCKED -> R.string.classroom_status_blocked
+    }
+
 /** Encabezado con flecha y contenido que se desplaza. */
 @Composable
 internal fun Subscreen(title: String, onBack: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
@@ -218,7 +235,7 @@ private fun SwitchRow(@DrawableRes icon: Int, text: Int, checked: Boolean, onCha
 
 /** Fila que abre otra pantalla y dice lo que hay elegido en ella. */
 @Composable
-private fun LinkRow(@DrawableRes icon: Int, text: String, value: String, onClick: () -> Unit) {
+internal fun LinkRow(@DrawableRes icon: Int, text: String, value: String?, onClick: () -> Unit) {
     val colors = KairosTheme.colors
     val type = KairosTheme.type
     Row(
@@ -239,7 +256,9 @@ private fun LinkRow(@DrawableRes icon: Int, text: String, value: String, onClick
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Text(text, color = colors.onSurface, style = type.body.copy(fontWeight = FontWeight.Medium))
-            Text(value, color = colors.onSurfaceVariant, style = type.support.copy(fontWeight = FontWeight.Normal))
+            if (value != null) {
+                Text(value, color = colors.onSurfaceVariant, style = type.support.copy(fontWeight = FontWeight.Normal))
+            }
         }
         Icon(painterResource(R.drawable.ic_right), contentDescription = null, Modifier.size(18.dp), tint = colors.onSurfaceVariant)
     }
@@ -279,8 +298,8 @@ private fun Minutes(label: Int, options: List<Int>, selected: Int, accent: Color
 
 @Preview(widthDp = 412, heightDp = 1200)
 @Composable
-private fun SettingsPreview() = KairosTheme { SettingsScreen(Settings(), {}, {}, {}, {}, noticesOn = false) }
+private fun SettingsPreview() = KairosTheme { SettingsScreen(Settings(), ClassroomStatus.CONNECTED, {}, {}, {}, {}, {}, noticesOn = false) }
 
 @Preview(widthDp = 412, heightDp = 1600, fontScale = 2f)
 @Composable
-private fun SettingsLargeFontPreview() = KairosTheme { SettingsScreen(Settings(), {}, {}, {}, {}) }
+private fun SettingsLargeFontPreview() = KairosTheme { SettingsScreen(Settings(), ClassroomStatus.DISCONNECTED, {}, {}, {}, {}, {}) }

@@ -19,6 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
 import com.luis.kairos.R
+import com.luis.kairos.core.classroom.ClassroomStatus
 import com.luis.kairos.core.data.AppTheme
 import com.luis.kairos.core.data.SessionLogRepository
 import com.luis.kairos.core.data.SessionRecord
@@ -65,7 +66,7 @@ class SettingsTest {
         val viewModel = SettingsViewModel(Settings(), repository, timer)
         rule.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
-                KairosTheme { SettingsScreen(viewModel, {}, {}, {}) }
+                KairosTheme { SettingsScreen(viewModel, ClassroomStatus.DISCONNECTED, {}, {}, {}, {}) }
             }
         }
         // El 10 de Concentración; el otro es de Descanso.
