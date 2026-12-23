@@ -1,5 +1,6 @@
 package com.luis.kairos
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -21,6 +22,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.data.SettingsRepository
+import com.luis.kairos.core.data.withSavedLanguage
 import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.timer.TimerEngine
@@ -41,6 +43,8 @@ class MainActivity : ComponentActivity() {
 
     /** El aviso que se tocó, hasta que la navegación lo atiende. */
     private var opened by mutableStateOf<Intent?>(null)
+
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.withSavedLanguage())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()

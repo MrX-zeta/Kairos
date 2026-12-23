@@ -130,7 +130,7 @@ erDiagram
 
 ## DataStore
 
-- **`kairos_settings`:** tiempos, avisos, sonido, vibración, pantalla encendida, inicio automático, estilo, color y onboarding visto. El idioma lo guarda Android.
+- **`kairos_settings`:** tiempos, avisos, sonido, vibración, pantalla encendida, inicio automático, estilo, color y onboarding visto. El idioma lo guarda Android; antes de Android 13, la app, en `kairos_language`.
 - **`kairos_timer`:** fase, estado, hora de fin, tiempo restante, posición en el ciclo, materia y referencia del arranque.
 
 ## Migraciones

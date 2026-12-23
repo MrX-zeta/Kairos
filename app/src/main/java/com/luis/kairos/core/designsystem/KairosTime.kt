@@ -14,8 +14,8 @@ import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.luis.kairos.R
+import com.luis.kairos.core.data.textLocale
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -78,7 +79,7 @@ fun KairosTimeDialog(
 /** Escribe una hora con el formato del teléfono y el idioma de la app. */
 @Composable
 fun rememberTimeFormat(): (LocalTime) -> String {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = LocalResources.current.textLocale
     val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
     return remember(locale, is24Hour) {
         val pattern = DateFormat.getBestDateTimePattern(locale, if (is24Hour) "Hm" else "hm")

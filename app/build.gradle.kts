@@ -35,6 +35,17 @@ android {
     buildFeatures {
         compose = true
     }
+    androidResources {
+        generateLocaleConfig = true
+        // Sin esto, las librerías hacen creer a Android que la app también está en otros idiomas.
+        localeFilters += listOf("es", "en", "fr", "de", "zh")
+    }
+    // La app cambia de idioma sola: un paquete dividido por idioma llegaría sin los demás.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
 }
 
 // Los esquemas se suben al repositorio para revisar y probar cada migración.

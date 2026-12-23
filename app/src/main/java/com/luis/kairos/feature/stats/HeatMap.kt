@@ -31,8 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.luis.kairos.R
 import com.luis.kairos.core.data.DayStats
+import com.luis.kairos.core.data.textLocale
 import com.luis.kairos.core.designsystem.FittedText
 import com.luis.kairos.core.designsystem.FocusBorder
 import com.luis.kairos.core.designsystem.KairosMonthHeader
@@ -80,7 +81,7 @@ internal fun HeatMap(state: StatsUiState, onMonth: (YearMonth) -> Unit, onDay: (
 
 @Composable
 private fun Weeks(state: StatsUiState, onDay: (LocalDate) -> Unit, modifier: Modifier = Modifier) {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = LocalResources.current.textLocale
     val withMonth = DateTimeFormatter.ofPattern(stringResource(R.string.stats_week_pattern), locale)
     // Las semanas aparecen en orden solo la primera vez que se abre.
     var seen by rememberSaveable { mutableStateOf(false) }
@@ -145,7 +146,7 @@ private fun Day(day: HeatDay, state: StatsUiState, onClick: () -> Unit) {
         return
     }
     val selected = day.date == state.selected
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = LocalResources.current.textLocale
     val spoken = stringResource(
         R.string.stats_day_detail,
         DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale).format(day.date),
@@ -183,7 +184,7 @@ private fun Foot(state: StatsUiState, modifier: Modifier = Modifier) {
             Text(stringResource(R.string.stats_hint), color = colors.onSurfaceVariant, style = style.copy(fontWeight = FontWeight.Normal))
             Legend()
         } else {
-            val locale = LocalConfiguration.current.locales[0]
+            val locale = LocalResources.current.textLocale
             val day = DateTimeFormatter.ofPattern(stringResource(R.string.stats_day_pattern), locale).format(state.selected)
             Text(
                 day.replaceFirstChar { it.titlecase(locale) },

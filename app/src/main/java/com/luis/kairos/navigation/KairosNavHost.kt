@@ -70,6 +70,7 @@ import com.luis.kairos.feature.sessions.SessionsViewModel
 import com.luis.kairos.feature.sessions.SubjectFormScreen
 import com.luis.kairos.feature.sessions.SubjectFormViewModel
 import com.luis.kairos.feature.settings.AppearanceScreen
+import com.luis.kairos.feature.settings.LanguageScreen
 import com.luis.kairos.feature.settings.SettingsScreen
 import com.luis.kairos.feature.settings.SettingsViewModel
 import com.luis.kairos.feature.stats.StatsScreen
@@ -78,6 +79,7 @@ import kotlinx.coroutines.flow.first
 
 private const val SETTINGS = "settings"
 private const val APPEARANCE = "settings/appearance"
+private const val LANGUAGE = "settings/language"
 private const val SEARCH = "search"
 
 /** El mismo formulario crea y edita: sin `id`, lo que se guarda es nuevo. */
@@ -238,6 +240,7 @@ fun KairosNavHost(
                     SettingsScreen(
                         viewModel { SettingsViewModel(currentSettings, container.settings, container.timer) },
                         onAppearance = { navController.open(APPEARANCE) },
+                        onLanguage = { navController.open(LANGUAGE) },
                         onBack = { navController.popBackStack(SETTINGS, inclusive = true) },
                         Modifier.safeDrawingPadding(),
                     )
@@ -246,6 +249,12 @@ fun KairosNavHost(
                     AppearanceScreen(
                         viewModel { SettingsViewModel(currentSettings, container.settings, container.timer) },
                         onBack = { navController.popBackStack(APPEARANCE, inclusive = true) },
+                        Modifier.safeDrawingPadding(),
+                    )
+                }
+                composable(LANGUAGE) {
+                    LanguageScreen(
+                        onBack = { navController.popBackStack(LANGUAGE, inclusive = true) },
                         Modifier.safeDrawingPadding(),
                     )
                 }
