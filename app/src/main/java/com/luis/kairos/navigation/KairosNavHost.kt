@@ -8,14 +8,12 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,11 +25,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -56,6 +53,7 @@ import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.reminders.ACTION_EXAMS
 import com.luis.kairos.core.reminders.ACTION_SESSION
 import com.luis.kairos.core.reminders.EXTRA_SUBJECT_ID
+import com.luis.kairos.core.timer.TimerStatus
 import com.luis.kairos.feature.exams.ExamFormScreen
 import com.luis.kairos.feature.exams.ExamFormViewModel
 import com.luis.kairos.feature.exams.ExamsTab
@@ -71,11 +69,15 @@ import com.luis.kairos.feature.sessions.SessionsTab
 import com.luis.kairos.feature.sessions.SessionsViewModel
 import com.luis.kairos.feature.sessions.SubjectFormScreen
 import com.luis.kairos.feature.sessions.SubjectFormViewModel
+import com.luis.kairos.feature.settings.AppearanceScreen
+import com.luis.kairos.feature.settings.SettingsScreen
+import com.luis.kairos.feature.settings.SettingsViewModel
 import com.luis.kairos.feature.stats.StatsScreen
 import com.luis.kairos.feature.stats.StatsViewModel
 import kotlinx.coroutines.flow.first
 
 private const val SETTINGS = "settings"
+private const val APPEARANCE = "settings/appearance"
 private const val SEARCH = "search"
 
 /** El mismo formulario crea y edita: sin `id`, lo que se guarda es nuevo. */
@@ -135,7 +137,9 @@ fun KairosNavHost(
         }
         onOpened()
     }
-    Box(modifier) {
+    val timer by container.timer.state.collectAsStateWithLifecycle()
+    val keepScreenOn = settings.keepScreenOn && timer.status == TimerStatus.RUNNING
+    Box(if (keepScreenOn) modifier.keepScreenOn() else modifier) {
         Scaffold(
             bottomBar = {
                 AnimatedVisibility(top != null, enter = enter, exit = exit) {
@@ -230,7 +234,21 @@ fun KairosNavHost(
                         Modifier.safeDrawingPadding(),
                     )
                 }
-                composable(SETTINGS) { EmptyScreen(stringResource(R.string.home_settings), Modifier.safeDrawingPadding()) }
+                composable(SETTINGS) {
+                    SettingsScreen(
+                        viewModel { SettingsViewModel(currentSettings, container.settings, container.timer) },
+                        onAppearance = { navController.open(APPEARANCE) },
+                        onBack = { navController.popBackStack(SETTINGS, inclusive = true) },
+                        Modifier.safeDrawingPadding(),
+                    )
+                }
+                composable(APPEARANCE) {
+                    AppearanceScreen(
+                        viewModel { SettingsViewModel(currentSettings, container.settings, container.timer) },
+                        onBack = { navController.popBackStack(APPEARANCE, inclusive = true) },
+                        Modifier.safeDrawingPadding(),
+                    )
+                }
             }
         }
         val sessions = top == TopDestination.SESSIONS
@@ -275,18 +293,4 @@ private fun NavHostController.openTop(destination: TopDestination) = navigate(de
     popUpTo(graph.findStartDestination().id) { saveState = true }
     launchSingleTop = true
     restoreState = true
-}
-
-/** Marcador mientras cada pantalla se construye en su etapa. */
-@Composable
-private fun EmptyScreen(title: String, modifier: Modifier = Modifier) {
-    Text(
-        title,
-        modifier
-            .fillMaxSize()
-            .padding(KairosTheme.spacing.screenMargin)
-            .semantics { heading() },
-        color = KairosTheme.colors.onSurface,
-        style = KairosTheme.type.screenTitle,
-    )
 }
