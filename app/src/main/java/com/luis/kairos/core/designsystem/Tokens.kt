@@ -6,7 +6,11 @@ import androidx.compose.ui.unit.dp
 
 object KairosShapes {
     val clock = RoundedCornerShape(30.dp)
+    val dialog = RoundedCornerShape(28.dp)
     val card = RoundedCornerShape(22.dp)
+
+    /** Botones de diálogo y contenedor de pestañas. */
+    val group = RoundedCornerShape(18.dp)
     val control = RoundedCornerShape(16.dp)
     val tab = RoundedCornerShape(14.dp)
 }
@@ -31,6 +35,7 @@ object KairosMotion {
     const val SNACKBAR_ENTER = 250
     const val SNACKBAR_VISIBLE = 4_000L
     const val STAGGER = 40
+    const val PRESS = 120
     const val PRESSED_SCALE = 0.97f
 
     /** Arranca rápido y frena: la respuesta se nota desde el primer cuadro. */
