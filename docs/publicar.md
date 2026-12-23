@@ -38,7 +38,7 @@ keyPassword=
 
 ## 4. Compilar
 
-Antes de cada versión nueva, en `app/build.gradle.kts` sube `versionCode` en 1 y cambia `versionName`. La primera es 1 y 1.0.0.
+Antes de cada versión nueva, en `app/build.gradle.kts` sube `versionCode` en 1 y cambia `versionName`. La 1 fue la primera y la 2 agregó Classroom.
 
 ```powershell
 .\gradlew.bat assembleRelease
@@ -57,7 +57,7 @@ Debe decir `Verifies` y mostrar tu nombre, no `CN=Android Debug`.
 
 ## 6. Sacar el SHA-1 y el SHA-256
 
-De la llave, los que pide Google para conectar Classroom:
+De la llave; Google pide el SHA-1 para conectar Classroom:
 
 ```powershell
 keytool -list -v -keystore "$HOME\llaves\kairos.jks" -alias kairos
@@ -69,7 +69,18 @@ Del APK, el SHA-256 que acompaña al release para comprobar la descarga:
 Get-FileHash app\build\outputs\apk\release\app-release.apk -Algorithm SHA256
 ```
 
-## 7. Antes de subirlo
+## 7. Conectar Classroom (una sola vez)
+
+En [Google Cloud](https://console.cloud.google.com), con un proyecto propio:
+
+1. **Biblioteca de APIs:** habilita *Google Classroom API*. Sin esto, Kairos dice que la escuela no lo permite.
+2. **Google Auth Platform → Público:** tipo *Externo*, en *Prueba*, y agrega tu correo escolar como usuario de prueba. En prueba, Google pide volver a entrar cada 7 días.
+3. **Acceso a los datos:** agrega `classroom.courses.readonly` y `classroom.announcements.readonly`.
+4. **Clientes:** crea uno de tipo *Android* con el paquete `com.luis.kairos` y el SHA-1 del paso 6.
+
+No hay nada que copiar a la app: Google la reconoce por su paquete y su firma. No descargues ni guardes un `client_secret*.json`. La compilación de prueba lleva otra firma; para conectarla haría falta otro cliente con su SHA-1.
+
+## 8. Antes de subirlo
 
 1. Revisa la lista «Antes de publicar» de [SECURITY.md](../SECURITY.md) y las pruebas en teléfono de [TESTING.md](../TESTING.md).
 2. Una app instalada con otra firma, como la de prueba, no se actualiza: hay que desinstalarla, y eso borra sus datos.

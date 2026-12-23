@@ -20,6 +20,8 @@ Un error en esta lista detiene cualquier otra tarea.
 | Prioridad | Unitaria | 0, 7, 8, 21 y 22 días |
 | Estadísticas | Unitaria y DAO | Medianoche, mes sin datos, fase saltada, materia borrada |
 | Detección de exámenes | Unitaria | Fechas en español, sin año, sin fecha, «examen» que no es aviso |
+| Conexión y revisión de Classroom | Unitaria, con cliente falso | Permiso vencido, sin internet, curso sin permiso, anuncio repetido, editado o ya decidido, desconectar a la mitad |
+| Lectura de Classroom | Instrumentada, sin red | Páginas, campos vacíos, respuesta enorme o mal formada |
 | Validaciones | Unitaria | Los límites de [SECURITY.md](SECURITY.md) |
 | DAO y migraciones | Instrumentada | Cascadas, únicos y cada salto de versión |
 | Pantallas | Compose | Acciones principales, estado vacío, error y letra al 200 % |
@@ -64,6 +66,18 @@ Se usa el emulador `Kairos` (Pixel 7, API 36), abierto **dentro de Android Studi
 - Un solo agente lo usa a la vez.
 - Si se vuelve lento, se sigue este orden: reiniciar `adb`, reiniciar el dispositivo con `adb reboot` y, como último recurso, abrirlo fuera de Android Studio.
 
+### Classroom sin una cuenta
+
+La compilación de prueba trae una cuenta falsa, que se maneja con `adb`. Al cambiar entre la falsa y la real hay que cerrar la app.
+
+```powershell
+$r = "com.luis.kairos/.DebugClassroomReceiver"
+adb shell am broadcast -n $r --es do on              # «off» vuelve a Google
+adb shell am broadcast -n $r --es do mode --es mode offline   # ok, noplay, blocked, expired o down
+adb shell am broadcast -n $r --es do revoke          # como si Google cerrara la conexión
+adb shell "am broadcast -n $r --es do announce --es course c5 --es id a1 --es text 'Examen el 8 de enero' --ei ago 1"
+```
+
 `connectedDebugAndroidTest` puede desinstalar la app y borrar sus datos. No se corre en el teléfono donde se usa Kairos a diario.
 
 ## Pruebas a mano
@@ -80,6 +94,11 @@ En un teléfono real, antes de cada release y cuando la tarea toque esa parte.
 **Exámenes**
 - [ ] Un examen con aviso cercano llega y abre la pantalla correcta.
 - [ ] Reiniciar antes del aviso: también llega.
+
+**Classroom**, con la cuenta escolar
+- [ ] Conectar, elegir materias y encontrar un examen de un anuncio.
+- [ ] Reconectar mueve la fecha 7 días; pasados los 7 días, avisa y se puede volver a entrar.
+- [ ] Desconectar conserva materias y exámenes, y quita a Kairos de la cuenta de Google.
 
 **Uso general**
 - [ ] Modo avión.

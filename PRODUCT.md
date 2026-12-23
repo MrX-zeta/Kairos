@@ -39,8 +39,12 @@ Estudiantes con clases entre semana y exámenes repartidos en varias materias. L
 - Si el color sugerido ya está ocupado, propone el siguiente libre.
 
 **Classroom** (opcional)
-- Solo lee: importa materias y busca exámenes en los anuncios del tablón.
-- Un examen detectado nunca se guarda sin confirmación.
+- Solo lee: importa materias y busca exámenes en los anuncios del tablón. No ve tareas ni al profesor, que se escribe a mano.
+- Tú marcas qué cursos se agregan y a qué materia va cada uno. Quitar un curso no borra la materia.
+- Busca cada 6 horas con internet, al jalar en Materias y con «Sincronizar ahora», en los anuncios de los últimos 30 días.
+- Un examen detectado nunca se guarda sin confirmación, y el que se descarta no vuelve.
+- Google pide volver a entrar cada 7 días. Kairos avisa un día antes.
+- Desconectar conserva materias y exámenes.
 - La escuela puede bloquear la conexión. Todo lo demás funciona sin ella.
 
 ## Principios
@@ -48,7 +52,7 @@ Estudiantes con clases entre semana y exámenes repartidos en varias materias. L
 1. **No interrumpir.** Lo frecuente se resuelve con un toque o sin tocar nada.
 2. **Sin conexión primero.** Los datos viven en el teléfono. Solo Classroom usa internet.
 3. **Siempre responder.** Toda acción tiene una respuesta visible y, si borra algo, se puede deshacer o se confirma.
-4. **Pocos avisos.** Solo cambios de fase, sesiones programadas y exámenes.
+4. **Pocos avisos.** Solo cambios de fase, sesiones programadas, exámenes y, con Classroom conectado, cuándo volver a entrar.
 5. **Seria y clara.** Sin rachas que presionen, sin mascotas y sin publicidad.
 
 ## Fuera del MVP

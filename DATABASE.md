@@ -1,8 +1,8 @@
 # Base de datos de Kairos
 
-**Motor:** Room sobre SQLite, en el teléfono. **Archivo:** `kairos.db`. **Versión inicial:** 1.
+**Motor:** Room sobre SQLite, en el teléfono. **Archivo:** `kairos.db`. **Versión:** 2.
 
-> Diseño aprobado. Se implementa en la tarea 03, salvo `exam_suggestions`, que llega con Classroom.
+> La versión 2 agrega `exam_suggestions`, para Classroom.
 
 ## Nombres
 
@@ -45,7 +45,7 @@ erDiagram
 | `symbol` | TEXT | 1 o 2 letras |
 | `color` | TEXT | Uno de los 8 colores de materia |
 | `teacher` | TEXT, opcional | Hasta 80 caracteres |
-| `classroom_course_id` | TEXT, opcional | Único |
+| `classroom_course_id` | TEXT, opcional | Único. El curso de donde llegan sus anuncios; quitar el enlace no borra la materia |
 | `created_at` | INTEGER | |
 
 ### `class_times` · horario
@@ -91,12 +91,15 @@ erDiagram
 ### `exam_suggestions` · detectados en Classroom
 | Columna | Tipo | Notas |
 |---|---|---|
-| `announcement_id` | TEXT | Llave primaria; evita repetir una sugerencia |
+| `announcement_id` | TEXT | Llave primaria, «curso/anuncio»; evita repetir una sugerencia |
 | `subject_id` | INTEGER | Se borra con la materia |
 | `detected_date` | INTEGER, opcional | |
 | `excerpt` | TEXT, opcional | Hasta 200 caracteres; se vacía al decidir |
 | `status` | TEXT | `PENDING`, `ACCEPTED` o `DISMISSED` |
+| `published_date` | INTEGER | Día en que se publicó, con la hora del teléfono |
 | `created_at` | INTEGER | |
+
+Decidir sobre una sugerencia decide por todos los anuncios de esa materia y ese día. Las decididas se quedan para no proponerlas otra vez. Las que ya tienen un examen ese día no se muestran, y desconectar Classroom borra las pendientes.
 
 ### `search_recents` · búsquedas recientes
 | Columna | Tipo | Notas |
@@ -132,6 +135,7 @@ erDiagram
 
 - **`kairos_settings`:** tiempos, avisos, avisos de examen, sonido, vibración, pantalla encendida, inicio automático, estilo, color y onboarding visto. El idioma lo guarda Android; antes de Android 13, la app, en `kairos_language`.
 - **`kairos_reminders`:** hasta qué momento se atendieron los avisos y cuáles ya tocaron.
+- **`kairos_classroom`:** estado de la conexión, cuándo se autorizó, última revisión y si se detectan exámenes. Ni correo ni token.
 - **`kairos_timer`:** fase, estado, hora de fin, tiempo restante, posición en el ciclo, materia y referencia del arranque.
 
 ## Migraciones
@@ -149,4 +153,4 @@ erDiagram
 | Hábitos de estudio | Sin analítica ni envío a nadie |
 | Correo y tokens de Google | No se guardan en la base |
 
-La copia de seguridad de Android incluye la base y los ajustes, para no perder el historial al cambiar de teléfono. El cronómetro en curso y los avisos atendidos se excluyen.
+La copia de seguridad de Android incluye la base y los ajustes, para no perder el historial al cambiar de teléfono. El cronómetro en curso, los avisos atendidos y la conexión con Classroom se excluyen: en otro teléfono hay que volver a entrar.
