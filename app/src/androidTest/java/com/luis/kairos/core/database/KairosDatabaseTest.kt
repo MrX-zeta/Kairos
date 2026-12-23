@@ -15,6 +15,7 @@ import com.luis.kairos.core.data.SessionLogRepository
 import com.luis.kairos.core.data.SessionRecord
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
+import com.luis.kairos.core.data.SubjectOverview
 import com.luis.kairos.core.data.SubjectRepository
 import java.time.Clock
 import java.time.DayOfWeek
@@ -130,6 +131,38 @@ class KairosDatabaseTest {
         assertEquals(listOf(far), exams.exams.first().map { it.id })
         exams.setArchived(near, false)
         assertEquals(listOf(near, far), exams.exams.first().map { it.id })
+    }
+
+    @Test
+    fun cada_materia_lleva_su_estudio_y_su_examen_mas_cercano() = runBlocking {
+        val near = saveSubject()
+        val quiet = saveSubject(networks.copy(name = "Álgebra", symbol = "Al"))
+        val start = record(near.id).startedAt
+        log.record(record(near.id))
+        // Saltada: suma tiempo pero no sesión. El descanso y lo de otra materia no cuentan.
+        log.record(record(near.id).copy(startedAt = start.plusSeconds(1), activeMs = 600_000, completed = false))
+        log.record(record(near.id).copy(phase = Phase.SHORT_BREAK))
+        log.record(record(null).copy(startedAt = start.plusSeconds(2)))
+
+        exams.save(Exam(subject = near, date = today.plusDays(15)))
+        exams.save(Exam(subject = near, date = today, start = LocalTime.of(7, 0)))
+        val archived = (exams.save(Exam(subject = quiet, date = today.plusDays(3))) as SaveResult.Saved).id
+        exams.setArchived(archived, true)
+        // Ya pasó: no se puede guardar por el repositorio, solo quedar así con los días.
+        database.exams().upsert(
+            ExamEntity(
+                subjectId = quiet.id, date = today.minusDays(1).toEpochDay(), startMinute = null,
+                remindWeek = true, remindDay = true, archivedAt = null, createdAt = 0,
+            ),
+        )
+
+        assertEquals(
+            listOf(
+                SubjectOverview(near, sessions = 1, focusMs = 2_100_000, examInDays = 0),
+                SubjectOverview(quiet, sessions = 0, focusMs = 0, examInDays = null),
+            ),
+            subjects.overviews().first(),
+        )
     }
 
     private fun record(subjectId: Long?) = SessionRecord(
