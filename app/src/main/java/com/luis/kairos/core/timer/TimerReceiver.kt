@@ -40,11 +40,14 @@ class TimerReceiver : BroadcastReceiver() {
     }
 }
 
-/** Reinicio, actualización de la app y cambio de hora o de zona: el cronómetro se pone al día. */
+/** Reinicio, actualización de la app y cambio de hora o de zona: el cronómetro y los avisos se ponen al día. */
 class SystemEventReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in EVENTS) return
-        launchWith(context) { timer.sync() }
+        launchWith(context) {
+            timer.sync()
+            reminders.sync()
+        }
     }
 
     private companion object {

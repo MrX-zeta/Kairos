@@ -2,6 +2,7 @@ package com.luis.kairos.core.timer
 
 import android.app.AlarmManager
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
@@ -25,6 +26,15 @@ class DeviceTimerClock(private val context: Context) : TimerClock {
     override fun bootCount() = Global.getInt(context.contentResolver, Global.BOOT_COUNT, 0)
 }
 
+/** En Android 12 se puede quitar el permiso de alarmas exactas: entonces llega igual, aunque con retraso. */
+internal fun AlarmManager.setExactOrClosest(type: Int, atMs: Long, operation: PendingIntent) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || canScheduleExactAlarms()) {
+        setExactAndAllowWhileIdle(type, atMs, operation)
+    } else {
+        setAndAllowWhileIdle(type, atMs, operation)
+    }
+}
+
 class DeviceTimerEffects(
     private val context: Context,
     private val settings: SettingsRepository,
@@ -38,12 +48,10 @@ class DeviceTimerEffects(
 
     override suspend fun apply(state: TimerState) {
         val phaseEnd = TimerReceiver.pendingIntent(context, TimerReceiver.PHASE_END)
-        when {
-            state.status != TimerStatus.RUNNING -> alarms.cancel(phaseEnd)
-            Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms() ->
-                alarms.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, state.endsAtMs, phaseEnd)
-            // En Android 12 se puede quitar el permiso: la fase termina igual, aunque con retraso.
-            else -> alarms.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, state.endsAtMs, phaseEnd)
+        if (state.status == TimerStatus.RUNNING) {
+            alarms.setExactOrClosest(AlarmManager.ELAPSED_REALTIME_WAKEUP, state.endsAtMs, phaseEnd)
+        } else {
+            alarms.cancel(phaseEnd)
         }
         // El servicio se detiene solo: pararlo desde aquí antes de que se muestre cerraría la app.
         if (state.status != TimerStatus.IDLE && settings.settings.first().timerInNotification) startService()

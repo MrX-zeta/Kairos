@@ -1,0 +1,124 @@
+package com.luis.kairos.core.reminders
+
+import android.app.AlarmManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.text.format.DateFormat
+import androidx.core.app.NotificationCompat
+import com.luis.kairos.MainActivity
+import com.luis.kairos.R
+import com.luis.kairos.core.data.Exam
+import com.luis.kairos.core.timer.launchWith
+import com.luis.kairos.core.timer.setExactOrClosest
+import java.time.Instant
+import java.time.format.DateTimeFormatter
+
+/** Id de la materia que se va a estudiar, en el `Intent` del aviso de una sesión programada. */
+const val EXTRA_SUBJECT_ID = "com.luis.kairos.SUBJECT_ID"
+
+class DeviceReminderEffects(private val context: Context) : ReminderEffects {
+    private val alarms = context.getSystemService(AlarmManager::class.java)
+    private val manager = context.getSystemService(NotificationManager::class.java)
+
+    init {
+        manager.createNotificationChannels(
+            listOf(EXAMS to R.string.reminder_exams_channel, SESSIONS to R.string.reminder_sessions_channel)
+                .map { (id, name) ->
+                    NotificationChannel(id, context.getString(name), NotificationManager.IMPORTANCE_DEFAULT)
+                },
+        )
+    }
+
+    override fun schedule(at: Instant?) {
+        val alarm = PendingIntent.getBroadcast(
+            context,
+            0,
+            Intent(context, ReminderReceiver::class.java).putExtra(ReminderReceiver.AT, at?.toEpochMilli() ?: 0),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        if (at == null) {
+            alarms.cancel(alarm)
+        } else {
+            alarms.setExactOrClosest(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), alarm)
+        }
+    }
+
+    override fun show(reminder: Reminder) {
+        val open = Intent(context, MainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        when (reminder) {
+            is Reminder.OfExam -> {
+                val title = if (reminder.daysBefore == 1) R.string.reminder_exam_tomorrow else R.string.reminder_exam_week
+                notify(
+                    EXAMS,
+                    reminder.exam.id,
+                    context.getString(title, reminder.exam.subject.name),
+                    reminder.exam.dateText(),
+                    open,
+                )
+            }
+            is Reminder.OfSession -> {
+                val session = reminder.session
+                notify(
+                    SESSIONS,
+                    session.id,
+                    context.getString(R.string.reminder_session, session.subject.name),
+                    context.resources.getQuantityString(R.plurals.reminder_session_count, session.count, session.count),
+                    open.putExtra(EXTRA_SUBJECT_ID, session.subject.id),
+                )
+            }
+        }
+    }
+
+    /** `kind` es a la vez canal, etiqueta y acción: un examen y una sesión con el mismo id no se pisan. */
+    private fun notify(kind: String, id: Long, title: String, text: String, open: Intent) {
+        val tap = PendingIntent.getActivity(
+            context,
+            id.toInt(),
+            open.setAction(kind),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notification = NotificationCompat.Builder(context, kind)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(context.getColor(R.color.launch_background))
+            .setContentTitle(title)
+            .setContentText(text)
+            .setContentIntent(tap)
+            .setAutoCancel(true)
+            .build()
+        manager.notify(kind, id.toInt(), notification)
+    }
+
+    private fun Exam.dateText(): String {
+        val locale = context.resources.configuration.locales[0]
+        val day = DateTimeFormatter.ofPattern(context.getString(R.string.reminder_date_pattern), locale)
+            .format(date)
+            .replaceFirstChar { it.titlecase(locale) }
+        val start = start ?: return context.getString(R.string.reminder_exam_date, day)
+        val hour = if (DateFormat.is24HourFormat(context)) "Hm" else "hm"
+        val time = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, hour), locale)
+            .format(start)
+            // «9:00 a. m.» ya trae el punto final.
+            .removeSuffix(".")
+        return context.getString(R.string.reminder_exam_date_time, day, time)
+    }
+
+    private companion object {
+        const val EXAMS = "exams"
+        const val SESSIONS = "planned_sessions"
+    }
+}
+
+class ReminderReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val at = Instant.ofEpochMilli(intent.getLongExtra(AT, 0))
+        launchWith(context) { reminders.ring(at) }
+    }
+
+    companion object {
+        const val AT = "at"
+    }
+}
