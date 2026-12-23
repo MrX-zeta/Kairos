@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -286,7 +287,7 @@ fun KairosSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifi
         onCheckedChange,
         modifier,
         // Con contenido, la perilla mide 24 dp también apagada.
-        thumbContent = {},
+        thumbContent = { Spacer(Modifier.size(SwitchDefaults.IconSize)) },
         colors = SwitchDefaults.colors(
             checkedThumbColor = colors.onPrimary,
             checkedTrackColor = colors.primary,
@@ -297,25 +298,38 @@ fun KairosSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifi
     )
 }
 
-/** Fila completa que se toca para encender o apagar. */
+/** Fila completa que se toca para encender o apagar. En Ajustes lleva un [icon]. */
 @Composable
 fun KairosSwitchRow(
     text: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    @DrawableRes icon: Int? = null,
 ) {
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = 54.dp)
+            .heightIn(min = if (icon == null) 54.dp else 60.dp)
             .toggleable(checked, role = Role.Switch, onValueChange = onCheckedChange),
         horizontalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenCards),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (icon != null) {
+            Icon(
+                painterResource(icon),
+                contentDescription = null,
+                Modifier
+                    .padding(end = 6.dp)
+                    .size(22.dp),
+                tint = KairosTheme.colors.onSurfaceVariant,
+            )
+        }
         Text(
             text,
-            Modifier.weight(1f),
+            Modifier
+                .weight(1f)
+                .padding(vertical = 8.dp),
             color = KairosTheme.colors.onSurface,
             style = KairosTheme.type.body.copy(fontWeight = FontWeight.Medium),
         )

@@ -32,9 +32,12 @@ enum class SessionAction(@param:StringRes internal val label: Int, @param:Drawab
     FOCUS(R.string.timer_concentrate, R.drawable.ic_skip),
 }
 
-/** Empezar, Pausa y Reanudar van en `texto`; los que cambian de fase, en `elevada` con el color de esa fase. */
+/**
+ * Empezar, Pausa y Reanudar van en `texto`; los que cambian de fase, en `elevada` con el color de esa fase.
+ * Sin [onClick] es solo el dibujo.
+ */
 @Composable
-fun SessionButton(action: SessionAction, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun SessionButton(action: SessionAction, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
     val colors = KairosTheme.colors
     val skips = action == SessionAction.BREAK || action == SessionAction.FOCUS
     Row(
