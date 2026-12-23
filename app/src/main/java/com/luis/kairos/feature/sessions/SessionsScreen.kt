@@ -1,0 +1,295 @@
+package com.luis.kairos.feature.sessions
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.luis.kairos.R
+import com.luis.kairos.core.data.ClassTime
+import com.luis.kairos.core.data.Subject
+import com.luis.kairos.core.data.SubjectColor
+import com.luis.kairos.core.designsystem.FabClearance
+import com.luis.kairos.core.designsystem.KairosAddCard
+import com.luis.kairos.core.designsystem.KairosDayChips
+import com.luis.kairos.core.designsystem.KairosIconButton
+import com.luis.kairos.core.designsystem.KairosSegmented
+import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.SubjectCard
+import com.luis.kairos.core.designsystem.SubjectCell
+import com.luis.kairos.core.designsystem.rememberTimeFormat
+import java.time.DayOfWeek
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.format.TextStyle
+
+/** [exams] llena su pestaña: una pantalla no conoce a otra. Lleva su propio desplazamiento. */
+@Composable
+fun SessionsScreen(
+    viewModel: SessionsViewModel,
+    onSearch: () -> Unit,
+    onAddSubject: () -> Unit,
+    onEditSubject: (Long) -> Unit,
+    exams: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    SessionsScreen(state, viewModel::selectDay, onSearch, onAddSubject, onEditSubject, exams, modifier)
+}
+
+@Composable
+internal fun SessionsScreen(
+    state: SessionsUiState,
+    onSelectDay: (DayOfWeek) -> Unit,
+    onSearch: () -> Unit,
+    onAddSubject: () -> Unit,
+    onEditSubject: (Long) -> Unit,
+    exams: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    initialTab: Int = 0,
+) {
+    val margin = KairosTheme.spacing.screenMargin
+    var tab by rememberSaveable { mutableIntStateOf(initialTab) }
+    val tabs = listOf(R.string.sessions_schedule, R.string.sessions_subjects, R.string.sessions_exams)
+    Column(modifier.fillMaxSize()) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .padding(horizontal = margin),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.nav_sessions),
+                Modifier
+                    .weight(1f)
+                    .semantics { heading() },
+                color = KairosTheme.colors.onSurface,
+                style = KairosTheme.type.screenTitle,
+            )
+            KairosIconButton(R.drawable.ic_search, stringResource(R.string.search_hint), onSearch, filled = true)
+        }
+        KairosSegmented(
+            tabs.map { stringResource(it) },
+            tab,
+            onSelect = { tab = it },
+            Modifier.padding(start = margin, top = 4.dp, end = margin),
+        )
+        when (tab) {
+            0 -> Page {
+                KairosDayChips(setOf(state.day), onSelectDay, single = true)
+                WithSubjects(state.subjects, onAddSubject) { Schedule(state, onEditSubject) }
+            }
+            1 -> Page { WithSubjects(state.subjects, onAddSubject) { Subjects(it, onEditSubject) } }
+            else -> exams()
+        }
+    }
+}
+
+@Composable
+private fun Page(content: @Composable ColumnScope.() -> Unit) {
+    val margin = KairosTheme.spacing.screenMargin
+    Column(
+        Modifier
+            .verticalScroll(rememberScrollState())
+            .padding(start = margin, top = 12.dp, end = margin, bottom = FabClearance),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        content = content,
+    )
+}
+
+/** Sin materias, las dos pestañas invitan a registrar la primera. */
+@Composable
+private fun WithSubjects(
+    subjects: List<Subject>?,
+    onAddSubject: () -> Unit,
+    content: @Composable (List<Subject>) -> Unit,
+) {
+    when {
+        subjects == null -> Unit
+        subjects.isEmpty() ->
+            KairosAddCard(stringResource(R.string.home_empty_title), stringResource(R.string.sessions_empty_text), onAddSubject)
+        else -> content(subjects)
+    }
+}
+
+@Composable
+private fun Schedule(state: SessionsUiState, onEditSubject: (Long) -> Unit) {
+    if (state.schedule.isEmpty()) {
+        val locale = LocalConfiguration.current.locales[0]
+        FreeSlot(stringResource(R.string.sessions_free_day, state.day.getDisplayName(TextStyle.FULL, locale)))
+        return
+    }
+    val time = rememberTimeFormat()
+    Column(verticalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenCards)) {
+        state.schedule.forEach { item ->
+            when (item) {
+                // La hora ya va en el bloque: TalkBack no la repite.
+                is ScheduleItem.Lesson -> key(item.subject.id, item.start) {
+                    HourRow(time(item.start), spoken = false) {
+                        SubjectCard(
+                            item.subject,
+                            hoursText(item.start, item.end, item.now),
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 142.dp),
+                            onClickLabel = stringResource(R.string.sessions_edit_subject),
+                            onClick = { onEditSubject(item.subject.id) },
+                        )
+                    }
+                }
+                is ScheduleItem.Free -> HourRow(time(item.start)) { FreeSlot(freeText(item.minutes)) }
+            }
+        }
+    }
+}
+
+/** La hora al margen; con la letra muy grande, encima. */
+@Composable
+private fun HourRow(hour: String, spoken: Boolean = true, content: @Composable () -> Unit) {
+    val label = @Composable { modifier: Modifier ->
+        Text(
+            hour,
+            if (spoken) modifier else modifier.clearAndSetSemantics {},
+            color = KairosTheme.colors.onSurfaceVariant,
+            style = KairosTheme.type.data,
+        )
+    }
+    if (KairosTheme.largeFont) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            label(Modifier)
+            content()
+        }
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            // En sp, para que «12:00» quepa en un renglón con cualquier letra.
+            label(Modifier.width(with(LocalDensity.current) { 46.sp.toDp() }))
+            content()
+        }
+    }
+}
+
+@Composable
+private fun FreeSlot(text: String) {
+    val colors = KairosTheme.colors
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .border(1.dp, colors.surfaceContainerHigh, KairosTheme.shapes.control)
+            .padding(KairosTheme.spacing.screenMargin),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(text, color = colors.onSurfaceVariant, style = KairosTheme.type.data)
+    }
+}
+
+@Composable
+private fun freeText(minutes: Int): String {
+    val hours = minutes / 60
+    val rest = minutes % 60
+    return when {
+        rest == 0 -> pluralStringResource(R.plurals.sessions_free_hours, hours, hours)
+        hours == 0 -> pluralStringResource(R.plurals.sessions_free_minutes, rest, rest)
+        else -> stringResource(R.string.sessions_free_hours_minutes, hours, rest)
+    }
+}
+
+@Composable
+private fun Subjects(subjects: List<Subject>, onEditSubject: (Long) -> Unit) {
+    val gap = Arrangement.spacedBy(KairosTheme.spacing.betweenCards)
+    val columns = if (KairosTheme.largeFont) 1 else 2
+    Column(verticalArrangement = gap) {
+        subjects.chunked(columns).forEach { row ->
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = gap) {
+                row.forEach { subject ->
+                    key(subject.id) {
+                        SubjectCell(
+                            subject,
+                            daysText(subject.classTimes),
+                            Modifier
+                                .weight(1f)
+                                .fillMaxHeight(),
+                            onClickLabel = stringResource(R.string.sessions_edit_subject),
+                            onClick = { onEditSubject(subject.id) },
+                        )
+                    }
+                }
+                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+@Preview(widthDp = 412, heightDp = 785)
+@Composable
+private fun SchedulePreview() = SessionsPreview()
+
+@Preview(widthDp = 412, heightDp = 785)
+@Composable
+private fun SubjectsPreview() = SessionsPreview(tab = 1)
+
+@Preview(widthDp = 412, heightDp = 785, fontScale = 2f)
+@Composable
+private fun ScheduleLargeFontPreview() = SessionsPreview()
+
+@Preview(widthDp = 412, heightDp = 400)
+@Composable
+private fun SessionsEmptyPreview() = SessionsPreview(subjects = emptyList())
+
+@Composable
+private fun SessionsPreview(tab: Int = 0, subjects: List<Subject> = previewSubjects) = KairosTheme {
+    SessionsScreen(
+        sessionsUiState(subjects, LocalDateTime.of(2026, 7, 22, 9, 30), picked = null),
+        onSelectDay = {},
+        onSearch = {},
+        onAddSubject = {},
+        onEditSubject = {},
+        exams = {},
+        initialTab = tab,
+    )
+}
+
+private val previewSubjects = listOf(
+    previewSubject(1, "Administración de servidores", "As", SubjectColor.GREEN, "Mtro. Iván Cruz", 7, DayOfWeek.MONDAY),
+    previewSubject(2, "Bases de datos", "Bd", SubjectColor.BLUE, "Mtra. Elena Ríos", 9, DayOfWeek.FRIDAY),
+    previewSubject(3, "Programación para Inteligencia Artificial", "IA", SubjectColor.VIOLET, "Dr. Óscar Luna", 12, DayOfWeek.TUESDAY),
+)
+
+private fun previewSubject(id: Long, name: String, symbol: String, color: SubjectColor, teacher: String, hour: Int, day: DayOfWeek) =
+    Subject(
+        id, name, symbol, color, teacher,
+        listOf(day, DayOfWeek.WEDNESDAY).sorted().map { ClassTime(it, LocalTime.of(hour, 0), LocalTime.of(hour + 2, 0)) },
+    )
