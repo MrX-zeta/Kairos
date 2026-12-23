@@ -1,0 +1,328 @@
+package com.luis.kairos.core.designsystem
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
+import com.luis.kairos.R
+import com.luis.kairos.core.data.AppTheme
+import com.luis.kairos.core.data.Phase
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+
+private const val MARKS = 100
+private const val SESSIONS = 4
+private const val MINUTE_MS = 60_000L
+
+/** Lado de la carátula en Figma; sus radios y trazos se escalan desde aquí. */
+private const val FACE = 340f
+
+/** El texto cabe dentro del anillo de marcas. */
+private const val FACE_TEXT = 0.72f
+
+private const val CELL_OFF = 0.2f
+
+/**
+ * Carátula de 100 marcas que se apagan conforme pasa el tiempo.
+ *
+ * [remainingMs] se lee al dibujar, así que cada segundo solo se rehace el texto. [session] es la
+ * que corre o, en un descanso, la que acaba de terminar (1 a 4).
+ */
+@Composable
+fun KairosClock(
+    phase: Phase,
+    paused: Boolean,
+    remainingMs: () -> Long,
+    totalMs: Long,
+    session: Int,
+    label: String,
+    detail: String,
+    next: String,
+    modifier: Modifier = Modifier,
+) {
+    val colors = KairosTheme.colors
+    val type = KairosTheme.type
+    val accent = animateColorAsState(
+        when {
+            paused -> colors.onSurfaceVariant
+            phase == Phase.FOCUS -> colors.primary
+            else -> colors.secondary
+        },
+        tween(KairosMotion.PHASE_CHANGE),
+    )
+    val elapsed = rememberElapsedMarks(phase, remainingMs, totalMs)
+    Column(
+        modifier
+            .elevated(KairosTheme.shapes.clock, colors.surface)
+            .clockSemantics(remainingMs, label, detail, next)
+            .padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.SpaceBetween,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier
+                .widthIn(max = FACE.dp)
+                .fillMaxWidth()
+                .aspectRatio(1f),
+            contentAlignment = Alignment.Center,
+        ) {
+            Dial(elapsed, accent)
+            Column(
+                Modifier.fillMaxWidth(FACE_TEXT),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                FittedText(label, type.body.copy(fontWeight = FontWeight.Medium), accent.value)
+                ClockTime(remainingMs, type.clockKairos, colors.onSurface)
+                Text(
+                    detail,
+                    color = colors.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    style = type.support.copy(fontWeight = FontWeight.Normal),
+                )
+            }
+        }
+        Column(
+            Modifier.padding(top = KairosTheme.spacing.betweenSections),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Cycle(phase, session, elapsed, accent)
+            Text(next, color = colors.onSurfaceVariant, textAlign = TextAlign.Center, style = type.support)
+        }
+    }
+}
+
+/** Bloque de color con una celda por minuto. [remainingMs] se lee al dibujar. */
+@Composable
+fun CesiumClock(
+    phase: Phase,
+    paused: Boolean,
+    remainingMs: () -> Long,
+    totalMs: Long,
+    label: String,
+    detail: String,
+    modifier: Modifier = Modifier,
+) {
+    val colors = KairosTheme.colors
+    val type = KairosTheme.type
+    val block = animateColorAsState(
+        when {
+            paused -> colors.surfaceContainerHigh
+            phase == Phase.FOCUS -> colors.primary
+            else -> colors.secondary
+        },
+        tween(KairosMotion.PHASE_CHANGE),
+    )
+    val ink by animateColorAsState(
+        if (paused) colors.onSurface else colors.onPrimary,
+        tween(KairosMotion.PHASE_CHANGE),
+    )
+    val minutes = totalMinutes(totalMs)
+    val done by remember(remainingMs, totalMs) { derivedStateOf { elapsedMinutes(remainingMs(), totalMs) } }
+    Column(
+        modifier
+            .clip(KairosTheme.shapes.card)
+            .drawBehind { drawRect(block.value) }
+            .clockSemantics(remainingMs, label, detail)
+            .padding(20.dp),
+        verticalArrangement = Arrangement.SpaceBetween,
+    ) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(label, color = ink, style = type.clockStatus)
+            Text(detail, color = ink, style = type.clockStatus)
+        }
+        ClockTime(
+            remainingMs,
+            type.clockCesium,
+            ink,
+            Modifier.padding(vertical = KairosTheme.spacing.betweenSections),
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            MinuteCells(done, minutes, ink)
+            Text(pluralStringResource(R.plurals.clock_minutes, minutes, done, minutes), color = ink, style = type.support)
+        }
+    }
+}
+
+/** Marcas transcurridas. Al cambiar de fase recorre la carátula; después sigue al tiempo tal cual. */
+@Composable
+private fun rememberElapsedMarks(phase: Phase, remainingMs: () -> Long, totalMs: Long): State<Float> {
+    val current by rememberUpdatedState({ elapsedMarks(remainingMs(), totalMs) })
+    val marks = remember { Animatable(current()) }
+    LaunchedEffect(phase) {
+        marks.animateTo(current(), tween(KairosMotion.PHASE_CHANGE, easing = KairosMotion.easeOut))
+        snapshotFlow { current() }.collect { marks.snapTo(it) }
+    }
+    return marks.asState()
+}
+
+@Composable
+private fun Dial(elapsed: State<Float>, lit: State<Color>) {
+    val unlit = KairosTheme.colors.surfaceContainerHigh
+    val hand = KairosTheme.colors.onSurface
+    val off by remember { derivedStateOf { elapsed.value.toInt() } }
+    // Entre un entero y el siguiente se apaga una marca: así van una por una y se pueden interrumpir.
+    val faded = animateFloatAsState(off.toFloat(), tween(KairosMotion.MARK_FADE, easing = KairosMotion.easeOut))
+    Canvas(Modifier.fillMaxSize()) {
+        val unit = size.minDimension / FACE
+        fun ray(mark: Float, from: Float, to: Float, width: Float, color: Color) {
+            val angle = mark / MARKS * 2 * PI.toFloat()
+            val direction = Offset(sin(angle), -cos(angle)) * unit
+            drawLine(color, center + direction * from, center + direction * to, width * unit, StrokeCap.Round)
+        }
+        repeat(MARKS) {
+            val color = lerp(lit.value, unlit, (faded.value - it).coerceIn(0f, 1f))
+            if (it % 4 == 0) ray(it.toFloat(), 142f, 164f, 3.5f, color) else ray(it.toFloat(), 152f, 164f, 2f, color)
+        }
+        ray(elapsed.value, 126f, 166f, 6f, hand)
+    }
+}
+
+/** Las cuatro sesiones antes del descanso largo. */
+@Composable
+private fun Cycle(phase: Phase, session: Int, elapsed: State<Float>, accent: State<Color>) {
+    val track = KairosTheme.colors.surfaceContainerHigh
+    Canvas(Modifier.size(width = 200.dp, height = 6.dp)) {
+        val done = if (phase == Phase.FOCUS) session - 1 + elapsed.value / MARKS else session.toFloat()
+        val width = 44.dp.toPx()
+        val radius = CornerRadius(size.height / 2)
+        repeat(SESSIONS) {
+            val start = Offset(it * (width + 8.dp.toPx()), 0f)
+            drawRoundRect(track, start, Size(width, size.height), radius)
+            val part = (done - it).coerceIn(0f, 1f)
+            if (part > 0f) drawRoundRect(accent.value, start, Size(width * part, size.height), radius)
+        }
+    }
+}
+
+@Composable
+private fun MinuteCells(done: Int, minutes: Int, ink: Color) {
+    val filled = animateFloatAsState(done.toFloat(), tween(KairosMotion.MARK_FADE, easing = KairosMotion.easeOut))
+    Canvas(
+        Modifier
+            .fillMaxWidth()
+            .height(32.dp),
+    ) {
+        // 4 dp como en Figma; con 50 minutos se reduce para que la celda siga siendo más ancha que el hueco.
+        val gap = minOf(4.dp.toPx(), size.width / minutes * 0.3f)
+        val cell = Size((size.width - gap * (minutes - 1)) / minutes, size.height)
+        repeat(minutes) {
+            drawRoundRect(
+                ink,
+                Offset(it * (cell.width + gap), 0f),
+                cell,
+                CornerRadius(3.dp.toPx()),
+                alpha = lerp(CELL_OFF, 1f, (filled.value - it).coerceIn(0f, 1f)),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ClockTime(remainingMs: () -> Long, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+    val time by remember(remainingMs) { derivedStateOf { formatClock(remainingMs()) } }
+    FittedText(time, style, color, modifier)
+}
+
+/** Un solo nodo para TalkBack, por minutos: con segundos hablaría sin parar. */
+@Composable
+private fun Modifier.clockSemantics(remainingMs: () -> Long, label: String, vararg details: String): Modifier {
+    val minutes by remember(remainingMs) { derivedStateOf { totalMinutes(remainingMs()) } }
+    val left = pluralStringResource(R.plurals.clock_remaining, minutes, minutes)
+    return clearAndSetSemantics { contentDescription = listOf(label, left, *details).joinToString(". ") }
+}
+
+private fun elapsedMs(remainingMs: Long, totalMs: Long) = totalMs - remainingMs.coerceIn(0, totalMs)
+
+/** De 0 a 100. La parte entera son las marcas apagadas. */
+internal fun elapsedMarks(remainingMs: Long, totalMs: Long): Float =
+    if (totalMs <= 0) 0f else (elapsedMs(remainingMs, totalMs) * MARKS.toDouble() / totalMs).toFloat()
+
+internal fun elapsedMinutes(remainingMs: Long, totalMs: Long): Int = (elapsedMs(remainingMs, totalMs) / MINUTE_MS).toInt()
+
+/** Un minuto empezado cuenta completo. */
+internal fun totalMinutes(ms: Long): Int = ((ms.coerceAtLeast(0) + MINUTE_MS - 1) / MINUTE_MS).toInt()
+
+/** Redondea hacia arriba: arranca en 25:00 y llega a 0:00 justo al terminar. */
+internal fun formatClock(ms: Long): String {
+    val seconds = (ms.coerceAtLeast(0) + 999) / 1000
+    return "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+}
+
+@Preview
+@Composable
+private fun KairosClockPreview() = KairosTheme {
+    KairosClock(Phase.FOCUS, false, { 1_104_000 }, 1_500_000, 2, "Concentración", "Sesión 2 de 4", "Después, descanso de 5 minutos")
+}
+
+@Preview
+@Composable
+private fun KairosClockBreakPreview() = KairosTheme {
+    KairosClock(Phase.SHORT_BREAK, false, { 220_000 }, 300_000, 2, "Descanso", "Terminaste la sesión 2", "Después, sesión 3 de 4")
+}
+
+@Preview
+@Composable
+private fun KairosClockPausedPreview() = KairosTheme {
+    KairosClock(Phase.FOCUS, true, { 1_104_000 }, 1_500_000, 2, "En pausa", "Sesión 2 de 4", "Después, descanso de 5 minutos")
+}
+
+@Preview
+@Composable
+private fun CesiumClockPreview() = KairosTheme(AppTheme.BLUE_LINE) {
+    CesiumClock(Phase.FOCUS, false, { 1_104_000 }, 1_500_000, "Concentración", "2 de 4")
+}
+
+@Preview
+@Composable
+private fun CesiumClockBreakPreview() = KairosTheme(AppTheme.BLUE_LINE) {
+    CesiumClock(Phase.SHORT_BREAK, false, { 220_000 }, 300_000, "Descanso", "5 min")
+}
+
+@Preview
+@Composable
+private fun CesiumClockPausedPreview() = KairosTheme(AppTheme.BLUE_LINE) {
+    CesiumClock(Phase.FOCUS, true, { 1_104_000 }, 1_500_000, "En pausa", "2 de 4")
+}
