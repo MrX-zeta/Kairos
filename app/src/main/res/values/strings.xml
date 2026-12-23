@@ -127,9 +127,6 @@
     <string name="subject_delete_title">¿Eliminar %1$s?</string>
     <string name="subject_delete_text">También se borran sus exámenes y sesiones programadas. Tu historial de estudio se conserva.</string>
     <string name="subject_deleted">Se eliminó %1$s</string>
-    <string name="subject_discard_title">¿Salir sin guardar?</string>
-    <string name="subject_discard_text">Se perderán los cambios que hiciste.</string>
-    <string name="subject_discard">Salir</string>
 
     <!-- Pantallas que se abren desde el botón de agregar -->
     <string name="exam_new_title">Nuevo examen</string>
@@ -163,6 +160,9 @@
     <string name="fab_subject">Materia</string>
 
     <string name="dialog_cancel">Cancelar</string>
+    <string name="form_discard_title">¿Salir sin guardar?</string>
+    <string name="form_discard_text">Se perderán los cambios que hiciste.</string>
+    <string name="form_discard">Salir</string>
     <string name="time_confirm">Elegir hora</string>
 
     <string name="swipe_archive">Archivar</string>

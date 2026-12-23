@@ -1,17 +1,14 @@
 package com.luis.kairos.feature.sessions
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -22,7 +19,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -58,12 +54,11 @@ import com.luis.kairos.core.data.InputError
 import com.luis.kairos.core.data.MAX_TEXT_LENGTH
 import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.designsystem.FocusBorder
-import com.luis.kairos.core.designsystem.KairosButton
 import com.luis.kairos.core.designsystem.KairosDayChips
 import com.luis.kairos.core.designsystem.KairosDialog
+import com.luis.kairos.core.designsystem.KairosFormScreen
 import com.luis.kairos.core.designsystem.KairosIconButton
 import com.luis.kairos.core.designsystem.KairosPickerField
-import com.luis.kairos.core.designsystem.KairosSubscreenHeader
 import com.luis.kairos.core.designsystem.KairosTextField
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.KairosTimeDialog
@@ -74,11 +69,6 @@ import com.luis.kairos.core.designsystem.rememberTimeFormat
 import java.time.DayOfWeek
 import java.time.LocalTime
 import kotlinx.coroutines.launch
-
-/** Con menos alto que esto, como con el teclado en horizontal, el botón de guardar se desplaza con lo demás. */
-private val MinFixedButtonHeight = 240.dp
-
-private enum class Question { DISCARD, DELETE }
 
 private enum class Hour { START, END }
 
@@ -111,71 +101,41 @@ internal fun SubjectFormScreen(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val margin = KairosTheme.spacing.screenMargin
-    var question by rememberSaveable { mutableStateOf<Question?>(null) }
-    BackHandler(state.changed) { question = Question.DISCARD }
+    var deleting by rememberSaveable { mutableStateOf(false) }
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
-    val save = @Composable {
-        KairosButton(
-            stringResource(R.string.subject_save),
-            {
-                onSave()
-                if (!state.isValid) {
-                    // Lo que falta puede estar fuera de la vista: el nombre arriba o la hora abajo.
-                    val onlyHours = state.errors.all { it == InputError.CLASS_TIME_ORDER }
-                    scope.launch {
-                        // El texto del error ya tiene su lugar al segundo cuadro.
-                        repeat(2) { withFrameNanos {} }
-                        scroll.animateScrollTo(if (onlyHours) scroll.maxValue else 0)
-                    }
+    KairosFormScreen(
+        title = stringResource(if (state.isNew) R.string.subject_new_title else R.string.subject_edit_title),
+        save = stringResource(R.string.subject_save),
+        ready = state.subject.name.isNotEmpty(),
+        changed = state.changed,
+        onSave = {
+            onSave()
+            if (!state.isValid) {
+                // Lo que falta puede estar fuera de la vista: el nombre arriba o la hora abajo.
+                val onlyHours = state.errors.all { it == InputError.CLASS_TIME_ORDER }
+                scope.launch {
+                    // El texto del error ya tiene su lugar al segundo cuadro.
+                    repeat(2) { withFrameNanos {} }
+                    scroll.animateScrollTo(if (onlyHours) scroll.maxValue else 0)
                 }
-            },
-            ready = state.subject.name.isNotEmpty(),
-        )
-    }
-    Column(modifier.fillMaxSize()) {
-        KairosSubscreenHeader(
-            stringResource(if (state.isNew) R.string.subject_new_title else R.string.subject_edit_title),
-            onClose = { if (state.changed) question = Question.DISCARD else onClose() },
-        ) {
-            if (!state.isNew) {
-                KairosIconButton(R.drawable.ic_trash, stringResource(R.string.subject_delete), { question = Question.DELETE })
             }
-        }
-        BoxWithConstraints {
-            val fixedButton = maxHeight >= MinFixedButtonHeight
-            Column {
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .verticalScroll(scroll)
-                        .padding(start = margin, top = 4.dp, end = margin, bottom = margin),
-                    verticalArrangement = Arrangement.spacedBy(margin),
-                ) {
-                    Fields(state, onChange)
-                    if (!fixedButton) save()
-                }
-                if (fixedButton) Box(Modifier.padding(start = margin, end = margin, bottom = margin)) { save() }
-            }
-        }
-    }
-    when (question) {
-        Question.DISCARD -> KairosDialog(
-            stringResource(R.string.subject_discard_title),
-            stringResource(R.string.subject_discard_text),
-            stringResource(R.string.subject_discard),
-            onConfirm = { question = null; onClose() },
-            onDismiss = { question = null },
-        )
-        Question.DELETE -> KairosDialog(
+        },
+        onClose = onClose,
+        modifier = modifier,
+        scroll = scroll,
+        actions = {
+            if (!state.isNew) KairosIconButton(R.drawable.ic_trash, stringResource(R.string.subject_delete), { deleting = true })
+        },
+    ) { Fields(state, onChange) }
+    if (deleting) {
+        KairosDialog(
             stringResource(R.string.subject_delete_title, state.subject.name),
             stringResource(R.string.subject_delete_text),
             stringResource(R.string.swipe_delete),
-            onConfirm = { question = null; onDelete() },
-            onDismiss = { question = null },
+            onConfirm = { deleting = false; onDelete() },
+            onDismiss = { deleting = false },
         )
-        null -> Unit
     }
 }
 
