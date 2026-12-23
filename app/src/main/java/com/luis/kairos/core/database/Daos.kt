@@ -81,6 +81,35 @@ interface ExamDao {
 }
 
 @Dao
+interface ExamSuggestionDao {
+    /** Desde [today] y sin las que ya tienen examen, aunque se haya escrito a mano. */
+    @Transaction
+    @Query(
+        """
+        SELECT * FROM exam_suggestions AS s WHERE status = 'PENDING' AND detected_date >= :today
+            AND NOT EXISTS (SELECT 1 FROM exams WHERE subject_id = s.subject_id AND date = s.detected_date)
+        ORDER BY detected_date, announcement_id
+        """,
+    )
+    fun observePending(today: Long): Flow<List<SuggestionWithSubject>>
+
+    @Query("SELECT * FROM exam_suggestions WHERE announcement_id = :announcementId")
+    suspend fun find(announcementId: String): ExamSuggestionEntity?
+
+    @Upsert
+    suspend fun upsert(suggestion: ExamSuggestionEntity)
+
+    @Query("UPDATE exam_suggestions SET status = :status, excerpt = NULL WHERE announcement_id = :announcementId")
+    suspend fun decide(announcementId: String, status: SuggestionStatus)
+
+    @Query("DELETE FROM exam_suggestions WHERE announcement_id = :announcementId")
+    suspend fun delete(announcementId: String)
+
+    @Query("DELETE FROM exam_suggestions WHERE status = 'PENDING'")
+    suspend fun deletePending()
+}
+
+@Dao
 interface PlannedSessionDao {
     @Transaction
     @Query("SELECT * FROM planned_sessions WHERE date >= :fromDate ORDER BY date, start_minute")

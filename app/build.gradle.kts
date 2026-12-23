@@ -65,6 +65,9 @@ android {
     }
 }
 
+// La prueba de migración crea las versiones viejas con su esquema.
+android.sourceSets.getByName("androidTest").assets.directories.add("schemas")
+
 // Los esquemas se suben al repositorio para revisar y probar cada migración.
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")

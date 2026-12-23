@@ -89,6 +89,27 @@ data class SessionLogEntity(
     val completed: Boolean,
 )
 
+/** Room guarda su nombre: no se renombran sin migración. */
+enum class SuggestionStatus { PENDING, ACCEPTED, DISMISSED }
+
+/** Las decididas se quedan sin [excerpt], para no volver a proponer el mismo anuncio. */
+@Entity(
+    tableName = "exam_suggestions",
+    foreignKeys = [
+        ForeignKey(SubjectEntity::class, ["id"], ["subject_id"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("subject_id")],
+)
+data class ExamSuggestionEntity(
+    @PrimaryKey @ColumnInfo("announcement_id") val announcementId: String,
+    @ColumnInfo("subject_id") val subjectId: Long,
+    @ColumnInfo("detected_date") val detectedDate: Long?,
+    val excerpt: String?,
+    val status: SuggestionStatus,
+    @ColumnInfo("published_date") val publishedDate: Long,
+    @ColumnInfo("created_at") val createdAt: Long,
+)
+
 @Entity(tableName = "search_recents")
 data class SearchRecentEntity(
     @PrimaryKey val query: String,
@@ -120,5 +141,10 @@ data class SessionLogWithSubject(
 
 data class PlannedSessionWithSubject(
     @Embedded val session: PlannedSessionEntity,
+    @Relation(SubjectEntity::class, parentColumn = "subject_id", entityColumn = "id") val subject: SubjectWithTimes,
+)
+
+data class SuggestionWithSubject(
+    @Embedded val suggestion: ExamSuggestionEntity,
     @Relation(SubjectEntity::class, parentColumn = "subject_id", entityColumn = "id") val subject: SubjectWithTimes,
 )

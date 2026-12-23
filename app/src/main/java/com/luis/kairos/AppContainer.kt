@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
+import com.luis.kairos.core.classroom.ClassroomStore
 import com.luis.kairos.core.data.DeviceClock
 import com.luis.kairos.core.data.ExamRepository
 import com.luis.kairos.core.data.Phase
@@ -16,6 +17,7 @@ import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.data.SettingsRepository
 import com.luis.kairos.core.data.SubjectRepository
 import com.luis.kairos.core.database.KairosDatabase
+import com.luis.kairos.core.database.MIGRATION_1_2
 import com.luis.kairos.core.reminders.DeviceReminderEffects
 import com.luis.kairos.core.reminders.EXAM_REMINDER_TIME
 import com.luis.kairos.core.reminders.ReminderScheduler
@@ -42,7 +44,7 @@ class AppContainer(
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val database =
-        Room.databaseBuilder(context, KairosDatabase::class.java, KairosDatabase.FILE_NAME).build()
+        Room.databaseBuilder(context, KairosDatabase::class.java, KairosDatabase.FILE_NAME).addMigrations(MIGRATION_1_2).build()
 
     val subjects = SubjectRepository(database.subjects(), DeviceClock)
     val exams = ExamRepository(database.exams(), DeviceClock)
@@ -52,6 +54,7 @@ class AppContainer(
         context.getString(R.string.search_exam, it)
     }
     val settings = SettingsRepository(preferences(context, SettingsRepository.FILE_NAME))
+    val classroomStore = ClassroomStore(preferences(context, ClassroomStore.FILE_NAME))
     val timerNotifications = TimerNotifications(context)
     val timer = TimerEngine(
         TimerStore(preferences(context, TimerStore.FILE_NAME)),
