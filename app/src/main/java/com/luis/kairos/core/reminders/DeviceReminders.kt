@@ -12,7 +12,9 @@ import androidx.core.app.NotificationCompat
 import com.luis.kairos.MainActivity
 import com.luis.kairos.R
 import com.luis.kairos.core.data.Exam
+import com.luis.kairos.core.data.ExamSuggestion
 import com.luis.kairos.core.data.longDate
+import com.luis.kairos.core.data.shortDate
 import com.luis.kairos.core.data.textLocale
 import com.luis.kairos.core.timer.launchWith
 import com.luis.kairos.core.timer.setExactOrClosest
@@ -73,6 +75,25 @@ class DeviceReminderEffects(private val context: Context) : ReminderEffects {
         context.getString(R.string.classroom_lost_text),
         openApp(),
     )
+
+    /** Un solo aviso para todos, sin el texto del anuncio. Se toca y abre Exámenes. */
+    fun showSuggestions(suggestions: List<ExamSuggestion>) {
+        val first = suggestions.firstOrNull() ?: return
+        val resources = context.resources
+        val single = suggestions.size == 1
+        notify(
+            ACTION_EXAMS,
+            // Los exámenes empiezan en 1.
+            0,
+            if (single) {
+                context.getString(R.string.suggestion_notice, first.subject.name)
+            } else {
+                resources.getQuantityString(R.plurals.suggestion_notices, suggestions.size, suggestions.size)
+            },
+            if (single) resources.shortDate(first.date) else context.getString(R.string.suggestion_notices_text),
+            openApp(),
+        )
+    }
 
     override fun show(reminder: Reminder) {
         val open = openApp()

@@ -61,12 +61,15 @@ class ClassroomScreenTest {
         rule.onNodeWithText(context.getString(R.string.classroom_expiry, context.resources.longDate(date)))
             .performScrollTo().assertIsDisplayed()
         press(R.string.classroom_reconnect)
+        press(R.string.classroom_sync)
         val detect = rule.onNodeWithText(context.getString(R.string.classroom_detect))
         detect.performScrollTo().assertIsOn().performClick()
         press(R.string.classroom_courses)
-        assertEquals(listOf("conectar", "detectar=false", "elegir"), calls)
+        assertEquals(listOf("conectar", "buscar", "detectar=false", "elegir"), calls)
         state = state.copy(classroom = state.classroom.copy(detectExams = false))
         detect.assertIsOff()
+        // Sin detectar no hay nada que buscar.
+        rule.onNodeWithText(context.getString(R.string.classroom_sync)).assertDoesNotExist()
     }
 
     @Test
@@ -74,7 +77,7 @@ class ClassroomScreenTest {
         show()
         state = ClassroomUiState(notice = ClassroomNotice.OFFLINE)
         rule.onNodeWithText(context.getString(R.string.classroom_offline)).performScrollTo().assertIsDisplayed()
-        state = ClassroomUiState(busy = true)
+        state = ClassroomUiState(busy = ClassroomWork.CONNECT)
         press(R.string.classroom_wait)
         assertEquals(emptyList<String>(), calls)
     }
@@ -85,6 +88,7 @@ class ClassroomScreenTest {
                 ClassroomScreen(
                     state,
                     onConnect = { calls += "conectar" },
+                    onSync = { calls += "buscar" },
                     onDisconnect = { calls += "desconectar" },
                     onDetectExams = { calls += "detectar=$it" },
                     onChooseCourses = { calls += "elegir" },

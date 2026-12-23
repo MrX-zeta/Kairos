@@ -20,6 +20,8 @@ class CoursesViewModel(
     savedState: SavedStateHandle,
     private val connection: ClassroomConnection,
     private val repository: SubjectRepository,
+    /** Busca exámenes en lo recién elegido, aunque se cierre la pantalla. */
+    private val onSaved: () -> Unit,
 ) : ViewModel() {
     // HashMap y no Map: es lo que Android sabe guardar.
     private val choices = savedState.getMutableStateFlow("choices", HashMap<String, CourseChoice>())
@@ -66,7 +68,12 @@ class CoursesViewModel(
         viewModelScope.launch {
             val chosen = state.items.filter { it.marked }.associate { it.course.id to it.subject }
             val saved = repository.importCourses(state.items.map { it.course.id }, chosen)
-            if (saved) outcome.value = CoursesUiState.Closed(saved = true) else busy = false
+            if (saved) {
+                outcome.value = CoursesUiState.Closed(saved = true)
+                onSaved()
+            } else {
+                busy = false
+            }
         }
     }
 }

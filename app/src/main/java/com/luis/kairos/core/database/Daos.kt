@@ -110,11 +110,34 @@ interface ExamSuggestionDao {
     @Query("SELECT * FROM exam_suggestions WHERE announcement_id = :announcementId")
     suspend fun find(announcementId: String): ExamSuggestionEntity?
 
+    @Transaction
+    @Query("SELECT * FROM exam_suggestions WHERE announcement_id = :announcementId AND status = 'PENDING'")
+    suspend fun findPending(announcementId: String): SuggestionWithSubject?
+
+    @Query("SELECT EXISTS (SELECT 1 FROM exam_suggestions WHERE subject_id = :subjectId AND detected_date = :date AND status = 'PENDING')")
+    suspend fun isPending(subjectId: Long, date: Long): Boolean
+
+    /** Si esa materia ya tiene examen ese día, o ya se decidió sobre él. */
+    @Query(
+        """
+        SELECT EXISTS (SELECT 1 FROM exams WHERE subject_id = :subjectId AND date = :date)
+            OR EXISTS (SELECT 1 FROM exam_suggestions
+                WHERE subject_id = :subjectId AND detected_date = :date AND status != 'PENDING')
+        """,
+    )
+    suspend fun isSettled(subjectId: Long, date: Long): Boolean
+
     @Upsert
     suspend fun upsert(suggestion: ExamSuggestionEntity)
 
-    @Query("UPDATE exam_suggestions SET status = :status, excerpt = NULL WHERE announcement_id = :announcementId")
-    suspend fun decide(announcementId: String, status: SuggestionStatus)
+    /** Decide por todos los anuncios de ese examen. */
+    @Query(
+        """
+        UPDATE exam_suggestions SET status = :status, excerpt = NULL
+        WHERE subject_id = :subjectId AND detected_date = :date AND status = 'PENDING'
+        """,
+    )
+    suspend fun decide(subjectId: Long, date: Long, status: SuggestionStatus)
 
     @Query("DELETE FROM exam_suggestions WHERE announcement_id = :announcementId")
     suspend fun delete(announcementId: String)

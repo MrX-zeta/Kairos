@@ -105,6 +105,23 @@
     <string name="classroom_expiry_text">Entra otra vez antes del %1$s.</string>
     <string name="classroom_lost_title">Classroom se desconectó</string>
     <string name="classroom_lost_text">Vuelve a entrar para seguir detectando exámenes.</string>
+    <string name="suggestion_notice">Posible examen de %1$s</string>
+    <plurals name="suggestion_notices">
+        <item quantity="one">%d posible examen</item>
+        <item quantity="other">%d posibles exámenes</item>
+    </plurals>
+    <string name="suggestion_notices_text">Tócalo para revisarlos.</string>
+    <string name="suggestion_source">Detectado en Classroom</string>
+    <string name="suggestion_title">¿Agregar examen de %1$s?</string>
+    <string name="suggestion_quote">Publicado el %1$s: «%2$s»</string>
+    <string name="suggestion_add">Agregar</string>
+    <string name="suggestion_dismiss">Ahora no</string>
+    <string name="suggestion_edit">corregir la fecha</string>
+    <string name="exam_added">Examen de %1$s agregado</string>
+    <string name="classroom_sync">Sincronizar ahora</string>
+    <string name="sync_running">Buscando cambios en Classroom</string>
+    <string name="sync_nothing">Todo al día. No hay exámenes nuevos.</string>
+    <string name="sync_found">Hay posibles exámenes. Revísalos en Exámenes.</string>
     <string name="classroom_courses">Elegir materias</string>
     <string name="courses_hint">Marca las que llevas. Las demás no se agregan.</string>
     <string name="courses_loading">Buscando tus cursos en Classroom</string>
@@ -396,6 +413,7 @@
     <string name="date_pattern_short">EEEE d MMM</string>
     <string name="date_pattern_short_year">EEEE d MMM yyyy</string>
     <string name="date_pattern_long">d \'de\' MMMM</string>
+    <string name="date_pattern_published">d MMM</string>
     <string name="calendar_previous">Mes anterior</string>
     <string name="calendar_next">Mes siguiente</string>
     <string name="time_confirm">Elegir hora</string>

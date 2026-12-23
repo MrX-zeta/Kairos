@@ -30,11 +30,14 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.luis.kairos.R
 import com.luis.kairos.core.data.Exam
 import com.luis.kairos.core.data.ExamRepository
+import com.luis.kairos.core.data.ExamSuggestion
+import com.luis.kairos.core.data.ExamSuggestionRepository
 import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.data.SubjectRepository
 import com.luis.kairos.core.data.UpcomingExam
+import com.luis.kairos.core.data.shortDate
 import com.luis.kairos.core.database.ExamEntity
 import com.luis.kairos.core.database.KairosDatabase
 import com.luis.kairos.core.designsystem.KairosTheme
@@ -50,6 +53,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 
@@ -62,6 +66,7 @@ class ExamsTest {
     private val clock = Clock.systemDefaultZone()
     private val subjects = SubjectRepository(database.subjects(), clock)
     private val exams = ExamRepository(database.exams(), clock)
+    private val suggestions = ExamSuggestionRepository(database.suggestions(), clock)
     private val networks = Subject(1, "Redes", "Re", SubjectColor.BLUE)
     private val tomorrow = LocalDate.now(clock).plusDays(1)
     private val settings = MutableStateFlow(Settings())
@@ -112,14 +117,75 @@ class ExamsTest {
     }
 
     @Test
+    fun unaSugerenciaSeAgregaConSusAvisosSeDeshaceYSeDescarta() {
+        val opened = mutableListOf<String>()
+        runBlocking {
+            subjects.save(networks.copy(id = 0))
+        }
+        val viewModel = ExamsViewModel(exams, reminders, suggestions)
+        rule.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
+                KairosTheme { ExamsTab(viewModel, onAdd = {}, onEdit = {}, onEditSuggestion = { opened += it }, onPrevious = {}) }
+            }
+        }
+        val title = text(R.string.suggestion_title, "Redes")
+        waitFor(text(R.string.exams_empty_title))
+        runBlocking { suggestions.record("c/1", 1, LocalDate.now(clock), tomorrow, "Examen mañana") }
+        waitFor(title)
+        // Llega con la lista abierta y se ve sin desplazarse.
+        rule.onNodeWithText(title).assertIsDisplayed()
+        rule.onNodeWithText(context.resources.shortDate(tomorrow), useUnmergedTree = true).assertExists()
+        rule.onNodeWithText(title).performClick()
+        assertEquals(listOf("c/1"), opened)
+
+        rule.onNodeWithText(text(R.string.suggestion_add)).performScrollTo().performClick()
+        waitUntilGone(title)
+        waitFor("Redes")
+        assertEquals(listOf(Exam(1, networks, tomorrow)), saved())
+        rule.runOnIdle { viewModel.undo() }
+        waitFor(title)
+        assertEquals(emptyList<Exam>(), saved())
+
+        rule.onNodeWithText(text(R.string.suggestion_dismiss)).performScrollTo().performClick()
+        waitFor(text(R.string.exams_empty_title))
+        // Ni aunque otro anuncio lo repita.
+        assertFalse(runBlocking { suggestions.record("c/2", 1, LocalDate.now(clock), tomorrow, "Recuerden el examen") })
+        assertEquals(emptyList<ExamSuggestion>(), runBlocking { suggestions.pending.first() })
+    }
+
+    @Test
+    fun corregirLaFechaDeUnaSugerenciaLaAceptaAlGuardar() {
+        runBlocking {
+            subjects.save(networks.copy(id = 0))
+            subjects.save(networks.copy(id = 0, name = "Cálculo"))
+            suggestions.record("c/1", 1, LocalDate.now(clock), tomorrow, "Examen mañana")
+        }
+        val viewModel = ExamFormViewModel(
+            0, SavedStateHandle(), exams, subjects.subjects, flowOf(Settings()), clock, "c/1", suggestions,
+        )
+        rule.setContent { KairosTheme { ExamFormScreen(viewModel, onAddSubject = {}, onClose = {}, onDone = {}) } }
+        rule.waitUntil { viewModel.uiState.value != null }
+        val state = checkNotNull(viewModel.uiState.value)
+        assertEquals(ExamForm(subjectId = 1, date = tomorrow), state.form)
+        assertFalse(state.changed)
+
+        rule.runOnIdle { viewModel.change(state.form.copy(date = tomorrow.plusDays(1))) }
+        rule.waitUntil { viewModel.uiState.value?.exam?.date == tomorrow.plusDays(1) }
+        rule.runOnIdle { viewModel.save() }
+        rule.waitUntil { viewModel.uiState.value?.saved == true }
+        assertEquals(listOf(Exam(1, networks, tomorrow.plusDays(1))), saved())
+        assertEquals(emptyList<ExamSuggestion>(), runBlocking { suggestions.pending.first() })
+    }
+
+    @Test
     fun archivaYEliminaConLasAccionesDeTalkBackYDeshace() {
         runBlocking {
             subjects.save(networks.copy(id = 0))
             exams.save(Exam(subject = networks, date = tomorrow, remindWeek = false))
         }
         val exam = Exam(1, networks, tomorrow, remindWeek = false)
-        val viewModel = ExamsViewModel(exams, reminders)
-        rule.setContent { KairosTheme { ExamsTab(viewModel, onAdd = {}, onEdit = {}, onPrevious = {}) } }
+        val viewModel = ExamsViewModel(exams, reminders, suggestions)
+        rule.setContent { KairosTheme { ExamsTab(viewModel, onAdd = {}, onEdit = {}, onEditSuggestion = {}, onPrevious = {}) } }
         val empty = text(R.string.exams_empty_title)
 
         waitFor("Redes")
@@ -146,8 +212,8 @@ class ExamsTest {
             subjects.save(networks.copy(id = 0))
             exams.save(Exam(subject = networks, date = nextYear, remindWeek = false))
         }
-        val viewModel = ExamsViewModel(exams, reminders)
-        rule.setContent { KairosTheme { ExamsTab(viewModel, onAdd = {}, onEdit = {}, onPrevious = {}) } }
+        val viewModel = ExamsViewModel(exams, reminders, suggestions)
+        rule.setContent { KairosTheme { ExamsTab(viewModel, onAdd = {}, onEdit = {}, onEditSuggestion = {}, onPrevious = {}) } }
         val bell = text(R.string.exam_with_reminders)
         waitFor("Redes")
         rule.onNodeWithContentDescription(bell, useUnmergedTree = true).assertExists()
@@ -166,7 +232,7 @@ class ExamsTest {
             exams.setArchived(1, true)
             database.exams().upsert(ExamEntity(2, 1, yesterday.toEpochDay(), null, true, true, null, 0))
         }
-        val viewModel = ExamsViewModel(exams, reminders)
+        val viewModel = ExamsViewModel(exams, reminders, suggestions)
         var previous by mutableStateOf(false)
         val notices = mutableListOf<String>()
         rule.setContent {
@@ -174,7 +240,7 @@ class ExamsTest {
                 if (previous) {
                     PreviousExamsScreen(viewModel, onBack = { previous = false }, onNotice = { notices += it })
                 } else {
-                    ExamsTab(viewModel, onAdd = {}, onEdit = {}, onPrevious = { previous = true })
+                    ExamsTab(viewModel, onAdd = {}, onEdit = {}, onEditSuggestion = {}, onPrevious = { previous = true })
                 }
             }
         }

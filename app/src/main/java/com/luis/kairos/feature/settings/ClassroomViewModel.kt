@@ -6,8 +6,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.luis.kairos.core.classroom.AuthResult
 import com.luis.kairos.core.classroom.ClassroomConnection
+import com.luis.kairos.core.classroom.ClassroomResult
 import com.luis.kairos.core.classroom.ClassroomState
 import com.luis.kairos.core.classroom.ClassroomStatus
+import com.luis.kairos.core.classroom.ClassroomSync
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -18,11 +20,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Lo que hay que explicar del último intento. Se va con el siguiente. */
-enum class ClassroomNotice { OFFLINE, NOT_AVAILABLE, INCOMPLETE, FAILED, ACCESS_LEFT }
+enum class ClassroomNotice { OFFLINE, NOT_AVAILABLE, INCOMPLETE, FAILED, ACCESS_LEFT, DOWN, NOTHING_NEW, FOUND }
+
+enum class ClassroomWork { CONNECT, SYNC, DISCONNECT }
 
 data class ClassroomUiState(
     val classroom: ClassroomState = ClassroomState(),
-    val busy: Boolean = false,
+    val busy: ClassroomWork? = null,
     val notice: ClassroomNotice? = null,
     /** La pantalla de Google que falta abrir. */
     val consent: PendingIntent? = null,
@@ -30,7 +34,7 @@ data class ClassroomUiState(
     val choose: Boolean = false,
 )
 
-class ClassroomViewModel(private val connection: ClassroomConnection) : ViewModel() {
+class ClassroomViewModel(private val connection: ClassroomConnection, private val sync: ClassroomSync) : ViewModel() {
     private val progress = MutableStateFlow(ClassroomUiState())
 
     /** Nulo hasta leer lo guardado: no se ve «Conectar» con la cuenta ya conectada. */
@@ -39,15 +43,25 @@ class ClassroomViewModel(private val connection: ClassroomConnection) : ViewMode
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** También reconecta. */
-    fun connect() = work { attend { connection.connect() } }
+    fun connect() = work(ClassroomWork.CONNECT) { attend { connection.connect() } }
 
     fun onConsentOpened() = progress.update { it.copy(consent = null) }
 
-    fun onConsentAnswered(data: Intent?) = work { attend { connection.finish(data) } }
+    fun onConsentAnswered(data: Intent?) = work(ClassroomWork.CONNECT) { attend { connection.finish(data) } }
 
     fun onChooseOpened() = progress.update { it.copy(choose = false) }
 
-    fun disconnect() = work { if (connection.disconnect()) null else ClassroomNotice.ACCESS_LEFT }
+    fun sync() = work(ClassroomWork.SYNC) {
+        when (val result = sync.sync()) {
+            is ClassroomResult.Success -> if (result.value > 0) ClassroomNotice.FOUND else ClassroomNotice.NOTHING_NEW
+            ClassroomResult.Offline -> ClassroomNotice.OFFLINE
+            ClassroomResult.Unavailable -> ClassroomNotice.DOWN
+            // La pantalla ya cambió y lo explica.
+            ClassroomResult.Unauthorized, ClassroomResult.Forbidden -> null
+        }
+    }
+
+    fun disconnect() = work(ClassroomWork.DISCONNECT) { if (connection.disconnect()) null else ClassroomNotice.ACCESS_LEFT }
 
     fun setDetectExams(on: Boolean) {
         viewModelScope.launch { connection.setDetectExams(on) }
@@ -71,12 +85,12 @@ class ClassroomViewModel(private val connection: ClassroomConnection) : ViewMode
         return null
     }
 
-    private fun work(action: suspend () -> ClassroomNotice?) {
-        if (progress.value.busy) return
-        progress.update { it.copy(busy = true, notice = null) }
+    private fun work(kind: ClassroomWork, action: suspend () -> ClassroomNotice?) {
+        if (progress.value.busy != null) return
+        progress.update { it.copy(busy = kind, notice = null) }
         viewModelScope.launch {
             val notice = action()
-            progress.update { it.copy(busy = false, notice = notice) }
+            progress.update { it.copy(busy = null, notice = notice) }
         }
     }
 }

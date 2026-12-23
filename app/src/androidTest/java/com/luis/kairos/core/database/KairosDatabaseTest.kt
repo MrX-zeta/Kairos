@@ -226,13 +226,22 @@ class KairosDatabaseTest {
 
         exams.save(Exam(subject = saved, date = today.plusDays(3)))
         assertEquals(listOf("lejos"), pending())
-        dao.decide("lejos", SuggestionStatus.DISMISSED)
+        assertEquals("lejos", dao.findPending("lejos")?.suggestion?.announcementId)
+        assertTrue(dao.isPending(saved.id, today.plusDays(9).toEpochDay()))
+        // Uno ya tiene examen y el otro todavía no se decide.
+        fun settled(days: Long) = runBlocking { dao.isSettled(saved.id, today.plusDays(days).toEpochDay()) }
+        assertEquals(listOf(true, false), listOf(settled(3), settled(9)))
+
+        suggest("repetido", 9)
+        dao.decide(saved.id, today.plusDays(9).toEpochDay(), SuggestionStatus.DISMISSED)
         assertEquals(emptyList<String>(), pending())
+        assertTrue(settled(9))
+        assertNull(dao.findPending("lejos"))
         assertNull(dao.find("lejos")?.excerpt)
 
         // Las decididas se quedan, para no volver a proponerlas.
         dao.deletePending()
-        assertEquals(1, count("exam_suggestions"))
+        assertEquals(2, count("exam_suggestions"))
         subjects.delete(saved.id)
         assertEquals(0, count("exam_suggestions"))
     }

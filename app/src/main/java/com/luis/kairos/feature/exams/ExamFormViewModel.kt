@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.luis.kairos.core.data.ExamRepository
+import com.luis.kairos.core.data.ExamSuggestion
+import com.luis.kairos.core.data.ExamSuggestionRepository
 import com.luis.kairos.core.data.SaveResult
 import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.data.Subject
@@ -14,8 +16,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 
 /** [id] es 0 para un examen nuevo. */
@@ -26,22 +29,32 @@ class ExamFormViewModel(
     subjects: Flow<List<Subject>>,
     settings: Flow<Settings>,
     private val clock: Clock,
+    /** El anuncio de Classroom que se corrige antes de agregarlo. */
+    suggestionId: String? = null,
+    private val suggestions: ExamSuggestionRepository? = null,
 ) : ViewModel() {
     private val edited = savedState.getMutableStateFlow<ExamForm?>("form", null)
     private val attempted = savedState.getMutableStateFlow("attempted", false)
     private val saved = MutableStateFlow(false)
     private var busy = false
 
+    private var suggestion: ExamSuggestion? = null
+
+    // Una sola vez: lo que se guarda no debe cambiar el formulario mientras se cierra.
+    private val original = flow {
+        suggestion = suggestionId?.let { suggestions?.find(it) }
+        emit(repository.exams.first().find { it.id == id })
+    }
+
     /** Nulo mientras se leen las materias y el examen. */
     val uiState: StateFlow<ExamFormUiState?> = combine(
-        // Una sola vez: lo que se guarda no debe cambiar el formulario mientras se cierra.
-        repository.exams.take(1),
+        original,
         subjects,
         edited,
         attempted,
         saved,
-    ) { exams, subjects, edited, attempted, saved ->
-        examFormUiState(edited, exams.find { it.id == id }, subjects, LocalDate.now(clock))
+    ) { original, subjects, edited, attempted, saved ->
+        examFormUiState(edited, original, subjects, LocalDate.now(clock), suggestion)
             .copy(showErrors = attempted, saved = saved)
     }.combine(settings) { state, settings -> state.copy(settings = settings) }.stateIn(viewModelScope, SharingStarted.Lazily, null)
 
@@ -56,7 +69,12 @@ class ExamFormViewModel(
         if (busy) return
         busy = true
         viewModelScope.launch {
-            if (repository.save(exam) is SaveResult.Saved) saved.value = true else busy = false
+            if (repository.save(exam) is SaveResult.Saved) {
+                suggestion?.let { suggestions?.accept(it) }
+                saved.value = true
+            } else {
+                busy = false
+            }
         }
     }
 }

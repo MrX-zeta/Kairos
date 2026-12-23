@@ -64,3 +64,7 @@ internal fun Context.withLocale(locale: Locale): Context =
 /** «30 de diciembre», para dentro de una frase. */
 fun Resources.longDate(date: LocalDate): String =
     DateTimeFormatter.ofPattern(getString(R.string.date_pattern_long), textLocale).format(date)
+
+/** «5 nov», para decir cuándo se publicó algo. */
+fun Resources.publishedDate(date: LocalDate): String =
+    DateTimeFormatter.ofPattern(getString(R.string.date_pattern_published), textLocale).format(date)

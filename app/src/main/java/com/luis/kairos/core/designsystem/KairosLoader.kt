@@ -27,16 +27,20 @@ private const val LIT = 10
  */
 @Composable
 fun KairosLoader(modifier: Modifier = Modifier, progress: (() -> Float)? = null) {
-    val turn by rememberInfiniteTransition().animateFloat(
-        0f,
-        TICKS.toFloat(),
-        infiniteRepeatable(tween(KairosMotion.LOADER_TURN, easing = LinearEasing)),
-    )
+    val turn = if (progress == null) {
+        rememberInfiniteTransition().animateFloat(
+            0f,
+            TICKS.toFloat(),
+            infiniteRepeatable(tween(KairosMotion.LOADER_TURN, easing = LinearEasing)),
+        )
+    } else {
+        null
+    }
     val lit = KairosTheme.colors.primary
     val off = KairosTheme.colors.surfaceContainerHigh
     Canvas(modifier.size(44.dp)) {
         val unit = size.minDimension / 44
-        val head = turn.toInt()
+        val head = turn?.value?.toInt() ?: 0
         repeat(TICKS) { tick ->
             val on = if (progress != null) tick < progress() * TICKS else (head - tick).mod(TICKS) < LIT
             val angle = tick * 2 * PI.toFloat() / TICKS

@@ -1,5 +1,6 @@
 package com.luis.kairos.core.designsystem
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.tween
@@ -47,6 +48,7 @@ fun KairosSnackbar(
     action: String? = null,
     onAction: () -> Unit = {},
     key: Any? = message,
+    @DrawableRes icon: Int = R.drawable.ic_check,
 ) {
     val accessibility = LocalAccessibilityManager.current
     val currentOnDismiss by rememberUpdatedState(onDismiss)
@@ -63,7 +65,7 @@ fun KairosSnackbar(
         currentOnDismiss()
     }
     AnimatedContent(
-        message?.let { it to action },
+        message?.let { Triple(it, action, icon) },
         modifier.fillMaxWidth(),
         transitionSpec = {
             val enter = tween<Float>(KairosMotion.SNACKBAR_ENTER, easing = KairosMotion.easeOut)
@@ -76,7 +78,7 @@ fun KairosSnackbar(
         if (content == null) return@AnimatedContent
         val colors = KairosTheme.colors
         val type = KairosTheme.type
-        val (text, button) = content
+        val (text, button, mark) = content
         Row(
             Modifier
                 .fillMaxWidth()
@@ -87,7 +89,7 @@ fun KairosSnackbar(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(painterResource(R.drawable.ic_check), contentDescription = null, Modifier.size(20.dp), tint = colors.onPrimary)
+            Icon(painterResource(mark), contentDescription = null, Modifier.size(20.dp), tint = colors.onPrimary)
             Text(
                 text,
                 Modifier
