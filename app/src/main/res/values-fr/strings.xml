@@ -125,6 +125,7 @@
     <string name="subject_name">Nom</string>
     <string name="subject_name_hint">Ex. Administration de serveurs</string>
     <string name="subject_name_empty">Il manque le nom. Écris-le pour enregistrer la matière.</string>
+    <string name="subject_name_taken">Tu as déjà cette matière. Ouvre-la pour ajouter des jours.</string>
     <string name="subject_text_too_long">C’est trop long. Raccourcis-le\u00A0: %1$d caractères au maximum.</string>
     <string name="subject_teacher">Professeur</string>
     <string name="subject_teacher_hint">Facultatif</string>
@@ -142,14 +143,15 @@
     <string name="subject_color_amber">Ambre</string>
     <string name="subject_color_olive">Olive</string>
     <string name="subject_days">Jours de cours</string>
-    <string name="subject_days_missing">Choisis au moins un jour, sinon l’heure ne sera pas enregistrée.</string>
     <string name="subject_start">Début</string>
     <string name="subject_end">Fin</string>
     <string name="subject_hour_hint">Heure</string>
-    <string name="subject_hour_mixed">Variable</string>
-    <string name="subject_hour_mixed_note">Chaque jour a son heure. Si tu la changes ici, elle change partout.</string>
     <string name="form_hour_missing">Il manque l’heure. Touche pour la choisir.</string>
     <string name="subject_hour_order">La fin est avant le début. Change une des deux heures.</string>
+    <string name="subject_hour_too_long">Un cours dure 5 heures au maximum. Vérifie l’heure.</string>
+    <string name="subject_hour_overlap">Elle chevauche l’autre heure de ce jour.</string>
+    <string name="subject_hour_add">Ajouter une autre heure</string>
+    <string name="subject_hour_remove">Retirer cette heure</string>
     <string name="subject_save">Enregistrer la matière</string>
     <string name="subject_saved">%1$s\u00A0: enregistré</string>
     <string name="subject_delete">Supprimer la matière</string>

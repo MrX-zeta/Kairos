@@ -43,7 +43,8 @@ No hay servidor que valide, así que valida la app, en el repositorio y no solo 
 |---|---|
 | Nombre y profesor | Sin espacios sobrantes, hasta 80 caracteres; el nombre no puede quedar vacío |
 | Símbolo | 1 o 2 letras |
-| Horas | Fin mayor que inicio |
+| Horas de clase | Fin mayor que inicio, hasta 5 horas, y hasta dos por día que no se crucen |
+| Nombre de materia | No se repite, sin distinguir acentos, mayúsculas ni espacios |
 | Examen | De hoy a un año |
 | Sesiones programadas | 1 a 12 |
 | Búsqueda | Hasta 80 caracteres; siempre con parámetros de Room, nunca SQL armado con texto |

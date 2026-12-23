@@ -119,6 +119,7 @@
     <string name="subject_name">Name</string>
     <string name="subject_name_hint">E.g. Server Administration</string>
     <string name="subject_name_empty">The name is missing. Type it to save the subject.</string>
+    <string name="subject_name_taken">You already have this subject. Open it to add more days.</string>
     <string name="subject_text_too_long">It’s too long. Shorten it: the character limit is %1$d.</string>
     <string name="subject_teacher">Teacher</string>
     <string name="subject_teacher_hint">Optional</string>
@@ -136,14 +137,15 @@
     <string name="subject_color_amber">Amber</string>
     <string name="subject_color_olive">Olive</string>
     <string name="subject_days">Class days</string>
-    <string name="subject_days_missing">Choose at least one day, or the time won’t be saved.</string>
     <string name="subject_start">Starts</string>
     <string name="subject_end">Ends</string>
     <string name="subject_hour_hint">Time</string>
-    <string name="subject_hour_mixed">Varies</string>
-    <string name="subject_hour_mixed_note">Each day has its own time. If you change it here, it changes on all of them.</string>
     <string name="form_hour_missing">The time is missing. Tap to choose it.</string>
     <string name="subject_hour_order">It ends before it starts. Change one of the two times.</string>
+    <string name="subject_hour_too_long">A class lasts up to 5 hours. Check the time.</string>
+    <string name="subject_hour_overlap">It overlaps with the other time on this day.</string>
+    <string name="subject_hour_add">Add another time</string>
+    <string name="subject_hour_remove">Remove this time</string>
     <string name="subject_save">Save subject</string>
     <string name="subject_saved">%1$s saved</string>
     <string name="subject_delete">Delete subject</string>

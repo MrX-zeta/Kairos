@@ -26,15 +26,13 @@ class SubjectFormViewModel(
 
     /** Nulo mientras se leen las materias. */
     val uiState: StateFlow<SubjectFormUiState?> = combine(
-        // Una sola vez: al guardar, su propio color contaría como ocupado y cambiaría mientras se cierra.
+        // Una sola vez: al guardar, su propio nombre y color contarían como ocupados mientras se cierra.
         repository.subjects.take(1),
         edited,
         attempted,
         result,
     ) { subjects, edited, attempted, result ->
-        val (own, others) = subjects.partition { it.id == id }
-        subjectFormUiState(edited, own.singleOrNull(), others.map { it.color }.toSet())
-            .copy(showErrors = attempted, result = result)
+        subjectFormUiState(edited, id, subjects).copy(showErrors = attempted, result = result)
     }.stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     fun change(form: SubjectForm) {
