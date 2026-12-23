@@ -11,6 +11,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
@@ -25,7 +26,7 @@ class SubjectRepository(private val dao: SubjectDao, private val clock: Clock) {
 
     suspend fun save(subject: Subject): SaveResult {
         val tidy = subject.tidy()
-        val errors = tidy.errors()
+        val errors = if (tidy.isNameTaken(subjects.first())) tidy.errors() + InputError.NAME_TAKEN else tidy.errors()
         if (errors.isNotEmpty()) return SaveResult.Invalid(errors)
         val previous = dao.find(tidy.id)
         val id = dao.save(

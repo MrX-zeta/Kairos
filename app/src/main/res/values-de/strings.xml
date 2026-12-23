@@ -119,6 +119,7 @@
     <string name="subject_name">Name</string>
     <string name="subject_name_hint">Z. B. Serververwaltung</string>
     <string name="subject_name_empty">Der Name fehlt. Gib ihn ein, um das Fach zu speichern.</string>
+    <string name="subject_name_taken">Du hast dieses Fach schon. Öffne es, um weitere Tage hinzuzufügen.</string>
     <string name="subject_text_too_long">Das ist zu lang. Kürze es auf höchstens %1$d Zeichen.</string>
     <string name="subject_teacher">Lehrkraft</string>
     <string name="subject_teacher_hint">Optional</string>
@@ -136,14 +137,15 @@
     <string name="subject_color_amber">Bernstein</string>
     <string name="subject_color_olive">Oliv</string>
     <string name="subject_days">Unterrichtstage</string>
-    <string name="subject_days_missing">Wähle mindestens einen Tag, sonst wird die Uhrzeit nicht gespeichert.</string>
     <string name="subject_start">Beginn</string>
     <string name="subject_end">Ende</string>
     <string name="subject_hour_hint">Uhrzeit</string>
-    <string name="subject_hour_mixed">Variiert</string>
-    <string name="subject_hour_mixed_note">Jeder Tag hat seine eigene Uhrzeit. Änderst du sie hier, gilt sie für alle.</string>
     <string name="form_hour_missing">Die Uhrzeit fehlt. Tippe, um sie zu wählen.</string>
     <string name="subject_hour_order">Das Ende liegt vor dem Beginn. Ändere eine der beiden Uhrzeiten.</string>
+    <string name="subject_hour_too_long">Ein Unterricht dauert höchstens 5 Stunden. Prüfe die Uhrzeit.</string>
+    <string name="subject_hour_overlap">Sie überschneidet sich mit der anderen Uhrzeit an diesem Tag.</string>
+    <string name="subject_hour_add">Weitere Uhrzeit hinzufügen</string>
+    <string name="subject_hour_remove">Diese Uhrzeit entfernen</string>
     <string name="subject_save">Fach speichern</string>
     <string name="subject_saved">%1$s gespeichert</string>
     <string name="subject_delete">Fach löschen</string>

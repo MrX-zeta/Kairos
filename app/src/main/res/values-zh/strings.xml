@@ -113,6 +113,7 @@
     <string name="subject_name">名称</string>
     <string name="subject_name_hint">例如：服务器管理</string>
     <string name="subject_name_empty">缺少名称。输入后才能保存科目。</string>
+    <string name="subject_name_taken">你已经有这个科目了。打开它即可添加更多上课日。</string>
     <string name="subject_text_too_long">太长了，请缩短：最多 %1$d 个字符。</string>
     <string name="subject_teacher">老师</string>
     <string name="subject_teacher_hint">选填</string>
@@ -130,14 +131,15 @@
     <string name="subject_color_amber">琥珀色</string>
     <string name="subject_color_olive">橄榄色</string>
     <string name="subject_days">上课日</string>
-    <string name="subject_days_missing">请至少选择一天，否则时间不会保存。</string>
     <string name="subject_start">开始</string>
     <string name="subject_end">结束</string>
     <string name="subject_hour_hint">时间</string>
-    <string name="subject_hour_mixed">不固定</string>
-    <string name="subject_hour_mixed_note">每天的时间不同。在这里修改会应用到所有上课日。</string>
     <string name="form_hour_missing">缺少时间。点按以选择。</string>
     <string name="subject_hour_order">结束时间早于开始时间。请修改其中一个。</string>
+    <string name="subject_hour_too_long">一节课最长 5 小时。请检查时间。</string>
+    <string name="subject_hour_overlap">与当天的另一个时间重叠。</string>
+    <string name="subject_hour_add">再添加一个时间</string>
+    <string name="subject_hour_remove">移除这个时间</string>
     <string name="subject_save">保存科目</string>
     <string name="subject_saved">已保存%1$s</string>
     <string name="subject_delete">删除科目</string>

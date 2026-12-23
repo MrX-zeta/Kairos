@@ -95,16 +95,20 @@ fun KairosTextField(
 private fun Placeholder(text: String, modifier: Modifier = Modifier) =
     Text(text, modifier, color = KairosTheme.colors.onSurfaceVariant, style = KairosTheme.type.body)
 
-/** Campo que no se escribe: al tocarlo abre su selector, como el de hora. */
+/**
+ * Campo que no se escribe: al tocarlo abre su selector, como el de hora.
+ * Sin [icon] cabe en media fila. Con [showError] apagado, quien lo usa escribe el error.
+ */
 @Composable
 fun KairosPickerField(
     label: String,
     value: String,
-    @DrawableRes icon: Int,
+    @DrawableRes icon: Int?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     error: String? = null,
     placeholder: String = "",
+    showError: Boolean = true,
 ) {
     val colors = KairosTheme.colors
     val interaction = remember { MutableInteractionSource() }
@@ -117,7 +121,7 @@ fun KairosPickerField(
         val ripple = Modifier
             .clip(KairosTheme.shapes.control)
             .indication(interaction, LocalIndication.current)
-        FieldFrame(label, error, focused = false, ripple) {
+        FieldFrame(label, error, focused = false, ripple, showError) {
             if (value.isEmpty()) {
                 Placeholder(placeholder, Modifier.weight(1f))
             } else {
@@ -128,7 +132,7 @@ fun KairosPickerField(
                     style = KairosTheme.type.body.copy(fontWeight = FontWeight.Medium),
                 )
             }
-            Icon(painterResource(icon), contentDescription = null, Modifier.size(18.dp), tint = colors.onSurfaceVariant)
+            if (icon != null) Icon(painterResource(icon), contentDescription = null, Modifier.size(18.dp), tint = colors.onSurfaceVariant)
         }
     }
 }
@@ -140,6 +144,7 @@ private fun FieldFrame(
     error: String?,
     focused: Boolean,
     modifier: Modifier = Modifier,
+    showError: Boolean = true,
     entry: @Composable RowScope.() -> Unit,
 ) {
     val colors = KairosTheme.colors
@@ -162,17 +167,18 @@ private fun FieldFrame(
             verticalAlignment = Alignment.CenterVertically,
             content = entry,
         )
-        // Aparece al guardar, lejos del foco: TalkBack lo dice solo.
-        if (error != null) {
-            Text(
-                error,
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = colors.onSurface,
-                style = KairosTheme.type.label,
-            )
-        }
+        if (error != null && showError) FieldError(error)
     }
 }
+
+/** Aparece al guardar, lejos del foco: TalkBack lo dice solo. */
+@Composable
+internal fun FieldError(text: String, modifier: Modifier = Modifier) = Text(
+    text,
+    modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    color = KairosTheme.colors.onSurface,
+    style = KairosTheme.type.label,
+)
 
 /** Lunes a viernes. Con [single] se elige uno, como en el horario; si no, los que hagan falta. */
 @Composable

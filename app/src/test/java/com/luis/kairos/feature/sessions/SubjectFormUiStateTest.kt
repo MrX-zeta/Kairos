@@ -10,6 +10,7 @@ import java.io.ObjectInputStream
 import java.io.ObjectOutputStream
 import java.time.DayOfWeek.FRIDAY
 import java.time.DayOfWeek.MONDAY
+import java.time.DayOfWeek.TUESDAY
 import java.time.DayOfWeek.WEDNESDAY
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
@@ -21,7 +22,6 @@ import org.junit.Test
 class SubjectFormUiStateTest {
     private val seven = LocalTime.of(7, 0)
     private val nine = LocalTime.of(9, 0)
-    private val eleven = LocalTime.of(11, 0)
 
     private val redes = Subject(
         id = 5,
@@ -29,15 +29,19 @@ class SubjectFormUiStateTest {
         symbol = "Rd",
         color = SubjectColor.PINK,
         teacher = "Mtro. Iván Cruz",
-        classTimes = listOf(ClassTime(MONDAY, seven, nine), ClassTime(WEDNESDAY, seven, nine)),
+        classTimes = listOf(ClassTime(MONDAY, seven, nine), ClassTime(WEDNESDAY, nine, LocalTime.of(11, 0))),
     )
-    private val mixed = redes.copy(classTimes = listOf(ClassTime(MONDAY, seven, nine), ClassTime(WEDNESDAY, nine, eleven)))
+    private fun new(form: SubjectForm?, saved: List<Subject> = emptyList()) = subjectFormUiState(form, id = 0, saved)
 
-    private fun new(form: SubjectForm?, taken: Set<SubjectColor> = emptySet()) = subjectFormUiState(form, original = null, taken)
+    /** Lo que queda después de cambiar [redes] como lo haría la pantalla. */
+    private fun edit(saved: List<Subject> = listOf(redes), change: SubjectForm.() -> SubjectForm) =
+        subjectFormUiState(subjectFormUiState(null, redes.id, saved).form.change(), redes.id, saved)
 
-    /** Lo que queda después de cambiar [original] como lo haría la pantalla. */
-    private fun edit(original: Subject, change: SubjectForm.() -> SubjectForm) =
-        subjectFormUiState(subjectFormUiState(null, original, emptySet()).form.change(), original, emptySet())
+    private fun hours(start: Int, end: Int) = ClassHours(LocalTime.of(start, 0), LocalTime.of(end, 0))
+
+    /** Los errores de un lunes con estas clases. */
+    private fun mondayErrors(vararg classes: ClassHours) =
+        new(SubjectForm("Redes", days = setOf(MONDAY)).with(MONDAY, classes.toList())).hourErrors.getValue(MONDAY)
 
     @Test
     fun `el color y el símbolo siguen al nombre mientras se escribe`() {
@@ -57,7 +61,7 @@ class SubjectFormUiStateTest {
 
     @Test
     fun `si el color está ocupado propone otro sin decir que fue por la palabra`() {
-        val state = new(SubjectForm("Redes"), taken = setOf(SubjectColor.TURQUOISE))
+        val state = new(SubjectForm("Redes"), listOf(redes.copy(name = "Otra", color = SubjectColor.TURQUOISE)))
         assertEquals(SubjectColor.BLUE, state.subject.color)
         assertNull(state.keyword)
     }
@@ -68,76 +72,96 @@ class SubjectFormUiStateTest {
         val long = "a".repeat(81)
         assertEquals(setOf(InputError.NAME_TOO_LONG, InputError.TEACHER_TOO_LONG), new(SubjectForm(long, long)).errors)
         assertEquals(setOf(InputError.SYMBOL_INVALID), new(SubjectForm("Redes", symbol = "")).errors)
+    }
+
+    @Test
+    fun `tres días con horas distintas quedan en una sola materia, en orden`() {
+        val form = SubjectForm("Redes", days = setOf(FRIDAY, MONDAY, TUESDAY))
+            .with(FRIDAY, listOf(hours(12, 14)))
+            .with(MONDAY, listOf(hours(7, 9)))
+            .with(TUESDAY, listOf(hours(16, 17), hours(10, 11)))
+        val state = new(form)
+        assertTrue(state.isValid)
         assertEquals(
-            setOf(InputError.CLASS_TIME_ORDER),
-            new(SubjectForm("Redes", days = setOf(MONDAY), start = nine, end = seven)).errors,
+            listOf(
+                ClassTime(MONDAY, seven, nine),
+                ClassTime(TUESDAY, LocalTime.of(10, 0), LocalTime.of(11, 0)),
+                ClassTime(TUESDAY, LocalTime.of(16, 0), LocalTime.of(17, 0)),
+                ClassTime(FRIDAY, LocalTime.of(12, 0), LocalTime.of(14, 0)),
+            ),
+            state.subject.classTimes,
         )
     }
 
     @Test
-    fun `un día sin hora no se puede guardar, y sin días la hora no estorba`() {
-        val noHours = new(SubjectForm("Redes", days = setOf(MONDAY), start = seven))
-        assertEquals(false to true, noHours.missingStart to noHours.missingEnd)
-        assertFalse(noHours.isValid)
-        val noDays = new(SubjectForm("Redes", start = nine, end = seven))
-        assertTrue(noDays.isValid)
-        assertEquals(emptyList<ClassTime>(), noDays.subject.classTimes)
+    fun `un día recién elegido empieza vacío y no copia la hora de otro`() {
+        val state = edit { toggle(FRIDAY) }
+        assertEquals(listOf(ClassHours()), state.form.on(FRIDAY))
+        assertEquals(FRIDAY to 0, state.firstHourError)
+        assertFalse(state.isValid)
+        assertEquals(redes.classTimes, state.subject.classTimes)
     }
 
     @Test
-    fun `la misma hora se guarda en cada día, en orden`() {
-        val state = new(SubjectForm("Redes", days = setOf(FRIDAY, MONDAY), start = seven, end = nine))
-        assertEquals(listOf(ClassTime(MONDAY, seven, nine), ClassTime(FRIDAY, seven, nine)), state.subject.classTimes)
+    fun `quitar un día quita sus horas y volver a elegirlo las recupera`() {
+        val without = edit { toggle(WEDNESDAY) }
+        assertEquals(redes.classTimes.take(1), without.subject.classTimes)
+        assertTrue(without.isValid && without.changed)
+        val again = edit { toggle(WEDNESDAY).toggle(WEDNESDAY) }
+        assertEquals(redes, again.subject)
+        assertFalse(again.changed)
+        assertFalse(edit { toggle(FRIDAY).with(FRIDAY, listOf(hours(7, 9))).toggle(FRIDAY) }.changed)
     }
 
     @Test
-    fun `abrir una materia la muestra igual y sin cambios`() {
-        val state = subjectFormUiState(null, redes, emptySet())
+    fun `cada clase trae su error, y el primero es el del primer día`() {
+        assertEquals(listOf(InputError.CLASS_TIME_MISSING), mondayErrors(ClassHours(seven)))
+        assertEquals(listOf(InputError.CLASS_TIME_ORDER), mondayErrors(hours(9, 7)))
+        assertEquals(listOf(null), mondayErrors(hours(8, 13)))
+        assertEquals(listOf(InputError.CLASS_TOO_LONG), mondayErrors(hours(8, 20)))
+        assertEquals(listOf(null, null), mondayErrors(hours(10, 11), hours(16, 17)))
+        assertEquals(listOf(null, null), mondayErrors(hours(10, 11), hours(11, 12)))
+        assertEquals(listOf(null, null), mondayErrors(hours(10, 11), hours(9, 10)))
+        assertEquals(listOf(null, InputError.CLASS_OVERLAP), mondayErrors(hours(10, 12), hours(11, 13)))
+        assertEquals(listOf(null, InputError.CLASS_TIME_MISSING), mondayErrors(hours(10, 12), ClassHours()))
+        val state = edit { with(WEDNESDAY, listOf(hours(7, 9), hours(8, 10))).toggle(FRIDAY) }
+        assertEquals(WEDNESDAY to 1, state.firstHourError)
+    }
+
+    @Test
+    fun `abrir una materia la muestra igual, con la hora de cada día, y sin cambios`() {
+        val state = edit { this }
         assertEquals(redes, state.subject)
-        assertEquals(seven to nine, state.form.start to state.form.end)
+        assertEquals(listOf(hours(7, 9)) to listOf(hours(9, 11)), state.form.on(MONDAY) to state.form.on(WEDNESDAY))
         assertFalse(state.changed)
         assertFalse(state.isNew)
     }
 
     @Test
-    fun `cambiar el nombre no toca su símbolo, su color ni las horas distintas de cada día`() {
-        val state = edit(mixed) { copy(name = "Bases de datos") }
-        assertEquals(mixed.copy(name = "Bases de datos"), state.subject)
-        assertTrue(state.mixedHours)
-        assertTrue(state.changed && state.isValid)
+    fun `cambiar el nombre o un día no toca lo demás`() {
+        assertEquals(redes.copy(name = "Bases de datos"), edit { copy(name = "Bases de datos") }.subject)
+        val moved = edit { with(MONDAY, listOf(hours(8, 9))) }.subject.classTimes
+        assertEquals(listOf(ClassTime(MONDAY, LocalTime.of(8, 0), nine), redes.classTimes[1]), moved)
     }
 
     @Test
-    fun `con horas distintas, quitar un día conserva las demás y agregar uno pide la hora`() {
-        assertEquals(mixed.classTimes.take(1), edit(mixed) { copy(days = days - WEDNESDAY) }.subject.classTimes)
-        val added = edit(mixed) { copy(days = days + FRIDAY) }
-        assertTrue(added.missingStart && added.missingEnd)
-        assertEquals(mixed.classTimes, added.subject.classTimes)
-    }
-
-    @Test
-    fun `elegir otra hora la cambia en todos los días`() {
-        val state = edit(mixed) { copy(start = nine, end = eleven) }
-        assertEquals(listOf(ClassTime(MONDAY, nine, eleven), ClassTime(WEDNESDAY, nine, eleven)), state.subject.classTimes)
-        assertFalse(state.mixedHours)
-    }
-
-    @Test
-    fun `agregar un día a una materia con una sola hora usa esa hora`() {
-        val state = edit(redes) { copy(days = days + FRIDAY) }
-        assertEquals(redes.classTimes + ClassTime(FRIDAY, seven, nine), state.subject.classTimes)
+    fun `un nombre repetido se avisa, pero el propio no choca`() {
+        assertEquals(setOf(InputError.NAME_TAKEN), new(SubjectForm(" rédes "), listOf(redes)).errors)
+        val saved = listOf(redes, redes.copy(id = 6, name = "Ética"))
+        assertTrue(edit(saved) { copy(name = "REDES") }.isValid)
+        assertEquals(setOf(InputError.NAME_TAKEN), edit(saved) { copy(name = "etica") }.errors)
     }
 
     @Test
     fun `volver a dejar todo como estaba ya no cuenta como cambio`() {
         assertTrue(new(SubjectForm("R")).changed)
         assertFalse(new(SubjectForm()).changed)
-        assertFalse(edit(redes) { copy(name = "Otra").copy(name = "Redes") }.changed)
+        assertFalse(edit { copy(name = "Otra").copy(name = "Redes") }.changed)
     }
 
     @Test
     fun `lo escrito se puede guardar y leer si Android cierra el proceso`() {
-        val forms = listOf(SubjectForm(), SubjectForm("Redes", "Iván", "Rd", SubjectColor.PINK, setOf(MONDAY) + FRIDAY - MONDAY, seven, nine))
+        val forms = listOf(SubjectForm(), edit { toggle(MONDAY).toggle(FRIDAY).with(FRIDAY, listOf(ClassHours(seven), ClassHours())) }.form)
         val bytes = ByteArrayOutputStream().also { out -> ObjectOutputStream(out).use { it.writeObject(ArrayList(forms)) } }.toByteArray()
         assertEquals(forms, ObjectInputStream(ByteArrayInputStream(bytes)).use { it.readObject() })
     }

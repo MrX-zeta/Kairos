@@ -46,6 +46,35 @@ class ValidationTest {
     }
 
     @Test
+    fun `una clase dura hasta 5 horas y un día admite dos que no se cruzan`() {
+        fun errorsOf(vararg hours: Pair<String, String>, day: DayOfWeek = DayOfWeek.MONDAY) = subject.copy(
+            classTimes = hours.mapIndexed { index, (start, end) ->
+                ClassTime(if (index == 0) DayOfWeek.MONDAY else day, LocalTime.parse(start), LocalTime.parse(end))
+            },
+        ).errors()
+        assertEquals(emptySet<InputError>(), errorsOf("08:00" to "13:00"))
+        assertEquals(setOf(InputError.CLASS_TOO_LONG), errorsOf("08:00" to "13:01"))
+        assertEquals(setOf(InputError.CLASS_TOO_LONG), errorsOf("08:00" to "20:00"))
+        assertEquals(emptySet<InputError>(), errorsOf("10:00" to "11:00", "16:00" to "17:00"))
+        assertEquals(emptySet<InputError>(), errorsOf("11:00" to "12:00", "10:00" to "11:00"))
+        assertEquals(setOf(InputError.CLASS_OVERLAP), errorsOf("11:00" to "13:00", "10:00" to "12:00"))
+        assertEquals(emptySet<InputError>(), errorsOf("11:00" to "13:00", "10:00" to "12:00", day = DayOfWeek.FRIDAY))
+        assertEquals(setOf(InputError.TOO_MANY_CLASSES), errorsOf("07:00" to "08:00", "09:00" to "10:00", "11:00" to "12:00"))
+    }
+
+    @Test
+    fun `un nombre es el mismo con otros acentos, mayúsculas y espacios`() {
+        val saved = listOf(subject.copy(id = 1, name = "Cálculo  Integral"), subject.copy(id = 2, name = "Redes"))
+        assertEquals(true, subject.copy(name = "calculo integral").isNameTaken(saved))
+        assertEquals(true, subject.copy(name = "CÁLCULOINTEGRAL ").isNameTaken(saved))
+        assertEquals(false, subject.copy(name = "Cálculo").isNameTaken(saved))
+        assertEquals(false, subject.copy(id = 1, name = "calculo integral").isNameTaken(saved))
+        assertEquals(true, subject.copy(id = 2, name = "calculo integral").isNameTaken(saved))
+        // Las repetidas de antes se pueden seguir editando.
+        assertEquals(false, subject.copy(id = 2, name = "Redes").isNameTaken(saved + subject.copy(id = 3)))
+    }
+
+    @Test
     fun `el examen es de hoy a un año`() {
         fun on(date: LocalDate) = Exam(subject = subject, date = date).errors(today)
         assertEquals(emptySet<InputError>(), on(today))

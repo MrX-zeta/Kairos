@@ -45,6 +45,6 @@ internal fun hoursText(start: LocalTime, end: LocalTime, now: Boolean = false): 
 /** «Lun y mié, 7:00 a 9:00», o solo los días si cada uno tiene su hora. */
 @Composable
 internal fun weekText(times: List<ClassTime>): String {
-    val (start, end) = times.sharedHours() ?: return daysText(times)
+    val (start, end) = times.map { it.start to it.end }.distinct().singleOrNull() ?: return daysText(times)
     return stringResource(R.string.sessions_days_hours, daysText(times), hoursText(start, end))
 }

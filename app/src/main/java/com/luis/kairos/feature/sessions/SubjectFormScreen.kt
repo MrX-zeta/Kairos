@@ -8,12 +8,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -24,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -36,13 +40,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
@@ -51,8 +58,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luis.kairos.R
 import com.luis.kairos.core.data.InputError
+import com.luis.kairos.core.data.MAX_CLASSES_PER_DAY
 import com.luis.kairos.core.data.MAX_TEXT_LENGTH
 import com.luis.kairos.core.data.SubjectColor
+import com.luis.kairos.core.data.textLocale
+import com.luis.kairos.core.designsystem.FieldError
 import com.luis.kairos.core.designsystem.FocusBorder
 import com.luis.kairos.core.designsystem.KairosDayChips
 import com.luis.kairos.core.designsystem.KairosDialog
@@ -66,11 +76,16 @@ import com.luis.kairos.core.designsystem.SubjectCard
 import com.luis.kairos.core.designsystem.container
 import com.luis.kairos.core.designsystem.ink
 import com.luis.kairos.core.designsystem.rememberTimeFormat
+import java.io.Serializable
 import java.time.DayOfWeek
 import java.time.LocalTime
+import java.time.format.TextStyle
 import kotlinx.coroutines.launch
 
 private enum class Hour { START, END }
+
+/** La hora que se está eligiendo: de qué día, de cuál de sus clases y cuál de las dos. */
+private data class Picking(val day: DayOfWeek, val index: Int, val hour: Hour) : Serializable
 
 /** Al guardar o borrar llama a [onDone] con el aviso que toca mostrar. */
 @Composable
@@ -104,6 +119,7 @@ internal fun SubjectFormScreen(
     var deleting by rememberSaveable { mutableStateOf(false) }
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
+    val firstHourError = remember { BringIntoViewRequester() }
     KairosFormScreen(
         title = stringResource(if (state.isNew) R.string.subject_new_title else R.string.subject_edit_title),
         save = stringResource(R.string.subject_save),
@@ -113,11 +129,11 @@ internal fun SubjectFormScreen(
             onSave()
             if (!state.isValid) {
                 // Lo que falta puede estar fuera de la vista: el nombre arriba o la hora abajo.
-                val onlyHours = state.errors.all { it == InputError.CLASS_TIME_ORDER }
+                val onlyHours = state.errors.all { it in HourErrors }
                 scope.launch {
                     // El texto del error ya tiene su lugar al segundo cuadro.
                     repeat(2) { withFrameNanos {} }
-                    scroll.animateScrollTo(if (onlyHours) scroll.maxValue else 0)
+                    if (onlyHours) firstHourError.bringIntoView() else scroll.animateScrollTo(0)
                 }
             }
         },
@@ -127,7 +143,7 @@ internal fun SubjectFormScreen(
         actions = {
             if (!state.isNew) KairosIconButton(R.drawable.ic_trash, stringResource(R.string.subject_delete), { deleting = true })
         },
-    ) { Fields(state, onChange) }
+    ) { Fields(state, onChange, firstHourError) }
     if (deleting) {
         KairosDialog(
             stringResource(R.string.subject_delete_title, state.subject.name),
@@ -140,7 +156,7 @@ internal fun SubjectFormScreen(
 }
 
 @Composable
-private fun Fields(state: SubjectFormUiState, onChange: (SubjectForm) -> Unit) {
+private fun Fields(state: SubjectFormUiState, onChange: (SubjectForm) -> Unit, firstHourError: BringIntoViewRequester) {
     val form = state.form
     val shown = if (state.showErrors) state.errors else emptySet()
     val tooLong = stringResource(R.string.subject_text_too_long, MAX_TEXT_LENGTH)
@@ -173,6 +189,7 @@ private fun Fields(state: SubjectFormUiState, onChange: (SubjectForm) -> Unit) {
         error = when {
             InputError.NAME_EMPTY in shown -> stringResource(R.string.subject_name_empty)
             InputError.NAME_TOO_LONG in shown -> tooLong
+            InputError.NAME_TAKEN in shown -> stringResource(R.string.subject_name_taken)
             else -> null
         },
         placeholder = stringResource(R.string.subject_name_hint),
@@ -204,63 +221,128 @@ private fun Fields(state: SubjectFormUiState, onChange: (SubjectForm) -> Unit) {
     )
     Column(verticalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenCards)) {
         Label(stringResource(R.string.subject_days))
-        KairosDayChips(form.days, { onChange(form.copy(days = if (it in form.days) form.days - it else form.days + it)) })
-        if (form.days.isEmpty() && (form.start != null || form.end != null)) Note(stringResource(R.string.subject_days_missing))
+        KairosDayChips(form.days, { onChange(form.toggle(it)) })
     }
-    Hours(state, onChange)
+    if (form.days.isNotEmpty()) Hours(state, onChange, firstHourError)
 }
 
+/** Una fila por clase: cada día elegido con la suya, o con dos. */
 @Composable
-private fun Hours(state: SubjectFormUiState, onChange: (SubjectForm) -> Unit) {
+private fun Hours(state: SubjectFormUiState, onChange: (SubjectForm) -> Unit, firstError: BringIntoViewRequester) {
     val form = state.form
-    var picking by rememberSaveable { mutableStateOf<Hour?>(null) }
+    var picking by rememberSaveable { mutableStateOf<Picking?>(null) }
+    // Solo para girar menos el reloj: el campo sigue vacío hasta elegir.
+    var last by rememberSaveable { mutableStateOf(state.subject.classTimes.lastOrNull()?.end ?: LocalTime.NOON) }
     val focus = LocalFocusManager.current
-    val time = rememberTimeFormat()
-    val gap = Arrangement.spacedBy(KairosTheme.spacing.betweenCards)
-    val missing = stringResource(R.string.form_hour_missing)
-    val field = @Composable { hour: Hour, value: LocalTime?, error: String?, modifier: Modifier ->
-        KairosPickerField(
-            stringResource(hour.label),
-            value?.let(time).orEmpty(),
-            R.drawable.ic_clock,
-            // Sin soltar el foco, el teclado volvería al cerrar el reloj.
-            { focus.clearFocus(); picking = hour },
-            modifier,
-            error,
-            stringResource(if (state.mixedHours) R.string.subject_hour_mixed else R.string.subject_hour_hint),
-        )
-    }
-    val fields = @Composable { modifier: Modifier ->
-        field(Hour.START, form.start, missing.takeIf { state.showErrors && state.missingStart }, modifier)
-        val endError = when {
-            !state.showErrors -> null
-            state.missingEnd -> missing
-            InputError.CLASS_TIME_ORDER in state.errors -> stringResource(R.string.subject_hour_order)
-            else -> null
+    val locale = LocalResources.current.textLocale
+    form.days.sorted().forEach { day ->
+        key(day) {
+            val classes = form.on(day)
+            Column(verticalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenCards)) {
+                Text(
+                    day.getDisplayName(TextStyle.FULL_STANDALONE, locale).replaceFirstChar { it.titlecase(locale) },
+                    Modifier.semantics { heading() },
+                    color = KairosTheme.colors.onSurface,
+                    style = KairosTheme.type.body.copy(fontWeight = FontWeight.Medium),
+                )
+                classes.forEachIndexed { index, hours ->
+                    ClassRow(
+                        hours,
+                        error = if (state.showErrors) state.hourErrors[day]?.get(index) else null,
+                        // Sin soltar el foco, el teclado volvería al cerrar el reloj.
+                        onPick = { focus.clearFocus(); picking = Picking(day, index, it) },
+                        modifier = if (state.firstHourError == day to index) Modifier.bringIntoViewRequester(firstError) else Modifier,
+                    ) {
+                        when {
+                            index > 0 -> KairosIconButton(
+                                R.drawable.ic_close,
+                                stringResource(R.string.subject_hour_remove),
+                                { onChange(form.with(day, classes - hours)) },
+                            )
+                            classes.size < MAX_CLASSES_PER_DAY -> KairosIconButton(
+                                R.drawable.ic_plus,
+                                stringResource(R.string.subject_hour_add),
+                                { onChange(form.with(day, classes + ClassHours())) },
+                            )
+                            else -> Spacer(Modifier.size(KairosTheme.spacing.minTouch))
+                        }
+                    }
+                }
+            }
         }
-        field(Hour.END, form.end, endError, modifier)
     }
-    Column(verticalArrangement = gap) {
-        if (KairosTheme.largeFont) {
-            fields(Modifier.fillMaxWidth())
-        } else {
-            Row(horizontalArrangement = gap) { fields(Modifier.weight(1f)) }
-        }
-        if (state.mixedHours) Note(stringResource(R.string.subject_hour_mixed_note))
-    }
-    picking?.let { hour ->
-        val (own, other) = if (hour == Hour.START) form.start to form.end else form.end to form.start
+    picking?.let { (day, index, hour) ->
+        val classes = form.on(day)
+        val hours = classes[index]
         KairosTimeDialog(
             stringResource(hour.label),
-            initial = own ?: other ?: LocalTime.NOON,
-            onConfirm = {
+            initial = (if (hour == Hour.START) hours.start else hours.end) ?: last,
+            onConfirm = { time ->
                 picking = null
-                onChange(if (hour == Hour.START) form.copy(start = it) else form.copy(end = it))
+                last = time
+                val changed = if (hour == Hour.START) hours.copy(start = time) else hours.copy(end = time)
+                onChange(form.with(day, classes.toMutableList().also { it[index] = changed }))
             },
             onDismiss = { picking = null },
         )
     }
 }
+
+/** El error va debajo de los dos campos: en medio renglón no se leería. */
+@Composable
+private fun ClassRow(
+    hours: ClassHours,
+    error: InputError?,
+    onPick: (Hour) -> Unit,
+    modifier: Modifier = Modifier,
+    button: @Composable () -> Unit,
+) {
+    val time = rememberTimeFormat()
+    val gap = Arrangement.spacedBy(KairosTheme.spacing.betweenCards)
+    val message = error?.let { stringResource(it.hourMessage) }
+    val fields = @Composable { fieldModifier: Modifier ->
+        Hour.entries.forEach { hour ->
+            val value = if (hour == Hour.START) hours.start else hours.end
+            KairosPickerField(
+                stringResource(hour.label),
+                value?.let(time).orEmpty(),
+                icon = null,
+                { onPick(hour) },
+                fieldModifier,
+                error = message.takeIf { error != InputError.CLASS_TIME_MISSING || value == null },
+                placeholder = stringResource(R.string.subject_hour_hint),
+                showError = false,
+            )
+        }
+    }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(horizontalArrangement = gap, verticalAlignment = Alignment.Bottom) {
+            if (KairosTheme.largeFont) {
+                Column(Modifier.weight(1f), verticalArrangement = gap) { fields(Modifier.fillMaxWidth()) }
+            } else {
+                fields(Modifier.weight(1f))
+            }
+            // Centrado con la entrada, que mide 54.
+            Box(Modifier.padding(bottom = 3.dp)) { button() }
+        }
+        if (message != null) FieldError(message)
+    }
+}
+
+private val HourErrors = setOf(
+    InputError.CLASS_TIME_ORDER,
+    InputError.CLASS_TOO_LONG,
+    InputError.CLASS_OVERLAP,
+    InputError.TOO_MANY_CLASSES,
+)
+
+private val InputError.hourMessage: Int
+    @StringRes get() = when (this) {
+        InputError.CLASS_TIME_ORDER -> R.string.subject_hour_order
+        InputError.CLASS_TOO_LONG -> R.string.subject_hour_too_long
+        InputError.CLASS_OVERLAP -> R.string.subject_hour_overlap
+        else -> R.string.form_hour_missing
+    }
 
 private val Hour.label: Int
     @StringRes get() = if (this == Hour.START) R.string.subject_start else R.string.subject_end
@@ -356,15 +438,6 @@ private val SubjectColor.label: Int
 @Composable
 private fun Label(text: String) = Text(text, color = KairosTheme.colors.onSurfaceVariant, style = KairosTheme.type.data)
 
-/** Algo que conviene saber, pero no impide guardar. */
-@Composable
-private fun Note(text: String) = Text(
-    text,
-    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-    color = KairosTheme.colors.onSurface,
-    style = KairosTheme.type.label,
-)
-
 @Preview(widthDp = 412, heightDp = 873)
 @Composable
 private fun SubjectFormEmptyPreview() = SubjectFormPreview(SubjectForm())
@@ -376,7 +449,7 @@ private fun SubjectFormFilledPreview() = SubjectFormPreview(previewForm)
 @Preview(widthDp = 412, heightDp = 1200)
 @Composable
 private fun SubjectFormErrorsPreview() =
-    SubjectFormPreview(SubjectForm(symbol = "123", days = previewForm.days, start = LocalTime.of(9, 0)), showErrors = true)
+    SubjectFormPreview(previewForm.copy(name = "", symbol = "123", days = previewForm.days + DayOfWeek.FRIDAY), showErrors = true)
 
 @Preview(widthDp = 412, heightDp = 1600, fontScale = 2f)
 @Composable
@@ -384,13 +457,18 @@ private fun SubjectFormLargeFontPreview() = SubjectFormPreview(previewForm)
 
 @Composable
 private fun SubjectFormPreview(form: SubjectForm, showErrors: Boolean = false) = KairosTheme {
-    SubjectFormScreen(subjectFormUiState(form, original = null, taken = emptySet()).copy(showErrors = showErrors), {}, {}, {}, {})
+    SubjectFormScreen(subjectFormUiState(form, id = 0, saved = emptyList()).copy(showErrors = showErrors), {}, {}, {}, {})
 }
 
 private val previewForm = SubjectForm(
     name = "Administración de servidores",
     teacher = "Mtro. Iván Cruz",
     days = setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY),
-    start = LocalTime.of(7, 0),
-    end = LocalTime.of(9, 0),
+    hours = mapOf(
+        DayOfWeek.MONDAY to listOf(ClassHours(LocalTime.of(7, 0), LocalTime.of(9, 0))),
+        DayOfWeek.WEDNESDAY to listOf(
+            ClassHours(LocalTime.of(10, 0), LocalTime.of(11, 0)),
+            ClassHours(LocalTime.of(16, 0), LocalTime.of(17, 0)),
+        ),
+    ),
 )

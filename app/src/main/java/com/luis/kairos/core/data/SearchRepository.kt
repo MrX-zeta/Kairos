@@ -2,7 +2,6 @@ package com.luis.kairos.core.data
 
 import com.luis.kairos.core.database.SearchRecentDao
 import com.luis.kairos.core.database.SearchRecentEntity
-import java.text.Normalizer
 import java.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -81,10 +80,3 @@ fun matchRange(text: String, query: String): IntRange? {
 private fun String.toQuery(): String = tidy().take(MAX_TEXT_LENGTH).trim()
 
 private fun String.startsWordAt(index: Int): Boolean = index == 0 || !this[index - 1].isLetterOrDigit()
-
-// Letra por letra: así las posiciones del texto sin acentos son las mismas que las del original.
-private fun String.folded(): String = Normalizer.normalize(this, Normalizer.Form.NFC)
-    .map(Char::lowercaseChar)
-    // La «ñ» es otra letra, no una «n» con acento.
-    .map { if (it == 'ñ') it else Normalizer.normalize(it.toString(), Normalizer.Form.NFD).first() }
-    .joinToString("")

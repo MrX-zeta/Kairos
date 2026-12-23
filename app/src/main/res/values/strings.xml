@@ -125,6 +125,7 @@
     <string name="subject_name">Nombre</string>
     <string name="subject_name_hint">Ej. Administración de servidores</string>
     <string name="subject_name_empty">Falta el nombre. Escríbelo para guardar la materia.</string>
+    <string name="subject_name_taken">Ya tienes esta materia. Ábrela para agregar más días.</string>
     <string name="subject_text_too_long">Es muy largo. Acórtalo: el máximo de letras es %1$d.</string>
     <!-- Lint lo lee como inglés mal escrito -->
     <string name="subject_teacher" tools:ignore="Typos">Profesor</string>
@@ -143,14 +144,15 @@
     <string name="subject_color_amber">Ámbar</string>
     <string name="subject_color_olive">Oliva</string>
     <string name="subject_days">Días de clase</string>
-    <string name="subject_days_missing">Elige al menos un día o la hora no se guardará.</string>
     <string name="subject_start">Empieza</string>
     <string name="subject_end">Termina</string>
     <string name="subject_hour_hint">Hora</string>
-    <string name="subject_hour_mixed">Varía</string>
-    <string name="subject_hour_mixed_note">Cada día tiene su hora. Si la cambias aquí, cambia en todos.</string>
     <string name="form_hour_missing">Falta la hora. Tócala para elegirla.</string>
     <string name="subject_hour_order">Termina antes de empezar. Cambia una de las dos horas.</string>
+    <string name="subject_hour_too_long">Una clase dura hasta 5 horas. Revisa la hora.</string>
+    <string name="subject_hour_overlap">Se cruza con la otra hora de este día.</string>
+    <string name="subject_hour_add">Agregar otra hora</string>
+    <string name="subject_hour_remove">Quitar esta hora</string>
     <string name="subject_save">Guardar materia</string>
     <string name="subject_saved">Se guardó %1$s</string>
     <string name="subject_delete">Eliminar materia</string>
