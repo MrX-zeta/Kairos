@@ -8,6 +8,8 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -19,14 +21,17 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.data.SettingsRepository
+import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.timer.TimerEngine
+import com.luis.kairos.feature.onboarding.OnboardingScreen
 import com.luis.kairos.navigation.KairosNavHost
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val container get() = (application as KairosApp).container
@@ -48,7 +53,17 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null && !fromRecents) opened = intent
         setContent {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
-            settings?.let { KairosTheme(it.theme) { KairosNavHost(container, it, opened, onOpened = { opened = null }) } }
+            settings?.let { current ->
+                KairosTheme(current.theme) {
+                    Crossfade(current.onboardingSeen, animationSpec = tween(KairosMotion.SCREEN_ENTER)) { seen ->
+                        if (seen) {
+                            KairosNavHost(container, current, opened, onOpened = { opened = null })
+                        } else {
+                            OnboardingScreen(viewModel::finishOnboarding)
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -59,10 +74,14 @@ class MainActivity : ComponentActivity() {
 }
 
 /** Lo que la app necesita antes de su primer cuadro. */
-class MainViewModel(timer: TimerEngine, repository: SettingsRepository) : ViewModel() {
+class MainViewModel(timer: TimerEngine, private val repository: SettingsRepository) : ViewModel() {
     /** Nulo hasta leer los ajustes con el cronómetro ya al día: ni otro tema ni un 25:00 falso. */
     val settings: StateFlow<Settings?> = flow {
         timer.sync()
         emitAll(repository.settings)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun finishOnboarding() {
+        viewModelScope.launch { repository.update { it.copy(onboardingSeen = true) } }
+    }
 }

@@ -1,6 +1,36 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Kairos</string>
 
+    <!-- Onboarding -->
+    <string name="onboarding_time">Tú estudias. Kairos lleva el tiempo.</string>
+    <string name="onboarding_subjects">Cada materia es un elemento con su color.</string>
+    <string name="onboarding_exams">Kairos te avisa antes de cada examen.</string>
+    <string name="onboarding_step">Paso %1$d de %2$d</string>
+    <string name="onboarding_skip">Omitir</string>
+    <string name="onboarding_next">Siguiente</string>
+    <string name="onboarding_start">Empezar</string>
+    <string name="onboarding_notices">Activa los avisos.</string>
+    <string name="onboarding_notices_text">Verás el cronómetro con la app cerrada, y Kairos te recordará tus exámenes y sesiones.</string>
+    <string name="onboarding_notices_allow">Activar avisos</string>
+    <string name="onboarding_notices_deny">Ahora no</string>
+    <string name="onboarding_no_notices">Kairos sigue, pero sin avisos.</string>
+    <string name="onboarding_no_notices_text">No verás el cronómetro con la app cerrada ni los recordatorios de exámenes y sesiones. El sonido y la vibración al terminar siguen. Puedes activar los avisos en Ajustes.</string>
+    <!-- De izquierda a derecha y de arriba abajo. Se escribe en cada una su símbolo -->
+    <string-array name="onboarding_sample_subjects">
+        <item>Inteligencia Artificial</item>
+        <item>Bases de datos</item>
+        <item>Cálculo</item>
+        <item>Administración de servidores</item>
+        <item>Redes</item>
+        <item>Inglés</item>
+        <item>Ética</item>
+        <item>Electrónica</item>
+        <item>Pruebas de software</item>
+        <item>Estadística</item>
+        <item>Seguridad</item>
+        <item>Sistemas operativos</item>
+    </string-array>
+
     <!-- Notificaciones del cronómetro -->
     <string name="timer_channel">Cronómetro en curso</string>
     <string name="timer_phase_channel">Cambios de fase</string>
@@ -229,6 +259,8 @@
     <string name="settings_auto_breaks">Iniciar descansos solos</string>
     <string name="settings_screen_on">Mantener la pantalla encendida</string>
     <string name="settings_notices">Avisos</string>
+    <string name="settings_notices_off">Los avisos están apagados en Android</string>
+    <string name="settings_notices_allow">Activar</string>
     <string name="settings_timer_notification">Cronómetro en la notificación</string>
     <string name="settings_phase_notice">Avisar al cambiar de fase</string>
     <string name="settings_sound">Sonido al terminar</string>
