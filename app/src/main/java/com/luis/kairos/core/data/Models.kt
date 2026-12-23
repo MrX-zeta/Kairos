@@ -1,0 +1,49 @@
+package com.luis.kairos.core.data
+
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+
+data class Subject(
+    val id: Long = 0,
+    val name: String,
+    val symbol: String,
+    val color: SubjectColor,
+    val teacher: String? = null,
+    val classTimes: List<ClassTime> = emptyList(),
+)
+
+data class ClassTime(val day: DayOfWeek, val start: LocalTime, val end: LocalTime)
+
+data class Exam(
+    val id: Long = 0,
+    val subject: Subject,
+    val date: LocalDate,
+    val start: LocalTime? = null,
+    val remindWeek: Boolean = true,
+    val remindDay: Boolean = true,
+)
+
+data class PlannedSession(
+    val id: Long = 0,
+    val subject: Subject,
+    val date: LocalDate,
+    val start: LocalTime,
+    val count: Int,
+    val notify: Boolean = true,
+)
+
+/** Room y DataStore guardan su nombre: no se renombran sin migración. */
+enum class Phase { FOCUS, SHORT_BREAK, LONG_BREAK }
+
+/** Una fase terminada o saltada. `activeMs` es el tiempo real, sin pausas. */
+data class SessionRecord(
+    val subjectId: Long?,
+    val phase: Phase,
+    val startedAt: Instant,
+    val endedAt: Instant,
+    val plannedMs: Long,
+    val activeMs: Long,
+    val completed: Boolean,
+)

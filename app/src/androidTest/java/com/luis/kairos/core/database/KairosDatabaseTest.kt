@@ -1,0 +1,142 @@
+package com.luis.kairos.core.database
+
+import android.database.sqlite.SQLiteConstraintException
+import androidx.room.Room
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.luis.kairos.core.data.ClassTime
+import com.luis.kairos.core.data.Exam
+import com.luis.kairos.core.data.ExamRepository
+import com.luis.kairos.core.data.Phase
+import com.luis.kairos.core.data.PlannedSession
+import com.luis.kairos.core.data.PlannedSessionRepository
+import com.luis.kairos.core.data.SaveResult
+import com.luis.kairos.core.data.SessionLogRepository
+import com.luis.kairos.core.data.SessionRecord
+import com.luis.kairos.core.data.Subject
+import com.luis.kairos.core.data.SubjectColor
+import com.luis.kairos.core.data.SubjectRepository
+import java.time.Clock
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class KairosDatabaseTest {
+    private val clock = Clock.fixed(Instant.parse("2026-12-23T15:30:00Z"), ZoneId.of("America/Mexico_City"))
+    private val today = LocalDate.now(clock)
+    private val database = Room.inMemoryDatabaseBuilder(
+        InstrumentationRegistry.getInstrumentation().targetContext,
+        KairosDatabase::class.java,
+    ).build()
+    private val subjects = SubjectRepository(database.subjects(), clock)
+    private val exams = ExamRepository(database.exams(), clock)
+    private val planned = PlannedSessionRepository(database.plannedSessions(), clock)
+    private val log = SessionLogRepository(database.sessionLog(), clock)
+
+    private val networks = Subject(
+        name = "Redes",
+        symbol = "Re",
+        color = SubjectColor.TURQUOISE,
+        teacher = "Mtra. Ríos",
+        classTimes = listOf(
+            ClassTime(DayOfWeek.MONDAY, LocalTime.of(7, 0), LocalTime.of(9, 0)),
+            ClassTime(DayOfWeek.WEDNESDAY, LocalTime.of(7, 0), LocalTime.of(9, 0)),
+        ),
+    )
+
+    @After
+    fun close() = database.close()
+
+    private suspend fun saveSubject(subject: Subject = networks): Subject {
+        val id = (subjects.save(subject) as SaveResult.Saved).id
+        return subjects.subjects.first().first { it.id == id }
+    }
+
+    @Test
+    fun editar_una_materia_cambia_su_horario_y_conserva_sus_examenes() = runBlocking {
+        val saved = saveSubject()
+        assertEquals(networks.copy(id = saved.id), saved)
+        exams.save(Exam(subject = saved, date = today.plusDays(6), start = LocalTime.of(9, 0)))
+
+        val edited = saved.copy(name = "Redes II", classTimes = saved.classTimes.take(1))
+        assertEquals(SaveResult.Saved(saved.id), subjects.save(edited))
+
+        assertEquals(listOf(edited), subjects.subjects.first())
+        assertEquals(listOf(edited), exams.exams.first().map { it.subject })
+    }
+
+    @Test
+    fun borrar_una_materia_se_lleva_lo_suyo_y_deja_el_historial_sin_materia() = runBlocking {
+        val saved = saveSubject()
+        exams.save(Exam(subject = saved, date = today))
+        planned.save(PlannedSession(subject = saved, date = today, start = LocalTime.of(18, 0), count = 4))
+        log.record(record(saved.id))
+
+        subjects.delete(saved.id)
+
+        assertTrue(subjects.subjects.first().isEmpty())
+        assertTrue(exams.exams.first().isEmpty())
+        assertTrue(planned.observeFrom(today).first().isEmpty())
+        assertEquals(0, count("class_times"))
+        assertEquals(1, count("session_log WHERE subject_id IS NULL"))
+    }
+
+    @Test
+    fun una_fase_se_registra_una_sola_vez_en_el_dia_local_en_que_empezo() = runBlocking {
+        repeat(2) { log.record(record(null)) }
+        log.record(record(null).copy(phase = Phase.SHORT_BREAK))
+        assertEquals(2, count("session_log"))
+        // 04:50 UTC del 24 todavía es 23 en Ciudad de México.
+        assertEquals(2, count("session_log WHERE local_date = ${today.toEpochDay()}"))
+    }
+
+    @Test
+    fun un_curso_de_classroom_no_se_repite() {
+        // Con SQL y no con el DAO: @Upsert convierte el choque en una actualización y ocultaría el índice.
+        val insert = "INSERT INTO subjects (name, symbol, color, classroom_course_id, created_at) " +
+            "VALUES ('Redes', 'Re', 'BLUE', 'c1', 0)"
+        database.openHelper.writableDatabase.execSQL(insert)
+        assertThrows(SQLiteConstraintException::class.java) { database.openHelper.writableDatabase.execSQL(insert) }
+        assertEquals(1, count("subjects"))
+    }
+
+    @Test
+    fun los_examenes_van_por_fecha_y_archivar_los_oculta_hasta_deshacer() = runBlocking {
+        val saved = saveSubject()
+        val far = (exams.save(Exam(subject = saved, date = today.plusDays(15))) as SaveResult.Saved).id
+        val near = (exams.save(Exam(subject = saved, date = today.plusDays(6))) as SaveResult.Saved).id
+        assertEquals(listOf(near, far), exams.exams.first().map { it.id })
+
+        exams.setArchived(near, true)
+        assertEquals(listOf(far), exams.exams.first().map { it.id })
+        exams.setArchived(near, false)
+        assertEquals(listOf(near, far), exams.exams.first().map { it.id })
+    }
+
+    private fun record(subjectId: Long?) = SessionRecord(
+        subjectId = subjectId,
+        phase = Phase.FOCUS,
+        startedAt = Instant.parse("2026-12-24T04:50:00Z"),
+        endedAt = Instant.parse("2026-12-24T05:15:00Z"),
+        plannedMs = 1_500_000,
+        activeMs = 1_500_000,
+        completed = true,
+    )
+
+    private fun count(from: String): Int =
+        database.openHelper.readableDatabase.query("SELECT COUNT(*) FROM $from").use {
+            it.moveToFirst()
+            it.getInt(0)
+        }
+}
