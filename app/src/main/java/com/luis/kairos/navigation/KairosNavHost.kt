@@ -71,6 +71,8 @@ import com.luis.kairos.feature.sessions.SessionsTab
 import com.luis.kairos.feature.sessions.SessionsViewModel
 import com.luis.kairos.feature.sessions.SubjectFormScreen
 import com.luis.kairos.feature.sessions.SubjectFormViewModel
+import com.luis.kairos.feature.stats.StatsScreen
+import com.luis.kairos.feature.stats.StatsViewModel
 import kotlinx.coroutines.flow.first
 
 private const val SETTINGS = "settings"
@@ -180,7 +182,7 @@ fun KairosNavHost(
                     )
                 }
                 composable(TopDestination.STATS.route) {
-                    EmptyScreen(stringResource(R.string.nav_stats), Modifier.padding(barPadding))
+                    StatsScreen(viewModel { StatsViewModel(container.sessionLog, DeviceClock) }, Modifier.padding(barPadding))
                 }
                 form(SUBJECT_FORM, navController) { id, close ->
                     SubjectFormScreen(
