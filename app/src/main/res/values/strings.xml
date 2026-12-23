@@ -217,6 +217,41 @@
     <string name="stats_day_pattern">EEEE d</string>
     <string name="stats_week_pattern">d MMM</string>
 
+    <!-- Ajustes -->
+    <!-- «Kairos, Brasa» -->
+    <string name="settings_theme">%1$s, %2$s</string>
+    <string name="settings_times">Tiempos, en minutos</string>
+    <plurals name="settings_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
+    <string name="settings_session">Durante la sesión</string>
+    <string name="settings_auto_breaks">Iniciar descansos solos</string>
+    <string name="settings_screen_on">Mantener la pantalla encendida</string>
+    <string name="settings_notices">Avisos</string>
+    <string name="settings_timer_notification">Cronómetro en la notificación</string>
+    <string name="settings_phase_notice">Avisar al cambiar de fase</string>
+    <string name="settings_sound">Sonido al terminar</string>
+    <string name="settings_vibrate">Vibrar al terminar</string>
+
+    <!-- Apariencia -->
+    <string name="appearance">Apariencia</string>
+    <string name="appearance_style">Estilo</string>
+    <string name="appearance_color">Color de %1$s</string>
+    <string name="style_kairos_detail">Carátula de reloj</string>
+    <string name="style_cesium">Cesio</string>
+    <string name="style_cesium_detail">Bloque de color</string>
+    <string name="theme_ember">Brasa</string>
+    <string name="theme_steel">Acero</string>
+    <string name="theme_bone">Hueso</string>
+    <string name="theme_groups">Grupos</string>
+    <string name="theme_blue_line">Línea azul</string>
+    <string name="theme_pale_gold">Oro pálido</string>
+    <!-- Materias de ejemplo en la vista previa de cada estilo -->
+    <string name="sample_subject_data">Datos</string>
+    <string name="sample_subject_networks">Redes</string>
+    <string name="sample_subject_calculus">Cálculo</string>
+
     <!-- Barra inferior y componentes -->
     <string name="nav_home">Inicio</string>
     <string name="nav_sessions">Sesiones</string>

@@ -24,12 +24,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.luis.kairos.R
 
-/** Encabezado de lo que se abre encima de otra pantalla, como un formulario. */
+/** Encabezado de lo que se abre encima de otra pantalla. Con [back] lleva una flecha; un formulario, que se puede descartar, una X. */
 @Composable
 fun KairosSubscreenHeader(
     title: String,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    back: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
@@ -40,7 +41,11 @@ fun KairosSubscreenHeader(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        KairosIconButton(R.drawable.ic_close, stringResource(R.string.fab_close), onClose)
+        KairosIconButton(
+            if (back) R.drawable.ic_back else R.drawable.ic_close,
+            stringResource(if (back) R.string.search_back else R.string.fab_close),
+            onClose,
+        )
         Text(
             title,
             Modifier
