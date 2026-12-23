@@ -43,6 +43,7 @@
     <string name="timer_start">Starten</string>
     <string name="timer_pause">Anhalten</string>
     <string name="timer_resume">Fortsetzen</string>
+    <string name="timer_end">Zyklus beenden</string>
     <string name="timer_rest">Pause</string>
     <string name="timer_concentrate">Fokus</string>
     <string name="timer_focus_ended">Der Fokus ist vorbei</string>
@@ -89,6 +90,13 @@
         <item quantity="other">In %d Tagen</item>
     </plurals>
     <string name="home_select_subject">dieses Fach lernen</string>
+    <string name="home_clear_subject">ohne Fach lernen</string>
+    <string name="home_subject_changed">Du lernst jetzt %1$s</string>
+    <string name="home_subject_cleared">Du lernst ohne Fach</string>
+    <string name="home_end_title">Zyklus beenden?</string>
+    <string name="home_end_text">Deine bisherige Zeit wird gespeichert.</string>
+    <string name="home_end_cancel">Weitermachen</string>
+    <string name="home_end_confirm">Beenden</string>
     <string name="home_empty_title">Füge dein erstes Fach hinzu</string>
     <string name="home_empty_text">Hier siehst du seine Sitzungen und Prüfungen.</string>
 

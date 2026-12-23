@@ -17,7 +17,6 @@ import com.luis.kairos.core.timer.TimerStatus.IDLE
 import com.luis.kairos.core.timer.TimerStatus.PAUSED
 import com.luis.kairos.core.timer.TimerStatus.RUNNING
 import java.time.Clock
-import java.time.ZoneOffset
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
@@ -91,6 +90,51 @@ class TimerEngineTest {
         engine.skip()
         assertState(SHORT_BREAK, RUNNING, session = 1, left = 5 * MIN)
         assertRow(dao.rows.single(), FOCUS, startedAt, startedAt + 30 * MIN, activeMs = 10 * MIN, completed = false)
+    }
+
+    @Test
+    fun `terminar en pausa guarda solo el tiempo activo y vuelve a la sesion 1, aunque se toque dos veces`() = onPhone {
+        engine.selectSubject(NETWORKS)
+        engine.start()
+        ringAlarm()
+        ringAlarm()
+        val startedAt = clock.wall
+        clock.advance(10 * MIN)
+        engine.pause()
+        clock.advance(20 * MIN)
+        List(2) { scope.launch { engine.end() } }.forEach { it.join() }
+
+        assertState(FOCUS, IDLE, session = 1, left = 25 * MIN)
+        assertNull(effects.alarmAt)
+        assertEquals(3, dao.rows.size)
+        assertRow(dao.rows.last(), FOCUS, startedAt, startedAt + 30 * MIN, activeMs = 10 * MIN, completed = false)
+        assertEquals(NETWORKS, engine.state.value.subjectId)
+        killProcess()
+        engine.sync()
+        assertState(FOCUS, IDLE, session = 1, left = 25 * MIN)
+    }
+
+    @Test
+    fun `terminar en la pausa del descanso lo guarda incompleto`() = onPhone {
+        engine.start()
+        ringAlarm()
+        val startedAt = clock.wall
+        clock.advance(2 * MIN)
+        engine.pause()
+        engine.end()
+        assertState(FOCUS, IDLE, session = 1, left = 25 * MIN)
+        assertEquals(2, dao.rows.size)
+        assertRow(dao.rows.last(), SHORT_BREAK, startedAt, clock.wall, activeMs = 2 * MIN, completed = false)
+    }
+
+    @Test
+    fun `sin pausa no se puede terminar`() = onPhone {
+        engine.end()
+        engine.start()
+        clock.advance(MIN)
+        engine.end()
+        assertState(FOCUS, RUNNING, session = 1, left = 24 * MIN)
+        assertEquals(emptyList<SessionLogEntity>(), dao.rows)
     }
 
     @Test
@@ -348,7 +392,7 @@ class TimerEngineTest {
 
     private fun onPhone(test: suspend Phone.() -> Unit) = runTest { Phone(this).test() }
 
-    private class Phone(val scope: TestScope) {
+    internal class Phone(val scope: TestScope) {
         val clock = FakeClock()
         val dao = FakeDao()
         val effects = FakeEffects()
@@ -399,7 +443,7 @@ class TimerEngineTest {
         }
     }
 
-    private class FakeClock : TimerClock {
+    internal class FakeClock : TimerClock {
         var elapsed = 7 * HOUR
         var wall = 1_798_000_000_000
         private var boot = 3
@@ -420,7 +464,7 @@ class TimerEngineTest {
         override fun bootCount() = boot
     }
 
-    private class FakeEffects : TimerEffects {
+    internal class FakeEffects : TimerEffects {
         var alarmAt: Long? = null
         val ended = mutableListOf<Phase>()
 
@@ -434,7 +478,7 @@ class TimerEngineTest {
     }
 
     /** Con las dos reglas de la tabla: fase única y materia que exista. */
-    private class FakeDao : SessionLogDao {
+    internal class FakeDao : SessionLogDao {
         val rows = mutableListOf<SessionLogEntity>()
         var subjects = setOf(NETWORKS)
 

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
@@ -68,7 +70,8 @@ private const val CELL_OFF = 0.2f
  * Carátula de 100 marcas que se apagan conforme pasa el tiempo.
  *
  * [remainingMs] se lee al dibujar, así que cada segundo solo se rehace el texto. [session] es la
- * que corre o, en un descanso, la que acaba de terminar (1 a 4).
+ * que corre o, en un descanso, la que acaba de terminar (1 a 4). Con [onEnd], el botón de terminar
+ * ocupa el lugar de [next].
  */
 @Composable
 fun KairosClock(
@@ -81,6 +84,7 @@ fun KairosClock(
     detail: String,
     next: String,
     modifier: Modifier = Modifier,
+    onEnd: (() -> Unit)? = null,
 ) {
     val colors = KairosTheme.colors
     val type = KairosTheme.type
@@ -96,8 +100,7 @@ fun KairosClock(
     Column(
         modifier
             .elevated(KairosTheme.shapes.clock, colors.surface)
-            .clockSemantics(remainingMs, label, detail, next)
-            .padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 24.dp),
+            .padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 10.dp),
         verticalArrangement = Arrangement.SpaceBetween,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -105,7 +108,8 @@ fun KairosClock(
             Modifier
                 .widthIn(max = FACE.dp)
                 .fillMaxWidth()
-                .aspectRatio(1f),
+                .aspectRatio(1f)
+                .clockSemantics(remainingMs, label, detail, if (onEnd == null) next else ""),
             contentAlignment = Alignment.Center,
         ) {
             Dial(elapsed, accent)
@@ -126,18 +130,31 @@ fun KairosClock(
         }
         Column(
             Modifier.padding(top = KairosTheme.spacing.betweenSections),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Cycle(phase, session, elapsed, accent)
-            Text(next, color = colors.onSurfaceVariant, textAlign = TextAlign.Center, style = type.support)
+            // Los márgenes del texto son los del botón: al pausar, nada se mueve.
+            if (onEnd == null) {
+                Text(
+                    next,
+                    Modifier
+                        .clearAndSetSemantics {}
+                        .padding(vertical = 14.dp),
+                    color = colors.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    style = type.support,
+                )
+            } else {
+                EndButton(colors.onSurface, onEnd)
+            }
         }
     }
 }
 
 /**
  * Bloque de color con una celda por minuto. [remainingMs] se lee al dibujar. Solo se ve [shortDetail];
- * TalkBack lee en su lugar [detail] y [next], como en [KairosClock].
+ * TalkBack lee en su lugar [detail] y [next], como en [KairosClock]. Con [onEnd], el botón de terminar
+ * ocupa el lugar de los minutos.
  */
 @Composable
 fun CesiumClock(
@@ -150,6 +167,7 @@ fun CesiumClock(
     detail: String,
     next: String,
     modifier: Modifier = Modifier,
+    onEnd: (() -> Unit)? = null,
 ) {
     val colors = KairosTheme.colors
     val type = KairosTheme.type
@@ -171,11 +189,10 @@ fun CesiumClock(
         modifier
             .clip(KairosTheme.shapes.card)
             .drawBehind { drawRect(block.value) }
-            .clockSemantics(remainingMs, label, detail, next)
-            .padding(20.dp),
+            .padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 6.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        FlowRow(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(label, color = ink, style = type.clockStatus)
             Text(shortDetail, color = ink, style = type.clockStatus)
         }
@@ -183,12 +200,43 @@ fun CesiumClock(
             remainingMs,
             type.clockCesium,
             ink,
-            Modifier.padding(vertical = KairosTheme.spacing.betweenSections),
+            Modifier
+                .clockSemantics(remainingMs, label, detail, if (onEnd == null) next else "")
+                .padding(vertical = KairosTheme.spacing.betweenSections),
         )
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column {
             MinuteCells(done, minutes, ink)
-            Text(pluralStringResource(R.plurals.clock_minutes, minutes, done, minutes), color = ink, style = type.support)
+            if (onEnd == null) {
+                Text(
+                    pluralStringResource(R.plurals.clock_minutes, minutes, done, minutes),
+                    Modifier
+                        .clearAndSetSemantics {}
+                        .padding(vertical = 14.dp),
+                    color = ink,
+                    style = type.support,
+                )
+            } else {
+                EndButton(ink, onEnd)
+            }
         }
+    }
+}
+
+@Composable
+private fun EndButton(color: Color, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .heightIn(min = KairosTheme.spacing.minTouch)
+            .pressable(KairosTheme.shapes.control, Color.Transparent, flat = true, onClick = onClick)
+            .padding(vertical = 14.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            stringResource(R.string.timer_end),
+            color = color,
+            textAlign = TextAlign.Center,
+            style = KairosTheme.type.support.copy(fontWeight = FontWeight.SemiBold),
+        )
     }
 }
 
@@ -317,7 +365,7 @@ private fun KairosClockBreakPreview() = KairosTheme {
 @Preview
 @Composable
 private fun KairosClockPausedPreview() = KairosTheme {
-    KairosClock(Phase.FOCUS, true, { 1_104_000 }, 1_500_000, 2, "En pausa", "Sesión 2 de 4", "Después, descanso de 5 minutos")
+    KairosClock(Phase.FOCUS, true, { 1_104_000 }, 1_500_000, 2, "En pausa", "Sesión 2 de 4", "", onEnd = {})
 }
 
 @Preview
@@ -335,5 +383,5 @@ private fun CesiumClockBreakPreview() = KairosTheme(AppTheme.BLUE_LINE) {
 @Preview
 @Composable
 private fun CesiumClockPausedPreview() = KairosTheme(AppTheme.BLUE_LINE) {
-    CesiumClock(Phase.FOCUS, true, { 1_104_000 }, 1_500_000, "En pausa", "2 de 4", "Sesión 2 de 4", "Después, descanso de 5 minutos")
+    CesiumClock(Phase.FOCUS, true, { 1_104_000 }, 1_500_000, "En pausa", "2 de 4", "Sesión 2 de 4", "", onEnd = {})
 }

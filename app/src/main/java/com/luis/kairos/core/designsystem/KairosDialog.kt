@@ -29,7 +29,7 @@ import com.luis.kairos.R
 
 private val MaxWidth = 348.dp
 
-/** Confirma algo que borra. La plataforma lo cierra con Atrás, con Esc y al tocar fuera. */
+/** Confirma algo que no se puede deshacer. La plataforma lo cierra con Atrás, con Esc y al tocar fuera. */
 @Composable
 fun KairosDialog(
     title: String,
@@ -38,12 +38,13 @@ fun KairosDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    cancel: String = stringResource(R.string.dialog_cancel),
 ) {
     // El ancho va fijo y no con margen: el margen contaría como tocar dentro.
     val screen = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
     val width = minOf(MaxWidth, screen - KairosTheme.spacing.screenMargin * 4)
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
-        DialogCard(title, text, confirm, onConfirm, onDismiss, modifier.width(width))
+        DialogCard(title, text, confirm, cancel, onConfirm, onDismiss, modifier.width(width))
     }
 }
 
@@ -52,6 +53,7 @@ private fun DialogCard(
     title: String,
     text: String,
     confirm: String,
+    cancel: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
@@ -71,7 +73,7 @@ private fun DialogCard(
             Modifier.padding(top = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenCards),
         ) {
-            DialogButton(stringResource(R.string.dialog_cancel), colors.surface, colors.onSurface, onDismiss, Modifier.weight(1f))
+            DialogButton(cancel, colors.surface, colors.onSurface, onDismiss, Modifier.weight(1f))
             DialogButton(confirm, colors.error, colors.onError, onConfirm, Modifier.weight(1f))
         }
     }
@@ -93,5 +95,5 @@ private fun DialogButton(text: String, container: Color, content: Color, onClick
 @Preview
 @Composable
 private fun KairosDialogPreview() = KairosTheme {
-    DialogCard("¿Eliminar el examen de Redes?", "También se borran sus dos avisos.", "Eliminar", {}, {}, Modifier.width(MaxWidth))
+    DialogCard("¿Eliminar el examen de Redes?", "También se borran sus dos avisos.", "Eliminar", "Cancelar", {}, {}, Modifier.width(MaxWidth))
 }

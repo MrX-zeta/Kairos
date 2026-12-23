@@ -43,6 +43,7 @@
     <string name="timer_start">开始</string>
     <string name="timer_pause">暂停</string>
     <string name="timer_resume">继续</string>
+    <string name="timer_end">结束本组</string>
     <string name="timer_rest">休息</string>
     <string name="timer_concentrate">专注</string>
     <string name="timer_focus_ended">专注结束</string>
@@ -85,6 +86,13 @@
         <item quantity="other">%d 天后</item>
     </plurals>
     <string name="home_select_subject">学习这门科目</string>
+    <string name="home_clear_subject">不选科目学习</string>
+    <string name="home_subject_changed">正在学习%1$s</string>
+    <string name="home_subject_cleared">正在学习，未选科目</string>
+    <string name="home_end_title">结束本组？</string>
+    <string name="home_end_text">已学习的时间会保存。</string>
+    <string name="home_end_cancel">继续</string>
+    <string name="home_end_confirm">结束</string>
     <string name="home_empty_title">添加你的第一门科目</string>
     <string name="home_empty_text">这里会显示它的学习轮次和考试。</string>
 
