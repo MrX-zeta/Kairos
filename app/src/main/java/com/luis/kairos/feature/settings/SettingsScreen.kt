@@ -1,5 +1,7 @@
 package com.luis.kairos.feature.settings
 
+import android.content.Intent
+import android.provider.Settings as AndroidSettings
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,10 +26,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -40,6 +46,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luis.kairos.R
 import com.luis.kairos.core.data.Settings
@@ -51,7 +59,18 @@ import com.luis.kairos.core.designsystem.elevated
 @Composable
 fun SettingsScreen(viewModel: SettingsViewModel, onAppearance: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val settings by viewModel.uiState.collectAsStateWithLifecycle()
-    SettingsScreen(settings, viewModel::update, onAppearance, onBack, modifier)
+    val context = LocalContext.current
+    var noticesOn by remember { mutableStateOf(true) }
+    // Se vuelve a mirar al regresar de los ajustes de Android.
+    LifecycleResumeEffect(Unit) {
+        noticesOn = NotificationManagerCompat.from(context).areNotificationsEnabled()
+        onPauseOrDispose {}
+    }
+    SettingsScreen(settings, viewModel::update, onAppearance, onBack, modifier, noticesOn, onAllowNotices = {
+        context.startActivity(
+            Intent(AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(AndroidSettings.EXTRA_APP_PACKAGE, context.packageName),
+        )
+    })
 }
 
 private val RowsPadding = PaddingValues(start = 18.dp, top = 4.dp, end = 16.dp, bottom = 4.dp)
@@ -63,6 +82,8 @@ internal fun SettingsScreen(
     onAppearance: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    noticesOn: Boolean = true,
+    onAllowNotices: () -> Unit = {},
 ) {
     val colors = KairosTheme.colors
     Subscreen(stringResource(R.string.home_settings), onBack, modifier) {
@@ -95,6 +116,15 @@ internal fun SettingsScreen(
         }
         Section(stringResource(R.string.settings_notices)) {
             Card(RowsPadding) {
+                if (!noticesOn) {
+                    LinkRow(
+                        R.drawable.ic_bell,
+                        stringResource(R.string.settings_notices_off),
+                        stringResource(R.string.settings_notices_allow),
+                        onAllowNotices,
+                    )
+                    Line()
+                }
                 SwitchRow(R.drawable.ic_clock, R.string.settings_timer_notification, settings.timerInNotification) { on ->
                     onUpdate { it.copy(timerInNotification = on) }
                 }
@@ -226,9 +256,9 @@ private fun Minutes(label: Int, options: List<Int>, selected: Int, accent: Color
     }
 }
 
-@Preview(widthDp = 412, heightDp = 1130)
+@Preview(widthDp = 412, heightDp = 1200)
 @Composable
-private fun SettingsPreview() = KairosTheme { SettingsScreen(Settings(), {}, {}, {}) }
+private fun SettingsPreview() = KairosTheme { SettingsScreen(Settings(), {}, {}, {}, noticesOn = false) }
 
 @Preview(widthDp = 412, heightDp = 1600, fontScale = 2f)
 @Composable

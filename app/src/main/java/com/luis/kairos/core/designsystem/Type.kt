@@ -59,6 +59,14 @@ object KairosType {
         lineHeight = 48.sp,
         letterSpacing = (-0.03).em,
     )
+    val onboardingNumber = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Light, fontSize = 176.sp, letterSpacing = (-0.06).em)
+    val onboardingTitle = TextStyle(
+        fontFamily = Inter,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 36.sp,
+        lineHeight = 42.sp,
+        letterSpacing = (-0.03).em,
+    )
     val screenTitle = TextStyle(
         fontFamily = Inter,
         fontWeight = FontWeight.SemiBold,
