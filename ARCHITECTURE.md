@@ -77,6 +77,8 @@ flowchart LR
 
 **Relojes:** dentro de un mismo arranque se usa `elapsedRealtime`, que ignora los cambios de hora. Tras reiniciar el teléfono se usa la hora del sistema.
 
+**Alarmas:** el cronómetro usa alarmas exactas. De Android 9 a 11 usa `setAlarmClock`, que no se retrasa en reposo aunque muestre un ícono. Los recordatorios no la usan.
+
 `TimerEngine` recibe el reloj como parámetro para poder probarlo sin esperar.
 
 ## Recordatorios

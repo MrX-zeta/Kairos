@@ -49,12 +49,26 @@ class DeviceTimerEffects(
     override suspend fun apply(state: TimerState) {
         val phaseEnd = TimerReceiver.pendingIntent(context, TimerReceiver.PHASE_END)
         if (state.status == TimerStatus.RUNNING) {
-            alarms.setExactOrClosest(AlarmManager.ELAPSED_REALTIME_WAKEUP, state.endsAtMs, phaseEnd)
+            schedule(state.endsAtMs, phaseEnd)
         } else {
             alarms.cancel(phaseEnd)
         }
         // El servicio se detiene solo: pararlo desde aquí antes de que se muestre cerraría la app.
         if (state.status != TimerStatus.IDLE && settings.settings.first().timerInNotification) startService()
+    }
+
+    /**
+     * De Android 9 a 11, en reposo solo pasa una alarma exacta cada 9 minutos y la segunda de dos fases cortas
+     * llegaría tarde. La de despertador no espera, a cambio de mostrar su ícono.
+     */
+    private fun schedule(endsAtMs: Long, phaseEnd: PendingIntent) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            // Pide hora de pared; si cambia, el motor vuelve a programarla.
+            val wallMs = System.currentTimeMillis() + endsAtMs - SystemClock.elapsedRealtime()
+            alarms.setAlarmClock(AlarmManager.AlarmClockInfo(wallMs, openApp(context)), phaseEnd)
+        } else {
+            alarms.setExactOrClosest(AlarmManager.ELAPSED_REALTIME_WAKEUP, endsAtMs, phaseEnd)
+        }
     }
 
     private fun startService() {
