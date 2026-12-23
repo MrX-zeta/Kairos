@@ -35,7 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.luis.kairos.R
+import com.luis.kairos.core.data.textLocale
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
@@ -182,7 +183,7 @@ fun KairosDayChips(
     single: Boolean = false,
 ) {
     val colors = KairosTheme.colors
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = LocalResources.current.textLocale
     Row(
         modifier
             .fillMaxWidth()

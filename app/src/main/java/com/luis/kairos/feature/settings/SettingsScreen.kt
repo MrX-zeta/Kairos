@@ -57,7 +57,13 @@ import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.elevated
 
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel, onAppearance: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun SettingsScreen(
+    viewModel: SettingsViewModel,
+    onAppearance: () -> Unit,
+    onLanguage: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val settings by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var noticesOn by remember { mutableStateOf(true) }
@@ -66,20 +72,21 @@ fun SettingsScreen(viewModel: SettingsViewModel, onAppearance: () -> Unit, onBac
         noticesOn = NotificationManagerCompat.from(context).areNotificationsEnabled()
         onPauseOrDispose {}
     }
-    SettingsScreen(settings, viewModel::update, onAppearance, onBack, modifier, noticesOn, onAllowNotices = {
+    SettingsScreen(settings, viewModel::update, onAppearance, onLanguage, onBack, modifier, noticesOn, onAllowNotices = {
         context.startActivity(
             Intent(AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(AndroidSettings.EXTRA_APP_PACKAGE, context.packageName),
         )
     })
 }
 
-private val RowsPadding = PaddingValues(start = 18.dp, top = 4.dp, end = 16.dp, bottom = 4.dp)
+internal val RowsPadding = PaddingValues(start = 18.dp, top = 4.dp, end = 16.dp, bottom = 4.dp)
 
 @Composable
 internal fun SettingsScreen(
     settings: Settings,
     onUpdate: ((Settings) -> Settings) -> Unit,
     onAppearance: () -> Unit,
+    onLanguage: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     noticesOn: Boolean = true,
@@ -89,9 +96,11 @@ internal fun SettingsScreen(
     Subscreen(stringResource(R.string.home_settings), onBack, modifier) {
         Card(RowsPadding) {
             LinkRow(R.drawable.ic_drop, stringResource(R.string.appearance), settings.theme.fullName(), onAppearance)
+            Line()
+            LinkRow(R.drawable.ic_globe, stringResource(R.string.language), languageName(), onLanguage)
         }
         Section(stringResource(R.string.settings_times)) {
-            Card(PaddingValues(18.dp), Arrangement.spacedBy(18.dp)) {
+            Card(PaddingValues(18.dp), arrangement = Arrangement.spacedBy(18.dp)) {
                 Minutes(R.string.timer_focus, Settings.FOCUS_OPTIONS, settings.focusMinutes, colors.primary) { minutes ->
                     onUpdate { it.copy(focusMinutes = minutes) }
                 }
@@ -175,12 +184,13 @@ internal fun Section(title: String, content: @Composable ColumnScope.() -> Unit)
 }
 
 @Composable
-private fun Card(
+internal fun Card(
     padding: PaddingValues,
+    modifier: Modifier = Modifier,
     arrangement: Arrangement.Vertical = Arrangement.Top,
     content: @Composable ColumnScope.() -> Unit,
 ) = Column(
-    Modifier
+    modifier
         .fillMaxWidth()
         .elevated(KairosTheme.shapes.card, KairosTheme.colors.surface)
         .padding(padding),
@@ -189,7 +199,7 @@ private fun Card(
 )
 
 @Composable
-private fun Line() = HorizontalDivider(color = KairosTheme.colors.surfaceContainerHigh)
+internal fun Line() = HorizontalDivider(color = KairosTheme.colors.surfaceContainerHigh)
 
 @Composable
 private fun SwitchRow(@DrawableRes icon: Int, text: Int, checked: Boolean, onChange: (Boolean) -> Unit) =
@@ -258,8 +268,8 @@ private fun Minutes(label: Int, options: List<Int>, selected: Int, accent: Color
 
 @Preview(widthDp = 412, heightDp = 1200)
 @Composable
-private fun SettingsPreview() = KairosTheme { SettingsScreen(Settings(), {}, {}, {}, noticesOn = false) }
+private fun SettingsPreview() = KairosTheme { SettingsScreen(Settings(), {}, {}, {}, {}, noticesOn = false) }
 
 @Preview(widthDp = 412, heightDp = 1600, fontScale = 2f)
 @Composable
-private fun SettingsLargeFontPreview() = KairosTheme { SettingsScreen(Settings(), {}, {}, {}) }
+private fun SettingsLargeFontPreview() = KairosTheme { SettingsScreen(Settings(), {}, {}, {}, {}) }

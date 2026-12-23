@@ -24,8 +24,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -41,6 +41,7 @@ import com.luis.kairos.core.data.ClassTime
 import com.luis.kairos.core.data.PlannedSession
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
+import com.luis.kairos.core.data.textLocale
 import com.luis.kairos.core.designsystem.FabClearance
 import com.luis.kairos.core.designsystem.FittedText
 import com.luis.kairos.core.designsystem.KairosAddCard
@@ -162,7 +163,7 @@ private fun WithSubjects(
 @Composable
 private fun Schedule(state: SessionsUiState, onEditSubject: (Long) -> Unit) {
     if (state.schedule.isEmpty()) {
-        val locale = LocalConfiguration.current.locales[0]
+        val locale = LocalResources.current.textLocale
         FreeSlot(stringResource(R.string.sessions_free_day, state.day.getDisplayName(TextStyle.FULL, locale)))
         return
     }

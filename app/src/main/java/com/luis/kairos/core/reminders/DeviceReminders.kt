@@ -12,6 +12,7 @@ import androidx.core.app.NotificationCompat
 import com.luis.kairos.MainActivity
 import com.luis.kairos.R
 import com.luis.kairos.core.data.Exam
+import com.luis.kairos.core.data.textLocale
 import com.luis.kairos.core.timer.launchWith
 import com.luis.kairos.core.timer.setExactOrClosest
 import java.time.Instant
@@ -99,7 +100,7 @@ class DeviceReminderEffects(private val context: Context) : ReminderEffects {
     }
 
     private fun Exam.dateText(): String {
-        val locale = context.resources.configuration.locales[0]
+        val locale = context.resources.textLocale
         val day = DateTimeFormatter.ofPattern(context.getString(R.string.reminder_date_pattern), locale)
             .format(date)
             .replaceFirstChar { it.titlecase(locale) }

@@ -26,7 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -45,6 +45,7 @@ import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.data.UpcomingExam
 import com.luis.kairos.core.data.matchRange
+import com.luis.kairos.core.data.textLocale
 import com.luis.kairos.core.designsystem.KairosDialog
 import com.luis.kairos.core.designsystem.KairosSearchField
 import com.luis.kairos.core.designsystem.KairosSearchSuggestions
@@ -142,7 +143,7 @@ private fun SearchResult.suggestion(query: String): SearchSuggestion = when (thi
         subject.teacher?.takeIf { byTeacher(query) } ?: stringResource(R.string.search_subject),
     )
     is SearchResult.OfExam -> {
-        val locale = LocalConfiguration.current.locales[0]
+        val locale = LocalResources.current.textLocale
         val date = DateTimeFormatter.ofPattern(stringResource(R.string.date_pattern_short), locale).format(upcoming.exam.date)
         SearchSuggestion(R.drawable.ic_calendar, title, date.replaceFirstChar { it.titlecase(locale) })
     }

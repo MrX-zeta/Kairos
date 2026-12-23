@@ -100,7 +100,7 @@ private fun Summary(stats: MonthStats) {
         { Tile(stringResource(R.string.stats_rest), durationText(stats.restMs), colors.secondary, colors.onSecondary, colors.onSecondary, it) },
     )
     TilePair(
-        { Tile(stringResource(R.string.nav_sessions), "${stats.sessions}", colors.surface, colors.onSurfaceVariant, colors.onSurface, it) },
+        { Tile(stringResource(R.string.stats_sessions), "${stats.sessions}", colors.surface, colors.onSurfaceVariant, colors.onSurface, it) },
         {
             Tile(
                 stringResource(R.string.stats_active_days),

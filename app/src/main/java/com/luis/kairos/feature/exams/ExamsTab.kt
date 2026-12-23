@@ -20,8 +20,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -39,6 +39,7 @@ import com.luis.kairos.core.data.ExamPriority
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.data.UpcomingExam
+import com.luis.kairos.core.data.textLocale
 import com.luis.kairos.core.designsystem.FabClearance
 import com.luis.kairos.core.designsystem.FittedText
 import com.luis.kairos.core.designsystem.KairosAddCard
@@ -171,7 +172,7 @@ private fun DaysLeft(upcoming: UpcomingExam) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         FittedText(
-            if (days == 0) stringResource(R.string.home_exam_today) else "$days",
+            if (days == 0) stringResource(R.string.exam_today) else "$days",
             KairosTheme.type.symbol.copy(fontSize = 30.sp, lineHeight = 34.sp, letterSpacing = (-0.03).em),
             number,
         )
@@ -188,7 +189,7 @@ private fun DaysLeft(upcoming: UpcomingExam) {
 /** «Martes 29 dic, 9:00», o solo el día si no tiene hora. */
 @Composable
 private fun examDate(exam: Exam): String {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = LocalResources.current.textLocale
     val day = DateTimeFormatter.ofPattern(stringResource(R.string.date_pattern_short), locale)
         .format(exam.date)
         .replaceFirstChar { it.titlecase(locale) }

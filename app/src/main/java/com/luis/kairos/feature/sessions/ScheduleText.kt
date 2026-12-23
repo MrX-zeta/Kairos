@@ -2,10 +2,11 @@ package com.luis.kairos.feature.sessions
 
 import android.icu.text.ListFormatter
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import com.luis.kairos.R
 import com.luis.kairos.core.data.ClassTime
+import com.luis.kairos.core.data.textLocale
 import com.luis.kairos.core.designsystem.rememberTimeFormat
 import com.luis.kairos.core.designsystem.shortName
 import java.time.LocalDate
@@ -15,7 +16,7 @@ import java.time.format.DateTimeFormatter
 /** «Lun y mié» */
 @Composable
 internal fun daysText(times: List<ClassTime>): String {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = LocalResources.current.textLocale
     val days = times.map { it.day }.distinct().map { it.shortName(locale) }
     return ListFormatter.getInstance(locale).format(days).replaceFirstChar { it.titlecase(locale) }
 }
@@ -23,7 +24,7 @@ internal fun daysText(times: List<ClassTime>): String {
 /** «Hoy, mié 23», «Mañana, jue 24» o «Vie 8 ene» */
 @Composable
 internal fun dayText(date: LocalDate, today: LocalDate): String {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = LocalResources.current.textLocale
     val near = when (date) {
         today -> R.string.session_today
         today.plusDays(1) -> R.string.session_tomorrow

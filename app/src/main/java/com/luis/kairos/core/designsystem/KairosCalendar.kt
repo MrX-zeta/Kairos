@@ -12,7 +12,6 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,7 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -50,6 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.luis.kairos.R
+import com.luis.kairos.core.data.textLocale
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -67,7 +67,7 @@ fun KairosCalendar(
 ) {
     val colors = KairosTheme.colors
     val type = KairosTheme.type
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = LocalResources.current.textLocale
     var month by rememberSaveable { mutableStateOf(YearMonth.from(selected ?: days.start)) }
     Column(
         modifier
@@ -123,7 +123,7 @@ fun KairosMonthHeader(
     onChange: (YearMonth) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = LocalResources.current.textLocale
     val title = DateTimeFormatter.ofPattern(stringResource(R.string.calendar_month_pattern), locale)
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Arrow(R.drawable.ic_left, R.string.calendar_previous, enabled = month > months.start) { onChange(month.minusMonths(1)) }
@@ -169,7 +169,7 @@ private fun Arrow(@DrawableRes icon: Int, @StringRes description: Int, enabled: 
 @Composable
 private fun RowScope.Day(day: LocalDate, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
     val colors = KairosTheme.colors
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = LocalResources.current.textLocale
     val fullDate = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale).format(day)
     Box(
         Modifier

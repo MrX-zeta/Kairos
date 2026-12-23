@@ -65,7 +65,7 @@ class SettingsTest {
         val viewModel = SettingsViewModel(Settings(), repository, timer)
         rule.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
-                KairosTheme { SettingsScreen(viewModel, {}, {}) }
+                KairosTheme { SettingsScreen(viewModel, {}, {}, {}) }
             }
         }
         // El 10 de Concentración; el otro es de Descanso.

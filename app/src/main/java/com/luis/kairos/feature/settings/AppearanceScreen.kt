@@ -40,6 +40,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
@@ -137,18 +138,20 @@ private fun StyleOption(theme: AppTheme, selected: Boolean) {
                     style = type.label.copy(fontWeight = FontWeight.Normal),
                 )
             }
-            if (selected) {
-                Box(
-                    Modifier
-                        .size(24.dp)
-                        .background(colors.primary, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(painterResource(R.drawable.ic_check), contentDescription = null, Modifier.size(15.dp), tint = colors.onPrimary)
-                }
-            }
+            if (selected) ChosenMark()
         }
     }
+}
+
+/** La palomita de lo elegido. */
+@Composable
+internal fun ChosenMark() = Box(
+    Modifier
+        .size(24.dp)
+        .background(KairosTheme.colors.primary, CircleShape),
+    contentAlignment = Alignment.Center,
+) {
+    Icon(painterResource(R.drawable.ic_check), contentDescription = null, Modifier.size(15.dp), tint = KairosTheme.colors.onPrimary)
 }
 
 @Composable
@@ -176,7 +179,10 @@ private fun ColorOption(theme: AppTheme, selected: Boolean) {
             Modifier.fillMaxWidth(),
             color = KairosTheme.colors.onSurface,
             textAlign = TextAlign.Center,
-            style = KairosTheme.type.data.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium),
+            style = KairosTheme.type.data.copy(
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                hyphens = Hyphens.Auto,
+            ),
         )
     }
 }
