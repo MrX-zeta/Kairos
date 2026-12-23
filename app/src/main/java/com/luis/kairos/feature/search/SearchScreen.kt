@@ -117,31 +117,33 @@ internal fun SearchScreen(
     Column(modifier.fillMaxSize()) {
         KairosSearchField(query, onSearch, onBack, Modifier.padding(start = margin, top = 4.dp, end = margin), focus)
         LazyColumn(contentPadding = PaddingValues(margin)) {
-            if (state.results.isNotEmpty()) {
-                item {
-                    KairosSearchSuggestions(
-                        state.query,
-                        state.results.map { it.suggestion(state.query) },
-                        { onOpen(state.results[it]) },
-                        Modifier.padding(bottom = margin),
-                    )
-                }
-            } else if (state.query.isNotBlank()) {
-                item {
-                    Text(
-                        stringResource(R.string.search_empty, state.query.trim()),
-                        Modifier
-                            .padding(start = 4.dp, top = 4.dp, end = 4.dp, bottom = margin + 4.dp)
-                            .semantics { liveRegion = LiveRegionMode.Polite },
-                        color = KairosTheme.colors.onSurfaceVariant,
-                        style = KairosTheme.type.body,
-                    )
+            // Juntos: si los resultados llegaran como otra fila, la lista se quedaría anclada a las recientes.
+            item(key = 0) {
+                Column {
+                    if (state.results.isNotEmpty()) {
+                        KairosSearchSuggestions(
+                            state.query,
+                            state.results.map { it.suggestion(state.query) },
+                            { onOpen(state.results[it]) },
+                            Modifier.padding(bottom = margin),
+                        )
+                    } else if (state.query.isNotBlank()) {
+                        Text(
+                            stringResource(R.string.search_empty, state.query.trim()),
+                            Modifier
+                                .padding(start = 4.dp, top = 4.dp, end = 4.dp, bottom = margin + 4.dp)
+                                .semantics { liveRegion = LiveRegionMode.Polite },
+                            color = KairosTheme.colors.onSurfaceVariant,
+                            style = KairosTheme.type.body,
+                        )
+                    }
+                    if (state.recents.isNotEmpty()) RecentsHeader(onClearRecents)
                 }
             }
-            // Al escribir, los resultados crecen encima: ahí las filas no rebotan con cada letra.
-            val still = state.query.isBlank()
-            if (state.recents.isNotEmpty()) item(key = 0) { RecentsHeader(onClearRecents, Modifier.rowMotion(this, moves = still)) }
-            items(state.recents, key = { it }) { Recent(it, onSearch, onForget, Modifier.rowMotion(this, moves = still)) }
+            items(state.recents, key = { it }) {
+                // Al escribir, los resultados crecen encima: ahí las filas no rebotan con cada letra.
+                Recent(it, onSearch, onForget, Modifier.rowMotion(this, moves = state.query.isBlank()))
+            }
         }
     }
 }
@@ -161,12 +163,12 @@ private fun SearchResult.suggestion(query: String): SearchSuggestion = when (thi
 }
 
 @Composable
-private fun RecentsHeader(onClear: () -> Unit, modifier: Modifier) {
+private fun RecentsHeader(onClear: () -> Unit) {
     val colors = KairosTheme.colors
     val type = KairosTheme.type
     var clearing by rememberSaveable { mutableStateOf(false) }
     Row(
-        modifier
+        Modifier
             .fillMaxWidth()
             .padding(start = 4.dp),
         verticalAlignment = Alignment.CenterVertically,

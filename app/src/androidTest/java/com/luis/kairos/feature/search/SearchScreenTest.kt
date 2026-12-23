@@ -1,5 +1,9 @@
 package com.luis.kairos.feature.search
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -14,6 +18,7 @@ import com.luis.kairos.R
 import com.luis.kairos.core.data.Exam
 import com.luis.kairos.core.data.ExamRepository
 import com.luis.kairos.core.data.SearchRepository
+import com.luis.kairos.core.data.SearchResult
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.data.SubjectRepository
@@ -74,5 +79,16 @@ class SearchScreenTest {
         rule.waitUntil { rule.onAllNodesWithText(exam).fetchSemanticsNodes().isEmpty() }
         rule.onNodeWithText("Mtra. Elena Ríos").performClick()
         rule.waitUntil { rule.onAllNodesWithText("Redes").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun losResultadosSeVenDesdeElPrimero() {
+        val recents = listOf("Redes", "Cálculo")
+        var state by mutableStateOf(SearchUiState("", recents = recents))
+        rule.setContent { KairosTheme { SearchScreen(state.query, state, {}, {}, {}, {}, {}) } }
+        rule.onNodeWithText("Cálculo").assertIsDisplayed()
+        val results = List(20) { SearchResult.OfSubject(Subject(id = it.toLong(), name = "Materia $it", symbol = "Ma", color = SubjectColor.BLUE)) }
+        rule.runOnIdle { state = SearchUiState("ma", results, recents) }
+        rule.onNodeWithText("Materia 0").assertIsDisplayed()
     }
 }
