@@ -101,6 +101,22 @@
     <string name="classroom_expiry_text">请在 %1$s 之前重新登录。</string>
     <string name="classroom_lost_title">Classroom 已断开</string>
     <string name="classroom_lost_text">请重新登录，以继续识别考试。</string>
+    <string name="suggestion_notice">可能有%1$s考试</string>
+    <plurals name="suggestion_notices">
+        <item quantity="other">%d 场可能的考试</item>
+    </plurals>
+    <string name="suggestion_notices_text">点按即可查看。</string>
+    <string name="suggestion_source">在 Classroom 中发现</string>
+    <string name="suggestion_title">添加%1$s考试？</string>
+    <string name="suggestion_quote">发布于%1$s：“%2$s”</string>
+    <string name="suggestion_add">添加</string>
+    <string name="suggestion_dismiss">以后再说</string>
+    <string name="suggestion_edit">更正日期</string>
+    <string name="exam_added">已添加%1$s考试</string>
+    <string name="classroom_sync">立即同步</string>
+    <string name="sync_running">正在检查 Classroom 的更新</string>
+    <string name="sync_nothing">已是最新。没有新的考试。</string>
+    <string name="sync_found">发现可能的考试。请在“考试”中查看。</string>
     <string name="classroom_courses">选择科目</string>
     <string name="courses_hint">勾选你在上的课程。其他课程不会添加。</string>
     <string name="courses_loading">正在 Classroom 中查找你的课程</string>
@@ -361,6 +377,7 @@
     <string name="date_pattern_short">M月d日EEEE</string>
     <string name="date_pattern_short_year">yyyy年M月d日EEEE</string>
     <string name="date_pattern_long">M月d日</string>
+    <string name="date_pattern_published">M月d日</string>
     <string name="calendar_previous">上个月</string>
     <string name="calendar_next">下个月</string>
     <string name="time_confirm">选择时间</string>

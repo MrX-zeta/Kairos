@@ -102,6 +102,23 @@
     <string name="classroom_expiry_text">Melde dich vor dem %1$s erneut an.</string>
     <string name="classroom_lost_title">Classroom wurde getrennt</string>
     <string name="classroom_lost_text">Melde dich erneut an, um weiter Prüfungen zu erkennen.</string>
+    <string name="suggestion_notice">Mögliche Prüfung in %1$s</string>
+    <plurals name="suggestion_notices">
+        <item quantity="one">%d mögliche Prüfung</item>
+        <item quantity="other">%d mögliche Prüfungen</item>
+    </plurals>
+    <string name="suggestion_notices_text">Tippe, um sie zu prüfen.</string>
+    <string name="suggestion_source">In Classroom gefunden</string>
+    <string name="suggestion_title">Prüfung in %1$s hinzufügen?</string>
+    <string name="suggestion_quote">Veröffentlicht am %1$s: „%2$s“</string>
+    <string name="suggestion_add">Hinzufügen</string>
+    <string name="suggestion_dismiss">Nicht jetzt</string>
+    <string name="suggestion_edit">Datum korrigieren</string>
+    <string name="exam_added">Prüfung in %1$s hinzugefügt</string>
+    <string name="classroom_sync">Jetzt synchronisieren</string>
+    <string name="sync_running">Classroom wird auf Änderungen geprüft</string>
+    <string name="sync_nothing">Alles aktuell. Keine neuen Prüfungen.</string>
+    <string name="sync_found">Es gibt mögliche Prüfungen. Prüfe sie unter Prüfungen.</string>
     <string name="classroom_courses">Fächer auswählen</string>
     <string name="courses_hint">Markiere die, die du belegst. Die anderen werden nicht hinzugefügt.</string>
     <string name="courses_loading">Deine Kurse in Classroom werden gesucht</string>
@@ -373,6 +390,7 @@
     <string name="date_pattern_short">EEEE, d. MMM</string>
     <string name="date_pattern_short_year">EEEE, d. MMM yyyy</string>
     <string name="date_pattern_long">d. MMMM</string>
+    <string name="date_pattern_published">d. MMM</string>
     <string name="calendar_previous">Voriger Monat</string>
     <string name="calendar_next">Nächster Monat</string>
     <string name="time_confirm">Uhrzeit wählen</string>

@@ -69,6 +69,9 @@ class ClassroomConnection(
 
     suspend fun setDetectExams(on: Boolean) = store.update { it.copy(detectExams = on) }
 
+    /** Terminó una revisión completa. */
+    suspend fun onChecked() = store.update { it.copy(checkedAt = clock.instant()) }
+
     suspend fun courses(): ClassroomResult<List<Course>> = withToken(client::courses).also { result ->
         if (result == ClassroomResult.Forbidden) store.update { it.copy(status = ClassroomStatus.BLOCKED) }
     }

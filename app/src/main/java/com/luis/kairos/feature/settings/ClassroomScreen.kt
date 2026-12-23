@@ -80,6 +80,7 @@ fun ClassroomScreen(
         ClassroomScreen(
             it,
             onConnect = viewModel::connect,
+            onSync = viewModel::sync,
             onDisconnect = viewModel::disconnect,
             onDetectExams = viewModel::setDetectExams,
             onChooseCourses = onChooseCourses,
@@ -94,6 +95,7 @@ fun ClassroomScreen(
 internal fun ClassroomScreen(
     state: ClassroomUiState,
     onConnect: () -> Unit,
+    onSync: () -> Unit,
     onDisconnect: () -> Unit,
     onDetectExams: (Boolean) -> Unit,
     onChooseCourses: () -> Unit,
@@ -102,7 +104,9 @@ internal fun ClassroomScreen(
     modifier: Modifier = Modifier,
 ) {
     val colors = KairosTheme.colors
-    val ready = !state.busy
+    val connect = action(state, ClassroomWork.CONNECT, onConnect)
+    val sync = action(state, ClassroomWork.SYNC, onSync)
+    val disconnect = action(state, ClassroomWork.DISCONNECT, onDisconnect)
     Column(modifier.fillMaxSize()) {
         KairosSubscreenHeader(stringResource(R.string.classroom), onBack, back = true)
         when (state.classroom.status) {
@@ -117,7 +121,7 @@ internal fun ClassroomScreen(
                     }
                 },
             ) {
-                MainButton(R.string.classroom_connect, ready, onConnect)
+                MainButton(R.string.classroom_connect, connect)
                 KairosButton(stringResource(R.string.classroom_skip), onBack, secondary = true)
             }
             ClassroomStatus.CONNECTED -> Body(
@@ -134,17 +138,19 @@ internal fun ClassroomScreen(
                         Line()
                         LinkRow(R.drawable.ic_book, stringResource(R.string.classroom_courses), value = null, onChooseCourses)
                     }
-                    Expiry(state.classroom.expiresAt, ready, onConnect)
+                    Expiry(state.classroom.expiresAt, connect)
                 },
             ) {
-                SecondButton(R.string.classroom_disconnect, ready, onDisconnect)
+                // Sin detectar, no hay nada que buscar.
+                if (state.classroom.detectExams) MainButton(R.string.classroom_sync, sync)
+                SecondButton(R.string.classroom_disconnect, disconnect)
             }
             ClassroomStatus.RECONNECT -> Body(
                 state.notice,
                 content = { Intro(R.drawable.ic_clock, R.string.classroom_again_title, R.string.classroom_again_text) },
             ) {
-                MainButton(R.string.classroom_reconnect, ready, onConnect)
-                SecondButton(R.string.classroom_disconnect, ready, onDisconnect)
+                MainButton(R.string.classroom_reconnect, connect)
+                SecondButton(R.string.classroom_disconnect, disconnect)
             }
             ClassroomStatus.BLOCKED -> Body(
                 state.notice,
@@ -155,7 +161,7 @@ internal fun ClassroomScreen(
                     }
                 },
             ) {
-                SecondButton(R.string.classroom_retry, ready, onConnect)
+                SecondButton(R.string.classroom_retry, connect)
             }
         }
     }
@@ -227,7 +233,7 @@ private fun TextRow(@DrawableRes icon: Int, @StringRes text: Int) = Row(
 
 /** Cuándo toca volver a entrar, y el botón para hacerlo antes. */
 @Composable
-private fun Expiry(expiresAt: Instant?, ready: Boolean, onReconnect: () -> Unit) {
+private fun Expiry(expiresAt: Instant?, reconnect: Action) {
     val colors = KairosTheme.colors
     val date = expiresAt?.atZone(ZoneId.systemDefault())?.toLocalDate()
     Column(
@@ -249,18 +255,23 @@ private fun Expiry(expiresAt: Instant?, ready: Boolean, onReconnect: () -> Unit)
                 style = KairosTheme.type.support,
             )
         }
-        SecondButton(R.string.classroom_reconnect, ready, onReconnect)
+        SecondButton(R.string.classroom_reconnect, reconnect)
     }
 }
 
-/** Mientras trabaja no responde y lo dice. */
-@Composable
-private fun MainButton(@StringRes text: Int, ready: Boolean, onClick: () -> Unit) =
-    KairosButton(stringResource(if (ready) text else R.string.classroom_wait), { if (ready) onClick() }, ready = ready)
+/** Mientras una trabaja no responde ninguna, y solo esa lo dice. */
+private class Action(val working: Boolean, val ready: Boolean, val run: () -> Unit)
+
+private fun action(state: ClassroomUiState, work: ClassroomWork, run: () -> Unit) =
+    Action(state.busy == work, state.busy == null) { if (state.busy == null) run() }
 
 @Composable
-private fun SecondButton(@StringRes text: Int, ready: Boolean, onClick: () -> Unit) =
-    KairosButton(stringResource(if (ready) text else R.string.classroom_wait), { if (ready) onClick() }, secondary = true)
+private fun MainButton(@StringRes text: Int, action: Action) =
+    KairosButton(stringResource(if (action.working) R.string.classroom_wait else text), action.run, ready = action.ready)
+
+@Composable
+private fun SecondButton(@StringRes text: Int, action: Action) =
+    KairosButton(stringResource(if (action.working) R.string.classroom_wait else text), action.run, secondary = true)
 
 @Composable
 private fun Notice(notice: ClassroomNotice) = Row(
@@ -271,7 +282,13 @@ private fun Notice(notice: ClassroomNotice) = Row(
     horizontalArrangement = Arrangement.spacedBy(12.dp),
 ) {
     val colors = KairosTheme.colors
-    Icon(painterResource(R.drawable.ic_alert), contentDescription = null, Modifier.size(20.dp), tint = colors.tertiary)
+    val good = notice == ClassroomNotice.NOTHING_NEW || notice == ClassroomNotice.FOUND
+    Icon(
+        painterResource(if (good) R.drawable.ic_check else R.drawable.ic_alert),
+        contentDescription = null,
+        Modifier.size(20.dp),
+        tint = if (good) colors.primary else colors.tertiary,
+    )
     Text(
         stringResource(
             when (notice) {
@@ -280,6 +297,9 @@ private fun Notice(notice: ClassroomNotice) = Row(
                 ClassroomNotice.INCOMPLETE -> R.string.classroom_incomplete
                 ClassroomNotice.FAILED -> R.string.classroom_failed
                 ClassroomNotice.ACCESS_LEFT -> R.string.classroom_access_left
+                ClassroomNotice.DOWN -> R.string.courses_down
+                ClassroomNotice.NOTHING_NEW -> R.string.sync_nothing
+                ClassroomNotice.FOUND -> R.string.sync_found
             },
         ),
         color = colors.onSurface,
@@ -291,7 +311,7 @@ private fun Notice(notice: ClassroomNotice) = Row(
 private fun PreviewOf(status: ClassroomStatus, notice: ClassroomNotice? = null) = KairosTheme {
     ClassroomScreen(
         ClassroomUiState(ClassroomState(status, authorizedAt = Instant.now()), notice = notice),
-        {}, {}, {}, {}, {}, {},
+        {}, {}, {}, {}, {}, {}, {},
     )
 }
 

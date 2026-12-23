@@ -1,6 +1,8 @@
 package com.luis.kairos.navigation
 
 import android.content.Intent
+import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -25,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
@@ -40,7 +43,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.luis.kairos.AppContainer
 import com.luis.kairos.R
+import com.luis.kairos.core.classroom.ClassroomResult
 import com.luis.kairos.core.classroom.ClassroomState
+import com.luis.kairos.core.classroom.ClassroomStatus
 import com.luis.kairos.core.data.DeviceClock
 import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.designsystem.FabClearance
@@ -80,6 +85,7 @@ import com.luis.kairos.feature.settings.SettingsViewModel
 import com.luis.kairos.feature.stats.StatsScreen
 import com.luis.kairos.feature.stats.StatsViewModel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 private const val SETTINGS = "settings"
 private const val APPEARANCE = "settings/appearance"
@@ -93,6 +99,8 @@ private const val PREVIOUS_EXAMS = "exams/previous"
 private const val ID = "id"
 private const val SUBJECT_FORM = "subjects/form"
 private const val EXAM_FORM = "exams/form"
+private const val SUGGESTION = "suggestion"
+private const val SUGGESTION_FORM = "exams/suggestion"
 private const val SESSION_FORM = "planned-sessions/form"
 private const val WITH_ID = "?$ID={$ID}"
 
@@ -113,6 +121,7 @@ fun KairosNavHost(
     val enter = KairosMotion.screenEnter
     val exit = KairosMotion.screenExit
     var notice by rememberSaveable { mutableStateOf<String?>(null) }
+    var failed by rememberSaveable { mutableStateOf(false) }
     var barHeight by remember { mutableIntStateOf(0) }
     val barDp = with(LocalDensity.current) { barHeight.toDp() }
     val addSubject = { navController.open(SUBJECT_FORM) }
@@ -120,14 +129,22 @@ fun KairosNavHost(
     val editSubject = { id: Long -> navController.open("$SUBJECT_FORM?$ID=$id") }
     val editExam = { id: Long -> navController.open("$EXAM_FORM?$ID=$id") }
     var sessionsTab by rememberSaveable { mutableStateOf(SessionsTab.SCHEDULE) }
-    val exams = viewModel { ExamsViewModel(container.exams, container.reminders.observeUpcoming()) }
+    val exams = viewModel { ExamsViewModel(container.exams, container.reminders.observeUpcoming(), container.suggestions) }
     val removed by exams.removed.collectAsStateWithLifecycle()
+    val added by exams.added.collectAsStateWithLifecycle()
     val home = viewModel {
         HomeViewModel(container.timer, settings, container.settings.settings, container.subjects.overviews())
     }
     val changed by home.changed.collectAsStateWithLifecycle()
     val clearNotices = { notice = null; exams.forget(); home.forget() }
-    val show = { message: String -> clearNotices(); notice = message }
+    val show = { message: String -> clearNotices(); failed = false; notice = message }
+    val resources = LocalResources.current
+    val showSynced: (ClassroomResult<Int>) -> Unit = { result ->
+        syncNotice(result)?.let {
+            show(resources.getString(it))
+            failed = result !is ClassroomResult.Success
+        }
+    }
     LaunchedEffect(opened) {
         val destination = when (opened?.action) {
             ACTION_EXAMS -> TopDestination.SESSIONS.also { sessionsTab = SessionsTab.EXAMS }
@@ -157,6 +174,7 @@ fun KairosNavHost(
         onOpened()
     }
     val classroom by container.classroom.state.collectAsStateWithLifecycle(ClassroomState())
+    val connected = classroom.status == ClassroomStatus.CONNECTED
     val timer by container.timer.state.collectAsStateWithLifecycle()
     val keepScreenOn = settings.keepScreenOn && timer.status == TimerStatus.RUNNING
     Box(if (keepScreenOn) modifier.keepScreenOn() else modifier) {
@@ -188,14 +206,25 @@ fun KairosNavHost(
                 }
                 composable(TopDestination.SESSIONS.route) {
                     SessionsScreen(
-                        viewModel { SessionsViewModel(container.subjects.subjects, container.plannedSessions, DeviceClock) },
+                        viewModel { SessionsViewModel(container.subjects.subjects, container.plannedSessions, DeviceClock, container.classroomSync::sync) },
                         sessionsTab,
                         onSelectTab = { sessionsTab = it },
                         onSearch = { navController.open(SEARCH) },
                         onAddSubject = addSubject,
                         onEditSubject = editSubject,
                         onEditSession = { navController.open("$SESSION_FORM?$ID=$it") },
-                        exams = { ExamsTab(exams, addExam, editExam, onPrevious = { navController.open(PREVIOUS_EXAMS) }) },
+                        exams = {
+                            ExamsTab(
+                                exams,
+                                addExam,
+                                editExam,
+                                onEditSuggestion = { navController.open("$SUGGESTION_FORM/${Uri.encode(it)}") },
+                                onPrevious = { navController.open(PREVIOUS_EXAMS) },
+                            )
+                        },
+                        onClassroom = if (connected) ({ navController.open(CLASSROOM) }) else null,
+                        canSync = connected && classroom.detectExams,
+                        onSynced = showSynced,
                         Modifier.padding(barPadding),
                     )
                 }
@@ -224,6 +253,27 @@ fun KairosNavHost(
                         },
                         addSubject,
                         onClose = close,
+                        onDone = { message -> show(message); close() },
+                        Modifier.safeDrawingPadding(),
+                    )
+                }
+                composable("$SUGGESTION_FORM/{$SUGGESTION}") { entry ->
+                    val close = { navController.popBackStack("$SUGGESTION_FORM/{$SUGGESTION}", inclusive = true) }
+                    ExamFormScreen(
+                        viewModel {
+                            ExamFormViewModel(
+                                0,
+                                createSavedStateHandle(),
+                                container.exams,
+                                container.subjects.subjects,
+                                container.settings.settings,
+                                DeviceClock,
+                                entry.arguments?.getString(SUGGESTION),
+                                container.suggestions,
+                            )
+                        },
+                        addSubject,
+                        onClose = { close() },
                         onDone = { message -> show(message); close() },
                         Modifier.safeDrawingPadding(),
                     )
@@ -276,7 +326,7 @@ fun KairosNavHost(
                 }
                 composable(CLASSROOM) {
                     ClassroomScreen(
-                        viewModel { ClassroomViewModel(container.classroom) },
+                        viewModel { ClassroomViewModel(container.classroom, container.classroomSync) },
                         onChooseCourses = { navController.open(COURSES) },
                         onAddExam = addExam,
                         onBack = { navController.popBackStack(CLASSROOM, inclusive = true) },
@@ -286,7 +336,11 @@ fun KairosNavHost(
                 composable(COURSES) {
                     val close = { navController.popBackStack(COURSES, inclusive = true) }
                     CoursesScreen(
-                        viewModel { CoursesViewModel(createSavedStateHandle(), container.classroom, container.subjects) },
+                        viewModel {
+                            CoursesViewModel(createSavedStateHandle(), container.classroom, container.subjects) {
+                                container.scope.launch { container.classroomSync.sync() }
+                            }
+                        },
                         onClose = { close() },
                         onDone = { message -> show(message); close() },
                         Modifier.safeDrawingPadding(),
@@ -317,7 +371,8 @@ fun KairosNavHost(
             )
         }
         KairosSnackbar(
-            removed?.let { stringResource(if (it.archived) R.string.exam_archived else R.string.exam_deleted, it.exam.subject.name) }
+            added?.let { stringResource(R.string.exam_added, it.suggestion.subject.name) }
+                ?: removed?.let { stringResource(if (it.archived) R.string.exam_archived else R.string.exam_deleted, it.exam.subject.name) }
                 ?: changed?.let { change ->
                     change.subject?.let { stringResource(R.string.home_subject_changed, it.name) }
                         ?: stringResource(R.string.home_subject_cleared)
@@ -329,9 +384,10 @@ fun KairosNavHost(
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                 .padding(horizontal = KairosTheme.spacing.screenMargin)
                 .padding(bottom = barDp + if (sessions) FabClearance else KairosTheme.spacing.screenMargin),
-            action = (removed ?: changed)?.let { stringResource(R.string.snackbar_undo) },
-            onAction = { if (removed != null) exams.undo() else home.undo() },
-            key = removed ?: changed ?: notice,
+            action = (added ?: removed ?: changed)?.let { stringResource(R.string.snackbar_undo) },
+            onAction = { if (added != null || removed != null) exams.undo() else home.undo() },
+            key = added ?: removed ?: changed ?: notice,
+            icon = if (failed && notice != null) R.drawable.ic_alert else R.drawable.ic_check,
         )
     }
 }
@@ -344,6 +400,15 @@ private fun NavGraphBuilder.form(
 ) = composable(route + WITH_ID, listOf(navArgument(ID) { type = NavType.LongType; defaultValue = 0L })) { entry ->
     // Por su ruta y no por la de arriba: un segundo toque no cierra también la pantalla de atrás.
     content(entry.arguments?.getLong(ID) ?: 0L) { navController.popBackStack(route + WITH_ID, inclusive = true) }
+}
+
+/** Lo que se dice al terminar de buscar. Nulo si la cuenta se desconectó: eso ya lo avisa la notificación. */
+@StringRes
+private fun syncNotice(result: ClassroomResult<Int>): Int? = when (result) {
+    is ClassroomResult.Success -> if (result.value > 0) R.string.sync_found else R.string.sync_nothing
+    ClassroomResult.Offline -> R.string.classroom_offline
+    ClassroomResult.Unavailable -> R.string.courses_down
+    ClassroomResult.Unauthorized, ClassroomResult.Forbidden -> null
 }
 
 /** Dos toques seguidos no abren la pantalla dos veces. */

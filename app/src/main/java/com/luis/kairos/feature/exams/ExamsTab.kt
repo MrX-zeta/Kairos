@@ -36,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luis.kairos.R
 import com.luis.kairos.core.data.Exam
 import com.luis.kairos.core.data.ExamPriority
+import com.luis.kairos.core.data.ExamSuggestion
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.data.UpcomingExam
@@ -58,11 +59,13 @@ fun ExamsTab(
     viewModel: ExamsViewModel,
     onAdd: () -> Unit,
     onEdit: (Long) -> Unit,
+    onEditSuggestion: (String) -> Unit,
     onPrevious: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val exams by viewModel.exams.collectAsStateWithLifecycle()
     val previous by viewModel.previous.collectAsStateWithLifecycle()
+    val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
     ExamsTab(
         exams ?: return,
         hasPrevious = !previous.isNullOrEmpty(),
@@ -72,6 +75,10 @@ fun ExamsTab(
         onEdit,
         onPrevious,
         modifier,
+        suggestions ?: return,
+        viewModel::add,
+        viewModel::dismiss,
+        { onEditSuggestion(it.announcementId) },
     )
 }
 
@@ -85,15 +92,30 @@ internal fun ExamsTab(
     onEdit: (Long) -> Unit,
     onPrevious: () -> Unit,
     modifier: Modifier = Modifier,
+    suggestions: List<ExamSuggestion> = emptyList(),
+    onAddSuggestion: (ExamSuggestion) -> Unit = {},
+    onDismissSuggestion: (ExamSuggestion) -> Unit = {},
+    onEditSuggestion: (ExamSuggestion) -> Unit = {},
 ) {
     val margin = KairosTheme.spacing.screenMargin
     var deleting by rememberSaveable { mutableStateOf<Long?>(null) }
     LazyColumn(
         modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = margin, top = 12.dp, end = margin, bottom = FabClearance),
+        contentPadding = PaddingValues(start = margin, top = 12.dp - KairosTheme.spacing.betweenCards, end = margin, bottom = FabClearance),
         verticalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenCards),
     ) {
-        if (exams.isEmpty()) {
+        // La lista se ancla a su primera fila: sin esta, una sugerencia que llega queda escondida arriba.
+        item(key = "top") {}
+        items(suggestions, key = { it.announcementId }) { suggestion ->
+            SuggestionCard(
+                suggestion,
+                onAdd = { onAddSuggestion(suggestion) },
+                onDismiss = { onDismissSuggestion(suggestion) },
+                onEdit = { onEditSuggestion(suggestion) },
+                Modifier.rowMotion(this),
+            )
+        }
+        if (exams.isEmpty() && suggestions.isEmpty()) {
             item { KairosAddCard(stringResource(R.string.exams_empty_title), stringResource(R.string.exams_empty_text), onAdd) }
         }
         items(exams, key = { it.upcoming.exam.id }) { item ->

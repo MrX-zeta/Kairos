@@ -11,6 +11,7 @@ import com.luis.kairos.core.classroom.ClassroomClient
 import com.luis.kairos.core.classroom.ClassroomConnection
 import com.luis.kairos.core.classroom.ClassroomStatus
 import com.luis.kairos.core.classroom.ClassroomStore
+import com.luis.kairos.core.classroom.ClassroomSync
 import com.luis.kairos.core.classroom.GoogleClassroomAuth
 import com.luis.kairos.core.classroom.HttpClassroomClient
 import com.luis.kairos.core.data.DeviceClock
@@ -64,7 +65,7 @@ class AppContainer(
         context.getString(R.string.search_exam, it)
     }
     val settings = SettingsRepository(preferences(context, SettingsRepository.FILE_NAME))
-    val suggestions = ExamSuggestionRepository(database.suggestions())
+    val suggestions = ExamSuggestionRepository(database.suggestions(), DeviceClock)
     val timerNotifications = TimerNotifications(context)
     val timer = TimerEngine(
         TimerStore(preferences(context, TimerStore.FILE_NAME)),
@@ -83,6 +84,14 @@ class AppContainer(
         suggestions,
         DeviceClock,
         onLost = reminderEffects::showClassroomLost,
+    )
+
+    val classroomSync = ClassroomSync(
+        classroom,
+        subjects.courseLinks,
+        suggestions,
+        DeviceClock,
+        onFound = reminderEffects::showSuggestions,
     )
 
     val reminders = ReminderScheduler(

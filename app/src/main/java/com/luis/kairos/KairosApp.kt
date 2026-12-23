@@ -4,8 +4,12 @@ import android.app.Application
 import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
+import com.luis.kairos.core.classroom.ClassroomStatus
+import com.luis.kairos.core.classroom.setClassroomChecks
 import com.luis.kairos.core.data.withSavedLanguage
 import java.util.Locale
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /** Abierta solo para que la app de depuración acorte las esperas. */
@@ -31,6 +35,11 @@ open class KairosApp : Application() {
         // Al abrir y con cada cambio de ajustes, el cronómetro se pone al día con lo guardado.
         container.scope.launch { container.settings.settings.collect { container.timer.sync() } }
         container.scope.launch { container.reminders.watch() }
+        container.scope.launch {
+            container.classroom.state.map { it.status == ClassroomStatus.CONNECTED && it.detectExams }
+                .distinctUntilChanged()
+                .collect { setClassroomChecks(it) }
+        }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

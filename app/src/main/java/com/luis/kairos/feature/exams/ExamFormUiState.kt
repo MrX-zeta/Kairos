@@ -1,6 +1,7 @@
 package com.luis.kairos.feature.exams
 
 import com.luis.kairos.core.data.Exam
+import com.luis.kairos.core.data.ExamSuggestion
 import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.errors
@@ -35,14 +36,16 @@ data class ExamFormUiState(
     val subject: Subject? get() = subjects.find { it.id == form.subjectId }
 }
 
-/** [edited] es nulo si no se ha tocado nada; [original], si el examen es nuevo. */
+/** [edited] es nulo si no se ha tocado nada; [original], si el examen es nuevo. [suggestion] lo llena desde Classroom. */
 internal fun examFormUiState(
     edited: ExamForm?,
     original: Exam?,
     subjects: List<Subject>,
     today: LocalDate,
+    suggestion: ExamSuggestion? = null,
 ): ExamFormUiState {
     val untouched = original?.run { ExamForm(subject.id, date, start, remindWeek, remindDay) }
+        ?: suggestion?.run { ExamForm(subject.id, date) }
         // Con una sola materia no hay nada que elegir.
         ?: ExamForm(subjectId = subjects.singleOrNull()?.id)
     val form = (edited ?: untouched).let { if (it.subjectId == null) it.copy(subjectId = untouched.subjectId) else it }

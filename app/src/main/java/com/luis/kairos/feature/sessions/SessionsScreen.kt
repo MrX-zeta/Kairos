@@ -20,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
@@ -37,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luis.kairos.R
+import com.luis.kairos.core.classroom.ClassroomResult
 import com.luis.kairos.core.data.ClassTime
 import com.luis.kairos.core.data.PlannedSession
 import com.luis.kairos.core.data.Subject
@@ -77,10 +79,37 @@ fun SessionsScreen(
     onEditSubject: (Long) -> Unit,
     onEditSession: (Long) -> Unit,
     exams: @Composable () -> Unit,
+    /** Nulo sin una cuenta de Classroom conectada. */
+    onClassroom: (() -> Unit)?,
+    /** Si hay anuncios que buscar al jalar en Materias. */
+    canSync: Boolean,
+    onSynced: (ClassroomResult<Int>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    SessionsScreen(state, tab, onSelectTab, viewModel::selectDay, onSearch, onAddSubject, onEditSubject, onEditSession, exams, modifier)
+    val syncing by viewModel.syncing.collectAsStateWithLifecycle()
+    val synced by viewModel.synced.collectAsStateWithLifecycle()
+    LaunchedEffect(synced) {
+        synced?.let {
+            onSynced(it)
+            viewModel.onSyncTold()
+        }
+    }
+    SessionsScreen(
+        state,
+        tab,
+        onSelectTab,
+        viewModel::selectDay,
+        onSearch,
+        onAddSubject,
+        onEditSubject,
+        onEditSession,
+        exams,
+        modifier,
+        onClassroom,
+        syncing,
+        onSync = if (canSync) viewModel::sync else null,
+    )
 }
 
 @Composable
@@ -95,6 +124,9 @@ internal fun SessionsScreen(
     onEditSession: (Long) -> Unit,
     exams: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    onClassroom: (() -> Unit)? = null,
+    syncing: Boolean = false,
+    onSync: (() -> Unit)? = null,
 ) {
     val margin = KairosTheme.spacing.screenMargin
     Column(modifier.fillMaxSize()) {
@@ -103,6 +135,7 @@ internal fun SessionsScreen(
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
                 .padding(horizontal = margin),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -114,6 +147,9 @@ internal fun SessionsScreen(
                 style = KairosTheme.type.screenTitle,
             )
             KairosIconButton(R.drawable.ic_search, stringResource(R.string.search_hint), onSearch, filled = true)
+            if (onClassroom != null) {
+                KairosIconButton(R.drawable.ic_cap, stringResource(R.string.classroom), onClassroom, filled = true)
+            }
         }
         KairosSegmented(
             SessionsTab.entries.map { stringResource(it.label) },
@@ -127,7 +163,10 @@ internal fun SessionsScreen(
                 WithSubjects(state.subjects, onAddSubject) { Schedule(state, onEditSubject) }
                 if (state.planned.isNotEmpty()) Planned(state.planned, state.today, onEditSession)
             }
-            SessionsTab.SUBJECTS -> Page { WithSubjects(state.subjects, onAddSubject) { Subjects(it, onEditSubject) } }
+            SessionsTab.SUBJECTS -> {
+                val page = @Composable { Page { WithSubjects(state.subjects, onAddSubject) { Subjects(it, onEditSubject) } } }
+                if (onSync != null) PullToSync(syncing, onSync, page) else page()
+            }
             SessionsTab.EXAMS -> exams()
         }
     }
@@ -138,6 +177,8 @@ private fun Page(content: @Composable ColumnScope.() -> Unit) {
     val margin = KairosTheme.spacing.screenMargin
     Column(
         Modifier
+            // Hasta abajo: con pocas materias también se jala desde el hueco.
+            .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(start = margin, top = 12.dp, end = margin, bottom = FabClearance),
         verticalArrangement = Arrangement.spacedBy(12.dp),

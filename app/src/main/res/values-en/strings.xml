@@ -102,6 +102,23 @@
     <string name="classroom_expiry_text">Sign in again before %1$s.</string>
     <string name="classroom_lost_title">Classroom was disconnected</string>
     <string name="classroom_lost_text">Sign in again to keep detecting exams.</string>
+    <string name="suggestion_notice">Possible %1$s exam</string>
+    <plurals name="suggestion_notices">
+        <item quantity="one">%d possible exam</item>
+        <item quantity="other">%d possible exams</item>
+    </plurals>
+    <string name="suggestion_notices_text">Tap to review them.</string>
+    <string name="suggestion_source">Found in Classroom</string>
+    <string name="suggestion_title">Add %1$s exam?</string>
+    <string name="suggestion_quote">Posted on %1$s: “%2$s”</string>
+    <string name="suggestion_add">Add</string>
+    <string name="suggestion_dismiss">Not now</string>
+    <string name="suggestion_edit">correct the date</string>
+    <string name="exam_added">%1$s exam added</string>
+    <string name="classroom_sync">Sync now</string>
+    <string name="sync_running">Checking Classroom for changes</string>
+    <string name="sync_nothing">All up to date. No new exams.</string>
+    <string name="sync_found">There are possible exams. Review them in Exams.</string>
     <string name="classroom_courses">Choose subjects</string>
     <string name="courses_hint">Check the ones you take. The rest aren\'t added.</string>
     <string name="courses_loading">Looking for your classes in Classroom</string>
@@ -373,6 +390,7 @@
     <string name="date_pattern_short">EEEE, MMM d</string>
     <string name="date_pattern_short_year">EEEE, MMM d, yyyy</string>
     <string name="date_pattern_long">MMMM d</string>
+    <string name="date_pattern_published">MMM d</string>
     <string name="calendar_previous">Previous month</string>
     <string name="calendar_next">Next month</string>
     <string name="time_confirm">Choose time</string>

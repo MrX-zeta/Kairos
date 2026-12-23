@@ -19,9 +19,10 @@ class ClassroomConnectionTest {
     private val store = ClassroomStore(FakePreferences())
     private val dao = FakeExamSuggestionDao()
     private val now = Instant.parse("2026-12-23T15:30:00Z")
+    private val clock = Clock.fixed(now, ZoneOffset.UTC)
     private var lost = 0
     private val connection =
-        ClassroomConnection(auth, client, store, ExamSuggestionRepository(dao), Clock.fixed(now, ZoneOffset.UTC)) { lost++ }
+        ClassroomConnection(auth, client, store, ExamSuggestionRepository(dao, clock), clock) { lost++ }
     private val redes = listOf(Course("1", "Redes"))
 
     @Test

@@ -103,6 +103,24 @@
     <string name="classroom_expiry_text">Connecte-toi à nouveau avant le %1$s.</string>
     <string name="classroom_lost_title">Classroom s\'est déconnecté</string>
     <string name="classroom_lost_text">Connecte-toi à nouveau pour continuer à détecter les examens.</string>
+    <string name="suggestion_notice">Examen de %1$s possible</string>
+    <plurals name="suggestion_notices">
+        <item quantity="one">%d examen possible</item>
+        <item quantity="many">%d d\'examens possibles</item>
+        <item quantity="other">%d examens possibles</item>
+    </plurals>
+    <string name="suggestion_notices_text">Touche pour les vérifier.</string>
+    <string name="suggestion_source">Trouvé dans Classroom</string>
+    <string name="suggestion_title">Ajouter l\'examen de %1$s ?</string>
+    <string name="suggestion_quote">Publié le %1$s : «\u00A0%2$s\u00A0»</string>
+    <string name="suggestion_add">Ajouter</string>
+    <string name="suggestion_dismiss">Pas maintenant</string>
+    <string name="suggestion_edit">corriger la date</string>
+    <string name="exam_added">Examen de %1$s ajouté</string>
+    <string name="classroom_sync">Synchroniser maintenant</string>
+    <string name="sync_running">Recherche de changements dans Classroom</string>
+    <string name="sync_nothing">Tout est à jour. Aucun nouvel examen.</string>
+    <string name="sync_found">Il y a des examens possibles. Vérifie-les dans Examens.</string>
     <string name="classroom_courses">Choisir les matières</string>
     <string name="courses_hint">Coche celles que tu suis. Les autres ne sont pas ajoutées.</string>
     <string name="courses_loading">Recherche de tes cours dans Classroom</string>
@@ -386,6 +404,7 @@
     <string name="date_pattern_short">EEEE d MMM</string>
     <string name="date_pattern_short_year">EEEE d MMM yyyy</string>
     <string name="date_pattern_long">d MMMM</string>
+    <string name="date_pattern_published">d MMM</string>
     <string name="calendar_previous">Mois précédent</string>
     <string name="calendar_next">Mois suivant</string>
     <string name="time_confirm">Choisir l’heure</string>
