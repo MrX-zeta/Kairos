@@ -7,23 +7,41 @@ import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
 data class UpcomingExam(val exam: Exam, /** 0 es hoy. */ val daysLeft: Int) {
     val priority: ExamPriority get() = examPriority(daysLeft)
 }
 
+/** Archivado o que ya pasó. Solo se puede recuperar un archivado que aún no pasa. */
+data class PreviousExam(val exam: Exam, val recoverable: Boolean)
+
+/** Por fecha y hora; sin hora, al final de su día. */
+private val byDate = compareBy<Exam>({ it.date }, { it.start ?: LocalTime.MAX })
+
 class ExamRepository(private val dao: ExamDao, private val clock: Clock) {
     /** Sin archivar, del más cercano al más lejano. Incluye los que ya pasaron. */
     val exams: Flow<List<Exam>> = dao.observeActive().map { rows -> rows.map(ExamWithSubject::toModel) }
 
-    /** De hoy en adelante, por fecha y hora; sin hora, al final de su día. El de hoy sigue todo el día. */
+    /** De hoy en adelante. El de hoy sigue todo el día. */
     fun upcoming(): Flow<List<UpcomingExam>> = combine(exams, clock.today()) { exams, today ->
         exams.filter { it.date >= today }
-            .sortedWith(compareBy({ it.date }, { it.start ?: LocalTime.MAX }))
+            .sortedWith(byDate)
             .map { UpcomingExam(it, ChronoUnit.DAYS.between(today, it.date).toInt()) }
+    }
+
+    /** Del más reciente al más antiguo. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun previous(): Flow<List<PreviousExam>> = clock.today().flatMapLatest { today ->
+        dao.observePrevious(today.toEpochDay()).map { rows ->
+            // De hoy en adelante, aquí solo llegan los archivados.
+            rows.map { PreviousExam(it.toModel(), recoverable = it.exam.date >= today.toEpochDay()) }
+                .sortedWith(compareByDescending(byDate) { it.exam })
+        }
     }
 
     suspend fun save(exam: Exam): SaveResult {

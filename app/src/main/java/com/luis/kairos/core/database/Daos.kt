@@ -62,6 +62,11 @@ interface ExamDao {
     @Query("SELECT * FROM exams WHERE archived_at IS NULL ORDER BY date, start_minute")
     fun observeActive(): Flow<List<ExamWithSubject>>
 
+    /** Los archivados y los de antes de [today], en días desde 1970. */
+    @Transaction
+    @Query("SELECT * FROM exams WHERE archived_at IS NOT NULL OR date < :today")
+    fun observePrevious(today: Long): Flow<List<ExamWithSubject>>
+
     @Query("SELECT * FROM exams WHERE id = :id")
     suspend fun find(id: Long): ExamEntity?
 

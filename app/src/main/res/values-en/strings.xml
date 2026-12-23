@@ -164,6 +164,7 @@
     <!-- Exámenes -->
     <string name="exams_empty_title">No upcoming exams</string>
     <string name="exams_empty_text">Add one and Kairos will remind you a week and a day before.</string>
+    <string name="exams_previous">Previous exams</string>
     <plurals name="exam_days">
         <item quantity="one">day</item>
         <item quantity="other">days</item>
@@ -180,6 +181,8 @@
     <string name="exam_delete_text_silent">It has no active reminders.</string>
     <string name="exam_deleted">%1$s exam deleted</string>
     <string name="exam_archived">%1$s exam archived</string>
+    <string name="exam_recover">Restore</string>
+    <string name="exam_recovered">%1$s exam restored</string>
 
     <!-- Formulario de examen -->
     <string name="exam_new_title">New exam</string>

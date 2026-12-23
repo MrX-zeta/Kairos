@@ -170,6 +170,7 @@
     <!-- Exámenes -->
     <string name="exams_empty_title">Aucun examen à venir</string>
     <string name="exams_empty_text">Ajoutes-en un et Kairos te préviendra une semaine et un jour avant.</string>
+    <string name="exams_previous">Examens précédents</string>
     <!-- El número va aparte, y nunca se pide con 0 avisos -->
     <plurals name="exam_days" tools:ignore="ImpliedQuantity">
         <item quantity="one">jour</item>
@@ -189,6 +190,8 @@
     <string name="exam_delete_text_silent">Il n’a aucun rappel actif.</string>
     <string name="exam_deleted">Examen de %1$s supprimé</string>
     <string name="exam_archived">Examen de %1$s archivé</string>
+    <string name="exam_recover">Restaurer</string>
+    <string name="exam_recovered">Examen de %1$s restauré</string>
 
     <!-- Formulario de examen -->
     <string name="exam_new_title">Nouvel examen</string>

@@ -23,6 +23,10 @@ internal class FakeExamDao : ExamDao {
         rows.filter { it.archivedAt == null }.map { ExamWithSubject(it, SUBJECT_ROW) }
     }
 
+    override fun observePrevious(today: Long) = rows.map { rows ->
+        rows.filter { it.archivedAt != null || it.date < today }.map { ExamWithSubject(it, SUBJECT_ROW) }
+    }
+
     override suspend fun find(id: Long) = rows.value.find { it.id == id }
 
     override suspend fun upsert(exam: ExamEntity): Long {

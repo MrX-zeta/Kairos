@@ -158,6 +158,7 @@
     <!-- Exámenes -->
     <string name="exams_empty_title">近期没有考试</string>
     <string name="exams_empty_text">添加一场考试，Kairos 会提前一周和一天提醒你。</string>
+    <string name="exams_previous">以往考试</string>
     <plurals name="exam_days">
         <item quantity="other">天</item>
     </plurals>
@@ -172,6 +173,8 @@
     <string name="exam_delete_text_silent">它没有开启提醒。</string>
     <string name="exam_deleted">已删除%1$s考试</string>
     <string name="exam_archived">已归档%1$s考试</string>
+    <string name="exam_recover">恢复</string>
+    <string name="exam_recovered">已恢复%1$s考试</string>
 
     <!-- Formulario de examen -->
     <string name="exam_new_title">新考试</string>

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.luis.kairos.core.data.Exam
 import com.luis.kairos.core.data.ExamRepository
+import com.luis.kairos.core.data.PreviousExam
 import com.luis.kairos.core.data.UpcomingExam
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,6 +22,10 @@ class ExamsViewModel(private val repository: ExamRepository) : ViewModel() {
     val exams: StateFlow<List<UpcomingExam>?> =
         repository.upcoming().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** Los archivados y los que ya pasaron. Nulo mientras se leen. */
+    val previous: StateFlow<List<PreviousExam>?> =
+        repository.previous().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     private val _removed = MutableStateFlow<RemovedExam?>(null)
     val removed: StateFlow<RemovedExam?> = _removed.asStateFlow()
 
@@ -36,6 +41,15 @@ class ExamsViewModel(private val repository: ExamRepository) : ViewModel() {
             repository.delete(exam.id)
             _removed.value = RemovedExam(exam, archived = false)
         }
+    }
+
+    fun recover(exam: Exam) {
+        viewModelScope.launch { repository.setArchived(exam.id, false) }
+    }
+
+    /** Sin «Deshacer»: uno que ya pasó no se puede volver a guardar. */
+    fun deletePrevious(exam: Exam) {
+        viewModelScope.launch { repository.delete(exam.id) }
     }
 
     fun undo() {
