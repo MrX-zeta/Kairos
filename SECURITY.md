@@ -33,7 +33,8 @@ Si se niega un permiso, la app explica qué deja de funcionar y sigue. En Classr
 
 - La app **no contiene secretos**: un APK se puede abrir y leer. El identificador de cliente de Google no es secreto; un *client secret* nunca va en la app.
 - La llave de firma y sus contraseñas viven fuera del repositorio, con respaldo. Si se pierde, no se podrá actualizar la app instalada.
-- Los tokens de acceso los entrega Google Play Services al momento y no se guardan.
+- Los tokens de acceso los entrega Google Play Services al momento y no se guardan. Viajan en el encabezado o en el cuerpo, nunca en la dirección.
+- Reconectar y desconectar retiran el permiso en Google. Sin internet, desconectar limpia el teléfono y la pantalla dice cómo quitar el permiso en la cuenta.
 - Si un secreto llega al repositorio, se revoca. Borrar el commit no basta.
 
 ## Lo que entra
@@ -49,7 +50,7 @@ No hay servidor que valide, así que valida la app, en el repositorio y no solo 
 | Examen | De hoy a un año |
 | Sesiones programadas | 1 a 12 |
 | Búsqueda | Hasta 80 caracteres; siempre con parámetros de Room, nunca SQL armado con texto |
-| Respuestas de Classroom | Se tratan como texto no confiable: tamaño limitado, campos opcionales y fechas dentro de rango. Nunca crean un examen solas |
+| Respuestas de Classroom | Se tratan como texto no confiable: hasta 2 MB y 15 segundos, sin seguir redirecciones, campos opcionales y fechas de hoy a un año. Nunca crean un examen solas |
 | Intents y enlaces | Solo los propios; cualquier dato extra desconocido se ignora |
 
 ## Componentes de Android
@@ -58,6 +59,8 @@ No hay servidor que valide, así que valida la app, en el repositorio y no solo 
 - De las librerías queda exportado `SystemJobService`, de WorkManager: lo protege `BIND_JOB_SERVICE`, que solo tiene Android. Los demás se quitan del manifiesto.
 - Los `PendingIntent` son explícitos e inmutables.
 - Tráfico sin cifrar deshabilitado.
+- La cuenta falsa de Classroom y sus componentes solo existen en las compilaciones de prueba.
+- El aviso de un posible examen dice materia y fecha, nunca el texto del anuncio.
 - En la pantalla bloqueada, la notificación respeta la configuración de privacidad del teléfono.
 
 ## Nunca en los registros

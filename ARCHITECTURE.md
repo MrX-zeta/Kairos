@@ -91,6 +91,19 @@ Un examen programa hasta dos alarmas: 7 días y 1 día antes, a las 18:00. Se re
 
 Opcional y de solo lectura. Un trabajo periódico revisa los anuncios cuando hay internet, busca palabras y fechas, y guarda una **sugerencia**. Nunca crea un examen por su cuenta. Si falla o la escuela lo bloquea, el resto de la app no se entera.
 
+| Pieza | Hace |
+|---|---|
+| `ClassroomAuth` | Pide el permiso a Google Play Services y devuelve un token de una hora, que no se guarda |
+| `ClassroomClient` | Lee cursos y anuncios con `HttpURLConnection` y `org.json`, con límite de tiempo y tamaño |
+| `ClassroomConnection` | Conecta, reconecta y desconecta. Es la única que toca el token |
+| `ExamDetector` | Reglas simples: palabra y fecha en la misma oración |
+| `ClassroomSync` | Revisa los cursos enlazados y guarda lo que encuentra |
+| `ClassroomWorker` | La llama cada 6 horas. Solo existe con la cuenta conectada y la detección encendida |
+
+- Un token rechazado se pide otra vez una sola vez. Si Google ya no lo da, la conexión queda en «Vuelve a entrar» y se avisa.
+- Un curso sin permiso se salta. Sin internet o con Google caído, se espera a la siguiente revisión.
+- En las compilaciones de prueba, `DebugClassroom` cambia a Google por una cuenta falsa. No existe en el *release*.
+
 ## Dónde vive cada dato
 
 | Dato | Lugar |
@@ -99,6 +112,7 @@ Opcional y de solo lectura. Un trabajo periódico revisa los anuncios cuando hay
 | Ajustes y apariencia | DataStore `kairos_settings` |
 | Cronómetro en curso | DataStore `kairos_timer` |
 | Avisos atendidos | DataStore `kairos_reminders` |
+| Conexión con Classroom | DataStore `kairos_classroom` |
 | Permiso de Google | Lo administra Google Play Services; Kairos no guarda tokens |
 
 ## Decisiones que no se cambian sin acuerdo

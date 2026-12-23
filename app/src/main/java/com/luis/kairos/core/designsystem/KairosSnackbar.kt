@@ -11,6 +11,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -79,28 +80,16 @@ fun KairosSnackbar(
         val colors = KairosTheme.colors
         val type = KairosTheme.type
         val (text, button, mark) = content
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .elevated(KairosTheme.shapes.control, colors.onSurface)
-                .semantics { liveRegion = LiveRegionMode.Polite }
-                .padding(start = 16.dp, end = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(painterResource(mark), contentDescription = null, Modifier.size(20.dp), tint = colors.onPrimary)
-            Text(
-                text,
-                Modifier
-                    .weight(1f)
-                    .padding(vertical = 12.dp),
-                color = colors.onPrimary,
-                style = type.support,
-            )
+        val label = @Composable { modifier: Modifier ->
+            Row(modifier, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                Icon(painterResource(mark), contentDescription = null, Modifier.size(20.dp), tint = colors.onPrimary)
+                Text(text, Modifier.padding(vertical = 12.dp), color = colors.onPrimary, style = type.support)
+            }
+        }
+        val actionButton = @Composable { modifier: Modifier ->
             if (button != null) {
                 Box(
-                    Modifier
+                    modifier
                         .heightIn(min = KairosTheme.spacing.minTouch)
                         .pressable(KairosTheme.shapes.control, Color.Transparent, flat = true, onClick = onAction)
                         .padding(horizontal = 12.dp),
@@ -108,6 +97,24 @@ fun KairosSnackbar(
                 ) {
                     Text(button, color = colors.onPrimary, style = type.support.copy(fontWeight = FontWeight.SemiBold))
                 }
+            }
+        }
+        val frame = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .elevated(KairosTheme.shapes.control, colors.onSurface)
+            .semantics { liveRegion = LiveRegionMode.Polite }
+            .padding(start = 16.dp, end = 8.dp)
+        // Con letra grande el botón va abajo: a un lado, aplastaría el texto hasta partir palabras.
+        if (KairosTheme.largeFont) {
+            Column(frame, Arrangement.Center) {
+                label(Modifier)
+                actionButton(Modifier.align(Alignment.End))
+            }
+        } else {
+            Row(frame, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                label(Modifier.weight(1f))
+                actionButton(Modifier)
             }
         }
     }

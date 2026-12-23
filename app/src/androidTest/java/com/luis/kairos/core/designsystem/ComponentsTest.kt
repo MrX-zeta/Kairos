@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -32,6 +33,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.luis.kairos.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -156,5 +158,17 @@ class ComponentsTest {
         val layouts = mutableListOf<TextLayoutResult>()
         rule.onNodeWithText("30. Nov.").performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         assertFalse(layouts.single().hasVisualOverflow)
+    }
+
+    @Test
+    fun elAvisoConBotonNoAplastaElTextoConLetraAl200() {
+        rule.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
+                KairosTheme { Box(Modifier.width(320.dp)) { KairosSnackbar("Examen agregado", {}, action = "Deshacer") } }
+            }
+        }
+        val message = rule.onNodeWithText("Examen agregado").getUnclippedBoundsInRoot()
+        val action = rule.onNodeWithText("Deshacer").assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue(action.top >= message.bottom)
     }
 }
