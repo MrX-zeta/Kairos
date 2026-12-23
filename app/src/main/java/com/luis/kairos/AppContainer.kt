@@ -8,14 +8,32 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import com.luis.kairos.core.data.DeviceClock
 import com.luis.kairos.core.data.ExamRepository
+import com.luis.kairos.core.data.Phase
 import com.luis.kairos.core.data.PlannedSessionRepository
 import com.luis.kairos.core.data.SessionLogRepository
+import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.data.SettingsRepository
 import com.luis.kairos.core.data.SubjectRepository
 import com.luis.kairos.core.database.KairosDatabase
+import com.luis.kairos.core.timer.DeviceTimerClock
+import com.luis.kairos.core.timer.DeviceTimerEffects
+import com.luis.kairos.core.timer.TimerEngine
+import com.luis.kairos.core.timer.TimerNotifications
+import com.luis.kairos.core.timer.TimerStore
+import com.luis.kairos.core.timer.phaseMs
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 /** Dependencias de la app, hechas a mano. Hay uno solo y vive en [KairosApp]. */
-class AppContainer(context: Context) {
+class AppContainer(
+    context: Context,
+    /** Solo la cambia la app de depuración, para no esperar 25 minutos. */
+    phaseMs: (Settings, Phase) -> Long = Settings::phaseMs,
+) {
+    /** Para lo que debe terminar aunque se cierre la pantalla que lo pidió. */
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     private val database =
         Room.databaseBuilder(context, KairosDatabase::class.java, KairosDatabase.FILE_NAME).build()
 
@@ -23,9 +41,19 @@ class AppContainer(context: Context) {
     val exams = ExamRepository(database.exams(), DeviceClock)
     val plannedSessions = PlannedSessionRepository(database.plannedSessions(), DeviceClock)
     val sessionLog = SessionLogRepository(database.sessionLog(), DeviceClock)
-    val settings = SettingsRepository(
-        PreferenceDataStoreFactory.create(ReplaceFileCorruptionHandler { emptyPreferences() }) {
-            context.preferencesDataStoreFile(SettingsRepository.FILE_NAME)
-        },
+    val settings = SettingsRepository(preferences(context, SettingsRepository.FILE_NAME))
+    val timerNotifications = TimerNotifications(context)
+    val timer = TimerEngine(
+        TimerStore(preferences(context, TimerStore.FILE_NAME)),
+        settings,
+        sessionLog,
+        DeviceTimerClock(context),
+        DeviceTimerEffects(context, settings, subjects, timerNotifications),
+        phaseMs,
     )
+
+    private fun preferences(context: Context, name: String) =
+        PreferenceDataStoreFactory.create(ReplaceFileCorruptionHandler { emptyPreferences() }) {
+            context.preferencesDataStoreFile(name)
+        }
 }
