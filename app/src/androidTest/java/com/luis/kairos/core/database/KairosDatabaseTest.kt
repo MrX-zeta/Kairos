@@ -12,6 +12,8 @@ import com.luis.kairos.core.data.Phase
 import com.luis.kairos.core.data.PlannedSession
 import com.luis.kairos.core.data.PlannedSessionRepository
 import com.luis.kairos.core.data.SaveResult
+import com.luis.kairos.core.data.SearchRepository
+import com.luis.kairos.core.data.SearchResult
 import com.luis.kairos.core.data.SessionLogRepository
 import com.luis.kairos.core.data.SessionRecord
 import com.luis.kairos.core.data.Subject
@@ -206,6 +208,38 @@ class KairosDatabaseTest {
             ),
         )
         assertEquals(listOf(early to 0, noHour to 0), exams.upcoming().first().map { it.exam.id to it.daysLeft })
+    }
+
+    @Test
+    fun las_busquedas_recientes_se_guardan_sin_repetir_y_con_tope() = runBlocking {
+        var now = 0L
+        val ticking = object : Clock() {
+            override fun instant(): Instant = Instant.ofEpochMilli(++now)
+            override fun getZone(): ZoneId = clock.zone
+            override fun withZone(zone: ZoneId): Clock = error("no se usa")
+        }
+        val search = SearchRepository(subjects.subjects, exams.upcoming(), database.searchRecents(), ticking)
+        (1..9).forEach { search.remember("Tema $it") }
+        search.remember("TEMA 5")
+        val expected = listOf("TEMA 5", "Tema 9", "Tema 8", "Tema 7", "Tema 6", "Tema 4", "Tema 3", "Tema 2")
+        assertEquals(expected, search.recents.first())
+
+        search.forget("Tema 9")
+        assertEquals(7, search.recents.first().size)
+        search.clearRecents()
+        assertTrue(search.recents.first().isEmpty())
+    }
+
+    @Test
+    fun la_busqueda_encuentra_la_materia_y_su_examen() = runBlocking {
+        val saved = saveSubject()
+        exams.save(Exam(subject = saved, date = today.plusDays(6)))
+        val search = SearchRepository(subjects.subjects, exams.upcoming(), database.searchRecents(), clock)
+        assertEquals(
+            listOf(SearchResult.OfSubject(saved), SearchResult.OfExam(exams.upcoming().first().single())),
+            search.search("redes").first(),
+        )
+        assertEquals(listOf(SearchResult.OfSubject(saved)), search.search("rios").first())
     }
 
     private fun record(subjectId: Long?) = SessionRecord(

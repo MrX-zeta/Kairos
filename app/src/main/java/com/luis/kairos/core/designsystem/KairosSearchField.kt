@@ -36,7 +36,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.luis.kairos.R
-import java.text.Normalizer
+import com.luis.kairos.core.data.matchRange
 
 /** Barra del buscador, con volver y borrar. */
 @Composable
@@ -144,19 +144,6 @@ private fun highlight(text: String, query: String): AnnotatedString = buildAnnot
     append(text)
     matchRange(text, query)?.let { addStyle(SpanStyle(fontWeight = FontWeight.Bold), it.first, it.last + 1) }
 }
-
-/** Dónde coincide, sin distinguir acentos ni mayúsculas. */
-internal fun matchRange(text: String, query: String): IntRange? {
-    val wanted = query.trim().folded()
-    if (wanted.isEmpty()) return null
-    val start = text.folded().indexOf(wanted)
-    return if (start < 0) null else start until start + wanted.length
-}
-
-// Letra por letra: así las posiciones del texto sin acentos son las mismas que las del original.
-private fun String.folded(): String = Normalizer.normalize(this, Normalizer.Form.NFC)
-    .map { Normalizer.normalize(it.toString(), Normalizer.Form.NFD).first().lowercaseChar() }
-    .joinToString("")
 
 @Preview
 @Composable

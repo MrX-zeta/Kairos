@@ -111,3 +111,24 @@ interface SessionLogDao {
         insert(session.copy(subjectId = session.subjectId?.takeIf { subjectExists(it) }))
     }
 }
+
+@Dao
+interface SearchRecentDao {
+    @Query("SELECT query FROM search_recents ORDER BY used_at DESC")
+    fun observeAll(): Flow<List<String>>
+
+    @Upsert
+    suspend fun upsert(recent: SearchRecentEntity)
+
+    @Query("DELETE FROM search_recents WHERE query IN (:queries)")
+    suspend fun delete(queries: List<String>)
+
+    @Query("DELETE FROM search_recents")
+    suspend fun deleteAll()
+
+    @Transaction
+    suspend fun replace(old: List<String>, recent: SearchRecentEntity) {
+        delete(old)
+        upsert(recent)
+    }
+}
