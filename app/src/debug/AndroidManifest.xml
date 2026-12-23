@@ -23,6 +23,12 @@
             android:name=".DebugTimerReceiver"
             android:exported="true"
             android:permission="android.permission.DUMP" />
+
+        <!-- Siembra avisos cercanos y los lista desde adb. -->
+        <receiver
+            android:name=".DebugRemindersReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
     </application>
 
 </manifest>
