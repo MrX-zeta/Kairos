@@ -1,5 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name">Kairos</string>
+    <string name="app_name" translatable="false">Kairos</string>
 
     <!-- Onboarding -->
     <string name="onboarding_time">Tú estudias. Kairos lleva el tiempo.</string>
@@ -166,6 +166,8 @@
         <item quantity="one">día</item>
         <item quantity="other">días</item>
     </plurals>
+    <!-- En el lugar del número: corto, o se encoge -->
+    <string name="exam_today">Hoy</string>
     <!-- «Martes 29 dic, 9:00» -->
     <string name="exam_date_time">%1$s, %2$s</string>
     <string name="exam_with_reminders">Con avisos</string>
@@ -234,6 +236,7 @@
     <string name="stats_day_detail">%1$s, %2$s</string>
     <string name="stats_focus">Concentración</string>
     <string name="stats_rest">Descanso</string>
+    <string name="stats_sessions">Sesiones</string>
     <string name="stats_active_days">Días activos</string>
     <string name="stats_active_days_value">%1$d de %2$d</string>
     <string name="stats_by_subject">Concentración por materia</string>
@@ -265,6 +268,21 @@
     <string name="settings_phase_notice">Avisar al cambiar de fase</string>
     <string name="settings_sound">Sonido al terminar</string>
     <string name="settings_vibrate">Vibrar al terminar</string>
+
+    <!-- Idioma -->
+    <string name="language">Idioma</string>
+    <!-- La etiqueta de la carpeta: de aquí sale el idioma de las fechas -->
+    <string name="language_tag">es</string>
+    <string name="language_spanish">Castellano</string>
+    <string name="language_english">Inglés</string>
+    <string name="language_french">Francés</string>
+    <string name="language_german">Alemán</string>
+    <string name="language_chinese">Chino</string>
+    <string name="language_own_spanish" translatable="false">Español</string>
+    <string name="language_own_english" translatable="false">English</string>
+    <string name="language_own_french" translatable="false">Français</string>
+    <string name="language_own_german" translatable="false">Deutsch</string>
+    <string name="language_own_chinese" translatable="false">中文</string>
 
     <!-- Apariencia -->
     <string name="appearance">Apariencia</string>
