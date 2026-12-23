@@ -1,6 +1,11 @@
 package com.luis.kairos.core.designsystem
 
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -22,13 +27,14 @@ private val Inter = FontFamily(
     inter(FontWeight.Normal),
     inter(FontWeight.Medium),
     inter(FontWeight.SemiBold),
+    inter(FontWeight.Bold),
 )
 
 private val SpaceGrotesk = FontFamily(Font(R.font.space_grotesk_bold, FontWeight.Bold))
 
 private const val TABULAR = "tnum"
 
-/** Escala de DESIGN.md. Las cifras que cambian son tabulares para que no brinquen. */
+/** Escala de DESIGN.md y Figma. Las cifras que cambian son tabulares para que no brinquen. */
 object KairosType {
     val clockKairos = TextStyle(
         fontFamily = Inter,
@@ -43,7 +49,7 @@ object KairosType {
         fontWeight = FontWeight.Bold,
         fontSize = 132.sp,
         lineHeight = 132.sp,
-        letterSpacing = (-0.04).em,
+        letterSpacing = (-0.06).em,
         fontFeatureSettings = TABULAR,
     )
     val symbol = TextStyle(
@@ -65,8 +71,21 @@ object KairosType {
         fontSize = 22.sp,
         letterSpacing = (-0.02).em,
     )
+    val dialogTitle = TextStyle(
+        fontFamily = Inter,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 20.sp,
+        lineHeight = 26.sp,
+    )
+    val clockStatus = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
     val title = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
     val body = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Normal, fontSize = 16.sp)
+    val support = TextStyle(
+        fontFamily = Inter,
+        fontWeight = FontWeight.Medium,
+        fontSize = 15.sp,
+        fontFeatureSettings = TABULAR,
+    )
     val data = TextStyle(
         fontFamily = Inter,
         fontWeight = FontWeight.Medium,
@@ -74,6 +93,19 @@ object KairosType {
         fontFeatureSettings = TABULAR,
     )
     val label = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 13.sp)
+}
+
+/** Una sola línea que se encoge antes que cortarse, con letra grande o pantallas angostas. */
+@Composable
+internal fun FittedText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        modifier,
+        color = color,
+        autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize),
+        maxLines = 1,
+        style = style,
+    )
 }
 
 /** Para los componentes de Material que ponen su propio estilo, como el calendario. */

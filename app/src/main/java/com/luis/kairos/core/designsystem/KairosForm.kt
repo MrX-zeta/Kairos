@@ -1,0 +1,309 @@
+package com.luis.kairos.core.designsystem
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.luis.kairos.R
+import java.time.DayOfWeek
+import java.time.format.TextStyle
+
+internal val FocusBorder = 2.dp
+
+/** Campo de una línea. Con [error], el borde cambia y el mensaje dice qué corregir. */
+@Composable
+fun KairosTextField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    error: String? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+) {
+    val colors = KairosTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    BasicTextField(
+        value,
+        onValueChange,
+        modifier.semantics { error?.let { error(it) } },
+        textStyle = KairosTheme.type.body.copy(color = colors.onSurface, fontWeight = FontWeight.Medium),
+        keyboardOptions = keyboardOptions,
+        singleLine = true,
+        interactionSource = interaction,
+        cursorBrush = SolidColor(colors.primary),
+        // La etiqueta va dentro del campo para que TalkBack lea ambos juntos.
+        decorationBox = { field -> FieldFrame(label, error, focused) { Box(Modifier.weight(1f)) { field() } } },
+    )
+}
+
+/** Campo que no se escribe: al tocarlo abre su selector, como el de hora. */
+@Composable
+fun KairosPickerField(
+    label: String,
+    value: String,
+    @DrawableRes icon: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    error: String? = null,
+) {
+    val colors = KairosTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    Box(
+        modifier
+            .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
+            .semantics { error?.let { error(it) } },
+    ) {
+        // Se toca todo el campo, pero la onda se queda en la entrada.
+        val ripple = Modifier
+            .clip(KairosTheme.shapes.control)
+            .indication(interaction, LocalIndication.current)
+        FieldFrame(label, error, focused = false, ripple) {
+            Text(
+                value,
+                Modifier.weight(1f),
+                color = colors.onSurface,
+                style = KairosTheme.type.body.copy(fontWeight = FontWeight.Medium),
+            )
+            Icon(painterResource(icon), contentDescription = null, Modifier.size(18.dp), tint = colors.onSurfaceVariant)
+        }
+    }
+}
+
+/** Etiqueta, entrada y error. [modifier] va en la entrada. */
+@Composable
+private fun FieldFrame(
+    label: String,
+    error: String?,
+    focused: Boolean,
+    modifier: Modifier = Modifier,
+    entry: @Composable RowScope.() -> Unit,
+) {
+    val colors = KairosTheme.colors
+    val shape = KairosTheme.shapes.control
+    val border = when {
+        error != null -> colors.error
+        focused -> colors.primary
+        else -> Color.Transparent
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(label, color = colors.onSurfaceVariant, style = KairosTheme.type.data)
+        Row(
+            modifier
+                .fillMaxWidth()
+                .heightIn(min = 54.dp)
+                .background(colors.surface, shape)
+                .border(FocusBorder, border, shape)
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenCards),
+            verticalAlignment = Alignment.CenterVertically,
+            content = entry,
+        )
+        if (error != null) Text(error, color = colors.onSurface, style = KairosTheme.type.label)
+    }
+}
+
+/** Lunes a viernes. Con [single] se elige uno, como en el horario; si no, los que hagan falta. */
+@Composable
+fun KairosDayChips(
+    selected: Set<DayOfWeek>,
+    onClick: (DayOfWeek) -> Unit,
+    modifier: Modifier = Modifier,
+    single: Boolean = false,
+) {
+    val colors = KairosTheme.colors
+    val locale = LocalConfiguration.current.locales[0]
+    Row(
+        modifier
+            .fillMaxWidth()
+            .then(if (single) Modifier.selectableGroup() else Modifier),
+        horizontalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenCards),
+    ) {
+        DayOfWeek.entries.take(5).forEach { day ->
+            val chosen = day in selected
+            val fullName = day.getDisplayName(TextStyle.FULL_STANDALONE, locale)
+            // Algunas versiones de Android abrevian con punto.
+            val shortName = day.getDisplayName(TextStyle.SHORT_STANDALONE, locale).removeSuffix(".")
+            Box(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = KairosTheme.spacing.minTouch)
+                    .clip(KairosTheme.shapes.control)
+                    .background(if (chosen) colors.primary else colors.surface)
+                    .then(
+                        if (single) {
+                            Modifier.selectable(chosen, role = Role.RadioButton) { onClick(day) }
+                        } else {
+                            Modifier.toggleable(chosen, role = Role.Checkbox) { onClick(day) }
+                        },
+                    )
+                    .semantics { contentDescription = fullName }
+                    .padding(horizontal = 4.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                FittedText(
+                    shortName.replaceFirstChar { it.titlecase(locale) },
+                    KairosTheme.type.support.copy(fontWeight = FontWeight.SemiBold),
+                    if (chosen) colors.onPrimary else colors.onSurfaceVariant,
+                    Modifier.clearAndSetSemantics {},
+                )
+            }
+        }
+    }
+}
+
+/** Pestañas dentro de una pantalla. */
+@Composable
+fun KairosSegmented(
+    options: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = KairosTheme.colors
+    Row(
+        modifier
+            .fillMaxWidth()
+            .background(colors.surface, KairosTheme.shapes.group)
+            .padding(4.dp)
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        options.forEachIndexed { index, option ->
+            val chosen = index == selected
+            Box(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = 44.dp)
+                    .clip(KairosTheme.shapes.tab)
+                    .background(if (chosen) colors.surfaceContainerHigh else Color.Transparent)
+                    .selectable(chosen, role = Role.Tab) { onSelect(index) }
+                    .padding(horizontal = 4.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                FittedText(
+                    option,
+                    KairosTheme.type.support.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Medium),
+                    if (chosen) colors.onSurface else colors.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+/** El botón principal de un formulario. */
+@Composable
+fun KairosButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = KairosTheme.colors
+    Box(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .pressable(KairosTheme.shapes.card, colors.primary, onClick = onClick)
+            .padding(KairosTheme.spacing.screenMargin),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, color = colors.onPrimary, style = KairosTheme.type.title)
+    }
+}
+
+/** El interruptor de Material con los colores de Kairos. Sin [onCheckedChange], lo mueve su fila. */
+@Composable
+fun KairosSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier) {
+    val colors = KairosTheme.colors
+    Switch(
+        checked,
+        onCheckedChange,
+        modifier,
+        // Con contenido, la perilla mide 24 dp también apagada.
+        thumbContent = {},
+        colors = SwitchDefaults.colors(
+            checkedThumbColor = colors.onPrimary,
+            checkedTrackColor = colors.primary,
+            uncheckedThumbColor = colors.onSurfaceVariant,
+            uncheckedTrackColor = colors.surfaceContainerHigh,
+            uncheckedBorderColor = Color.Transparent,
+        ),
+    )
+}
+
+/** Fila completa que se toca para encender o apagar. */
+@Composable
+fun KairosSwitchRow(
+    text: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 54.dp)
+            .toggleable(checked, role = Role.Switch, onValueChange = onCheckedChange),
+        horizontalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenCards),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text,
+            Modifier.weight(1f),
+            color = KairosTheme.colors.onSurface,
+            style = KairosTheme.type.body.copy(fontWeight = FontWeight.Medium),
+        )
+        KairosSwitch(checked, onCheckedChange = null)
+    }
+}
+
+@Preview
+@Composable
+private fun KairosFormPreview() = KairosTheme {
+    Column(verticalArrangement = Arrangement.spacedBy(KairosTheme.spacing.screenMargin)) {
+        KairosSegmented(listOf("Horario", "Materias", "Exámenes"), 0, {})
+        KairosTextField("Nombre", "Administración de servidores", {})
+        KairosTextField("Profesor", "", {}, error = "Escribe un nombre")
+        KairosDayChips(setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY), {})
+        KairosPickerField("Empieza", "7:00", R.drawable.ic_clock, {})
+        KairosSwitchRow("Avisar una semana antes", true, {})
+        KairosSwitchRow("Avisar un día antes", false, {})
+        KairosButton("Guardar materia", {})
+    }
+}

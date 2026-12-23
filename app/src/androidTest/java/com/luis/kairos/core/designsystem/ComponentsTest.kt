@@ -1,0 +1,135 @@
+package com.luis.kairos.core.designsystem
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.test.espresso.Espresso.pressBack
+import androidx.test.platform.app.InstrumentationRegistry
+import com.luis.kairos.R
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+class ComponentsTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private val events = mutableListOf<String>()
+
+    private fun text(id: Int) = InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
+
+    private fun showRow() = rule.setContent {
+        KairosTheme {
+            KairosSwipeRow(
+                KairosTheme.colors.surface,
+                onClick = { events += "abrir" },
+                onArchive = { events += "archivar" },
+                onDelete = { events += "eliminar" },
+            ) { Text("Redes") }
+        }
+    }
+
+    @Test
+    fun deslizarDescubreLasAccionesYTocarUnaCierraLaFila() {
+        showRow()
+        rule.onNodeWithText(text(R.string.swipe_delete)).assertDoesNotExist()
+
+        rule.onNodeWithText("Redes").performTouchInput { swipeLeft() }
+        rule.onNodeWithText(text(R.string.swipe_delete)).performClick()
+
+        assertEquals(listOf("eliminar"), events)
+        rule.onNodeWithText(text(R.string.swipe_delete)).assertDoesNotExist()
+    }
+
+    @Test
+    fun tocarUnaFilaAbiertaSoloLaCierra() {
+        showRow()
+        rule.onNodeWithText("Redes").performTouchInput { swipeLeft() }
+        rule.onNodeWithText("Redes").performClick()
+        assertEquals(emptyList<String>(), events)
+
+        rule.onNodeWithText("Redes").performClick()
+        assertEquals(listOf("abrir"), events)
+    }
+
+    @Test
+    fun talkBackTieneLasMismasAccionesQueDeslizar() {
+        showRow()
+        val actions = rule.onNodeWithText("Redes").fetchSemanticsNode().config[SemanticsActions.CustomActions]
+
+        assertEquals(listOf(text(R.string.swipe_archive), text(R.string.swipe_delete)), actions.map { it.label })
+        rule.runOnIdle { actions.forEach { it.action() } }
+        assertEquals(listOf("archivar", "eliminar"), events)
+    }
+
+    private fun showFab() = rule.setContent {
+        KairosTheme {
+            KairosFab({ events += "sesión" }, { events += "examen" }, { events += "materia" }, Modifier.testTag("fab"))
+        }
+    }
+
+    @Test
+    fun elegirUnaAccionDelFabLoCierra() {
+        showFab()
+        rule.onNodeWithContentDescription(text(R.string.fab_open)).performClick()
+        rule.onNodeWithText(text(R.string.fab_exam)).performClick()
+
+        assertEquals(listOf("examen"), events)
+        rule.onNodeWithText(text(R.string.fab_exam)).assertDoesNotExist()
+    }
+
+    @Test
+    fun elFabSeCierraConAtrasYAlTocarFuera() {
+        showFab()
+        val subject = rule.onNodeWithText(text(R.string.fab_subject))
+
+        rule.onNodeWithContentDescription(text(R.string.fab_open)).performClick()
+        subject.assertIsDisplayed()
+        pressBack()
+        subject.assertDoesNotExist()
+
+        rule.onNodeWithContentDescription(text(R.string.fab_open)).performClick()
+        rule.onNodeWithTag("fab").performTouchInput { down(topLeft); up() }
+        subject.assertDoesNotExist()
+        assertEquals(emptyList<String>(), events)
+    }
+
+    @Test
+    fun elDialogoConfirmaCancelaYSeCierraConAtras() {
+        var visible by mutableStateOf(true)
+        rule.setContent {
+            KairosTheme {
+                Box(Modifier.fillMaxSize()) {
+                    if (visible) {
+                        KairosDialog("Título", "Texto", "Eliminar", { events += "confirmar" }, { events += "cerrar"; visible = false })
+                    }
+                }
+            }
+        }
+        rule.onNodeWithText("Eliminar").performClick()
+        assertEquals(listOf("confirmar"), events)
+
+        rule.onNodeWithText(text(R.string.dialog_cancel)).performClick()
+        rule.onNodeWithText("Título").assertDoesNotExist()
+
+        rule.runOnIdle { visible = true }
+        rule.onNodeWithText("Título").assertIsDisplayed()
+        pressBack()
+        rule.onNodeWithText("Título").assertDoesNotExist()
+        assertEquals(listOf("confirmar", "cerrar", "cerrar"), events)
+    }
+}

@@ -24,4 +24,40 @@
     <string name="timer_starts_short_break">Empieza el descanso.</string>
     <string name="timer_starts_long_break">Empieza el descanso largo.</string>
     <string name="timer_tap_to_continue">Toca para continuar.</string>
+
+    <!-- Barra inferior y componentes -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_sessions">Sesiones</string>
+    <string name="nav_stats">Estadísticas</string>
+
+    <plurals name="clock_minutes">
+        <item quantity="one">%1$d de %2$d minuto</item>
+        <item quantity="other">%1$d de %2$d minutos</item>
+    </plurals>
+    <plurals name="clock_remaining">
+        <item quantity="one">Queda %d minuto</item>
+        <item quantity="other">Quedan %d minutos</item>
+    </plurals>
+
+    <plurals name="priority_card_sessions">
+        <item quantity="one">%d sesión</item>
+        <item quantity="other">%d sesiones</item>
+    </plurals>
+    <string name="priority_card_now">En curso</string>
+    <string name="priority_card_exam">Examen</string>
+
+    <string name="fab_open">Agregar</string>
+    <string name="fab_close">Cerrar</string>
+    <string name="fab_session">Sesión de estudio</string>
+    <string name="fab_exam">Examen</string>
+    <string name="fab_subject">Materia</string>
+
+    <string name="dialog_cancel">Cancelar</string>
+
+    <string name="swipe_archive">Archivar</string>
+    <string name="swipe_delete">Eliminar</string>
+
+    <string name="search_hint">Buscar</string>
+    <string name="search_back">Volver</string>
+    <string name="search_clear">Borrar búsqueda</string>
 </resources>
