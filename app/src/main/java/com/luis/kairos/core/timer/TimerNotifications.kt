@@ -113,14 +113,7 @@ class TimerNotifications(private val context: Context) {
     private fun builder(channel: String) = NotificationCompat.Builder(context, channel)
         .setSmallIcon(R.drawable.ic_notification)
         .setColor(context.getColor(R.color.launch_background))
-        .setContentIntent(
-            PendingIntent.getActivity(
-                context,
-                0,
-                Intent(context, MainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-                PendingIntent.FLAG_IMMUTABLE,
-            ),
-        )
+        .setContentIntent(openApp(context))
 
     // Sin ícono: la plantilla del sistema no lo dibuja desde Android 7.
     private fun action(@StringRes title: Int, order: String) = NotificationCompat.Action.Builder(
@@ -136,3 +129,10 @@ class TimerNotifications(private val context: Context) {
         private const val PHASE_CHANNEL = "phase_change"
     }
 }
+
+internal fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
+    context,
+    0,
+    Intent(context, MainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+    PendingIntent.FLAG_IMMUTABLE,
+)
