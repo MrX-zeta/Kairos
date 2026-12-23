@@ -68,7 +68,6 @@ fun KairosCalendar(
     val colors = KairosTheme.colors
     val type = KairosTheme.type
     val locale = LocalConfiguration.current.locales[0]
-    val title = DateTimeFormatter.ofPattern(stringResource(R.string.calendar_month_pattern), locale)
     var month by rememberSaveable { mutableStateOf(YearMonth.from(selected ?: days.start)) }
     Column(
         modifier
@@ -77,23 +76,7 @@ fun KairosCalendar(
             // Cada día mide 46 para tocarlo mejor; su marca, 40.
             .padding(start = 14.dp, top = 14.dp, end = 14.dp, bottom = 11.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Arrow(R.drawable.ic_left, R.string.calendar_previous, enabled = month > YearMonth.from(days.start)) {
-                month = month.minusMonths(1)
-            }
-            Text(
-                title.format(month).replaceFirstChar { it.titlecase(locale) },
-                Modifier
-                    .weight(1f)
-                    .semantics { liveRegion = LiveRegionMode.Polite },
-                color = colors.onSurface,
-                textAlign = TextAlign.Center,
-                style = type.body.copy(fontWeight = FontWeight.SemiBold),
-            )
-            Arrow(R.drawable.ic_right, R.string.calendar_next, enabled = month < YearMonth.from(days.endInclusive)) {
-                month = month.plusMonths(1)
-            }
-        }
+        KairosMonthHeader(month, YearMonth.from(days.start)..YearMonth.from(days.endInclusive), { month = it })
         Row(Modifier.padding(top = 6.dp, bottom = 5.dp)) {
             DayOfWeek.entries.forEach { day ->
                 FittedText(
@@ -132,6 +115,31 @@ fun KairosCalendar(
     }
 }
 
+/** El mes con sus flechas para cambiarlo dentro de [months]. */
+@Composable
+fun KairosMonthHeader(
+    month: YearMonth,
+    months: ClosedRange<YearMonth>,
+    onChange: (YearMonth) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val locale = LocalConfiguration.current.locales[0]
+    val title = DateTimeFormatter.ofPattern(stringResource(R.string.calendar_month_pattern), locale)
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Arrow(R.drawable.ic_left, R.string.calendar_previous, enabled = month > months.start) { onChange(month.minusMonths(1)) }
+        Text(
+            title.format(month).replaceFirstChar { it.titlecase(locale) },
+            Modifier
+                .weight(1f)
+                .semantics { liveRegion = LiveRegionMode.Polite },
+            color = KairosTheme.colors.onSurface,
+            textAlign = TextAlign.Center,
+            style = KairosTheme.type.body.copy(fontWeight = FontWeight.SemiBold),
+        )
+        Arrow(R.drawable.ic_right, R.string.calendar_next, enabled = month < months.endInclusive) { onChange(month.plusMonths(1)) }
+    }
+}
+
 /** Semanas completas de lunes a domingo; nulo donde el día es de otro mes. */
 internal fun YearMonth.weeks(): List<List<LocalDate?>> {
     val before = atDay(1).dayOfWeek.ordinal
@@ -153,7 +161,7 @@ private fun Arrow(@DrawableRes icon: Int, @StringRes description: Int, enabled: 
             painterResource(icon),
             stringResource(description),
             Modifier.size(20.dp),
-            tint = if (enabled) colors.onSurface else colors.onSurfaceVariant,
+            tint = colors.onSurface.copy(alpha = if (enabled) 1f else 0.35f),
         )
     }
 }

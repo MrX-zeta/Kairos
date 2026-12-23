@@ -7,6 +7,9 @@ import androidx.compose.ui.unit.dp
 object KairosShapes {
     val clock = RoundedCornerShape(30.dp)
     val dialog = RoundedCornerShape(28.dp)
+    val heatMap = RoundedCornerShape(26.dp)
+    val heatDay = RoundedCornerShape(9.dp)
+    val heatLegend = RoundedCornerShape(4.dp)
     val card = RoundedCornerShape(22.dp)
 
     /** Botones de diálogo y contenedor de pestañas. */
