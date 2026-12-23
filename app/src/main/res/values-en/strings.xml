@@ -43,6 +43,7 @@
     <string name="timer_start">Start</string>
     <string name="timer_pause">Pause</string>
     <string name="timer_resume">Resume</string>
+    <string name="timer_end">End cycle</string>
     <string name="timer_rest">Break</string>
     <string name="timer_concentrate">Focus</string>
     <string name="timer_focus_ended">Focus is over</string>
@@ -89,6 +90,13 @@
         <item quantity="other">In %d days</item>
     </plurals>
     <string name="home_select_subject">study this subject</string>
+    <string name="home_clear_subject">study without a subject</string>
+    <string name="home_subject_changed">Now studying %1$s</string>
+    <string name="home_subject_cleared">Studying without a subject</string>
+    <string name="home_end_title">End the cycle?</string>
+    <string name="home_end_text">Your time so far is saved.</string>
+    <string name="home_end_cancel">Keep going</string>
+    <string name="home_end_confirm">End</string>
     <string name="home_empty_title">Add your first subject</string>
     <string name="home_empty_text">You’ll see its sessions and exams here.</string>
 

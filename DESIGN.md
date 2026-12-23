@@ -89,8 +89,8 @@ Los números que cambian usan cifras tabulares (`tnum`) para que no brinquen.
 
 | Componente | Reglas |
 |---|---|
-| **Reloj Kairos** | Carátula de 100 marcas. Se apagan conforme pasa el tiempo; cada cuarta marca es más larga. En pausa, las marcas pasan a `textoSecundario`. |
-| **Reloj Cesio** | Bloque de color con una celda por minuto. En pausa, el bloque pasa a `elevada`. |
+| **Reloj Kairos** | Carátula de 100 marcas. Se apagan conforme pasa el tiempo; cada cuarta marca es más larga. En pausa, las marcas pasan a `textoSecundario` y «Terminar ciclo» toma el lugar de «Después, …». |
+| **Reloj Cesio** | Bloque de color con una celda por minuto. En pausa, el bloque pasa a `elevada` y «Terminar ciclo» toma el lugar de los minutos. |
 | **Botones de sesión** | 76 de alto. Pausa o Reanudar en `texto`; Descanso o Concentrarme en `elevada`. |
 | **Elemento** | Tarjeta de Inicio: sesiones, símbolo, nombre y dato. Estados: ahora, alta, media y normal. |
 | **Materia** | Bloque para el horario y celda para la lista, con su color. |

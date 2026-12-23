@@ -68,6 +68,13 @@ class TimerEngine(
         timer.following(completed = false).begin(settings, now)
     }
 
+    /** Termina el ciclo en pausa: guarda el tiempo activo y queda detenido en la sesión 1. */
+    suspend fun end() = change { timer, _ ->
+        if (timer.status != TimerStatus.PAUSED) return@change timer
+        log.record(timer.toRecord(clock.elapsedMs(), completed = false))
+        timer.copy(phase = Phase.FOCUS, status = TimerStatus.IDLE, session = 1)
+    }
+
     suspend fun selectSubject(id: Long?) = change { timer, _ -> timer.copy(subjectId = id) }
 
     /** Como [selectSubject], pero lo que ya se está estudiando no cambia de materia. */

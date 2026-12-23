@@ -43,6 +43,7 @@
     <string name="timer_start">Commencer</string>
     <string name="timer_pause">Suspendre</string>
     <string name="timer_resume">Reprendre</string>
+    <string name="timer_end">Terminer le cycle</string>
     <string name="timer_rest">Pause</string>
     <string name="timer_concentrate">Me concentrer</string>
     <string name="timer_focus_ended">La concentration est terminée</string>
@@ -93,6 +94,13 @@
         <item quantity="other">Dans %d jours</item>
     </plurals>
     <string name="home_select_subject">étudier cette matière</string>
+    <string name="home_clear_subject">étudier sans matière</string>
+    <string name="home_subject_changed">Tu étudies maintenant %1$s</string>
+    <string name="home_subject_cleared">Tu étudies sans matière</string>
+    <string name="home_end_title">Terminer le cycle ?</string>
+    <string name="home_end_text">Le temps déjà passé est enregistré.</string>
+    <string name="home_end_cancel">Continuer</string>
+    <string name="home_end_confirm">Terminer</string>
     <string name="home_empty_title">Ajoute ta première matière</string>
     <string name="home_empty_text">Tu verras ici ses sessions et ses examens.</string>
 

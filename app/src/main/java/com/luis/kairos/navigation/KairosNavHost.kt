@@ -112,7 +112,12 @@ fun KairosNavHost(
     var sessionsTab by rememberSaveable { mutableStateOf(SessionsTab.SCHEDULE) }
     val exams = viewModel { ExamsViewModel(container.exams) }
     val removed by exams.removed.collectAsStateWithLifecycle()
-    val show = { message: String -> exams.forget(); notice = message }
+    val home = viewModel {
+        HomeViewModel(container.timer, settings, container.settings.settings, container.subjects.overviews())
+    }
+    val changed by home.changed.collectAsStateWithLifecycle()
+    val clearNotices = { notice = null; exams.forget(); home.forget() }
+    val show = { message: String -> clearNotices(); notice = message }
     LaunchedEffect(opened) {
         val destination = when (opened?.action) {
             ACTION_EXAMS -> TopDestination.SESSIONS.also { sessionsTab = SessionsTab.EXAMS }
@@ -158,14 +163,8 @@ fun KairosNavHost(
             ) {
                 composable(TopDestination.HOME.route) {
                     HomeScreen(
-                        viewModel {
-                            HomeViewModel(
-                                container.timer,
-                                currentSettings,
-                                container.settings.settings,
-                                overviews = container.subjects.overviews(),
-                            )
-                        },
+                        home,
+                        onSelectSubject = { clearNotices(); home.selectSubject(it) },
                         onSettings = { navController.open(SETTINGS) },
                         onAddSubject = addSubject,
                         Modifier.padding(barPadding),
@@ -275,16 +274,20 @@ fun KairosNavHost(
         }
         KairosSnackbar(
             removed?.let { stringResource(if (it.archived) R.string.exam_archived else R.string.exam_deleted, it.exam.subject.name) }
+                ?: changed?.let { change ->
+                    change.subject?.let { stringResource(R.string.home_subject_changed, it.name) }
+                        ?: stringResource(R.string.home_subject_cleared)
+                }
                 ?: notice,
-            onDismiss = { notice = null; exams.forget() },
+            onDismiss = clearNotices,
             Modifier
                 .align(Alignment.BottomCenter)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                 .padding(horizontal = KairosTheme.spacing.screenMargin)
                 .padding(bottom = barDp + if (sessions) FabClearance else KairosTheme.spacing.screenMargin),
-            action = removed?.let { stringResource(R.string.snackbar_undo) },
-            onAction = { notice = null; exams.undo() },
-            key = removed ?: notice,
+            action = (removed ?: changed)?.let { stringResource(R.string.snackbar_undo) },
+            onAction = { if (removed != null) exams.undo() else home.undo() },
+            key = removed ?: changed ?: notice,
         )
     }
 }

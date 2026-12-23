@@ -24,7 +24,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
@@ -51,6 +54,7 @@ import com.luis.kairos.core.data.SubjectOverview
 import com.luis.kairos.core.designsystem.CesiumClock
 import com.luis.kairos.core.designsystem.KairosAddCard
 import com.luis.kairos.core.designsystem.KairosClock
+import com.luis.kairos.core.designsystem.KairosDialog
 import com.luis.kairos.core.designsystem.KairosIconButton
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.PriorityCard
@@ -68,6 +72,7 @@ private val CardsHeight = 128.dp
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel,
+    onSelectSubject: (Subject?) -> Unit,
     onSettings: () -> Unit,
     onAddSubject: () -> Unit,
     modifier: Modifier = Modifier,
@@ -77,7 +82,8 @@ fun HomeScreen(
         state = state,
         remainingMs = rememberRemaining(state.timer),
         onAction = { viewModel.onAction(it, state.timer.phase) },
-        onSelectSubject = viewModel::selectSubject,
+        onEnd = viewModel::end,
+        onSelectSubject = onSelectSubject,
         onSettings = onSettings,
         onAddSubject = onAddSubject,
         modifier = modifier,
@@ -110,7 +116,8 @@ internal fun HomeScreen(
     state: HomeUiState,
     remainingMs: () -> Long,
     onAction: (SessionAction) -> Unit,
-    onSelectSubject: (Long) -> Unit,
+    onEnd: () -> Unit,
+    onSelectSubject: (Subject?) -> Unit,
     onSettings: () -> Unit,
     onAddSubject: () -> Unit,
     modifier: Modifier = Modifier,
@@ -121,6 +128,9 @@ internal fun HomeScreen(
     val largeFont = KairosTheme.largeFont
     val columns = if (largeFont) 2 else 3
     val rows = state.subjects.orEmpty().chunked(columns)
+    val paused = state.timer.status == TimerStatus.PAUSED
+    // Si se reanuda desde la notificación, ya no hay nada que confirmar.
+    var ending by rememberSaveable(paused) { mutableStateOf(false) }
     Column(modifier.fillMaxSize()) {
         Header(onSettings)
         BoxWithConstraints {
@@ -131,7 +141,7 @@ internal fun HomeScreen(
                     .padding(start = margin, top = top, end = margin, bottom = margin),
                 verticalArrangement = Arrangement.spacedBy(gap),
             ) {
-                FirstView(viewport, gap, clock = { Clock(state, remainingMs) }) {
+                FirstView(viewport, gap, clock = { Clock(state, remainingMs, onEnd = { ending = true }) }) {
                     Controls(state.timer, stacked = largeFont, onAction)
                     when {
                         state.subjects == null -> Spacer(Modifier.height(CardsHeight))
@@ -149,6 +159,16 @@ internal fun HomeScreen(
                 rows.drop(1).forEach { SubjectRow(it, columns, onSelectSubject) }
             }
         }
+    }
+    if (ending) {
+        KairosDialog(
+            stringResource(R.string.home_end_title),
+            stringResource(R.string.home_end_text),
+            stringResource(R.string.home_end_confirm),
+            onConfirm = { ending = false; onEnd() },
+            onDismiss = { ending = false },
+            cancel = stringResource(R.string.home_end_cancel),
+        )
     }
 }
 
@@ -201,7 +221,7 @@ private fun FirstView(height: Dp, gap: Dp, clock: @Composable () -> Unit, conten
 }
 
 @Composable
-private fun Clock(state: HomeUiState, remainingMs: () -> Long) {
+private fun Clock(state: HomeUiState, remainingMs: () -> Long, onEnd: () -> Unit) {
     val timer = state.timer
     val focus = timer.phase == Phase.FOCUS
     val paused = timer.status == TimerStatus.PAUSED
@@ -227,15 +247,16 @@ private fun Clock(state: HomeUiState, remainingMs: () -> Long) {
         is Next.Focus -> stringResource(R.string.timer_next_session, next.session)
     }
     val width = Modifier.fillMaxWidth()
+    val end = onEnd.takeIf { paused }
     if (KairosTheme.style == AppStyle.KAIROS) {
-        KairosClock(timer.phase, paused, remainingMs, timer.durationMs, state.session, label, detail, next, width)
+        KairosClock(timer.phase, paused, remainingMs, timer.durationMs, state.session, label, detail, next, width, end)
     } else {
         val short = if (focus) {
             stringResource(R.string.home_session_short, state.session)
         } else {
             stringResource(R.string.home_break_short, totalMinutes(timer.durationMs))
         }
-        CesiumClock(timer.phase, paused, remainingMs, timer.durationMs, label, short, detail, next, width)
+        CesiumClock(timer.phase, paused, remainingMs, timer.durationMs, label, short, detail, next, width, end)
     }
 }
 
@@ -262,13 +283,14 @@ private fun Controls(timer: TimerState, stacked: Boolean, onAction: (SessionActi
 }
 
 @Composable
-private fun SubjectRow(subjects: List<HomeSubject>, columns: Int, onSelect: (Long) -> Unit) {
+private fun SubjectRow(subjects: List<HomeSubject>, columns: Int, onSelect: (Subject?) -> Unit) {
     Row(
         Modifier.height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenCards),
     ) {
         subjects.forEach { (overview, level, detail) ->
             val subject = overview.subject
+            val now = level == PriorityLevel.NOW
             key(subject.id) {
                 PriorityCard(
                     subject.symbol,
@@ -285,9 +307,8 @@ private fun SubjectRow(subjects: List<HomeSubject>, columns: Int, onSelect: (Lon
                     Modifier
                         .weight(1f)
                         .fillMaxHeight(),
-                    onClickLabel = stringResource(R.string.home_select_subject),
-                    // La que ya está en curso no promete nada al tocarla.
-                    onClick = if (level == PriorityLevel.NOW) null else ({ onSelect(subject.id) }),
+                    onClickLabel = stringResource(if (now) R.string.home_clear_subject else R.string.home_select_subject),
+                    onClick = { onSelect(subject.takeUnless { now }) },
                 )
             }
         }
@@ -331,5 +352,5 @@ private fun HomePreview(
         SubjectOverview(Subject(3, "Cálculo", "Ca", SubjectColor.entries[2]), sessions = 8, focusMs = 12_000_000, examInDays = 15),
     ),
 ) = KairosTheme(theme) {
-    HomeScreen(homeUiState(timer, Settings(), subjects), { remainingMs }, {}, {}, {}, {})
+    HomeScreen(homeUiState(timer, Settings(), subjects), { remainingMs }, {}, {}, {}, {}, {})
 }
