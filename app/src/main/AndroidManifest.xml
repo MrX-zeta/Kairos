@@ -4,6 +4,8 @@
 
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Solo para Classroom: sin conectar una cuenta, la app no usa la red. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission
@@ -20,7 +22,8 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Kairos">
+        android:theme="@style/Theme.Kairos"
+        android:usesCleartextTraffic="false">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -61,10 +64,17 @@
             </intent-filter>
         </receiver>
 
-        <!-- Una librería lo deja exportado para herramientas de medición. Solo MainActivity se exporta. -->
+        <!-- Las librerías los dejan exportados para herramientas de medición. Solo MainActivity se exporta. -->
         <receiver
             android:name="androidx.profileinstaller.ProfileInstallReceiver"
             tools:ignore="MissingClass"
+            tools:node="remove" />
+        <receiver
+            android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver"
+            tools:node="remove" />
+        <!-- Del inicio de sesión anterior de Google, que Kairos no usa. -->
+        <service
+            android:name="com.google.android.gms.auth.api.signin.RevocationBoundService"
             tools:node="remove" />
     </application>
 
