@@ -53,9 +53,10 @@ class StatsScreenTest {
             // Domingo: no sale en el mapa, pero sí en el resumen.
             study(LocalDate.of(2026, 12, 20), sessions = 1)
         }
+        val viewModel = StatsViewModel(log, clock)
         rule.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
-                KairosTheme { StatsScreen(StatsViewModel(log, clock)) }
+                KairosTheme { StatsScreen(viewModel) }
             }
         }
         val focus = context.getString(R.string.duration_hours_minutes, 3, 45)
