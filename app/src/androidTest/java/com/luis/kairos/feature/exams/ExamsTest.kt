@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -13,6 +14,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.then
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
@@ -22,6 +27,7 @@ import com.luis.kairos.core.data.ExamRepository
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.data.SubjectRepository
+import com.luis.kairos.core.data.UpcomingExam
 import com.luis.kairos.core.database.KairosDatabase
 import com.luis.kairos.core.designsystem.KairosTheme
 import java.time.Clock
@@ -113,5 +119,19 @@ class ExamsTest {
         rule.runOnIdle { viewModel.undo() }
         waitFor("Redes")
         assertEquals(listOf(exam), saved())
+    }
+
+    @Test
+    fun losDiasQueFaltanNoSePartenEnAlemanConLetraAl200() {
+        rule.setContent {
+            DeviceConfigurationOverride(
+                DeviceConfigurationOverride.Locales(LocaleList("de")) then DeviceConfigurationOverride.FontScale(2f),
+            ) {
+                KairosTheme { ExamsTab(listOf(UpcomingExam(Exam(1, networks, tomorrow), 6)), {}, {}, {}, {}) }
+            }
+        }
+        val layouts = mutableListOf<TextLayoutResult>()
+        rule.onNodeWithText("Tage", useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        assertEquals(1, layouts.single().lineCount)
     }
 }

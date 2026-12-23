@@ -168,10 +168,10 @@ private fun DaysLeft(upcoming: UpcomingExam) {
             number,
         )
         if (days > 0) {
-            Text(
+            FittedText(
                 pluralStringResource(R.plurals.exam_days, days),
-                color = if (upcoming.priority == ExamPriority.HIGH) colors.onTertiary else colors.onSurfaceVariant,
-                style = KairosTheme.type.label,
+                KairosTheme.type.label,
+                if (upcoming.priority == ExamPriority.HIGH) colors.onTertiary else colors.onSurfaceVariant,
             )
         }
     }
