@@ -20,6 +20,8 @@ data class Settings(
     val notifyPhaseChange: Boolean = true,
     val sound: Boolean = true,
     val vibrate: Boolean = true,
+    val examWeekNotice: Boolean = true,
+    val examDayNotice: Boolean = true,
     val theme: AppTheme = AppTheme.EMBER,
     val onboardingSeen: Boolean = false,
 ) {
@@ -45,6 +47,8 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             prefs[NOTIFY_PHASE_CHANGE] = new.notifyPhaseChange
             prefs[SOUND] = new.sound
             prefs[VIBRATE] = new.vibrate
+            prefs[EXAM_WEEK_NOTICE] = new.examWeekNotice
+            prefs[EXAM_DAY_NOTICE] = new.examDayNotice
             prefs[THEME] = new.theme.name
             prefs[ONBOARDING_SEEN] = new.onboardingSeen
         }
@@ -65,6 +69,8 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             notifyPhaseChange = this[NOTIFY_PHASE_CHANGE] ?: default.notifyPhaseChange,
             sound = this[SOUND] ?: default.sound,
             vibrate = this[VIBRATE] ?: default.vibrate,
+            examWeekNotice = this[EXAM_WEEK_NOTICE] ?: default.examWeekNotice,
+            examDayNotice = this[EXAM_DAY_NOTICE] ?: default.examDayNotice,
             theme = AppTheme.entries.find { it.name == this[THEME] } ?: default.theme,
             onboardingSeen = this[ONBOARDING_SEEN] ?: default.onboardingSeen,
         )
@@ -82,6 +88,8 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         private val NOTIFY_PHASE_CHANGE = booleanPreferencesKey("notify_phase_change")
         private val SOUND = booleanPreferencesKey("sound")
         private val VIBRATE = booleanPreferencesKey("vibrate")
+        private val EXAM_WEEK_NOTICE = booleanPreferencesKey("exam_week_notice")
+        private val EXAM_DAY_NOTICE = booleanPreferencesKey("exam_day_notice")
         private val THEME = stringPreferencesKey("theme")
         private val ONBOARDING_SEEN = booleanPreferencesKey("onboarding_seen")
     }

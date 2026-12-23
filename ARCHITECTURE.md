@@ -93,6 +93,7 @@ Opcional y de solo lectura. Un trabajo periódico revisa los anuncios cuando hay
 | Materias, horario, exámenes, sesiones e historial | Room ([DATABASE.md](DATABASE.md)) |
 | Ajustes y apariencia | DataStore `kairos_settings` |
 | Cronómetro en curso | DataStore `kairos_timer` |
+| Avisos atendidos | DataStore `kairos_reminders` |
 | Permiso de Google | Lo administra Google Play Services; Kairos no guarda tokens |
 
 ## Decisiones que no se cambian sin acuerdo

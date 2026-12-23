@@ -311,7 +311,7 @@ fun KairosSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifi
     )
 }
 
-/** Fila completa que se toca para encender o apagar. En Ajustes lleva un [icon]. */
+/** Fila completa que se toca para encender o apagar. En Ajustes lleva un [icon]; con [note], una aclaración debajo. */
 @Composable
 fun KairosSwitchRow(
     text: String,
@@ -319,6 +319,7 @@ fun KairosSwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     @DrawableRes icon: Int? = null,
+    note: String? = null,
 ) {
     Row(
         modifier
@@ -338,14 +339,14 @@ fun KairosSwitchRow(
                 tint = KairosTheme.colors.onSurfaceVariant,
             )
         }
-        Text(
-            text,
+        Column(
             Modifier
                 .weight(1f)
                 .padding(vertical = 8.dp),
-            color = KairosTheme.colors.onSurface,
-            style = KairosTheme.type.body.copy(fontWeight = FontWeight.Medium),
-        )
+        ) {
+            Text(text, color = KairosTheme.colors.onSurface, style = KairosTheme.type.body.copy(fontWeight = FontWeight.Medium))
+            if (note != null) Text(note, color = KairosTheme.colors.onSurfaceVariant, style = KairosTheme.type.label)
+        }
         KairosSwitch(checked, onCheckedChange = null)
     }
 }

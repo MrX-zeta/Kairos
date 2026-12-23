@@ -130,7 +130,8 @@ erDiagram
 
 ## DataStore
 
-- **`kairos_settings`:** tiempos, avisos, sonido, vibración, pantalla encendida, inicio automático, estilo, color y onboarding visto. El idioma lo guarda Android; antes de Android 13, la app, en `kairos_language`.
+- **`kairos_settings`:** tiempos, avisos, avisos de examen, sonido, vibración, pantalla encendida, inicio automático, estilo, color y onboarding visto. El idioma lo guarda Android; antes de Android 13, la app, en `kairos_language`.
+- **`kairos_reminders`:** hasta qué momento se atendieron los avisos y cuáles ya tocaron.
 - **`kairos_timer`:** fase, estado, hora de fin, tiempo restante, posición en el ciclo, materia y referencia del arranque.
 
 ## Migraciones
@@ -148,4 +149,4 @@ erDiagram
 | Hábitos de estudio | Sin analítica ni envío a nadie |
 | Correo y tokens de Google | No se guardan en la base |
 
-La copia de seguridad de Android incluye la base y los ajustes, para no perder el historial al cambiar de teléfono. El cronómetro en curso se excluye.
+La copia de seguridad de Android incluye la base y los ajustes, para no perder el historial al cambiar de teléfono. El cronómetro en curso y los avisos atendidos se excluyen.

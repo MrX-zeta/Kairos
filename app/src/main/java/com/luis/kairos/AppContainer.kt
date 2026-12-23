@@ -19,6 +19,7 @@ import com.luis.kairos.core.database.KairosDatabase
 import com.luis.kairos.core.reminders.DeviceReminderEffects
 import com.luis.kairos.core.reminders.EXAM_REMINDER_TIME
 import com.luis.kairos.core.reminders.ReminderScheduler
+import com.luis.kairos.core.reminders.ReminderStore
 import com.luis.kairos.core.timer.DeviceTimerClock
 import com.luis.kairos.core.timer.DeviceTimerEffects
 import com.luis.kairos.core.timer.TimerEngine
@@ -60,8 +61,15 @@ class AppContainer(
         DeviceTimerEffects(context, settings, subjects, timerNotifications),
         phaseMs,
     )
-    val reminders =
-        ReminderScheduler(exams, plannedSessions, DeviceClock, DeviceReminderEffects(context), examReminderTime)
+    val reminders = ReminderScheduler(
+        exams,
+        plannedSessions,
+        settings.settings,
+        ReminderStore(preferences(context, ReminderStore.FILE_NAME)),
+        DeviceClock,
+        DeviceReminderEffects(context),
+        examReminderTime,
+    )
 
     private fun preferences(context: Context, name: String) =
         PreferenceDataStoreFactory.create(ReplaceFileCorruptionHandler { emptyPreferences() }) {

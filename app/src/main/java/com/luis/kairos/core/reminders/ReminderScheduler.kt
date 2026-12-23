@@ -2,6 +2,7 @@ package com.luis.kairos.core.reminders
 
 import com.luis.kairos.core.data.ExamRepository
 import com.luis.kairos.core.data.PlannedSessionRepository
+import com.luis.kairos.core.data.Settings
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -27,32 +28,48 @@ interface ReminderEffects {
 class ReminderScheduler(
     private val exams: ExamRepository,
     private val sessions: PlannedSessionRepository,
+    private val settings: Flow<Settings>,
+    private val store: ReminderStore,
     private val clock: Clock,
     private val effects: ReminderEffects,
     private val examTime: () -> LocalTime = { EXAM_REMINDER_TIME },
 ) {
     private val mutex = Mutex()
 
-    /** Recalcula con cada cambio de los datos. No termina. */
+    /** Los avisos de la última pasada. Nulo al abrir el proceso. */
+    private var known: Set<String>? = null
+
+    /** Recalcula con cada cambio de los datos o de los ajustes. No termina. */
     suspend fun watch() = all().collect { sync() }
 
-    suspend fun sync() = mutex.withLock { scheduleNext(after = clock.instant()) }
+    suspend fun sync() = mutex.withLock { catchUp(clock.instant()) }
 
-    /** Sonó la alarma de esa hora. Vuelve a leer los datos: pudieron cambiar desde que se programó. */
-    suspend fun ring(at: Instant) = mutex.withLock {
-        // Otro día, «mañana» o «en una semana» ya sería falso.
-        val onTime = at.atZone(clock.zone).toLocalDate() == LocalDate.now(clock)
-        if (onTime) all().first().filter { it.at == at }.forEach(effects::show)
-        scheduleNext(after = maxOf(at, clock.instant()))
+    /** Sonó la alarma de esa hora. Puede llegar unos milisegundos antes. */
+    suspend fun ring(at: Instant) = mutex.withLock { catchUp(maxOf(at, clock.instant())) }
+
+    /** Los que faltan. */
+    suspend fun upcoming(): List<Reminder> = clock.instant().let { now -> all().first().filter { it.at > now } }
+
+    /** Manda los que tocaron desde la última pasada y programa el siguiente. */
+    private suspend fun catchUp(now: Instant) {
+        val reminders = all().first()
+        val current = reminders.map { it.key }.toSet()
+        val attended = store.read()
+        // Si el reloj se atrasó, se cuenta desde ahora: lo que ya se mandó lo recuerdan las claves.
+        val since = minOf(attended?.until ?: now, now)
+        val sent = attended?.keys.orEmpty()
+        val due = reminders.filter { it.at > since && it.at <= now && it.key !in sent && it.isTimely(now, clock.zone) }
+        // Uno que apareció ya pasada su hora, por un examen nuevo o un interruptor, cuenta como atendido.
+        due.filter { known?.contains(it.key) ?: true }.forEach(effects::show)
+        known = current
+        val keys = (sent + due.map { it.key }) intersect current
+        store.write(Attended(now, keys))
+        effects.schedule(reminders.firstOrNull { it.at > now && it.key !in keys }?.at)
     }
 
-    /** Los que faltan. Uno cuya hora ya pasó no se manda. */
-    suspend fun upcoming(after: Instant = clock.instant()): List<Reminder> = all().first().filter { it.at > after }
-
-    private suspend fun scheduleNext(after: Instant) = effects.schedule(upcoming(after).firstOrNull()?.at)
-
+    // Desde ayer: a las 0:10 todavía toca el de una sesión de las 23:30.
     private fun all(): Flow<List<Reminder>> =
-        combine(exams.exams, sessions.observeFrom(LocalDate.now(clock))) { exams, sessions ->
-            remindersFor(exams, sessions, clock.zone, examTime())
+        combine(exams.exams, sessions.observeFrom(LocalDate.now(clock).minusDays(1)), settings) { exams, sessions, settings ->
+            remindersFor(exams, sessions, settings, clock.zone, examTime())
         }
 }

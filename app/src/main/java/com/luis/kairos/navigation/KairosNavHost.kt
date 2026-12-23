@@ -198,7 +198,14 @@ fun KairosNavHost(
                 form(EXAM_FORM, navController) { id, close ->
                     ExamFormScreen(
                         viewModel {
-                            ExamFormViewModel(id, createSavedStateHandle(), container.exams, container.subjects.subjects, DeviceClock)
+                            ExamFormViewModel(
+                                id,
+                                createSavedStateHandle(),
+                                container.exams,
+                                container.subjects.subjects,
+                                container.settings.settings,
+                                DeviceClock,
+                            )
                         },
                         addSubject,
                         onClose = close,

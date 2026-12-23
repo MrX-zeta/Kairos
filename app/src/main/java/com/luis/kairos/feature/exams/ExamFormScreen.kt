@@ -111,8 +111,19 @@ internal fun ExamFormScreen(
                 .elevated(KairosTheme.shapes.card, KairosTheme.colors.surface)
                 .padding(start = 18.dp, top = 4.dp, end = 16.dp, bottom = 4.dp),
         ) {
-            KairosSwitchRow(stringResource(R.string.exam_remind_week), form.remindWeek, { onChange(form.copy(remindWeek = it)) })
-            KairosSwitchRow(stringResource(R.string.exam_remind_day), form.remindDay, { onChange(form.copy(remindDay = it)) })
+            val off = stringResource(R.string.exam_remind_off)
+            KairosSwitchRow(
+                stringResource(R.string.exam_remind_week),
+                form.remindWeek,
+                { onChange(form.copy(remindWeek = it)) },
+                note = off.takeUnless { state.settings.examWeekNotice },
+            )
+            KairosSwitchRow(
+                stringResource(R.string.exam_remind_day),
+                form.remindDay,
+                { onChange(form.copy(remindDay = it)) },
+                note = off.takeUnless { state.settings.examDayNotice },
+            )
         }
     }
 }

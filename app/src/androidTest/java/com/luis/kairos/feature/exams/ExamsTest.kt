@@ -24,6 +24,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.luis.kairos.R
 import com.luis.kairos.core.data.Exam
 import com.luis.kairos.core.data.ExamRepository
+import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.data.SubjectRepository
@@ -35,6 +36,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -71,7 +73,7 @@ class ExamsTest {
     fun creaUnExamenEnElCalendarioConLetraAl200() {
         runBlocking { subjects.save(networks.copy(id = 0)) }
         val messages = mutableListOf<String>()
-        val viewModel = ExamFormViewModel(0, SavedStateHandle(), exams, subjects.subjects, clock)
+        val viewModel = ExamFormViewModel(0, SavedStateHandle(), exams, subjects.subjects, flowOf(Settings(examDayNotice = false)), clock)
         rule.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
                 KairosTheme { ExamFormScreen(viewModel, onAddSubject = {}, onClose = {}, onDone = { messages += it }) }
@@ -79,6 +81,7 @@ class ExamsTest {
         }
         val save = text(R.string.exam_save)
         waitFor(save)
+        rule.onNodeWithText(text(R.string.exam_remind_off)).assertExists()
         rule.onNodeWithText(save).assertIsDisplayed().performClick()
         rule.onNodeWithText(text(R.string.exam_date_missing)).assertExists()
 

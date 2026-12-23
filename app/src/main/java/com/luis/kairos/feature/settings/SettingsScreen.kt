@@ -151,6 +151,17 @@ internal fun SettingsScreen(
                 }
             }
         }
+        Section(stringResource(R.string.sessions_exams)) {
+            Card(RowsPadding) {
+                SwitchRow(R.drawable.ic_calendar, R.string.exam_remind_week, settings.examWeekNotice) { on ->
+                    onUpdate { it.copy(examWeekNotice = on) }
+                }
+                Line()
+                SwitchRow(R.drawable.ic_bell, R.string.exam_remind_day, settings.examDayNotice) { on ->
+                    onUpdate { it.copy(examDayNotice = on) }
+                }
+            }
+        }
     }
 }
 
