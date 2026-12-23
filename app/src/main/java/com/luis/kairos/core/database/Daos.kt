@@ -90,6 +90,14 @@ interface PlannedSessionDao {
 
 @Dao
 interface SessionLogDao {
+    /** Días epoch, ambos incluidos. */
+    @Transaction
+    @Query("SELECT * FROM session_log WHERE local_date BETWEEN :from AND :to ORDER BY started_at")
+    fun observeBetween(from: Long, to: Long): Flow<List<SessionLogWithSubject>>
+
+    @Query("SELECT MIN(local_date) FROM session_log")
+    fun observeFirstDate(): Flow<Long?>
+
     /** Devuelve -1 si esa fase ya estaba registrada. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(session: SessionLogEntity): Long

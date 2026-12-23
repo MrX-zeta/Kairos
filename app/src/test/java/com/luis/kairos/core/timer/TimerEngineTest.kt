@@ -12,12 +12,15 @@ import com.luis.kairos.core.data.SessionRecord
 import com.luis.kairos.core.data.SettingsRepository
 import com.luis.kairos.core.database.SessionLogDao
 import com.luis.kairos.core.database.SessionLogEntity
+import com.luis.kairos.core.database.SessionLogWithSubject
 import com.luis.kairos.core.timer.TimerStatus.IDLE
 import com.luis.kairos.core.timer.TimerStatus.PAUSED
 import com.luis.kairos.core.timer.TimerStatus.RUNNING
 import java.time.Clock
 import java.time.ZoneOffset
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -416,6 +419,10 @@ class TimerEngineTest {
     private class FakeDao : SessionLogDao {
         val rows = mutableListOf<SessionLogEntity>()
         var subjects = setOf(NETWORKS)
+
+        override fun observeBetween(from: Long, to: Long): Flow<List<SessionLogWithSubject>> = emptyFlow()
+
+        override fun observeFirstDate(): Flow<Long?> = emptyFlow()
 
         override suspend fun subjectExists(id: Long) = id in subjects
 
