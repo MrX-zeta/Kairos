@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <application>
+    <application
+        android:name=".DebugKairosApp"
+        tools:replace="android:name">
         <!-- Muestrario: exportado solo en depuración, para abrirlo desde el lanzador. -->
         <activity
             android:name=".ShowcaseActivity"
@@ -14,6 +17,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Cronómetro con fases cortas desde adb. Solo la terminal tiene el permiso DUMP. -->
+        <receiver
+            android:name=".DebugTimerReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
     </application>
 
 </manifest>

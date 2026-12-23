@@ -5,9 +5,9 @@ import com.luis.kairos.core.database.SessionLogEntity
 import java.time.Clock
 
 class SessionLogRepository(private val dao: SessionLogDao, private val clock: Clock) {
-    /** Registrar dos veces la misma fase no la duplica. */
+    /** Registrar dos veces la misma fase no la duplica. Si su materia ya no existe, queda sin materia. */
     suspend fun record(session: SessionRecord) {
-        dao.insert(
+        dao.record(
             SessionLogEntity(
                 subjectId = session.subjectId,
                 phase = session.phase,

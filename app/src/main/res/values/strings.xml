@@ -1,3 +1,27 @@
 <resources>
     <string name="app_name">Kairos</string>
+
+    <!-- Notificaciones del cronómetro -->
+    <string name="timer_channel">Cronómetro en curso</string>
+    <string name="timer_phase_channel">Cambios de fase</string>
+    <string name="timer_focus">Concentración</string>
+    <string name="timer_short_break">Descanso</string>
+    <string name="timer_long_break">Descanso largo</string>
+    <string name="timer_session">Sesión %1$d de 4</string>
+    <string name="timer_subject_session">%1$s, sesión %2$d de 4</string>
+    <string name="timer_next_session">Después, sesión %1$d de 4</string>
+    <string name="timer_cycle_done">Terminaste las 4 sesiones.</string>
+    <string name="timer_running">en curso</string>
+    <string name="timer_paused">en pausa, quedan %1$s</string>
+    <string name="timer_pause">Pausa</string>
+    <string name="timer_resume">Reanudar</string>
+    <string name="timer_rest">Descanso</string>
+    <string name="timer_concentrate">Concentrarme</string>
+    <string name="timer_focus_ended">Terminó la concentración</string>
+    <string name="timer_break_ended">Terminó el descanso</string>
+    <string name="timer_starts_session">Empieza la sesión %1$d.</string>
+    <string name="timer_starts_subject_session">Empieza la sesión %1$d de %2$s.</string>
+    <string name="timer_starts_short_break">Empieza el descanso.</string>
+    <string name="timer_starts_long_break">Empieza el descanso largo.</string>
+    <string name="timer_tap_to_continue">Toca para continuar.</string>
 </resources>

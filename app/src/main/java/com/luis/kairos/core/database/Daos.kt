@@ -78,4 +78,13 @@ interface SessionLogDao {
     /** Devuelve -1 si esa fase ya estaba registrada. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(session: SessionLogEntity): Long
+
+    @Query("SELECT EXISTS(SELECT 1 FROM subjects WHERE id = :id)")
+    suspend fun subjectExists(id: Long): Boolean
+
+    /** La materia pudo borrarse con la fase en curso: entonces se registra sin ella. */
+    @Transaction
+    suspend fun record(session: SessionLogEntity) {
+        insert(session.copy(subjectId = session.subjectId?.takeIf { subjectExists(it) }))
+    }
 }
