@@ -53,7 +53,7 @@ fun PriorityCard(
     val high = level == PriorityLevel.HIGH
     val text = if (high) colors.onTertiary else colors.onSurface
     val quiet = if (high) colors.onTertiary else colors.onSurfaceVariant
-    val sessionsText = pluralStringResource(R.plurals.priority_card_sessions, sessions, sessions)
+    val sessionsText = pluralStringResource(R.plurals.session_count, sessions, sessions)
     Column(
         modifier
             .semantics(mergeDescendants = true) {}

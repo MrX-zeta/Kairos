@@ -166,7 +166,7 @@
     <string name="planned_title">Sesiones programadas</string>
     <!-- «Hoy, mié 23, 18:00 · 4 sesiones» -->
     <string name="planned_detail">%1$s, %2$s\u00A0· %3$s</string>
-    <plurals name="planned_count">
+    <plurals name="session_count">
         <item quantity="one">%d sesión</item>
         <item quantity="other">%d sesiones</item>
     </plurals>
@@ -195,6 +195,28 @@
     <string name="session_delete_text">También se borra su aviso.</string>
     <string name="session_deleted">Sesión de %1$s eliminada</string>
 
+    <!-- Estadísticas -->
+    <string name="stats_hint">Toca un día</string>
+    <string name="stats_less">Menos</string>
+    <string name="stats_more">Más</string>
+    <string name="stats_day_empty">Sin sesiones</string>
+    <!-- «8 sesiones, 3 h 20 min» -->
+    <string name="stats_day_detail">%1$s, %2$s</string>
+    <string name="stats_focus">Concentración</string>
+    <string name="stats_rest">Descanso</string>
+    <string name="stats_active_days">Días activos</string>
+    <string name="stats_active_days_value">%1$d de %2$d</string>
+    <string name="stats_by_subject">Concentración por materia</string>
+    <string name="stats_by_subject_empty">Aquí verás las horas de cada materia cuando estudies.</string>
+    <string name="stats_no_subject">Sin materia</string>
+    <string name="stats_no_subject_note">«—» es el tiempo sin materia.</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_hours">%1$d h</string>
+    <string name="duration_minutes">%1$d min</string>
+    <!-- Patrones de DateTimeFormatter: «miércoles 16» y «30 nov» -->
+    <string name="stats_day_pattern">EEEE d</string>
+    <string name="stats_week_pattern">d MMM</string>
+
     <!-- Barra inferior y componentes -->
     <string name="nav_home">Inicio</string>
     <string name="nav_sessions">Sesiones</string>
@@ -209,10 +231,6 @@
         <item quantity="other">Quedan %d minutos</item>
     </plurals>
 
-    <plurals name="priority_card_sessions">
-        <item quantity="one">%d sesión</item>
-        <item quantity="other">%d sesiones</item>
-    </plurals>
     <string name="priority_card_now">En curso</string>
     <string name="priority_card_exam">Examen</string>
 

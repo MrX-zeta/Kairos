@@ -288,7 +288,7 @@ private fun Planned(sessions: List<PlannedSession>, today: LocalDate, onEdit: (L
                                 R.string.planned_detail,
                                 dayText(session.date, today),
                                 time(session.start),
-                                pluralStringResource(R.plurals.planned_count, session.count, session.count),
+                                pluralStringResource(R.plurals.session_count, session.count, session.count),
                             ),
                             color = colors.onSurfaceVariant,
                             style = type.data.copy(fontWeight = FontWeight.Normal),

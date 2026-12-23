@@ -290,7 +290,7 @@ private fun Count(state: SessionFormUiState, onChange: (Int) -> Unit) {
         }
     }
     val stepper = @Composable {
-        val spoken = pluralStringResource(R.plurals.planned_count, count, count)
+        val spoken = pluralStringResource(R.plurals.session_count, count, count)
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
             StepButton(R.drawable.ic_minus, stringResource(R.string.session_fewer), count > SESSION_COUNT_RANGE.first) { onChange(count - 1) }
             Box(
