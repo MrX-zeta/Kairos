@@ -164,6 +164,7 @@
     <!-- Exámenes -->
     <string name="exams_empty_title">Keine anstehenden Prüfungen</string>
     <string name="exams_empty_text">Füge eine hinzu, und Kairos erinnert dich eine Woche und einen Tag vorher.</string>
+    <string name="exams_previous">Frühere Prüfungen</string>
     <plurals name="exam_days">
         <item quantity="one">Tag</item>
         <item quantity="other">Tage</item>
@@ -180,6 +181,8 @@
     <string name="exam_delete_text_silent">Sie hat keine aktiven Erinnerungen.</string>
     <string name="exam_deleted">Prüfung in %1$s gelöscht</string>
     <string name="exam_archived">Prüfung in %1$s archiviert</string>
+    <string name="exam_recover">Wiederherstellen</string>
+    <string name="exam_recovered">Prüfung in %1$s wiederhergestellt</string>
 
     <!-- Formulario de examen -->
     <string name="exam_new_title">Neue Prüfung</string>

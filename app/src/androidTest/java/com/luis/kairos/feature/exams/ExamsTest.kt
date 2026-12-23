@@ -1,6 +1,9 @@
 package com.luis.kairos.feature.exams
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DeviceConfigurationOverride
@@ -29,6 +32,7 @@ import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.data.SubjectRepository
 import com.luis.kairos.core.data.UpcomingExam
+import com.luis.kairos.core.database.ExamEntity
 import com.luis.kairos.core.database.KairosDatabase
 import com.luis.kairos.core.designsystem.KairosTheme
 import java.time.Clock
@@ -63,6 +67,9 @@ class ExamsTest {
 
     private fun waitFor(text: String) =
         rule.waitUntil { rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+
+    private fun waitUntilGone(text: String) =
+        rule.waitUntil { rule.onAllNodesWithText(text).fetchSemanticsNodes().isEmpty() }
 
     private fun SemanticsNodeInteraction.runAction(label: String) {
         val actions = fetchSemanticsNode().config.getOrNull(SemanticsActions.CustomActions).orEmpty()
@@ -104,7 +111,7 @@ class ExamsTest {
         }
         val exam = Exam(1, networks, tomorrow, remindWeek = false)
         val viewModel = ExamsViewModel(exams)
-        rule.setContent { KairosTheme { ExamsTab(viewModel, onAdd = {}, onEdit = {}) } }
+        rule.setContent { KairosTheme { ExamsTab(viewModel, onAdd = {}, onEdit = {}, onPrevious = {}) } }
         val empty = text(R.string.exams_empty_title)
 
         waitFor("Redes")
@@ -125,12 +132,51 @@ class ExamsTest {
     }
 
     @Test
+    fun recuperaUnArchivadoYEliminaUnoQueYaPaso() {
+        val yesterday = tomorrow.minusDays(2)
+        runBlocking {
+            subjects.save(networks.copy(id = 0))
+            exams.save(Exam(subject = networks, date = tomorrow))
+            exams.setArchived(1, true)
+            database.exams().upsert(ExamEntity(2, 1, yesterday.toEpochDay(), null, true, true, null, 0))
+        }
+        val viewModel = ExamsViewModel(exams)
+        var previous by mutableStateOf(false)
+        val notices = mutableListOf<String>()
+        rule.setContent {
+            KairosTheme {
+                if (previous) {
+                    PreviousExamsScreen(viewModel, onBack = { previous = false }, onNotice = { notices += it })
+                } else {
+                    ExamsTab(viewModel, onAdd = {}, onEdit = {}, onPrevious = { previous = true })
+                }
+            }
+        }
+        waitFor(text(R.string.exams_previous))
+        rule.onNodeWithText(text(R.string.exams_previous)).performClick()
+        // Solo el archivado se puede recuperar.
+        rule.onNodeWithText(text(R.string.exam_recover)).performClick()
+        rule.waitUntil { saved().any { it.id == 1L } }
+        waitUntilGone(text(R.string.exam_recover))
+
+        rule.onNodeWithContentDescription(text(R.string.swipe_delete)).performClick()
+        assertEquals(2, saved().size)
+        rule.onNodeWithText(text(R.string.swipe_delete)).performClick()
+        // Sin anteriores, vuelve a la lista y la fila ya no está.
+        waitFor("Redes")
+        rule.waitUntil { !previous }
+        waitUntilGone(text(R.string.exams_previous))
+        assertEquals(listOf(1L), saved().map { it.id })
+        assertEquals(listOf(R.string.exam_recovered, R.string.exam_deleted).map { text(it, "Redes") }, notices)
+    }
+
+    @Test
     fun losDiasQueFaltanNoSePartenEnAlemanConLetraAl200() {
         rule.setContent {
             DeviceConfigurationOverride(
                 DeviceConfigurationOverride.Locales(LocaleList("de")) then DeviceConfigurationOverride.FontScale(2f),
             ) {
-                KairosTheme { ExamsTab(listOf(UpcomingExam(Exam(1, networks, tomorrow), 6)), {}, {}, {}, {}) }
+                KairosTheme { ExamsTab(listOf(UpcomingExam(Exam(1, networks, tomorrow), 6)), false, {}, {}, {}, {}, {}) }
             }
         }
         val layouts = mutableListOf<TextLayoutResult>()

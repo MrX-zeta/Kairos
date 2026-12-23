@@ -41,6 +41,25 @@ class ExamRepositoryTest {
         )
     }
 
+    @Test
+    fun `los anteriores van del mas reciente al mas antiguo y solo se recupera un archivado que no pasa`() = runTest {
+        add(1, days = -1, hour = 9)
+        add(2, days = -1, hour = null)
+        add(3, days = -40, hour = 9)
+        add(4, days = 3, hour = 9)
+        add(5, days = 0, hour = 8)
+        add(6, days = -2, hour = 9)
+        add(7, days = 1, hour = 9)
+        listOf(4L, 5L, 6L).forEach { exams.setArchived(it, true) }
+
+        assertEquals(
+            listOf(4L to true, 5L to true, 2L to false, 1L to false, 6L to false, 3L to false),
+            exams.previous().first().map { it.exam.id to it.recoverable },
+        )
+        exams.setArchived(4, false)
+        assertEquals(listOf(7L, 4L), exams.upcoming().first().map { it.exam.id })
+    }
+
     // Por el DAO: el repositorio no deja guardar un examen de ayer.
     private suspend fun add(id: Long, days: Long, hour: Int?) = dao.upsert(
         ExamEntity(

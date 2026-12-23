@@ -3,7 +3,11 @@ package com.luis.kairos.feature.exams
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -42,6 +46,7 @@ import com.luis.kairos.core.designsystem.KairosAddCard
 import com.luis.kairos.core.designsystem.KairosDialog
 import com.luis.kairos.core.designsystem.KairosSwipeRow
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.pressable
 import com.luis.kairos.core.designsystem.rememberTimeFormat
 import com.luis.kairos.core.designsystem.rowMotion
 import java.time.LocalDate
@@ -50,18 +55,36 @@ import java.time.format.DateTimeFormatter
 
 /** La pestaña Exámenes de Sesiones. */
 @Composable
-fun ExamsTab(viewModel: ExamsViewModel, onAdd: () -> Unit, onEdit: (Long) -> Unit, modifier: Modifier = Modifier) {
+fun ExamsTab(
+    viewModel: ExamsViewModel,
+    onAdd: () -> Unit,
+    onEdit: (Long) -> Unit,
+    onPrevious: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val exams by viewModel.exams.collectAsStateWithLifecycle()
-    ExamsTab(exams ?: return, viewModel::archive, viewModel::delete, onAdd, onEdit, modifier)
+    val previous by viewModel.previous.collectAsStateWithLifecycle()
+    ExamsTab(
+        exams ?: return,
+        hasPrevious = !previous.isNullOrEmpty(),
+        viewModel::archive,
+        viewModel::delete,
+        onAdd,
+        onEdit,
+        onPrevious,
+        modifier,
+    )
 }
 
 @Composable
 internal fun ExamsTab(
     exams: List<UpcomingExam>,
+    hasPrevious: Boolean,
     onArchive: (Exam) -> Unit,
     onDelete: (Exam) -> Unit,
     onAdd: () -> Unit,
     onEdit: (Long) -> Unit,
+    onPrevious: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val margin = KairosTheme.spacing.screenMargin
@@ -83,6 +106,7 @@ internal fun ExamsTab(
                 Modifier.rowMotion(this),
             )
         }
+        if (hasPrevious) item(key = "previous") { PreviousRow(onPrevious, Modifier.rowMotion(this)) }
     }
     exams.find { it.exam.id == deleting }?.exam?.let { exam ->
         val reminders = listOf(exam.remindWeek, exam.remindDay).count { it }
@@ -97,6 +121,28 @@ internal fun ExamsTab(
             onConfirm = { deleting = null; onDelete(exam) },
             onDismiss = { deleting = null },
         )
+    }
+}
+
+@Composable
+private fun PreviousRow(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = KairosTheme.colors
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .pressable(KairosTheme.shapes.card, colors.surface, onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(R.string.exams_previous),
+            Modifier.weight(1f),
+            color = colors.onSurface,
+            style = KairosTheme.type.body.copy(fontWeight = FontWeight.Medium),
+        )
+        Icon(painterResource(R.drawable.ic_right), contentDescription = null, Modifier.size(18.dp), tint = colors.onSurfaceVariant)
     }
 }
 
@@ -179,7 +225,7 @@ private fun DaysLeft(upcoming: UpcomingExam) {
 
 /** «Martes 29 dic, 9:00», o solo el día si no tiene hora. */
 @Composable
-private fun examDate(exam: Exam): String {
+internal fun examDate(exam: Exam): String {
     val locale = LocalResources.current.textLocale
     val day = DateTimeFormatter.ofPattern(stringResource(R.string.date_pattern_short), locale)
         .format(exam.date)
@@ -190,15 +236,15 @@ private fun examDate(exam: Exam): String {
 
 @Preview(widthDp = 412, heightDp = 420)
 @Composable
-private fun ExamsTabPreview() = KairosTheme { ExamsTab(previewExams, {}, {}, {}, {}) }
+private fun ExamsTabPreview() = KairosTheme { ExamsTab(previewExams, true, {}, {}, {}, {}, {}) }
 
 @Preview(widthDp = 412, heightDp = 160)
 @Composable
-private fun ExamsTabEmptyPreview() = KairosTheme { ExamsTab(emptyList(), {}, {}, {}, {}) }
+private fun ExamsTabEmptyPreview() = KairosTheme { ExamsTab(emptyList(), false, {}, {}, {}, {}, {}) }
 
 @Preview(widthDp = 412, heightDp = 700, fontScale = 2f)
 @Composable
-private fun ExamsTabLargeFontPreview() = KairosTheme { ExamsTab(previewExams, {}, {}, {}, {}) }
+private fun ExamsTabLargeFontPreview() = KairosTheme { ExamsTab(previewExams, true, {}, {}, {}, {}, {}) }
 
 private val previewExams = listOf("Redes" to 0, "Cálculo" to 15, "Administración de servidores" to 126)
     .mapIndexed { index, (name, days) ->

@@ -55,6 +55,7 @@ import com.luis.kairos.feature.exams.ExamFormScreen
 import com.luis.kairos.feature.exams.ExamFormViewModel
 import com.luis.kairos.feature.exams.ExamsTab
 import com.luis.kairos.feature.exams.ExamsViewModel
+import com.luis.kairos.feature.exams.PreviousExamsScreen
 import com.luis.kairos.feature.home.HomeScreen
 import com.luis.kairos.feature.home.HomeViewModel
 import com.luis.kairos.feature.search.SearchScreen
@@ -78,6 +79,7 @@ private const val SETTINGS = "settings"
 private const val APPEARANCE = "settings/appearance"
 private const val LANGUAGE = "settings/language"
 private const val SEARCH = "search"
+private const val PREVIOUS_EXAMS = "exams/previous"
 
 /** El mismo formulario crea y edita: sin `id`, lo que se guarda es nuevo. */
 private const val ID = "id"
@@ -179,7 +181,7 @@ fun KairosNavHost(
                         onAddSubject = addSubject,
                         onEditSubject = editSubject,
                         onEditSession = { navController.open("$SESSION_FORM?$ID=$it") },
-                        exams = { ExamsTab(exams, addExam, editExam) },
+                        exams = { ExamsTab(exams, addExam, editExam, onPrevious = { navController.open(PREVIOUS_EXAMS) }) },
                         Modifier.padding(barPadding),
                     )
                 }
@@ -227,6 +229,14 @@ fun KairosNavHost(
                         addSubject,
                         onClose = close,
                         onDone = { message -> show(message); close() },
+                        Modifier.safeDrawingPadding(),
+                    )
+                }
+                composable(PREVIOUS_EXAMS) {
+                    PreviousExamsScreen(
+                        exams,
+                        onBack = { navController.popBackStack(PREVIOUS_EXAMS, inclusive = true) },
+                        onNotice = show,
                         Modifier.safeDrawingPadding(),
                     )
                 }
