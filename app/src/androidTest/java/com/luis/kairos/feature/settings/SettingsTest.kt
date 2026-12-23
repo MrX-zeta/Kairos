@@ -71,11 +71,11 @@ class SettingsTest {
         // El 10 de Concentración; el otro es de Descanso.
         val ten = context.resources.getQuantityString(R.plurals.settings_minutes, 10, 10)
         rule.onAllNodesWithContentDescription(ten).onFirst().performScrollTo().performClick()
-        rule.waitUntil { timer.state.value.durationMs == 600_000L }
+        rule.waitUntil(WAIT_MS) { timer.state.value.durationMs == 600_000L }
 
         val sound = rule.onNodeWithText(context.getString(R.string.settings_sound))
         sound.performScrollTo().assertIsOn().performClick()
-        rule.waitUntil { runBlocking { !repository.settings.first().sound } }
+        rule.waitUntil(WAIT_MS) { runBlocking { !repository.settings.first().sound } }
         sound.assertIsOff()
         assertEquals(Settings(focusMinutes = 10, sound = false), runBlocking { repository.settings.first() })
     }
@@ -92,7 +92,7 @@ class SettingsTest {
         fun choose(text: Int, theme: AppTheme) {
             val option = rule.onNode(isSelectable() and hasText(context.getString(text)))
             option.performScrollTo().performClick()
-            rule.waitUntil { viewModel.uiState.value.theme == theme }
+            rule.waitUntil(WAIT_MS) { viewModel.uiState.value.theme == theme }
             option.assertIsSelected()
         }
         choose(R.string.style_cesium, AppTheme.GROUPS)
@@ -100,6 +100,11 @@ class SettingsTest {
         // Tocar el estilo que ya está no regresa a su primer color.
         choose(R.string.style_cesium, AppTheme.PALE_GOLD)
         assertEquals(AppTheme.PALE_GOLD, runBlocking { repository.settings.first() }.theme)
+    }
+
+    private companion object {
+        /** En un emulador lento, guardar tarda más que el segundo de siempre. */
+        const val WAIT_MS = 5_000L
     }
 
     private object StillClock : TimerClock {

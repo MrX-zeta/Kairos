@@ -39,7 +39,7 @@ import com.luis.kairos.core.data.ExamPriority
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.data.UpcomingExam
-import com.luis.kairos.core.data.textLocale
+import com.luis.kairos.core.data.shortDate
 import com.luis.kairos.core.designsystem.FabClearance
 import com.luis.kairos.core.designsystem.FittedText
 import com.luis.kairos.core.designsystem.KairosAddCard
@@ -51,7 +51,6 @@ import com.luis.kairos.core.designsystem.rememberTimeFormat
 import com.luis.kairos.core.designsystem.rowMotion
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 
 /** La pestaña Exámenes de Sesiones. */
 @Composable
@@ -78,7 +77,7 @@ fun ExamsTab(
 
 @Composable
 internal fun ExamsTab(
-    exams: List<UpcomingExam>,
+    exams: List<ExamItem>,
     hasPrevious: Boolean,
     onArchive: (Exam) -> Unit,
     onDelete: (Exam) -> Unit,
@@ -97,19 +96,20 @@ internal fun ExamsTab(
         if (exams.isEmpty()) {
             item { KairosAddCard(stringResource(R.string.exams_empty_title), stringResource(R.string.exams_empty_text), onAdd) }
         }
-        items(exams, key = { it.exam.id }) { upcoming ->
+        items(exams, key = { it.upcoming.exam.id }) { item ->
+            val exam = item.upcoming.exam
             ExamRow(
-                upcoming,
-                onClick = { onEdit(upcoming.exam.id) },
-                onArchive = { onArchive(upcoming.exam) },
-                onDelete = { deleting = upcoming.exam.id },
+                item,
+                onClick = { onEdit(exam.id) },
+                onArchive = { onArchive(exam) },
+                onDelete = { deleting = exam.id },
                 Modifier.rowMotion(this),
             )
         }
         if (hasPrevious) item(key = "previous") { PreviousRow(onPrevious, Modifier.rowMotion(this)) }
     }
-    exams.find { it.exam.id == deleting }?.exam?.let { exam ->
-        val reminders = listOf(exam.remindWeek, exam.remindDay).count { it }
+    exams.find { it.upcoming.exam.id == deleting }?.let { (upcoming, reminders) ->
+        val exam = upcoming.exam
         KairosDialog(
             stringResource(R.string.exam_delete_title, exam.subject.name),
             if (reminders == 0) {
@@ -148,13 +148,14 @@ private fun PreviousRow(onClick: () -> Unit, modifier: Modifier = Modifier) {
 
 @Composable
 private fun ExamRow(
-    upcoming: UpcomingExam,
+    item: ExamItem,
     onClick: () -> Unit,
     onArchive: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = KairosTheme.colors
+    val upcoming = item.upcoming
     val high = upcoming.priority == ExamPriority.HIGH
     KairosSwipeRow(
         when (upcoming.priority) {
@@ -182,7 +183,7 @@ private fun ExamRow(
             )
             Text(examDate(exam), color = quiet, style = KairosTheme.type.data.copy(fontWeight = FontWeight.Normal))
         }
-        if (exam.remindWeek || exam.remindDay) {
+        if (item.reminders > 0) {
             Icon(
                 painterResource(R.drawable.ic_bell),
                 stringResource(R.string.exam_with_reminders),
@@ -226,10 +227,7 @@ private fun DaysLeft(upcoming: UpcomingExam) {
 /** «Martes 29 dic, 9:00», o solo el día si no tiene hora. */
 @Composable
 internal fun examDate(exam: Exam): String {
-    val locale = LocalResources.current.textLocale
-    val day = DateTimeFormatter.ofPattern(stringResource(R.string.date_pattern_short), locale)
-        .format(exam.date)
-        .replaceFirstChar { it.titlecase(locale) }
+    val day = LocalResources.current.shortDate(exam.date)
     val start = exam.start ?: return day
     return stringResource(R.string.exam_date_time, day, rememberTimeFormat()(start))
 }
@@ -249,5 +247,6 @@ private fun ExamsTabLargeFontPreview() = KairosTheme { ExamsTab(previewExams, tr
 private val previewExams = listOf("Redes" to 0, "Cálculo" to 15, "Administración de servidores" to 126)
     .mapIndexed { index, (name, days) ->
         val subject = Subject(name = name, symbol = name.take(2), color = SubjectColor.GREEN)
-        UpcomingExam(Exam(index + 1L, subject, LocalDate.of(2026, 12, 29).plusDays(days.toLong()), LocalTime.of(9, 0)), days)
+        val date = LocalDate.of(2026, 12, 29).plusDays(days.toLong())
+        ExamItem(UpcomingExam(Exam(index + 1L, subject, date, LocalTime.of(9, 0)), days), reminders = index)
     }

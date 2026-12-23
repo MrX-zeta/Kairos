@@ -13,6 +13,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -37,10 +38,13 @@ import com.luis.kairos.core.data.UpcomingExam
 import com.luis.kairos.core.database.ExamEntity
 import com.luis.kairos.core.database.KairosDatabase
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.reminders.remindersFor
 import java.time.Clock
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -60,6 +64,8 @@ class ExamsTest {
     private val exams = ExamRepository(database.exams(), clock)
     private val networks = Subject(1, "Redes", "Re", SubjectColor.BLUE)
     private val tomorrow = LocalDate.now(clock).plusDays(1)
+    private val settings = MutableStateFlow(Settings())
+    private val reminders = exams.exams.combine(settings) { exams, settings -> remindersFor(exams, emptyList(), settings, clock.zone) }
 
     @After
     fun close() = database.close()
@@ -112,7 +118,7 @@ class ExamsTest {
             exams.save(Exam(subject = networks, date = tomorrow, remindWeek = false))
         }
         val exam = Exam(1, networks, tomorrow, remindWeek = false)
-        val viewModel = ExamsViewModel(exams)
+        val viewModel = ExamsViewModel(exams, reminders)
         rule.setContent { KairosTheme { ExamsTab(viewModel, onAdd = {}, onEdit = {}, onPrevious = {}) } }
         val empty = text(R.string.exams_empty_title)
 
@@ -134,6 +140,24 @@ class ExamsTest {
     }
 
     @Test
+    fun laCampanaSeOcultaSiAjustesApagaSusAvisosYElAnoSoloSaleSiNoEsElActual() {
+        val nextYear = LocalDate.of(LocalDate.now(clock).year + 1, 1, 1)
+        runBlocking {
+            subjects.save(networks.copy(id = 0))
+            exams.save(Exam(subject = networks, date = nextYear, remindWeek = false))
+        }
+        val viewModel = ExamsViewModel(exams, reminders)
+        rule.setContent { KairosTheme { ExamsTab(viewModel, onAdd = {}, onEdit = {}, onPrevious = {}) } }
+        val bell = text(R.string.exam_with_reminders)
+        waitFor("Redes")
+        rule.onNodeWithContentDescription(bell, useUnmergedTree = true).assertExists()
+        rule.onNodeWithText("${nextYear.year}", substring = true).assertExists()
+        // El aviso de una semana sigue encendido, pero este examen no lo pidió.
+        settings.value = Settings(examDayNotice = false)
+        rule.waitUntil(5_000) { rule.onAllNodesWithContentDescription(bell, useUnmergedTree = true).fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test
     fun recuperaUnArchivadoYEliminaUnoQueYaPaso() {
         val yesterday = tomorrow.minusDays(2)
         runBlocking {
@@ -142,7 +166,7 @@ class ExamsTest {
             exams.setArchived(1, true)
             database.exams().upsert(ExamEntity(2, 1, yesterday.toEpochDay(), null, true, true, null, 0))
         }
-        val viewModel = ExamsViewModel(exams)
+        val viewModel = ExamsViewModel(exams, reminders)
         var previous by mutableStateOf(false)
         val notices = mutableListOf<String>()
         rule.setContent {
@@ -178,7 +202,7 @@ class ExamsTest {
             DeviceConfigurationOverride(
                 DeviceConfigurationOverride.Locales(LocaleList("de")) then DeviceConfigurationOverride.FontScale(2f),
             ) {
-                KairosTheme { ExamsTab(listOf(UpcomingExam(Exam(1, networks, tomorrow), 6)), false, {}, {}, {}, {}, {}) }
+                KairosTheme { ExamsTab(listOf(ExamItem(UpcomingExam(Exam(1, networks, tomorrow), 6), 0)), false, {}, {}, {}, {}, {}) }
             }
         }
         val layouts = mutableListOf<TextLayoutResult>()

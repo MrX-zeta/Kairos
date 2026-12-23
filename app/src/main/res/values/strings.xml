@@ -346,11 +346,12 @@
     <string name="snackbar_undo">Deshacer</string>
     <string name="subject_field_hint">Elige la materia</string>
     <string name="subject_field_missing">Falta la materia. Elígela de la lista.</string>
-    <!-- Patrones de DateTimeFormatter: «mié 23», «mié 23 dic», «enero 2027» y «martes 29 dic» -->
+    <!-- Patrones de DateTimeFormatter: «mié 23», «mié 23 dic», «enero 2027», «martes 29 dic» y «martes 5 ene 2027» -->
     <string name="date_pattern_day">EEE d</string>
     <string name="date_pattern_day_month">EEE d MMM</string>
     <string name="calendar_month_pattern">LLLL yyyy</string>
     <string name="date_pattern_short">EEEE d MMM</string>
+    <string name="date_pattern_short_year">EEEE d MMM yyyy</string>
     <string name="calendar_previous">Mes anterior</string>
     <string name="calendar_next">Mes siguiente</string>
     <string name="time_confirm">Elegir hora</string>

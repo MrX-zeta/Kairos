@@ -328,6 +328,7 @@
     <string name="date_pattern_day_month">EEE, MMM d</string>
     <string name="calendar_month_pattern">LLLL yyyy</string>
     <string name="date_pattern_short">EEEE, MMM d</string>
+    <string name="date_pattern_short_year">EEEE, MMM d, yyyy</string>
     <string name="calendar_previous">Previous month</string>
     <string name="calendar_next">Next month</string>
     <string name="time_confirm">Choose time</string>
