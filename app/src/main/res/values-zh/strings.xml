@@ -69,6 +69,38 @@
 
     <!-- Inicio -->
     <string name="home_settings">设置</string>
+    <string name="classroom">Classroom</string>
+    <string name="classroom_status_off">未连接</string>
+    <string name="classroom_status_on">已连接</string>
+    <string name="classroom_status_blocked">不允许</string>
+    <string name="classroom_connect_title">连接你的学校账号</string>
+    <string name="classroom_connect_text">Kairos 会导入你的科目，并查看信息流以找出考试。它只读取，绝不发布。</string>
+    <string name="classroom_reads_subjects">查看你的科目</string>
+    <string name="classroom_reads_board">读取信息流中的公告</string>
+    <string name="classroom_connect">使用 Google 连接</string>
+    <string name="classroom_skip">不使用 Classroom</string>
+    <string name="classroom_wait">请稍候…</string>
+    <string name="classroom_connected">账号已连接</string>
+    <string name="classroom_detect">从公告中识别考试</string>
+    <string name="classroom_expiry">Google 要求每 7 天重新登录一次。下次是 %1$s。</string>
+    <string name="classroom_expiry_now">Google 要求每 7 天重新登录一次。现在该登录了。</string>
+    <string name="classroom_reconnect">重新连接</string>
+    <string name="classroom_disconnect">断开连接</string>
+    <string name="classroom_again_title">请重新登录</string>
+    <string name="classroom_again_text">Google 已关闭连接。你的科目和考试都还在。</string>
+    <string name="classroom_blocked_title">你的学校不允许此连接</string>
+    <string name="classroom_blocked_text">需要管理员授权 Kairos。没有 Classroom，你的课表和考试仍可正常使用。</string>
+    <string name="classroom_add_by_hand">手动添加考试</string>
+    <string name="classroom_retry">重试</string>
+    <string name="classroom_offline">没有网络。未做任何更改。</string>
+    <string name="classroom_not_available">此手机无法使用 Classroom：没有 Google Play 服务，或需要更新。</string>
+    <string name="classroom_incomplete">Kairos 需要两项权限：查看科目和读取公告。</string>
+    <string name="classroom_failed">无法连接。请重试。</string>
+    <string name="classroom_access_left">已在此手机上断开。还需要在你的 Google 账号中移除 Kairos 的访问权限。</string>
+    <string name="classroom_expiry_title">该重新连接 Classroom 了</string>
+    <string name="classroom_expiry_text">请在 %1$s 之前重新登录。</string>
+    <string name="classroom_lost_title">Classroom 已断开</string>
+    <string name="classroom_lost_text">请重新登录，以继续识别考试。</string>
     <string name="home_paused">已暂停</string>
     <string name="home_session_short">%1$d/4</string>
     <string name="home_session_done">你完成了第 %1$d 轮</string>
@@ -317,6 +349,7 @@
     <string name="calendar_month_pattern">yyyy年M月</string>
     <string name="date_pattern_short">M月d日EEEE</string>
     <string name="date_pattern_short_year">yyyy年M月d日EEEE</string>
+    <string name="date_pattern_long">M月d日</string>
     <string name="calendar_previous">上个月</string>
     <string name="calendar_next">下个月</string>
     <string name="time_confirm">选择时间</string>

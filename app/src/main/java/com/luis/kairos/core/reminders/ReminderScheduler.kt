@@ -10,6 +10,7 @@ import java.time.LocalTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -23,7 +24,7 @@ interface ReminderEffects {
 }
 
 /**
- * Los avisos de exámenes y sesiones. En Android solo vive la alarma del próximo: al sonar programa el
+ * Los avisos de exámenes, de sesiones y del permiso de Classroom. En Android solo vive la alarma del próximo: al sonar programa el
  * siguiente, y uno que ya no toca no deja nada que cancelar aunque el proceso haya muerto.
  */
 class ReminderScheduler(
@@ -34,6 +35,8 @@ class ReminderScheduler(
     private val clock: Clock,
     private val effects: ReminderEffects,
     private val examTime: () -> LocalTime = { EXAM_REMINDER_TIME },
+    /** Cuándo vence el permiso de Classroom. Nulo sin conectar. */
+    private val classroomExpiry: Flow<Instant?> = flowOf(null),
 ) {
     private val mutex = Mutex()
 
@@ -73,7 +76,12 @@ class ReminderScheduler(
 
     // Desde ayer: a las 0:10 todavía toca el de una sesión de las 23:30.
     private fun all(): Flow<List<Reminder>> =
-        combine(exams.exams, sessions.observeFrom(LocalDate.now(clock).minusDays(1)), settings) { exams, sessions, settings ->
-            remindersFor(exams, sessions, settings, clock.zone, examTime())
+        combine(
+            exams.exams,
+            sessions.observeFrom(LocalDate.now(clock).minusDays(1)),
+            settings,
+            classroomExpiry,
+        ) { exams, sessions, settings, expiry ->
+            remindersFor(exams, sessions, settings, clock.zone, examTime(), expiry)
         }
 }

@@ -272,19 +272,37 @@ fun KairosSegmented(
 
 /** El botón principal de un formulario. Sin [ready] se ve apagado, pero al tocarlo dice qué falta. */
 @Composable
-fun KairosButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, ready: Boolean = true) {
+fun KairosButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    ready: Boolean = true,
+    secondary: Boolean = false,
+) {
     val colors = KairosTheme.colors
     Box(
         modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .pressable(KairosTheme.shapes.card, if (ready) colors.primary else colors.surfaceContainerHigh, onClick = onClick)
+            .pressable(
+                KairosTheme.shapes.card,
+                when {
+                    secondary -> colors.surface
+                    ready -> colors.primary
+                    else -> colors.surfaceContainerHigh
+                },
+                onClick = onClick,
+            )
             .padding(KairosTheme.spacing.screenMargin),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text,
-            color = if (ready) colors.onPrimary else colors.onSurfaceVariant,
+            color = when {
+                secondary -> colors.onSurface
+                ready -> colors.onPrimary
+                else -> colors.onSurfaceVariant
+            },
             textAlign = TextAlign.Center,
             style = KairosTheme.type.title,
         )

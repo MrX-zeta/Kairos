@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
 import androidx.core.content.edit
+import com.luis.kairos.core.classroom.GoogleClassroomAuth
+import com.luis.kairos.core.classroom.HttpClassroomClient
 import com.luis.kairos.core.reminders.EXAM_REMINDER_TIME
 import com.luis.kairos.core.timer.phaseMs
 import java.time.LocalTime
@@ -22,8 +24,12 @@ class DebugKairosApp : KairosApp() {
         get() = debugPrefs().getString(EXAM_TIME, null)?.let(LocalTime::parse)
         set(value) = debugPrefs().edit(commit = true) { putString(EXAM_TIME, value?.toString()) }
 
+    private val fakeClassroom by lazy { if (usesFakeClassroom()) FakeClassroom(this) else null }
+
     override fun createContainer() = AppContainer(
         this,
+        classroomAuth = fakeClassroom ?: GoogleClassroomAuth(this),
+        classroomClient = fakeClassroom ?: HttpClassroomClient(),
         phaseMs = { settings, phase ->
             debugPrefs().getInt(SECONDS, 0).takeIf { it > 0 }?.let { it * 1_000L } ?: settings.phaseMs(phase)
         },

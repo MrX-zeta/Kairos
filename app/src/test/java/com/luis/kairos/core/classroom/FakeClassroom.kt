@@ -2,11 +2,12 @@ package com.luis.kairos.core.classroom
 
 import android.content.Intent
 
-/** Da t1 y, cada vez que se olvida uno, el siguiente. Con [answer] responde eso. */
+/** Da t1 y, cada vez que se olvida uno, el siguiente. Con [answers] o [answer] responde eso. */
 class FakeClassroomAuth(var answer: AuthResult? = null) : ClassroomAuth {
+    val answers = ArrayDeque<AuthResult>()
     val forgotten = mutableListOf<String>()
 
-    override suspend fun authorize() = answer ?: AuthResult.Granted("t${forgotten.size + 1}")
+    override suspend fun authorize() = answers.removeFirstOrNull() ?: answer ?: AuthResult.Granted("t${forgotten.size + 1}")
     override fun resultFrom(data: Intent?) = answer ?: AuthResult.Cancelled
     override suspend fun forget(token: String) {
         forgotten += token

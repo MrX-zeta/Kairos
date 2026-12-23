@@ -12,10 +12,12 @@ import androidx.core.app.NotificationCompat
 import com.luis.kairos.MainActivity
 import com.luis.kairos.R
 import com.luis.kairos.core.data.Exam
+import com.luis.kairos.core.data.longDate
 import com.luis.kairos.core.data.textLocale
 import com.luis.kairos.core.timer.launchWith
 import com.luis.kairos.core.timer.setExactOrClosest
 import java.time.Instant
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /** Acción del `Intent` al tocar el aviso de un examen; también es su canal. */
@@ -23,6 +25,9 @@ const val ACTION_EXAMS = "exams"
 
 /** Lo mismo para una sesión programada. Lleva [EXTRA_SUBJECT_ID]. */
 const val ACTION_SESSION = "planned_sessions"
+
+/** Lo mismo para volver a conectar Classroom. */
+const val ACTION_CLASSROOM = "classroom"
 
 /** Id de la materia que se va a estudiar, en el `Intent` del aviso de una sesión programada. */
 const val EXTRA_SUBJECT_ID = "com.luis.kairos.SUBJECT_ID"
@@ -33,7 +38,11 @@ class DeviceReminderEffects(private val context: Context) : ReminderEffects {
 
     init {
         manager.createNotificationChannels(
-            listOf(ACTION_EXAMS to R.string.reminder_exams_channel, ACTION_SESSION to R.string.reminder_sessions_channel)
+            listOf(
+                ACTION_EXAMS to R.string.reminder_exams_channel,
+                ACTION_SESSION to R.string.reminder_sessions_channel,
+                ACTION_CLASSROOM to R.string.classroom,
+            )
                 .map { (id, name) ->
                     NotificationChannel(id, context.getString(name), NotificationManager.IMPORTANCE_DEFAULT)
                 },
@@ -54,8 +63,19 @@ class DeviceReminderEffects(private val context: Context) : ReminderEffects {
         }
     }
 
+    private fun openApp() = Intent(context, MainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+    /** Google dejó de aceptar el permiso. Ocupa el lugar del aviso de que iba a vencer. */
+    fun showClassroomLost() = notify(
+        ACTION_CLASSROOM,
+        0,
+        context.getString(R.string.classroom_lost_title),
+        context.getString(R.string.classroom_lost_text),
+        openApp(),
+    )
+
     override fun show(reminder: Reminder) {
-        val open = Intent(context, MainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        val open = openApp()
         when (reminder) {
             is Reminder.OfExam -> {
                 val title = if (reminder.daysBefore == 1) R.string.reminder_exam_tomorrow else R.string.reminder_exam_week
@@ -77,6 +97,13 @@ class DeviceReminderEffects(private val context: Context) : ReminderEffects {
                     open.putExtra(EXTRA_SUBJECT_ID, session.subject.id),
                 )
             }
+            is Reminder.OfClassroom -> notify(
+                ACTION_CLASSROOM,
+                0,
+                context.getString(R.string.classroom_expiry_title),
+                context.getString(R.string.classroom_expiry_text, context.resources.longDate(reminder.expiresAt.atZone(ZoneId.systemDefault()).toLocalDate())),
+                open,
+            )
         }
     }
 

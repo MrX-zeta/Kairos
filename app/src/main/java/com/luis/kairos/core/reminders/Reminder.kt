@@ -34,6 +34,13 @@ sealed interface Reminder {
 
         override fun isTimely(now: Instant, zone: ZoneId) = Duration.between(at, now) <= MAX_SESSION_DELAY
     }
+
+    /** Un día antes de que Google deje de aceptar el permiso de Classroom. */
+    data class OfClassroom(override val at: Instant, val expiresAt: Instant) : Reminder {
+        override val key get() = "classroom:${expiresAt.toEpochMilli()}"
+
+        override fun isTimely(now: Instant, zone: ZoneId) = now < expiresAt
+    }
 }
 
 private val MAX_SESSION_DELAY = Duration.ofMinutes(60)
@@ -45,12 +52,14 @@ fun remindersFor(
     settings: Settings,
     zone: ZoneId,
     examTime: LocalTime = EXAM_REMINDER_TIME,
+    classroomExpiry: Instant? = null,
 ): List<Reminder> = buildList {
     fun LocalDate.instant(time: LocalTime) = atTime(time).atZone(zone).toInstant()
     for (exam in exams) {
         if (exam.remindWeek && settings.examWeekNotice) add(Reminder.OfExam(exam.date.minusDays(7).instant(examTime), exam, daysBefore = 7))
         if (exam.remindDay && settings.examDayNotice) add(Reminder.OfExam(exam.date.minusDays(1).instant(examTime), exam, daysBefore = 1))
     }
+    if (classroomExpiry != null) add(Reminder.OfClassroom(classroomExpiry - Duration.ofDays(1), classroomExpiry))
     for (session in sessions) {
         if (session.notify) add(Reminder.OfSession(session.date.instant(session.start), session))
     }

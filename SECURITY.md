@@ -25,7 +25,7 @@ El único inicio de sesión es el de **Google para Classroom**, es opcional y oc
 | `RECEIVE_BOOT_COMPLETED` | Reprogramar avisos al reiniciar |
 | `VIBRATE` | Vibrar al terminar |
 | `INTERNET` | Solo Classroom; sin conectar una cuenta no se usa |
-| `ACCESS_NETWORK_STATE` y `WAKE_LOCK` | Los agrega WorkManager para revisar Classroom solo con internet y sin que el teléfono se duerma a la mitad |
+| `ACCESS_NETWORK_STATE` y `WAKE_LOCK` | Los agrega WorkManager para revisar Classroom solo con internet y sin que el teléfono se duerma a la mitad. El primero también dice si hay red antes de conectar |
 
 Si se niega un permiso, la app explica qué deja de funcionar y sigue. En Classroom solo se piden `classroom.courses.readonly` y `classroom.announcements.readonly`. No incluyen el nombre del profesor, así que se escribe a mano.
 

@@ -40,6 +40,7 @@ class ReminderSchedulerTest {
     private val effects = FakeEffects()
     private val settings = MutableStateFlow(Settings())
     private val store = ReminderStore(FakePreferences())
+    private val expiry = MutableStateFlow<Instant?>(null)
     private var scheduler = newScheduler()
 
     @Test
@@ -334,7 +335,41 @@ class ReminderSchedulerTest {
         assertNull(effects.alarmAt)
     }
 
-    private fun newScheduler() = ReminderScheduler(exams, sessions, settings, store, clock, effects)
+    @Test
+    fun `el permiso de classroom avisa un dia antes de vencer y reconectar lo mueve`() = runTest {
+        expiry.value = instant("2026-12-30T15:00")
+        scheduler.sync()
+        assertEquals("2026-12-29T15:00", effects.alarm())
+
+        // Reconectar antes: el de antes ya no suena.
+        expiry.value = instant("2027-01-04T10:00")
+        scheduler.sync()
+        assertEquals("2027-01-03T10:00", effects.alarm())
+        ringAlarm()
+        assertEquals(listOf(Reminder.OfClassroom(instant("2027-01-03T10:00"), instant("2027-01-04T10:00"))), effects.shown)
+
+        expiry.value = null
+        scheduler.sync()
+        assertNull(effects.alarmAt)
+    }
+
+    @Test
+    fun `con el teléfono apagado el aviso del permiso solo sale si aún no vence`() = runTest {
+        expiry.value = instant("2026-12-30T15:00")
+        scheduler.sync()
+        turnOnAt("2026-12-30T14:00")
+        assertEquals(1, effects.shown.size)
+
+        expiry.value = instant("2027-01-06T15:00")
+        scheduler.sync()
+        turnOnAt("2027-01-06T16:00")
+        assertEquals(1, effects.shown.size)
+    }
+
+    private fun newScheduler() =
+        ReminderScheduler(exams, sessions, settings, store, clock, effects, classroomExpiry = expiry)
+
+    private fun instant(local: String) = LocalDateTime.parse(local).atZone(clock.zone).toInstant()
 
     /** La alarma sigue en Android; lo que había en memoria, no. */
     private fun restartProcess() {
