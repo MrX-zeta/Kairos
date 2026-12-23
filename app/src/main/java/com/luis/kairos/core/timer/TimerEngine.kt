@@ -70,6 +70,11 @@ class TimerEngine(
 
     suspend fun selectSubject(id: Long?) = change { timer, _ -> timer.copy(subjectId = id) }
 
+    /** Como [selectSubject], pero lo que ya se está estudiando no cambia de materia. */
+    suspend fun suggestSubject(id: Long) = change { timer, _ ->
+        if (timer.phase == Phase.FOCUS && timer.status != TimerStatus.IDLE) timer else timer.copy(subjectId = id)
+    }
+
     /**
      * Pone el cronómetro al día: lee lo guardado, cierra lo que ya terminó y repite sus efectos.
      * Es lo que piden la alarma, el arranque, el cambio de hora y el cambio de ajustes.

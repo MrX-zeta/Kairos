@@ -54,12 +54,18 @@ import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosSnackbar
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.reminders.ACTION_EXAMS
+import com.luis.kairos.core.reminders.ACTION_SESSION
+import com.luis.kairos.core.reminders.EXTRA_SUBJECT_ID
 import com.luis.kairos.feature.exams.ExamFormScreen
 import com.luis.kairos.feature.exams.ExamFormViewModel
 import com.luis.kairos.feature.exams.ExamsTab
 import com.luis.kairos.feature.exams.ExamsViewModel
 import com.luis.kairos.feature.home.HomeScreen
 import com.luis.kairos.feature.home.HomeViewModel
+import com.luis.kairos.feature.search.SearchScreen
+import com.luis.kairos.feature.search.SearchViewModel
+import com.luis.kairos.feature.sessions.SessionFormScreen
+import com.luis.kairos.feature.sessions.SessionFormViewModel
 import com.luis.kairos.feature.sessions.SessionsScreen
 import com.luis.kairos.feature.sessions.SessionsTab
 import com.luis.kairos.feature.sessions.SessionsViewModel
@@ -69,12 +75,12 @@ import kotlinx.coroutines.flow.first
 
 private const val SETTINGS = "settings"
 private const val SEARCH = "search"
-private const val NEW_SESSION = "planned-sessions/new"
 
-/** El mismo formulario crea y edita: sin `id`, la materia o el examen es nuevo. */
+/** El mismo formulario crea y edita: sin `id`, lo que se guarda es nuevo. */
 private const val ID = "id"
 private const val SUBJECT_FORM = "subjects/form"
 private const val EXAM_FORM = "exams/form"
+private const val SESSION_FORM = "planned-sessions/form"
 private const val WITH_ID = "?$ID={$ID}"
 
 /** Las pantallas, la barra inferior y lo que va encima: el botón de agregar y los avisos. */
@@ -98,18 +104,32 @@ fun KairosNavHost(
     val barDp = with(LocalDensity.current) { barHeight.toDp() }
     val addSubject = { navController.open(SUBJECT_FORM) }
     val addExam = { navController.open(EXAM_FORM) }
+    val editSubject = { id: Long -> navController.open("$SUBJECT_FORM?$ID=$id") }
+    val editExam = { id: Long -> navController.open("$EXAM_FORM?$ID=$id") }
     var sessionsTab by rememberSaveable { mutableStateOf(SessionsTab.SCHEDULE) }
     val exams = viewModel { ExamsViewModel(container.exams) }
     val removed by exams.removed.collectAsStateWithLifecycle()
     val show = { message: String -> exams.forget(); notice = message }
-    // La actividad es pública: otra app también puede mandar esto, y lo más que logra es abrir la pestaña.
     LaunchedEffect(opened) {
-        if (opened?.action == ACTION_EXAMS) {
-            sessionsTab = SessionsTab.EXAMS
+        val destination = when (opened?.action) {
+            ACTION_EXAMS -> TopDestination.SESSIONS.also { sessionsTab = SessionsTab.EXAMS }
+            ACTION_SESSION -> {
+                // La actividad es pública: otra app también puede mandar esto, así que la materia debe existir.
+                val id = opened.getLongExtra(EXTRA_SUBJECT_ID, 0)
+                if (container.subjects.subjects.first().any { it.id == id }) container.timer.suggestSubject(id)
+                TopDestination.HOME
+            }
+            else -> null
+        }
+        if (destination != null) {
             // Al abrir la app desde el aviso, el grafo todavía no existe.
-            navController.currentBackStackEntryFlow.first()
-            // Encima de lo que esté abierto: un formulario a medias sigue ahí al volver.
-            navController.open(TopDestination.SESSIONS.route)
+            val current = navController.currentBackStackEntryFlow.first().destination.route
+            // Un formulario a medias queda debajo y sigue ahí al volver.
+            if (TopDestination.entries.any { it.route == current }) {
+                navController.openTop(destination)
+            } else {
+                navController.open(destination.route)
+            }
         }
         onOpened()
     }
@@ -148,13 +168,14 @@ fun KairosNavHost(
                 }
                 composable(TopDestination.SESSIONS.route) {
                     SessionsScreen(
-                        viewModel { SessionsViewModel(container.subjects.subjects, DeviceClock) },
+                        viewModel { SessionsViewModel(container.subjects.subjects, container.plannedSessions, DeviceClock) },
                         sessionsTab,
                         onSelectTab = { sessionsTab = it },
                         onSearch = { navController.open(SEARCH) },
                         onAddSubject = addSubject,
-                        onEditSubject = { navController.open("$SUBJECT_FORM?$ID=$it") },
-                        exams = { ExamsTab(exams, addExam, onEdit = { navController.open("$EXAM_FORM?$ID=$it") }) },
+                        onEditSubject = editSubject,
+                        onEditSession = { navController.open("$SESSION_FORM?$ID=$it") },
+                        exams = { ExamsTab(exams, addExam, editExam) },
                         Modifier.padding(barPadding),
                     )
                 }
@@ -180,19 +201,40 @@ fun KairosNavHost(
                         Modifier.safeDrawingPadding(),
                     )
                 }
-                mapOf(
-                    SETTINGS to R.string.home_settings,
-                    SEARCH to R.string.search_hint,
-                    NEW_SESSION to R.string.session_new_title,
-                ).forEach { (route, title) ->
-                    composable(route) { EmptyScreen(stringResource(title), Modifier.safeDrawingPadding()) }
+                form(SESSION_FORM, navController) { id, close ->
+                    SessionFormScreen(
+                        viewModel {
+                            SessionFormViewModel(
+                                id,
+                                createSavedStateHandle(),
+                                container.plannedSessions,
+                                container.subjects.subjects,
+                                container.settings.settings,
+                                DeviceClock,
+                            )
+                        },
+                        addSubject,
+                        onClose = close,
+                        onDone = { message -> show(message); close() },
+                        Modifier.safeDrawingPadding(),
+                    )
                 }
+                composable(SEARCH) {
+                    SearchScreen(
+                        viewModel { SearchViewModel(createSavedStateHandle(), container.search) },
+                        onOpenSubject = editSubject,
+                        onOpenExam = editExam,
+                        onBack = { navController.popBackStack(SEARCH, inclusive = true) },
+                        Modifier.safeDrawingPadding(),
+                    )
+                }
+                composable(SETTINGS) { EmptyScreen(stringResource(R.string.home_settings), Modifier.safeDrawingPadding()) }
             }
         }
         val sessions = top == TopDestination.SESSIONS
         AnimatedVisibility(sessions, enter = enter, exit = exit) {
             KairosFab(
-                onAddSession = { navController.open(NEW_SESSION) },
+                onAddSession = { navController.open(SESSION_FORM) },
                 onAddExam = addExam,
                 onAddSubject = addSubject,
                 bottomPadding = barDp,

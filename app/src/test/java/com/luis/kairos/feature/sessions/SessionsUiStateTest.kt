@@ -1,6 +1,7 @@
 package com.luis.kairos.feature.sessions
 
 import com.luis.kairos.core.data.ClassTime
+import com.luis.kairos.core.data.PlannedSession
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
 import java.time.DayOfWeek
@@ -22,7 +23,7 @@ class SessionsUiStateTest {
     )
 
     private fun state(vararg subjects: Subject, now: LocalDateTime = wednesday.atTime(6, 0), picked: PickedDay? = null) =
-        sessionsUiState(subjects.toList(), now, picked)
+        sessionsUiState(subjects.toList(), planned = emptyList(), now, picked)
 
     /** «7:00 Redes» para una clase, «9:00 +60» para un hueco. */
     private fun SessionsUiState.summary() = schedule.map {
@@ -34,6 +35,15 @@ class SessionsUiStateTest {
 
     private fun SessionsUiState.current() =
         schedule.filterIsInstance<ScheduleItem.Lesson>().filter { it.now }.map { it.subject.name }
+
+    @Test
+    fun `una sesión programada deja la lista al pasar su minuto`() {
+        val networks = subject("Redes")
+        val sessions = listOf(18, 19).map { PlannedSession(it.toLong(), networks, wednesday, LocalTime.of(it, 0), count = 4) }
+        fun ids(now: LocalDateTime) = sessionsUiState(listOf(networks), sessions, now, picked = null).planned.map { it.id }
+        assertEquals(listOf(18L, 19L), ids(wednesday.atTime(18, 0)))
+        assertEquals(listOf(19L), ids(wednesday.atTime(18, 1)))
+    }
 
     @Test
     fun `ordena las clases del día y muestra el hueco entre ellas`() {

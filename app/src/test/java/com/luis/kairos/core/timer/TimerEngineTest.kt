@@ -122,6 +122,24 @@ class TimerEngineTest {
     }
 
     @Test
+    fun `la materia de un aviso queda lista sin arrancar ni cambiar lo que ya se estudia`() = onPhone {
+        engine.suggestSubject(NETWORKS)
+        assertEquals(NETWORKS, engine.state.value.subjectId)
+        assertState(FOCUS, IDLE, session = 1, left = 25 * MIN)
+
+        engine.start()
+        engine.suggestSubject(NETWORKS + 1)
+        assertEquals(NETWORKS, engine.state.value.subjectId)
+        engine.pause()
+        engine.suggestSubject(NETWORKS + 1)
+        assertEquals(NETWORKS, engine.state.value.subjectId)
+
+        engine.skip()
+        engine.suggestSubject(NETWORKS + 1)
+        assertEquals(NETWORKS + 1, engine.state.value.subjectId)
+    }
+
+    @Test
     fun `si el proceso muere la fase sigue igual`() = onPhone {
         engine.selectSubject(NETWORKS)
         engine.start()

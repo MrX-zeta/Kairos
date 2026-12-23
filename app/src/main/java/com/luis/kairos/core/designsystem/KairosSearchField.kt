@@ -13,15 +13,20 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -45,8 +50,11 @@ fun KairosSearchField(
     onQueryChange: (String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    focus: FocusRequester = remember { FocusRequester() },
 ) {
     val colors = KairosTheme.colors
+    // Los resultados salen al escribir: «Buscar» en el teclado solo lo esconde.
+    val keyboard = LocalSoftwareKeyboardController.current
     val style = KairosTheme.type.title.copy(color = colors.onSurface, fontWeight = FontWeight.Medium)
     val hint = stringResource(R.string.search_hint)
     Row(
@@ -67,9 +75,11 @@ fun KairosSearchField(
             onQueryChange,
             Modifier
                 .weight(1f)
+                .focusRequester(focus)
                 .semantics { contentDescription = hint },
             textStyle = style,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
             singleLine = true,
             cursorBrush = SolidColor(colors.primary),
             decorationBox = { field ->
@@ -82,7 +92,7 @@ fun KairosSearchField(
             },
         )
         if (query.isNotEmpty()) {
-            IconButton({ onQueryChange("") }) {
+            IconButton({ onQueryChange(""); focus.requestFocus() }) {
                 Icon(
                     painterResource(R.drawable.ic_close),
                     stringResource(R.string.search_clear),

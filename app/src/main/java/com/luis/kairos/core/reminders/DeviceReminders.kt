@@ -20,6 +20,9 @@ import java.time.format.DateTimeFormatter
 /** Acción del `Intent` al tocar el aviso de un examen; también es su canal. */
 const val ACTION_EXAMS = "exams"
 
+/** Lo mismo para una sesión programada. Lleva [EXTRA_SUBJECT_ID]. */
+const val ACTION_SESSION = "planned_sessions"
+
 /** Id de la materia que se va a estudiar, en el `Intent` del aviso de una sesión programada. */
 const val EXTRA_SUBJECT_ID = "com.luis.kairos.SUBJECT_ID"
 
@@ -29,7 +32,7 @@ class DeviceReminderEffects(private val context: Context) : ReminderEffects {
 
     init {
         manager.createNotificationChannels(
-            listOf(ACTION_EXAMS to R.string.reminder_exams_channel, SESSIONS to R.string.reminder_sessions_channel)
+            listOf(ACTION_EXAMS to R.string.reminder_exams_channel, ACTION_SESSION to R.string.reminder_sessions_channel)
                 .map { (id, name) ->
                     NotificationChannel(id, context.getString(name), NotificationManager.IMPORTANCE_DEFAULT)
                 },
@@ -66,7 +69,7 @@ class DeviceReminderEffects(private val context: Context) : ReminderEffects {
             is Reminder.OfSession -> {
                 val session = reminder.session
                 notify(
-                    SESSIONS,
+                    ACTION_SESSION,
                     session.id,
                     context.getString(R.string.reminder_session, session.subject.name),
                     context.resources.getQuantityString(R.plurals.reminder_session_count, session.count, session.count),
@@ -107,10 +110,6 @@ class DeviceReminderEffects(private val context: Context) : ReminderEffects {
             // «9:00 a. m.» ya trae el punto final.
             .removeSuffix(".")
         return context.getString(R.string.reminder_exam_date_time, day, time)
-    }
-
-    private companion object {
-        const val SESSIONS = "planned_sessions"
     }
 }
 

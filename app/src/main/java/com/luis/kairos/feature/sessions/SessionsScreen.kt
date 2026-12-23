@@ -31,15 +31,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luis.kairos.R
 import com.luis.kairos.core.data.ClassTime
+import com.luis.kairos.core.data.PlannedSession
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.designsystem.FabClearance
+import com.luis.kairos.core.designsystem.FittedText
 import com.luis.kairos.core.designsystem.KairosAddCard
 import com.luis.kairos.core.designsystem.KairosDayChips
 import com.luis.kairos.core.designsystem.KairosIconButton
@@ -47,8 +50,11 @@ import com.luis.kairos.core.designsystem.KairosSegmented
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.SubjectCard
 import com.luis.kairos.core.designsystem.SubjectCell
+import com.luis.kairos.core.designsystem.ink
+import com.luis.kairos.core.designsystem.pressable
 import com.luis.kairos.core.designsystem.rememberTimeFormat
 import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.TextStyle
@@ -68,11 +74,12 @@ fun SessionsScreen(
     onSearch: () -> Unit,
     onAddSubject: () -> Unit,
     onEditSubject: (Long) -> Unit,
+    onEditSession: (Long) -> Unit,
     exams: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    SessionsScreen(state, tab, onSelectTab, viewModel::selectDay, onSearch, onAddSubject, onEditSubject, exams, modifier)
+    SessionsScreen(state, tab, onSelectTab, viewModel::selectDay, onSearch, onAddSubject, onEditSubject, onEditSession, exams, modifier)
 }
 
 @Composable
@@ -84,6 +91,7 @@ internal fun SessionsScreen(
     onSearch: () -> Unit,
     onAddSubject: () -> Unit,
     onEditSubject: (Long) -> Unit,
+    onEditSession: (Long) -> Unit,
     exams: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -116,6 +124,7 @@ internal fun SessionsScreen(
             SessionsTab.SCHEDULE -> Page {
                 KairosDayChips(setOf(state.day), onSelectDay, single = true)
                 WithSubjects(state.subjects, onAddSubject) { Schedule(state, onEditSubject) }
+                if (state.planned.isNotEmpty()) Planned(state.planned, state.today, onEditSession)
             }
             SessionsTab.SUBJECTS -> Page { WithSubjects(state.subjects, onAddSubject) { Subjects(it, onEditSubject) } }
             SessionsTab.EXAMS -> exams()
@@ -232,6 +241,65 @@ private fun freeText(minutes: Int): String {
     }
 }
 
+/** Son pocas y de cualquier día: van juntas bajo el horario. */
+@Composable
+private fun Planned(sessions: List<PlannedSession>, today: LocalDate, onEdit: (Long) -> Unit) {
+    val colors = KairosTheme.colors
+    val type = KairosTheme.type
+    val time = rememberTimeFormat()
+    Column(verticalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenCards)) {
+        Text(
+            stringResource(R.string.planned_title),
+            Modifier
+                .padding(start = 4.dp, top = 12.dp)
+                .semantics { heading() },
+            color = colors.onSurface,
+            style = type.body.copy(fontWeight = FontWeight.SemiBold),
+        )
+        sessions.forEach { session ->
+            key(session.id) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 72.dp)
+                        .pressable(
+                            KairosTheme.shapes.card,
+                            colors.surface,
+                            onClickLabel = stringResource(R.string.planned_edit),
+                            onClick = { onEdit(session.id) },
+                        )
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    // Repite el nombre: TalkBack no lo lee.
+                    FittedText(
+                        session.subject.symbol,
+                        type.symbol.copy(fontSize = 26.sp, lineHeight = 32.sp),
+                        session.subject.color.ink,
+                        Modifier
+                            .width(with(LocalDensity.current) { 42.sp.toDp() })
+                            .clearAndSetSemantics {},
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(session.subject.name, color = colors.onSurface, style = type.body.copy(fontWeight = FontWeight.SemiBold))
+                        Text(
+                            stringResource(
+                                R.string.planned_detail,
+                                dayText(session.date, today),
+                                time(session.start),
+                                pluralStringResource(R.plurals.planned_count, session.count, session.count),
+                            ),
+                            color = colors.onSurfaceVariant,
+                            style = type.data.copy(fontWeight = FontWeight.Normal),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun Subjects(subjects: List<Subject>, onEditSubject: (Long) -> Unit) {
     val gap = Arrangement.spacedBy(KairosTheme.spacing.betweenCards)
@@ -277,13 +345,14 @@ private fun SessionsEmptyPreview() = SessionsPreview(subjects = emptyList())
 @Composable
 private fun SessionsPreview(tab: SessionsTab = SessionsTab.SCHEDULE, subjects: List<Subject> = previewSubjects) = KairosTheme {
     SessionsScreen(
-        sessionsUiState(subjects, LocalDateTime.of(2026, 7, 22, 9, 30), picked = null),
+        sessionsUiState(subjects, previewPlanned, LocalDateTime.of(2026, 7, 22, 9, 30), picked = null),
         tab,
         onSelectTab = {},
         onSelectDay = {},
         onSearch = {},
         onAddSubject = {},
         onEditSubject = {},
+        onEditSession = {},
         exams = {},
     )
 }
@@ -293,6 +362,8 @@ private val previewSubjects = listOf(
     previewSubject(2, "Bases de datos", "Bd", SubjectColor.BLUE, "Mtra. Elena Ríos", 9, DayOfWeek.FRIDAY),
     previewSubject(3, "Programación para Inteligencia Artificial", "IA", SubjectColor.VIOLET, "Dr. Óscar Luna", 12, DayOfWeek.TUESDAY),
 )
+
+private val previewPlanned = listOf(PlannedSession(1, previewSubjects[1], LocalDate.of(2026, 7, 22), LocalTime.of(18, 0), 4))
 
 private fun previewSubject(id: Long, name: String, symbol: String, color: SubjectColor, teacher: String, hour: Int, day: DayOfWeek) =
     Subject(

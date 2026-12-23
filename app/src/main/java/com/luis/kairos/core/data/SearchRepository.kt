@@ -13,7 +13,8 @@ private const val MAX_RECENTS = 8
 
 sealed interface SearchResult {
     data class OfSubject(val subject: Subject) : SearchResult
-    data class OfExam(val upcoming: UpcomingExam) : SearchResult
+    /** [title] es como se lee en la lista: «Examen de Redes». */
+    data class OfExam(val upcoming: UpcomingExam, val title: String) : SearchResult
 }
 
 class SearchRepository(
@@ -21,14 +22,15 @@ class SearchRepository(
     private val upcoming: Flow<List<UpcomingExam>>,
     private val dao: SearchRecentDao,
     private val clock: Clock,
+    private val examTitle: (subject: String) -> String,
 ) {
     /** Las últimas 8, la más nueva primero. */
     val recents: Flow<List<String>> = dao.observeAll()
 
-    /** Materias por nombre y profesor, y exámenes próximos por su materia. Sin texto no hay resultados. */
+    /** Materias por nombre y profesor, y exámenes próximos por su título. Sin texto no hay resultados. */
     // atajo: revisa todo en memoria, porque SQLite no ignora acentos; cambiar a consulta si pasan de cientos
     fun search(query: String): Flow<List<SearchResult>> =
-        combine(subjects, upcoming) { subjects, exams -> searchIn(query, subjects, exams) }
+        combine(subjects, upcoming) { subjects, exams -> searchIn(query, subjects, exams, examTitle) }
 
     /** Si ya estaba, aunque cambien mayúsculas, acentos o espacios, sube con la forma nueva. */
     suspend fun remember(query: String) {
@@ -45,9 +47,17 @@ class SearchRepository(
 }
 
 /** Primero lo que empieza una palabra con lo escrito y luego lo que solo lo contiene; materias antes que exámenes. */
-internal fun searchIn(query: String, subjects: List<Subject>, exams: List<UpcomingExam>): List<SearchResult> {
+internal fun searchIn(
+    query: String,
+    subjects: List<Subject>,
+    exams: List<UpcomingExam>,
+    examTitle: (subject: String) -> String,
+): List<SearchResult> {
     val candidates = subjects.map { SearchResult.OfSubject(it) to listOfNotNull(it.name, it.teacher) } +
-        exams.map { SearchResult.OfExam(it) to listOf(it.exam.subject.name) }
+        exams.map {
+            val title = examTitle(it.exam.subject.name)
+            SearchResult.OfExam(it, title) to listOf(title)
+        }
     val (starts, contains) = candidates.mapNotNull { (result, texts) ->
         val matches = texts.mapNotNull { text -> matchRange(text, query)?.let { text.startsWordAt(it.first) } }
         if (matches.isEmpty()) null else result to matches.any { it }

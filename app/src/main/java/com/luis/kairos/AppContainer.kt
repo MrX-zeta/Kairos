@@ -47,7 +47,9 @@ class AppContainer(
     val exams = ExamRepository(database.exams(), DeviceClock)
     val plannedSessions = PlannedSessionRepository(database.plannedSessions(), DeviceClock)
     val sessionLog = SessionLogRepository(database.sessionLog(), DeviceClock)
-    val search = SearchRepository(subjects.subjects, exams.upcoming(), database.searchRecents(), DeviceClock)
+    val search = SearchRepository(subjects.subjects, exams.upcoming(), database.searchRecents(), DeviceClock) {
+        context.getString(R.string.search_exam, it)
+    }
     val settings = SettingsRepository(preferences(context, SettingsRepository.FILE_NAME))
     val timerNotifications = TimerNotifications(context)
     val timer = TimerEngine(

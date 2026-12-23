@@ -1,5 +1,6 @@
 package com.luis.kairos.feature.sessions
 
+import com.luis.kairos.core.data.PlannedSession
 import com.luis.kairos.core.data.Subject
 import java.time.DayOfWeek
 import java.time.Duration
@@ -12,6 +13,9 @@ data class SessionsUiState(
     val subjects: List<Subject>?,
     val day: DayOfWeek,
     val schedule: List<ScheduleItem>,
+    /** Las sesiones que faltan por empezar, de cualquier día. */
+    val planned: List<PlannedSession>,
+    val today: LocalDate,
 )
 
 /** Lo que va en el horario de un día, en orden. */
@@ -31,12 +35,23 @@ sealed interface ScheduleItem {
 /** El día que se tocó y cuándo: al día siguiente, el horario vuelve a abrir en hoy. */
 data class PickedDay(val day: DayOfWeek, val on: LocalDate)
 
-internal fun sessionsUiState(subjects: List<Subject>?, now: LocalDateTime, picked: PickedDay?): SessionsUiState {
+internal fun sessionsUiState(
+    subjects: List<Subject>?,
+    planned: List<PlannedSession>,
+    now: LocalDateTime,
+    picked: PickedDay?,
+): SessionsUiState {
     val today = now.dayOfWeek
     val day = picked?.takeIf { it.on == now.toLocalDate() }?.day
         ?: today.takeIf { it <= DayOfWeek.FRIDAY }
         ?: DayOfWeek.MONDAY
-    return SessionsUiState(subjects, day, schedule(subjects.orEmpty(), day, now.toLocalTime().takeIf { day == today }))
+    return SessionsUiState(
+        subjects,
+        day,
+        schedule(subjects.orEmpty(), day, now.toLocalTime().takeIf { day == today }),
+        planned.filter { it.date.atTime(it.start) >= now },
+        now.toLocalDate(),
+    )
 }
 
 /** Dos clases que se enciman van una tras otra, cada una con su hora. [now] es nula si no se ve el día de hoy. */
