@@ -1,0 +1,37 @@
+package com.luis.kairos.core.designsystem
+
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.luis.kairos.core.data.AppStyle
+import com.luis.kairos.core.data.AppTheme
+
+private val LocalStyle = staticCompositionLocalOf { AppStyle.KAIROS }
+
+private val MaterialShapes = Shapes(
+    small = KairosShapes.tab,
+    medium = KairosShapes.control,
+    large = KairosShapes.card,
+    extraLarge = KairosShapes.clock,
+)
+
+/** Solo oscuro mientras el modo claro no esté diseñado, y sin color dinámico. */
+@Composable
+fun KairosTheme(theme: AppTheme = AppTheme.EMBER, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalStyle provides theme.style) {
+        MaterialTheme(theme.colorScheme, shapes = MaterialShapes, typography = MaterialTypography, content = content)
+    }
+}
+
+object KairosTheme {
+    val style: AppStyle @Composable @ReadOnlyComposable get() = LocalStyle.current
+    val colors: ColorScheme @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme
+    val type = KairosType
+    val shapes = KairosShapes
+    val spacing = KairosSpacing
+    val motion = KairosMotion
+}

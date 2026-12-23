@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Muestrario: exportado solo en depuración, para abrirlo desde el lanzador. -->
+        <activity
+            android:name=".ShowcaseActivity"
+            android:exported="true"
+            android:label="@string/showcase_name"
+            android:theme="@style/Theme.Kairos">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
