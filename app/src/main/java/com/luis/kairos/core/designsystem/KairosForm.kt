@@ -12,8 +12,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.luis.kairos.R
@@ -274,7 +275,12 @@ fun KairosButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
             .padding(KairosTheme.spacing.screenMargin),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = if (ready) colors.onPrimary else colors.onSurfaceVariant, style = KairosTheme.type.title)
+        Text(
+            text,
+            color = if (ready) colors.onPrimary else colors.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            style = KairosTheme.type.title,
+        )
     }
 }
 

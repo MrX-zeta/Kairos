@@ -34,6 +34,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -51,12 +52,12 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-private const val MARKS = 100
+internal const val MARKS = 100
 private const val SESSIONS = 4
 private const val MINUTE_MS = 60_000L
 
 /** Lado de la carátula en Figma; sus radios y trazos se escalan desde aquí. */
-private const val FACE = 340f
+internal const val FACE = 340f
 
 /** El texto cabe dentro del anillo de marcas. */
 private const val FACE_TEXT = 0.72f
@@ -212,17 +213,22 @@ private fun Dial(elapsed: State<Float>, lit: State<Color>) {
     val faded = animateFloatAsState(off.toFloat(), tween(KairosMotion.MARK_FADE, easing = KairosMotion.easeOut))
     Canvas(Modifier.fillMaxSize()) {
         val unit = size.minDimension / FACE
-        fun ray(mark: Float, from: Float, to: Float, width: Float, color: Color) {
-            val angle = mark / MARKS * 2 * PI.toFloat()
-            val direction = Offset(sin(angle), -cos(angle)) * unit
-            drawLine(color, center + direction * from, center + direction * to, width * unit, StrokeCap.Round)
-        }
-        repeat(MARKS) {
-            val color = lerp(lit.value, unlit, (faded.value - it).coerceIn(0f, 1f))
-            if (it % 4 == 0) ray(it.toFloat(), 142f, 164f, 3.5f, color) else ray(it.toFloat(), 152f, 164f, 2f, color)
-        }
-        ray(elapsed.value, 126f, 166f, 6f, hand)
+        drawMarks(center, unit) { lerp(lit.value, unlit, (faded.value - it).coerceIn(0f, 1f)) }
+        drawRay(center, unit, elapsed.value, 126f..166f, 6f, hand)
     }
+}
+
+/** Las 100 marcas de la carátula. [unit] es el tamaño de una de sus [FACE] partes. */
+internal fun DrawScope.drawMarks(center: Offset, unit: Float, color: (Int) -> Color) = repeat(MARKS) {
+    val long = it % 4 == 0
+    drawRay(center, unit, it.toFloat(), (if (long) 142f else 152f)..164f, if (long) 3.5f else 2f, color(it))
+}
+
+/** Una marca o la manecilla: la marca 0 va arriba y la 25, a la derecha. */
+internal fun DrawScope.drawRay(center: Offset, unit: Float, mark: Float, reach: ClosedRange<Float>, width: Float, color: Color) {
+    val angle = mark / MARKS * 2 * PI.toFloat()
+    val direction = Offset(sin(angle), -cos(angle)) * unit
+    drawLine(color, center + direction * reach.start, center + direction * reach.endInclusive, width * unit, StrokeCap.Round)
 }
 
 /** Las cuatro sesiones antes del descanso largo. */
