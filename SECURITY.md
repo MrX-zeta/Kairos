@@ -24,7 +24,8 @@ El único inicio de sesión es el de **Google para Classroom**, es opcional y oc
 | `SCHEDULE_EXACT_ALARM` (hasta Android 12L) y `USE_EXACT_ALARM` (desde Android 13) | Terminar cada fase a tiempo |
 | `RECEIVE_BOOT_COMPLETED` | Reprogramar avisos al reiniciar |
 | `VIBRATE` | Vibrar al terminar |
-| `INTERNET` | Solo Classroom; se agrega en su tarea |
+| `INTERNET` | Solo Classroom; sin conectar una cuenta no se usa |
+| `ACCESS_NETWORK_STATE` y `WAKE_LOCK` | Los agrega WorkManager para revisar Classroom solo con internet y sin que el teléfono se duerma a la mitad |
 
 Si se niega un permiso, la app explica qué deja de funcionar y sigue. En Classroom solo se piden `classroom.courses.readonly` y `classroom.announcements.readonly`. No incluyen el nombre del profesor, así que se escribe a mano.
 
@@ -53,7 +54,8 @@ No hay servidor que valide, así que valida la app, en el repositorio y no solo 
 
 ## Componentes de Android
 
-- Solo `MainActivity` es `exported="true"`. Servicios y receptores van en `false`.
+- De lo propio, solo `MainActivity` es `exported="true"`. Servicios y receptores van en `false`.
+- De las librerías queda exportado `SystemJobService`, de WorkManager: lo protege `BIND_JOB_SERVICE`, que solo tiene Android. Los demás se quitan del manifiesto.
 - Los `PendingIntent` son explícitos e inmutables.
 - Tráfico sin cifrar deshabilitado.
 - En la pantalla bloqueada, la notificación respeta la configuración de privacidad del teléfono.
@@ -67,7 +69,7 @@ Correos, tokens, nombres de profesores, texto de anuncios, nombres de materias, 
 - [ ] `git log` y `git ls-files` sin llaves, `.env` ni `client_secret*.json`.
 - [ ] APK de *release*, firmado con la llave propia y sin `debuggable`.
 - [ ] El manifiesto final solo tiene los permisos de esta tabla.
-- [ ] Solo `MainActivity` está exportada.
+- [ ] Solo están exportados `MainActivity` y `SystemJobService`.
 - [ ] Logcat limpio durante un ciclo completo y una sincronización.
 - [ ] Dependencias sin vulnerabilidades conocidas.
 - [ ] El release incluye el SHA-256 del APK.
