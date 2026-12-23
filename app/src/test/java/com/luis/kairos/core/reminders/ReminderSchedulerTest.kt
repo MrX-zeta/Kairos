@@ -1,11 +1,9 @@
 package com.luis.kairos.core.reminders
 
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.emptyPreferences
 import com.luis.kairos.core.data.Exam
 import com.luis.kairos.core.data.ExamRepository
 import com.luis.kairos.core.data.FakeExamDao
+import com.luis.kairos.core.data.FakePreferences
 import com.luis.kairos.core.data.PlannedSession
 import com.luis.kairos.core.data.PlannedSessionRepository
 import com.luis.kairos.core.data.SUBJECT_ROW
@@ -402,13 +400,6 @@ class ReminderSchedulerTest {
         override fun instant() = now
         override fun getZone() = zoneId
         override fun withZone(zone: ZoneId): Clock = error("no se usa")
-    }
-
-    private class FakePreferences : DataStore<Preferences> {
-        override val data = MutableStateFlow(emptyPreferences())
-
-        override suspend fun updateData(transform: suspend (Preferences) -> Preferences) =
-            transform(data.value).also { data.value = it }
     }
 
     private class FakeEffects : ReminderEffects {

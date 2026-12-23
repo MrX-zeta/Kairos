@@ -211,6 +211,32 @@ class KairosDatabaseTest {
     }
 
     @Test
+    fun una_sugerencia_se_ve_hasta_decidirla_y_no_si_ya_hay_examen_ese_dia() = runBlocking {
+        val saved = saveSubject()
+        val dao = database.suggestions()
+        suspend fun pending() = dao.observePending(today.toEpochDay()).first().map { it.suggestion.announcementId }
+        suspend fun suggest(id: String, days: Long) = dao.upsert(
+            ExamSuggestionEntity(id, saved.id, today.plusDays(days).toEpochDay(), "examen", SuggestionStatus.PENDING, today.toEpochDay(), 0),
+        )
+        suggest("lejos", 9)
+        suggest("cerca", 3)
+        suggest("pasado", -1)
+        assertEquals(listOf("cerca", "lejos"), pending())
+
+        exams.save(Exam(subject = saved, date = today.plusDays(3)))
+        assertEquals(listOf("lejos"), pending())
+        dao.decide("lejos", SuggestionStatus.DISMISSED)
+        assertEquals(emptyList<String>(), pending())
+        assertNull(dao.find("lejos")?.excerpt)
+
+        // Las decididas se quedan, para no volver a proponerlas.
+        dao.deletePending()
+        assertEquals(1, count("exam_suggestions"))
+        subjects.delete(saved.id)
+        assertEquals(0, count("exam_suggestions"))
+    }
+
+    @Test
     fun las_busquedas_recientes_se_guardan_sin_repetir_y_con_tope() = runBlocking {
         var now = 0L
         val ticking = object : Clock() {
