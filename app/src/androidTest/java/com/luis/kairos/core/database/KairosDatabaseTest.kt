@@ -102,6 +102,14 @@ class KairosDatabaseTest {
     }
 
     @Test
+    fun una_fase_de_una_materia_ya_borrada_se_registra_sin_materia() = runBlocking {
+        val saved = saveSubject()
+        subjects.delete(saved.id)
+        log.record(record(saved.id))
+        assertEquals(1, count("session_log WHERE subject_id IS NULL"))
+    }
+
+    @Test
     fun un_curso_de_classroom_no_se_repite() {
         // Con SQL y no con el DAO: @Upsert convierte el choque en una actualización y ocultaría el índice.
         val insert = "INSERT INTO subjects (name, symbol, color, classroom_course_id, created_at) " +
