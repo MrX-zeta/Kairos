@@ -2,19 +2,16 @@ package com.luis.kairos.core.reminders
 
 import com.luis.kairos.core.data.Exam
 import com.luis.kairos.core.data.ExamRepository
+import com.luis.kairos.core.data.FakeExamDao
 import com.luis.kairos.core.data.PlannedSession
 import com.luis.kairos.core.data.PlannedSessionRepository
 import com.luis.kairos.core.data.SaveResult
+import com.luis.kairos.core.data.SUBJECT_ROW
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
-import com.luis.kairos.core.database.ExamDao
-import com.luis.kairos.core.database.ExamEntity
-import com.luis.kairos.core.database.ExamWithSubject
 import com.luis.kairos.core.database.PlannedSessionDao
 import com.luis.kairos.core.database.PlannedSessionEntity
 import com.luis.kairos.core.database.PlannedSessionWithSubject
-import com.luis.kairos.core.database.SubjectEntity
-import com.luis.kairos.core.database.SubjectWithTimes
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -279,27 +276,6 @@ class ReminderSchedulerTest {
         }
     }
 
-    private class FakeExamDao : ExamDao {
-        private val rows = MutableStateFlow(emptyList<ExamEntity>())
-
-        override fun observeActive() = rows.map { rows ->
-            rows.filter { it.archivedAt == null }.map { ExamWithSubject(it, SUBJECT_ROW) }
-        }
-
-        override suspend fun find(id: Long) = rows.value.find { it.id == id }
-
-        override suspend fun upsert(exam: ExamEntity): Long {
-            val id = if (exam.id == 0L) rows.value.size + 1L else exam.id
-            rows.update { rows -> rows.filter { it.id != id } + exam.copy(id = id) }
-            return if (exam.id == 0L) id else -1
-        }
-
-        override suspend fun setArchivedAt(id: Long, archivedAt: Long?) =
-            rows.update { rows -> rows.map { if (it.id == id) it.copy(archivedAt = archivedAt) else it } }
-
-        override suspend fun delete(id: Long) = rows.update { rows -> rows.filter { it.id != id } }
-    }
-
     private class FakePlannedSessionDao : PlannedSessionDao {
         private val rows = MutableStateFlow(emptyList<PlannedSessionEntity>())
 
@@ -318,11 +294,5 @@ class ReminderSchedulerTest {
 
     private companion object {
         val SUBJECT = Subject(id = 5, name = "Redes", symbol = "Re", color = SubjectColor.TURQUOISE)
-        val SUBJECT_ROW = SubjectWithTimes(
-            SubjectEntity(
-                id = 5, name = "Redes", symbol = "Re", color = SubjectColor.TURQUOISE, teacher = null, createdAt = 0,
-            ),
-            times = emptyList(),
-        )
     }
 }

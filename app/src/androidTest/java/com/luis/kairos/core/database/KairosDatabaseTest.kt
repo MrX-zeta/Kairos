@@ -192,6 +192,22 @@ class KairosDatabaseTest {
         assertEquals(month.minusMonths(1), log.firstMonth.first())
     }
 
+    @Test
+    fun los_proximos_examenes_dejan_fuera_lo_pasado_y_lo_archivado() = runBlocking {
+        val saved = saveSubject()
+        val noHour = (exams.save(Exam(subject = saved, date = today)) as SaveResult.Saved).id
+        val early = (exams.save(Exam(subject = saved, date = today, start = LocalTime.of(7, 0))) as SaveResult.Saved).id
+        val archived = (exams.save(Exam(subject = saved, date = today.plusDays(3))) as SaveResult.Saved).id
+        exams.setArchived(archived, true)
+        database.exams().upsert(
+            ExamEntity(
+                subjectId = saved.id, date = today.minusDays(1).toEpochDay(), startMinute = null,
+                remindWeek = true, remindDay = true, archivedAt = null, createdAt = 0,
+            ),
+        )
+        assertEquals(listOf(early to 0, noHour to 0), exams.upcoming().first().map { it.exam.id to it.daysLeft })
+    }
+
     private fun record(subjectId: Long?) = SessionRecord(
         subjectId = subjectId,
         phase = Phase.FOCUS,
