@@ -20,6 +20,7 @@ abstract class KairosDatabase : RoomDatabase() {
     abstract fun exams(): ExamDao
     abstract fun plannedSessions(): PlannedSessionDao
     abstract fun sessionLog(): SessionLogDao
+    abstract fun searchRecents(): SearchRecentDao
 
     companion object {
         const val FILE_NAME = "kairos.db"

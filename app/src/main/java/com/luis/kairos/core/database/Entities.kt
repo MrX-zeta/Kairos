@@ -113,6 +113,11 @@ data class ExamWithSubject(
     @Relation(SubjectEntity::class, parentColumn = "subject_id", entityColumn = "id") val subject: SubjectWithTimes,
 )
 
+data class SessionLogWithSubject(
+    @Embedded val log: SessionLogEntity,
+    @Relation(SubjectEntity::class, parentColumn = "subject_id", entityColumn = "id") val subject: SubjectWithTimes?,
+)
+
 data class PlannedSessionWithSubject(
     @Embedded val session: PlannedSessionEntity,
     @Relation(SubjectEntity::class, parentColumn = "subject_id", entityColumn = "id") val subject: SubjectWithTimes,

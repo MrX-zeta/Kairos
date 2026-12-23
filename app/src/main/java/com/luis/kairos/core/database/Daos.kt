@@ -90,6 +90,14 @@ interface PlannedSessionDao {
 
 @Dao
 interface SessionLogDao {
+    /** Días epoch, ambos incluidos. */
+    @Transaction
+    @Query("SELECT * FROM session_log WHERE local_date BETWEEN :from AND :to ORDER BY started_at")
+    fun observeBetween(from: Long, to: Long): Flow<List<SessionLogWithSubject>>
+
+    @Query("SELECT MIN(local_date) FROM session_log")
+    fun observeFirstDate(): Flow<Long?>
+
     /** Devuelve -1 si esa fase ya estaba registrada. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(session: SessionLogEntity): Long
@@ -101,5 +109,26 @@ interface SessionLogDao {
     @Transaction
     suspend fun record(session: SessionLogEntity) {
         insert(session.copy(subjectId = session.subjectId?.takeIf { subjectExists(it) }))
+    }
+}
+
+@Dao
+interface SearchRecentDao {
+    @Query("SELECT query FROM search_recents ORDER BY used_at DESC")
+    fun observeAll(): Flow<List<String>>
+
+    @Upsert
+    suspend fun upsert(recent: SearchRecentEntity)
+
+    @Query("DELETE FROM search_recents WHERE query IN (:queries)")
+    suspend fun delete(queries: List<String>)
+
+    @Query("DELETE FROM search_recents")
+    suspend fun deleteAll()
+
+    @Transaction
+    suspend fun replace(old: List<String>, recent: SearchRecentEntity) {
+        delete(old)
+        upsert(recent)
     }
 }

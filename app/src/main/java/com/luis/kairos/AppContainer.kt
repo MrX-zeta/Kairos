@@ -10,6 +10,7 @@ import com.luis.kairos.core.data.DeviceClock
 import com.luis.kairos.core.data.ExamRepository
 import com.luis.kairos.core.data.Phase
 import com.luis.kairos.core.data.PlannedSessionRepository
+import com.luis.kairos.core.data.SearchRepository
 import com.luis.kairos.core.data.SessionLogRepository
 import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.data.SettingsRepository
@@ -46,6 +47,7 @@ class AppContainer(
     val exams = ExamRepository(database.exams(), DeviceClock)
     val plannedSessions = PlannedSessionRepository(database.plannedSessions(), DeviceClock)
     val sessionLog = SessionLogRepository(database.sessionLog(), DeviceClock)
+    val search = SearchRepository(subjects.subjects, exams.upcoming(), database.searchRecents(), DeviceClock)
     val settings = SettingsRepository(preferences(context, SettingsRepository.FILE_NAME))
     val timerNotifications = TimerNotifications(context)
     val timer = TimerEngine(

@@ -5,16 +5,20 @@ import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.luis.kairos.core.data.ClassTime
+import com.luis.kairos.core.data.DayStats
 import com.luis.kairos.core.data.Exam
 import com.luis.kairos.core.data.ExamRepository
 import com.luis.kairos.core.data.Phase
 import com.luis.kairos.core.data.PlannedSession
 import com.luis.kairos.core.data.PlannedSessionRepository
 import com.luis.kairos.core.data.SaveResult
+import com.luis.kairos.core.data.SearchRepository
+import com.luis.kairos.core.data.SearchResult
 import com.luis.kairos.core.data.SessionLogRepository
 import com.luis.kairos.core.data.SessionRecord
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
+import com.luis.kairos.core.data.SubjectFocus
 import com.luis.kairos.core.data.SubjectOverview
 import com.luis.kairos.core.data.SubjectRepository
 import java.time.Clock
@@ -22,11 +26,13 @@ import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.YearMonth
 import java.time.ZoneId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -163,6 +169,77 @@ class KairosDatabaseTest {
             ),
             subjects.overviews().first(),
         )
+    }
+
+    @Test
+    fun el_mes_toma_solo_sus_dias_y_conserva_lo_de_una_materia_borrada() = runBlocking {
+        val month = YearMonth.from(today)
+        assertNull(log.firstMonth.first())
+        val saved = saveSubject()
+        val deleted = saveSubject(networks.copy(name = "Álgebra", symbol = "Al"))
+        val start = record(null).startedAt
+        log.record(record(saved.id))
+        log.record(record(deleted.id).copy(startedAt = start.plusSeconds(1), activeMs = 600_000, completed = false))
+        log.record(record(null).copy(startedAt = start.plusSeconds(2), phase = Phase.SHORT_BREAK, activeMs = 300_000))
+        // Los bordes: 30 de noviembre, 1 y 31 de diciembre, y 1 de enero.
+        listOf(month.atDay(1).minusDays(1), month.atDay(1), month.atEndOfMonth(), month.atEndOfMonth().plusDays(1))
+            .forEach { log.record(record(saved.id).copy(startedAt = it.atTime(12, 0).atZone(clock.zone).toInstant())) }
+        subjects.delete(deleted.id)
+
+        val stats = log.month(month).first()
+        assertEquals(setOf(month.atDay(1), today, month.atEndOfMonth()), stats.days.keys)
+        assertEquals(DayStats(sessions = 1, focusMs = 2_100_000), stats.days[today])
+        assertEquals(300_000L, stats.restMs)
+        assertEquals(listOf(SubjectFocus(saved, 4_500_000), SubjectFocus(null, 600_000)), stats.bySubject)
+        assertEquals(month.minusMonths(1), log.firstMonth.first())
+    }
+
+    @Test
+    fun los_proximos_examenes_dejan_fuera_lo_pasado_y_lo_archivado() = runBlocking {
+        val saved = saveSubject()
+        val noHour = (exams.save(Exam(subject = saved, date = today)) as SaveResult.Saved).id
+        val early = (exams.save(Exam(subject = saved, date = today, start = LocalTime.of(7, 0))) as SaveResult.Saved).id
+        val archived = (exams.save(Exam(subject = saved, date = today.plusDays(3))) as SaveResult.Saved).id
+        exams.setArchived(archived, true)
+        database.exams().upsert(
+            ExamEntity(
+                subjectId = saved.id, date = today.minusDays(1).toEpochDay(), startMinute = null,
+                remindWeek = true, remindDay = true, archivedAt = null, createdAt = 0,
+            ),
+        )
+        assertEquals(listOf(early to 0, noHour to 0), exams.upcoming().first().map { it.exam.id to it.daysLeft })
+    }
+
+    @Test
+    fun las_busquedas_recientes_se_guardan_sin_repetir_y_con_tope() = runBlocking {
+        var now = 0L
+        val ticking = object : Clock() {
+            override fun instant(): Instant = Instant.ofEpochMilli(++now)
+            override fun getZone(): ZoneId = clock.zone
+            override fun withZone(zone: ZoneId): Clock = error("no se usa")
+        }
+        val search = SearchRepository(subjects.subjects, exams.upcoming(), database.searchRecents(), ticking)
+        (1..9).forEach { search.remember("Tema $it") }
+        search.remember("TEMA 5")
+        val expected = listOf("TEMA 5", "Tema 9", "Tema 8", "Tema 7", "Tema 6", "Tema 4", "Tema 3", "Tema 2")
+        assertEquals(expected, search.recents.first())
+
+        search.forget("Tema 9")
+        assertEquals(7, search.recents.first().size)
+        search.clearRecents()
+        assertTrue(search.recents.first().isEmpty())
+    }
+
+    @Test
+    fun la_busqueda_encuentra_la_materia_y_su_examen() = runBlocking {
+        val saved = saveSubject()
+        exams.save(Exam(subject = saved, date = today.plusDays(6)))
+        val search = SearchRepository(subjects.subjects, exams.upcoming(), database.searchRecents(), clock)
+        assertEquals(
+            listOf(SearchResult.OfSubject(saved), SearchResult.OfExam(exams.upcoming().first().single())),
+            search.search("redes").first(),
+        )
+        assertEquals(listOf(SearchResult.OfSubject(saved)), search.search("rios").first())
     }
 
     private fun record(subjectId: Long?) = SessionRecord(
