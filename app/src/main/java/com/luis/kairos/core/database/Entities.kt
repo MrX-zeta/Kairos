@@ -1,0 +1,111 @@
+package com.luis.kairos.core.database
+
+import androidx.room.ColumnInfo
+import androidx.room.Embedded
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import androidx.room.Relation
+import com.luis.kairos.core.data.Phase
+import com.luis.kairos.core.data.SubjectColor
+
+@Entity(tableName = "subjects", indices = [Index("classroom_course_id", unique = true)])
+data class SubjectEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val symbol: String,
+    val color: SubjectColor,
+    val teacher: String?,
+    @ColumnInfo("classroom_course_id") val classroomCourseId: String? = null,
+    @ColumnInfo("created_at") val createdAt: Long,
+)
+
+@Entity(
+    tableName = "class_times",
+    foreignKeys = [
+        ForeignKey(SubjectEntity::class, ["id"], ["subject_id"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("subject_id"), Index("day_of_week", "start_minute")],
+)
+data class ClassTimeEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo("subject_id") val subjectId: Long,
+    @ColumnInfo("day_of_week") val dayOfWeek: Int,
+    @ColumnInfo("start_minute") val startMinute: Int,
+    @ColumnInfo("end_minute") val endMinute: Int,
+)
+
+@Entity(
+    tableName = "exams",
+    foreignKeys = [
+        ForeignKey(SubjectEntity::class, ["id"], ["subject_id"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("subject_id"), Index("date")],
+)
+data class ExamEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo("subject_id") val subjectId: Long,
+    val date: Long,
+    @ColumnInfo("start_minute") val startMinute: Int?,
+    @ColumnInfo("remind_week", defaultValue = "1") val remindWeek: Boolean,
+    @ColumnInfo("remind_day", defaultValue = "1") val remindDay: Boolean,
+    @ColumnInfo("archived_at") val archivedAt: Long?,
+    @ColumnInfo("created_at") val createdAt: Long,
+)
+
+@Entity(
+    tableName = "planned_sessions",
+    foreignKeys = [
+        ForeignKey(SubjectEntity::class, ["id"], ["subject_id"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("subject_id"), Index("date", "start_minute")],
+)
+data class PlannedSessionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo("subject_id") val subjectId: Long,
+    val date: Long,
+    @ColumnInfo("start_minute") val startMinute: Int,
+    @ColumnInfo("session_count") val sessionCount: Int,
+    val notify: Boolean,
+)
+
+@Entity(
+    tableName = "session_log",
+    foreignKeys = [
+        ForeignKey(SubjectEntity::class, ["id"], ["subject_id"], onDelete = ForeignKey.SET_NULL),
+    ],
+    indices = [Index("started_at", "phase", unique = true), Index("local_date"), Index("subject_id")],
+)
+data class SessionLogEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo("subject_id") val subjectId: Long?,
+    val phase: Phase,
+    @ColumnInfo("started_at") val startedAt: Long,
+    @ColumnInfo("ended_at") val endedAt: Long,
+    @ColumnInfo("local_date") val localDate: Long,
+    @ColumnInfo("planned_ms") val plannedMs: Long,
+    @ColumnInfo("active_ms") val activeMs: Long,
+    val completed: Boolean,
+)
+
+@Entity(tableName = "search_recents")
+data class SearchRecentEntity(
+    @PrimaryKey val query: String,
+    @ColumnInfo("used_at") val usedAt: Long,
+)
+
+data class SubjectWithTimes(
+    @Embedded val subject: SubjectEntity,
+    @Relation(parentColumn = "id", entityColumn = "subject_id") val times: List<ClassTimeEntity>,
+)
+
+data class ExamWithSubject(
+    @Embedded val exam: ExamEntity,
+    @Relation(SubjectEntity::class, parentColumn = "subject_id", entityColumn = "id") val subject: SubjectWithTimes,
+)
+
+data class PlannedSessionWithSubject(
+    @Embedded val session: PlannedSessionEntity,
+    @Relation(SubjectEntity::class, parentColumn = "subject_id", entityColumn = "id") val subject: SubjectWithTimes,
+)

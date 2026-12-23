@@ -1,0 +1,81 @@
+package com.luis.kairos.core.database
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface SubjectDao {
+    @Transaction
+    @Query("SELECT * FROM subjects ORDER BY name COLLATE LOCALIZED")
+    fun observeAll(): Flow<List<SubjectWithTimes>>
+
+    @Query("SELECT * FROM subjects WHERE id = :id")
+    suspend fun find(id: Long): SubjectEntity?
+
+    // Upsert y no REPLACE: reemplazar borraría la fila y, en cascada, sus exámenes.
+    @Upsert
+    suspend fun upsert(subject: SubjectEntity): Long
+
+    @Query("DELETE FROM class_times WHERE subject_id = :subjectId")
+    suspend fun deleteTimes(subjectId: Long)
+
+    @Insert
+    suspend fun insertTimes(times: List<ClassTimeEntity>)
+
+    @Query("DELETE FROM subjects WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    /** Guarda la materia y cambia todo su horario de una vez. */
+    @Transaction
+    suspend fun save(subject: SubjectEntity, times: List<ClassTimeEntity>): Long {
+        val inserted = upsert(subject)
+        val id = if (inserted == -1L) subject.id else inserted
+        deleteTimes(id)
+        insertTimes(times.map { it.copy(subjectId = id) })
+        return id
+    }
+}
+
+@Dao
+interface ExamDao {
+    @Transaction
+    @Query("SELECT * FROM exams WHERE archived_at IS NULL ORDER BY date, start_minute")
+    fun observeActive(): Flow<List<ExamWithSubject>>
+
+    @Query("SELECT * FROM exams WHERE id = :id")
+    suspend fun find(id: Long): ExamEntity?
+
+    @Upsert
+    suspend fun upsert(exam: ExamEntity): Long
+
+    @Query("UPDATE exams SET archived_at = :archivedAt WHERE id = :id")
+    suspend fun setArchivedAt(id: Long, archivedAt: Long?)
+
+    @Query("DELETE FROM exams WHERE id = :id")
+    suspend fun delete(id: Long)
+}
+
+@Dao
+interface PlannedSessionDao {
+    @Transaction
+    @Query("SELECT * FROM planned_sessions WHERE date >= :fromDate ORDER BY date, start_minute")
+    fun observeFrom(fromDate: Long): Flow<List<PlannedSessionWithSubject>>
+
+    @Upsert
+    suspend fun upsert(session: PlannedSessionEntity): Long
+
+    @Query("DELETE FROM planned_sessions WHERE id = :id")
+    suspend fun delete(id: Long)
+}
+
+@Dao
+interface SessionLogDao {
+    /** Devuelve -1 si esa fase ya estaba registrada. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insert(session: SessionLogEntity): Long
+}
