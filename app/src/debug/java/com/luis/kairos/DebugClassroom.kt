@@ -16,6 +16,7 @@ import com.luis.kairos.core.classroom.ClassroomResult
 import com.luis.kairos.core.classroom.Course
 import java.time.Duration
 import java.time.Instant
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import org.json.JSONObject
 
@@ -78,7 +79,8 @@ class FakeClassroom(private val context: Context) : ClassroomAuth, ClassroomClie
         else -> ClassroomResult.Success(Unit).also { prefs.edit { remove(GRANTED) } }
     }
 
-    private fun <T> answer(value: () -> T): ClassroomResult<T> = when (mode) {
+    private suspend fun <T> answer(value: () -> T): ClassroomResult<T> = when (mode) {
+        "slow" -> ClassroomResult.Success(value()).also { delay(3_000) }
         "offline" -> ClassroomResult.Offline
         "blocked" -> ClassroomResult.Forbidden
         "expired" -> ClassroomResult.Unauthorized
@@ -108,7 +110,7 @@ class DebugConsentActivity : Activity() {
 /**
  * Controla el Classroom de mentira desde adb. Solo la terminal tiene el permiso DUMP.
  *
- * `do`: `on`, `off`, `mode` (con `mode`: `ok`, `offline`, `noplay`, `blocked`, `expired` o `down`),
+ * `do`: `on`, `off`, `mode` (con `mode`: `ok`, `offline`, `noplay`, `blocked`, `expired`, `down` o `slow`),
  * `announce` (con `course`, `id`, `text` y `ago`, en días) o `revoke`, como si se quitara desde Google.
  */
 class DebugClassroomReceiver : BroadcastReceiver() {

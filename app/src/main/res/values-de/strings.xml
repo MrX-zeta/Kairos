@@ -120,6 +120,7 @@
     <string name="sync_nothing">Alles aktuell. Keine neuen Prüfungen.</string>
     <string name="sync_found">Es gibt mögliche Prüfungen. Prüfe sie unter Prüfungen.</string>
     <string name="classroom_courses">Fächer auswählen</string>
+    <string name="loading">Wird geladen</string>
     <string name="courses_hint">Markiere die, die du belegst. Die anderen werden nicht hinzugefügt.</string>
     <string name="courses_loading">Deine Kurse in Classroom werden gesucht</string>
     <string name="courses_empty">Du hast keine aktiven Kurse in Classroom.</string>

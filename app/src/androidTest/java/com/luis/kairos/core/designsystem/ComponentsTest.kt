@@ -171,4 +171,27 @@ class ComponentsTest {
         val action = rule.onNodeWithText("Deshacer").assertIsDisplayed().getUnclippedBoundsInRoot()
         assertTrue(action.top >= message.bottom)
     }
+
+    @Test
+    fun elEsqueletoEsperaUnPocoYNoParpadea() {
+        var loading by mutableStateOf(true)
+        var shown = false
+        rule.mainClock.autoAdvance = false
+        rule.setContent { shown = rememberSkeleton(loading) }
+        fun after(ms: Long): Boolean {
+            rule.mainClock.advanceTimeBy(ms)
+            return shown
+        }
+        // Una respuesta rápida no lo enseña.
+        assertFalse(after(100))
+        loading = false
+        assertFalse(after(400))
+        // Una lenta sí, y no se va antes de 300 ms aunque ya haya llegado.
+        loading = true
+        assertFalse(after(100))
+        assertTrue(after(100))
+        loading = false
+        assertTrue(after(150))
+        assertFalse(after(250))
+    }
 }

@@ -30,7 +30,7 @@ private val MinFixedButtonHeight = 240.dp
 @Composable
 fun KairosFormScreen(
     title: String,
-    save: String,
+    save: String?,
     ready: Boolean,
     changed: Boolean,
     onSave: () -> Unit,
@@ -43,7 +43,7 @@ fun KairosFormScreen(
     val margin = KairosTheme.spacing.screenMargin
     var leaving by rememberSaveable { mutableStateOf(false) }
     BackHandler(changed) { leaving = true }
-    val button = @Composable { KairosButton(save, onSave, ready = ready) }
+    val button = @Composable { if (save != null) KairosButton(save, onSave, ready = ready) }
     Column(modifier.fillMaxSize()) {
         KairosSubscreenHeader(title, onClose = { if (changed) leaving = true else onClose() }, actions = actions)
         BoxWithConstraints {

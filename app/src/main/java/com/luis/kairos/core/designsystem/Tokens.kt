@@ -5,10 +5,12 @@ import androidx.compose.animation.core.AnimationVector2D
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -62,6 +64,9 @@ object KairosMotion {
     const val STAGGER = 40
     const val PRESS = 120
     const val LOADER_TURN = 1_200
+    const val SKELETON_DELAY = 150L
+    const val SKELETON_VISIBLE = 300L
+    const val SKELETON_PULSE = 1_000
     const val PRESSED_SCALE = 0.97f
 
     /** Arranca rápido y frena: la respuesta se nota desde el primer cuadro. */
@@ -69,6 +74,9 @@ object KairosMotion {
 
     val screenEnter = fadeIn(tween(SCREEN_ENTER, easing = easeOut))
     val screenExit = fadeOut(tween(SCREEN_EXIT, easing = easeOut))
+
+    /** Lo nuevo aparece encima y lo de antes espera debajo: lo que coincide no se mueve ni se aclara. Pide un fondo opaco. */
+    val dissolve = fadeIn(tween(SCREEN_ENTER, easing = easeOut)) togetherWith fadeOut(snap(SCREEN_ENTER))
 }
 
 /** Al cambiar de lugar dentro de su contenedor, va con resorte desde donde está. */

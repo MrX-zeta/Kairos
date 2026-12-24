@@ -32,11 +32,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -44,6 +46,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -271,7 +274,10 @@ fun KairosSegmented(
     }
 }
 
-/** El botón principal de un formulario. Sin [ready] se ve apagado, pero al tocarlo dice qué falta. */
+/**
+ * El botón principal de un formulario. Sin [ready] se ve apagado, pero al tocarlo dice qué falta.
+ * Con [working], la carátula ocupa el lugar del texto y el botón no cambia de tamaño.
+ */
 @Composable
 fun KairosButton(
     text: String,
@@ -279,8 +285,10 @@ fun KairosButton(
     modifier: Modifier = Modifier,
     ready: Boolean = true,
     secondary: Boolean = false,
+    working: Boolean = false,
 ) {
     val colors = KairosTheme.colors
+    val wait = stringResource(R.string.classroom_wait)
     Box(
         modifier
             .fillMaxWidth()
@@ -294,11 +302,14 @@ fun KairosButton(
                 },
                 onClick = onClick,
             )
+            .semantics { if (working) stateDescription = wait }
             .padding(KairosTheme.spacing.screenMargin),
         contentAlignment = Alignment.Center,
     ) {
+        if (working) KairosLoader(Modifier.size(32.dp))
         Text(
             text,
+            Modifier.alpha(if (working) 0f else 1f),
             color = when {
                 secondary -> colors.onSurface
                 ready -> colors.onPrimary

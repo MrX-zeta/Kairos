@@ -5,9 +5,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -78,7 +80,9 @@ class ClassroomScreenTest {
         state = ClassroomUiState(notice = ClassroomNotice.OFFLINE)
         rule.onNodeWithText(context.getString(R.string.classroom_offline)).performScrollTo().assertIsDisplayed()
         state = ClassroomUiState(busy = ClassroomWork.CONNECT)
-        press(R.string.classroom_wait)
+        press(R.string.classroom_connect)
+        rule.onNodeWithText(context.getString(R.string.classroom_connect))
+            .assert(hasStateDescription(context.getString(R.string.classroom_wait)))
         assertEquals(emptyList<String>(), calls)
     }
 

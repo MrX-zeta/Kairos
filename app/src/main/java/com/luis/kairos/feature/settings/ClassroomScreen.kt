@@ -267,11 +267,11 @@ private fun action(state: ClassroomUiState, work: ClassroomWork, run: () -> Unit
 
 @Composable
 private fun MainButton(@StringRes text: Int, action: Action) =
-    KairosButton(stringResource(if (action.working) R.string.classroom_wait else text), action.run, ready = action.ready)
+    KairosButton(stringResource(text), action.run, ready = action.ready, working = action.working)
 
 @Composable
 private fun SecondButton(@StringRes text: Int, action: Action) =
-    KairosButton(stringResource(if (action.working) R.string.classroom_wait else text), action.run, secondary = true)
+    KairosButton(stringResource(text), action.run, secondary = true, working = action.working)
 
 @Composable
 private fun Notice(notice: ClassroomNotice) = Row(

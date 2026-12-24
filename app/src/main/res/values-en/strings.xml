@@ -120,6 +120,7 @@
     <string name="sync_nothing">All up to date. No new exams.</string>
     <string name="sync_found">There are possible exams. Review them in Exams.</string>
     <string name="classroom_courses">Choose subjects</string>
+    <string name="loading">Loading</string>
     <string name="courses_hint">Check the ones you take. The rest aren\'t added.</string>
     <string name="courses_loading">Looking for your classes in Classroom</string>
     <string name="courses_empty">You have no active classes in Classroom.</string>
