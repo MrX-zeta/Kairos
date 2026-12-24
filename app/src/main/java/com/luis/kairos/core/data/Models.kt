@@ -47,3 +47,23 @@ data class SessionRecord(
     val activeMs: Long,
     val completed: Boolean,
 )
+
+/** Dónde se ve un apunte. Room guarda el nombre de estos tres: no se renombran sin migración. */
+enum class NoteKind { CLASS, SYLLABUS }
+
+enum class NoteType { PHOTO, PDF, PPTX }
+
+/** Cómo va su subida al cuaderno. */
+enum class UploadState { WAITING, SENDING, PROCESSING, READY, FAILED }
+
+/** Una foto o un archivo de la materia. [name] solo lo traen los archivos. */
+data class Note(
+    val id: Long,
+    val subjectId: Long,
+    val kind: NoteKind,
+    val date: LocalDate,
+    val file: String,
+    val type: NoteType,
+    val name: String?,
+    val upload: UploadState,
+)
