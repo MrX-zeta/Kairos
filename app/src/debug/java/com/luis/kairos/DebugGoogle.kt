@@ -36,6 +36,7 @@ private const val NOTEBOOK = "notebook:"
 private const val SOURCE = "source:"
 private const val ANSWER = "answer"
 private const val GRANT = "grant"
+private const val SEND_STEPS = 10
 
 private fun Context.googlePrefs() = getSharedPreferences("debug_google", Context.MODE_PRIVATE)
 
@@ -151,8 +152,11 @@ class FakeNotebook(context: Context) : FakeGoogle(context, GoogleUse.NOTEBOOK), 
 
     override suspend fun received(link: String): GoogleResult<Long> = answer { 0L }
 
-    override suspend fun send(link: String, file: File, from: Long): GoogleResult<Source> {
-        delay(1_500)
+    override suspend fun send(link: String, file: File, from: Long, onSent: (Long) -> Unit): GoogleResult<Source> {
+        repeat(SEND_STEPS) {
+            delay(150)
+            onSent(from + (file.length() - from) * (it + 1) / SEND_STEPS)
+        }
         val answer = answer { add(link.substringBefore('|'), link.substringAfter('|')) }
         // Llegó, pero la respuesta no.
         return if (mode == "cut") GoogleResult.Offline else answer

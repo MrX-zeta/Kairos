@@ -44,10 +44,14 @@ class NotebookUploader(
     private val wait: suspend (Long) -> Unit = { delay(it) },
 ) {
     private val mutex = Mutex()
+    private val meter = UploadMeter(clock) { file(it.file).length() }
     private val working = MutableStateFlow(false)
 
     /** Si está subiendo ahora. */
     val active: StateFlow<Boolean> = working
+
+    /** Cuánto va de cada materia mientras sube. */
+    val progress: StateFlow<Map<Long, UploadProgress>> = meter.progress
 
     /** Cambia cuando hay algo nuevo que subir. Nulo si no falta nada. */
     val unfinished: Flow<Long?> = notes.observeUnfinished()
@@ -65,20 +69,31 @@ class NotebookUploader(
         working.value = true
         failed.clear()
         created.clear()
+        var finished = false
         try {
-            repeat(READS) {
-                while (true) advance(notes.nextToSend() ?: break)
-                if (notes.processing().isEmpty()) return true
-                wait(READ_EVERY_MS)
-                readAgain()
-            }
-            false
-        } catch (e: Stopped) {
-            stop(e.failure, lastTry)
+            finished = sendAll(lastTry)
+            finished
         } finally {
             working.value = false
+            meter.stop(finished)
             if (failed.isNotEmpty()) onFailed(failed.first(), failed.size)
         }
+    }
+
+    private suspend fun sendAll(lastTry: Boolean): Boolean = try {
+        repeat(READS) {
+            while (true) {
+                val next = notes.nextToSend() ?: break
+                meter.update(notes.unsent(), next)
+                advance(next)
+            }
+            if (notes.processing().isEmpty()) return true
+            wait(READ_EVERY_MS)
+            readAgain()
+        }
+        false
+    } catch (e: Stopped) {
+        stop(e.failure, lastTry)
     }
 
     suspend fun retry(subjectId: Long?) = notes.retry(subjectId)
@@ -183,19 +198,23 @@ class NotebookUploader(
         val file = file(note.file)
         note.uploadLink?.let { link ->
             when (val received = connection.received(link)) {
-                is GoogleResult.Success -> return connection.send(link, file, received.value)
+                is GoogleResult.Success -> {
+                    meter.sent(note, received.value)
+                    return connection.send(link, file, received.value) { meter.sent(note, it) }
+                }
                 GoogleResult.Offline -> return GoogleResult.Offline
                 // Caducó: se empieza otro.
                 is GoogleResult.Failure -> Unit
             }
         }
+        meter.sent(note, 0)
         pace()
         val link = when (val started = connection.startUpload(notebook.remoteId, title, note.type.mimeType, file.length())) {
             is GoogleResult.Success -> started.value
             is GoogleResult.Failure -> return started
         }
         notes.update(note.copy(uploadLink = link))
-        return connection.send(link, file, 0)
+        return connection.send(link, file, 0) { meter.sent(note, it) }
     }
 
     private suspend fun finish(note: NoteEntity, source: Source) {

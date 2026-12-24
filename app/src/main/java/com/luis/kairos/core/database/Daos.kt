@@ -236,6 +236,9 @@ interface NoteDao {
     )
     suspend fun nextToSend(): NoteEntity?
 
+    @Query("SELECT * FROM notes WHERE upload IN ('SENDING', 'WAITING')")
+    suspend fun unsent(): List<NoteEntity>
+
     /** Google ya los tiene, pero aún los está leyendo. */
     @Query("SELECT * FROM notes WHERE upload = 'PROCESSING'")
     suspend fun processing(): List<NoteEntity>

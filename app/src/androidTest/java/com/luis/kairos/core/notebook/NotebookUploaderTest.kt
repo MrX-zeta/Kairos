@@ -118,8 +118,13 @@ class NotebookUploaderTest {
         assertFalse(uploader.run())
         google.failSend = null
         google.received = GoogleResult.Success(4L)
+        val seen = mutableListOf<UploadProgress?>()
+        google.onSend = { seen += uploader.progress.value[1] }
         assertTrue(uploader.run())
         assertEquals(listOf("start", "send 0", "received", "send 4"), google.calls.filter { it.startsWith("s") && it != "sources" || it == "received" })
+        // Lo de antes cuenta: «contenido» son 9 letras.
+        assertEquals(listOf(UploadProgress(1, 1, 4 / 9f), UploadProgress(1, 1, 1f)), seen)
+        assertEquals(emptyMap<Long, UploadProgress>(), uploader.progress.value)
 
         // Si Google ya olvidó el envío, empieza otro.
         add(document("Unidad 3"))
@@ -325,6 +330,7 @@ class NotebookUploaderTest {
         var failSources: GoogleResult.Failure? = null
         var failStart: GoogleResult.Failure? = null
         var failSend: GoogleResult.Failure? = null
+        var onSend: () -> Unit = {}
 
         fun switchAccount() {
             foreign += notebooks
@@ -356,9 +362,17 @@ class NotebookUploaderTest {
 
         override suspend fun received(link: String) = received.also { calls += "received" }
 
-        override suspend fun send(link: String, file: File, from: Long): GoogleResult<Source> {
+        override suspend fun send(link: String, file: File, from: Long, onSent: (Long) -> Unit): GoogleResult<Source> {
             calls += "send $from"
-            return failSend ?: answer("send", add(link.substringBefore('|'), link.substringAfter('|'), SourceState.PROCESSING))
+            failSend?.let {
+                // Alcanzó a salir una parte.
+                onSent(4)
+                return it
+            }
+            onSend()
+            onSent(file.length())
+            onSend()
+            return answer("send", add(link.substringBefore('|'), link.substringAfter('|'), SourceState.PROCESSING))
         }
 
         override suspend fun revoke(token: String) = GoogleResult.Success(Unit)

@@ -132,6 +132,7 @@ class HttpClassroomClientTest {
         val notebooks = HttpNotebookClient(http)
         val file = File.createTempFile("apunte", ".pdf").apply { writeText("0123456789") }
         val link = "https://notebook.googleapis.com/upload/v1/x?upload_id=7"
+        var read = 0L
         try {
             answer("", headers = mapOf("X-Goog-Upload-URL" to link))
             assertEquals(GoogleResult.Success(link), notebooks.startUpload("secreto", "notebooks/a-1", "Unidad 2", "application/pdf", 10))
@@ -146,7 +147,8 @@ class HttpClassroomClientTest {
             assertEquals(GoogleResult.Unavailable(200), notebooks.received(link))
 
             answer("""{"source":{"name":"s/1","displayName":"Unidad 2","state":"PROCESSING"}}""")
-            assertEquals(GoogleResult.Success(Source("s/1", "Unidad 2", SourceState.PROCESSING)), notebooks.send(link, file, 4))
+            assertEquals(GoogleResult.Success(Source("s/1", "Unidad 2", SourceState.PROCESSING)), notebooks.send(link, file, 4) { read = it })
+            assertEquals(10L, read)
             val send = sent.last()
             assertEquals("456789", send.body.toString())
             assertEquals(listOf(null, "upload, finalize", "4"), listOf("Authorization", "X-Goog-Upload-Command", "X-Goog-Upload-Offset").map(send.headers::get))
