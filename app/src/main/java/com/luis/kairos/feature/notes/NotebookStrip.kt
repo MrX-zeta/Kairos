@@ -278,14 +278,22 @@ internal fun Strip(
     }
 }
 
+/** Con letra grande la acción va debajo: al lado, el texto se partiría letra por letra. */
 @Composable
-private fun StripLine(action: StripAction?, content: @Composable RowScope.() -> Unit) = Row(
-    Modifier.heightIn(min = KairosTheme.spacing.minTouch),
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    content()
-    if (action != null) KairosTextButton(action.text, action.run, color = KairosTheme.colors.primaryText, description = action.description)
+private fun StripLine(action: StripAction?, content: @Composable RowScope.() -> Unit) = Column {
+    val below = KairosTheme.largeFont
+    val button = @Composable { modifier: Modifier ->
+        if (action != null) KairosTextButton(action.text, action.run, modifier, KairosTheme.colors.primaryText, action.description)
+    }
+    Row(
+        Modifier.heightIn(min = KairosTheme.spacing.minTouch),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        content()
+        if (!below) button(Modifier)
+    }
+    if (below) button(Modifier.align(Alignment.End))
 }
 
 @Preview(widthDp = 380)
