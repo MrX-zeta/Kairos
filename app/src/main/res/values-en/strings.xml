@@ -183,7 +183,7 @@
     <string name="sessions_no_times">No schedule</string>
     <string name="sessions_exams">Exams</string>
     <string name="sessions_empty_text">You’ll see your schedule and subjects here.</string>
-    <string name="sessions_edit_subject">edit the subject</string>
+    <string name="sessions_open_subject">open its notes</string>
     <string name="sessions_hours">%1$s to %2$s</string>
     <string name="sessions_hours_now">%1$s to %2$s, now</string>
     <string name="sessions_days_hours">%1$s, %2$s</string>
@@ -236,7 +236,7 @@
     <string name="subject_saved">%1$s saved</string>
     <string name="subject_delete">Delete subject</string>
     <string name="subject_delete_title">Delete %1$s?</string>
-    <string name="subject_delete_text">Its exams and scheduled sessions are deleted too. Your study history is kept.</string>
+    <string name="subject_delete_text">Its exams, scheduled sessions and notes are deleted too. Your study history is kept.</string>
     <string name="subject_deleted">%1$s deleted</string>
 
     <!-- Exámenes -->
@@ -431,4 +431,44 @@
     <string name="search_recents_clear_title">Clear recent searches?</string>
     <string name="search_recents_clear_text">Your subjects and exams don’t change.</string>
     <string name="search_recent_forget">Remove “%1$s”</string>
+    <!-- Apuntes -->
+    <string name="notes_title">Notes</string>
+    <string name="notes_classes">Classes</string>
+    <string name="notes_syllabus">Syllabus</string>
+    <string name="notes_empty_classes_title">Add your notes</string>
+    <string name="notes_empty_classes_text">Take photos of your notebook or choose the class slides.</string>
+    <string name="notes_empty_syllabus_title">Add your syllabus</string>
+    <string name="notes_empty_syllabus_text">It is usually handed out on the first day. Take a photo or choose the PDF.</string>
+    <string name="notes_take_photo">Take photo</string>
+    <string name="notes_choose_file">Choose file</string>
+    <string name="notes_photo">Photo %1$d</string>
+    <string name="notes_photo_of">Photo: %1$s</string>
+    <string name="notes_unnamed">Unnamed file</string>
+    <string name="notes_delete_title">Delete this note?</string>
+    <string name="notes_delete_text">It is deleted from your phone. If it is already in your notebook, it stays there.</string>
+    <string name="notes_no_app">There is no app on this phone to do that.</string>
+    <string name="notes_photos_title">New photos</string>
+    <string name="notes_photos_day">%1$s, %2$s</string>
+    <string name="notes_photos_syllabus">%1$s, syllabus</string>
+    <string name="notes_photo_another">Take another</string>
+    <string name="notes_photo_gallery">Choose photos</string>
+    <string name="notes_photos_done">Done</string>
+    <string name="notes_photos_notice">Check that they are readable. After “Done”, Kairos can no longer remove them from the notebook.</string>
+    <string name="notes_photo_failed">The photo could not be read. Take it again.</string>
+    <string name="notes_remove">Remove</string>
+    <string name="notes_remove_named">Remove “%1$s”</string>
+    <string name="notes_discard_text">You will lose the photos and files you added.</string>
+    <string name="notes_save_title">Save to Notes</string>
+    <string name="notes_save">Save</string>
+    <string name="notes_save_notice">Check the subject and the date. After “Save”, Kairos can no longer remove them from the notebook.</string>
+    <string name="notes_class">Class</string>
+    <string name="notes_needs_subject">Your files will be saved in it. They are not lost.</string>
+    <plurals name="notes_files">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
+    <string name="notes_too_big">“%1$s” is larger than 200 MB.</string>
+    <string name="notes_not_supported">“%1$s” is not a photo, a PDF or a PPTX.</string>
+    <string name="notes_unreadable">“%1$s” could not be copied. Download it to your phone and check that there is space.</string>
+    <string name="notes_too_many">You can add up to %1$d at a time. The rest were not added.</string>
 </resources>

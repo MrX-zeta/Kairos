@@ -13,7 +13,8 @@ El único inicio de sesión es el de **Google**, es opcional y ocurre en sus pan
 | Dueño del teléfono | Todo | |
 | Kairos en Classroom | Leer cursos y anuncios | Publicar, entregar tareas o ver calificaciones |
 | Kairos en Gemini Notebook | Crear y ver los cuadernos de esa cuenta y agregarles apuntes | Ver otra cosa de la cuenta, como Drive o el correo |
-| Otras apps | Abrir Kairos | Leer sus datos o controlar el cronómetro |
+| Otras apps | Abrir Kairos y mandarle archivos con «Compartir» | Leer sus datos, guardar algo sin que toques «Guardar» o controlar el cronómetro |
+| La cámara y el visor de documentos | Escribir la foto que pediste o leer el archivo que abriste, solo ese | Ver los demás apuntes |
 | Administrador de la escuela | Bloquear la conexión | Ver los datos de Kairos |
 
 ## Permisos
@@ -27,6 +28,8 @@ El único inicio de sesión es el de **Google**, es opcional y ocurre en sus pan
 | `VIBRATE` | Vibrar al terminar |
 | `INTERNET` | Solo Classroom y Gemini Notebook; sin conectar una cuenta no se usa |
 | `ACCESS_NETWORK_STATE` y `WAKE_LOCK` | Los agrega WorkManager para trabajar en segundo plano solo con internet y sin que el teléfono se duerma a la mitad. El primero también dice si hay red antes de conectar |
+
+Las fotos y los archivos entran por la cámara, el selector de fotos y el de documentos del sistema: no hace falta permiso de cámara ni de almacenamiento.
 
 Si se niega un permiso, la app explica qué deja de funcionar y sigue. En Classroom solo se piden `classroom.courses.readonly` y `classroom.announcements.readonly`. No incluyen el nombre del profesor, así que se escribe a mano. En Gemini Notebook, solo `notebook`.
 
@@ -56,11 +59,14 @@ No hay servidor que valide, así que valida la app, en el repositorio y no solo 
 | Búsqueda | Hasta 80 caracteres; siempre con parámetros de Room, nunca SQL armado con texto |
 | Respuestas de Classroom | Se tratan como texto no confiable: hasta 2 MB y 15 segundos, sin seguir redirecciones, campos opcionales y fechas de hoy a un año. Nunca crean un examen solas |
 | Respuestas de Gemini Notebook | Los mismos límites. Del error solo se muestran el código y la causa, si es una constante de Google |
-| Intents y enlaces | Solo los propios; cualquier dato extra desconocido se ignora |
+| Fotos y archivos, elegidos o de otra app | Solo direcciones `content://` que no sean de Kairos, hasta 50 a la vez y 200 MB cada uno, contados al copiar. El tipo se mira por dentro: solo fotos, PDF y PPTX. Su nombre solo se muestra, en una línea y hasta 120 caracteres; el archivo recibe uno al azar en la carpeta privada |
+| Fotos | Se vuelven a escribir a 2048 px como máximo: se pierden la ubicación y los demás datos de la cámara |
+| Intents y enlaces | Los propios y «Compartir»; cualquier dato extra desconocido se ignora |
 
 ## Componentes de Android
 
 - De lo propio, solo `MainActivity` es `exported="true"`. Servicios y receptores van en `false`.
+- Los apuntes se prestan por `FileProvider`, sin exportar: un archivo a la vez, y solo a la app que eliges.
 - De las librerías queda exportado `SystemJobService`, de WorkManager: lo protege `BIND_JOB_SERVICE`, que solo tiene Android. Los demás se quitan del manifiesto.
 - Los `PendingIntent` son explícitos e inmutables.
 - Tráfico sin cifrar deshabilitado.

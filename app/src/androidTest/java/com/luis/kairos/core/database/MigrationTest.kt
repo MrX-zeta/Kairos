@@ -3,7 +3,10 @@ package com.luis.kairos.core.database
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
+import com.luis.kairos.core.data.NoteKind
+import com.luis.kairos.core.data.NoteType
 import com.luis.kairos.core.data.SubjectColor
+import com.luis.kairos.core.data.UploadState
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
@@ -15,6 +18,7 @@ import org.junit.Test
 class MigrationTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
+    private val tables = listOf("subjects", "class_times", "exams", "planned_sessions", "session_log", "search_recents")
 
     @After
     fun delete() {
@@ -22,8 +26,7 @@ class MigrationTest {
     }
 
     @Test
-    fun de_la_1_a_la_2_no_se_pierde_nada_y_ya_caben_sugerencias() {
-        val tables = listOf("subjects", "class_times", "exams", "planned_sessions", "session_log", "search_recents")
+    fun desde_la_1_no_se_pierde_nada_y_ya_caben_sugerencias() {
         val before = createVersion(1).use { old ->
             listOf(
                 "INSERT INTO subjects VALUES (5, 'Redes', 'Re', 'BLUE', 'Mtra. Ríos', NULL, 10), (6, 'Ética', 'Et', 'OLIVE', NULL, 'c1', 11)",
@@ -37,7 +40,7 @@ class MigrationTest {
         }
 
         // Al abrirla, Room compara cada tabla con la que espera.
-        val database = Room.databaseBuilder(context, KairosDatabase::class.java, FILE).addMigrations(MIGRATION_1_2).build()
+        val database = Room.databaseBuilder(context, KairosDatabase::class.java, FILE).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
         val suggestion = ExamSuggestionEntity("c1/1", 6, 20820, "examen el lunes", SuggestionStatus.PENDING, 20810, 14)
         try {
             runBlocking {
@@ -49,9 +52,36 @@ class MigrationTest {
             database.close()
         }
 
-        val after = SQLiteDatabase.openDatabase(context.getDatabasePath(FILE).path, null, SQLiteDatabase.OPEN_READWRITE)
-        after.use { assertEquals(before, tables.map(it::rows)) }
+        assertEquals(before, reopen { tables.map(it::rows) })
     }
+
+    @Test
+    fun de_la_2_a_la_3_no_se_pierde_nada_y_ya_caben_apuntes() {
+        val before = createVersion(2).use { old ->
+            listOf(
+                "INSERT INTO subjects VALUES (5, 'Redes', 'Re', 'BLUE', NULL, NULL, 10)",
+                "INSERT INTO exams VALUES (3, 5, 20816, 540, 1, 0, NULL, 12)",
+                "INSERT INTO exam_suggestions VALUES ('c1/1', 5, 20820, 'examen', 'PENDING', 20810, 14), ('c1/2', 5, NULL, NULL, 'DISMISSED', 20811, 15)",
+            ).forEach(old::execSQL)
+            (tables + "exam_suggestions").map(old::rows)
+        }
+
+        val database = Room.databaseBuilder(context, KairosDatabase::class.java, FILE).addMigrations(MIGRATION_2_3).build()
+        val note = NoteEntity(1, 5, NoteKind.CLASS, 20816, "a.jpg", NoteType.PHOTO, null, UploadState.WAITING, createdAt = 16)
+        try {
+            runBlocking {
+                database.notes().insert(listOf(note))
+                assertEquals(listOf(note), database.notes().observe(5).first())
+            }
+        } finally {
+            database.close()
+        }
+
+        assertEquals(before, reopen { new -> (tables + "exam_suggestions").map(new::rows) })
+    }
+
+    private fun <T> reopen(read: (SQLiteDatabase) -> T): T =
+        SQLiteDatabase.openDatabase(context.getDatabasePath(FILE).path, null, SQLiteDatabase.OPEN_READWRITE).use(read)
 
     private fun createVersion(version: Int): SQLiteDatabase {
         context.deleteDatabase(FILE)

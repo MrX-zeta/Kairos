@@ -19,6 +19,7 @@ Estudiantes con clases entre semana y exámenes repartidos en varias materias. L
 |---|---|
 | **Inicio** | Cronómetro Pomodoro con pausa y salto entre concentración y descanso. Muestra la materia en curso y los exámenes cercanos. |
 | **Sesiones** | Horario de lunes a viernes, materias, exámenes y sesiones programadas. |
+| **Apuntes** | Fotos, PDF y PPTX de cada materia, por clase o en su temario. |
 | **Estadísticas** | Mapa de calor del mes, sesiones, días activos, tiempo de concentración y de descanso, y horas por materia. |
 | **Ajustes** | Tiempos, avisos, sonido, vibración, pantalla encendida, idioma, apariencia, Classroom y Gemini Notebook. |
 
@@ -37,6 +38,13 @@ Estudiantes con clases entre semana y exámenes repartidos en varias materias. L
 **Materias**
 - La app propone un símbolo de dos letras y un color según el nombre. Ambos se pueden cambiar.
 - Si el color sugerido ya está ocupado, propone el siguiente libre.
+
+**Apuntes**
+- Tocar una materia abre sus apuntes; el lápiz la edita.
+- Entran con la cámara, desde el teléfono o con «Compartir» de otra app. PDF y PPTX de hasta 200 MB, sin convertirlos.
+- Nada se guarda hasta tocar «Listo» o «Guardar». Desde otra app se propone la clase en curso o la última.
+- Se quedan en el teléfono, sin ubicación y fuera de la copia de seguridad. Funcionan completos sin conectar una cuenta.
+- Borrar un apunte lo borra del teléfono, no del cuaderno.
 
 **Apariencia**
 - Un estilo, uno de sus tres colores y el modo: Sistema, Claro u Oscuro. De inicio: Kairos, Brasa, Oscuro.

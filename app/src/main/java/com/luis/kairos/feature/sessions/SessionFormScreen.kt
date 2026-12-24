@@ -66,14 +66,15 @@ import com.luis.kairos.core.designsystem.KairosPickerField
 import com.luis.kairos.core.designsystem.KairosSwitchRow
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.KairosTimeDialog
-import com.luis.kairos.core.designsystem.toneIndication
 import com.luis.kairos.core.designsystem.Touch
 import com.luis.kairos.core.designsystem.container
+import com.luis.kairos.core.designsystem.dayText
 import com.luis.kairos.core.designsystem.elevated
 import com.luis.kairos.core.designsystem.ink
 import com.luis.kairos.core.designsystem.onSubject
 import com.luis.kairos.core.designsystem.pressable
 import com.luis.kairos.core.designsystem.rememberTimeFormat
+import com.luis.kairos.core.designsystem.toneIndication
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime

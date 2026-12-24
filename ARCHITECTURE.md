@@ -29,9 +29,10 @@ Código en `app/src/main/java/com/luis/kairos/`.
 | `core/reminders` | Avisos de exámenes y sesiones programadas |
 | `core/google` | Cuentas de Google: permiso, conexión y lectura por internet |
 | `core/classroom` | Lectura de Classroom y detección de exámenes |
+| `core/notes` | Fotos y archivos de los apuntes: copia, revisión y limpieza |
 | `core/notebook` | Gemini Notebook, donde viven los cuadernos |
 | `navigation` | Rutas y barra inferior |
-| `feature/*` | `home`, `sessions`, `exams`, `search`, `stats`, `settings` y `onboarding` |
+| `feature/*` | `home`, `sessions`, `notes`, `exams`, `search`, `stats`, `settings` y `onboarding` |
 
 ## Dependencias entre capas
 
@@ -110,6 +111,12 @@ Classroom usa la cuenta escolar y Gemini Notebook, la personal. Cada conexión t
 
 La API está en vista previa: todas sus rutas viven en `NotebookClient`. Una cuenta que no puede usar los cuadernos no queda conectada, y la pantalla dice por qué con el código de Google. Conectar solo lee; no crea nada.
 
+## Apuntes
+
+`NoteFiles` es la única que toca `files/notes`. Todo entra igual, venga de la cámara, de un selector o de otra app: se copia al momento, porque el permiso para leerlo es prestado; se mira por dentro, y las fotos se vuelven a escribir más chicas. `NoteRepository` guarda la fila cuando se toca «Listo» o «Guardar»: antes de eso, un archivo es solo uno sin apunte, y se borra al salir.
+
+Las celdas usan una versión reducida, con un límite de memoria. La completa solo se lee al abrirla.
+
 ## Classroom
 
 Opcional y de solo lectura. Un trabajo periódico revisa los anuncios cuando hay internet, busca palabras y fechas, y guarda una **sugerencia**. Nunca crea un examen por su cuenta. Si falla o la escuela lo bloquea, el resto de la app no se entera.
@@ -129,6 +136,7 @@ Opcional y de solo lectura. Un trabajo periódico revisa los anuncios cuando hay
 | Dato | Lugar |
 |---|---|
 | Materias, horario, exámenes, sesiones e historial | Room ([DATABASE.md](DATABASE.md)) |
+| Archivos de los apuntes | `files/notes`, sin copia de seguridad |
 | Ajustes y apariencia | DataStore `kairos_settings` |
 | Cronómetro en curso | DataStore `kairos_timer` |
 | Avisos atendidos | DataStore `kairos_reminders` |

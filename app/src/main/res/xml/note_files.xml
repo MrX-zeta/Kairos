@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lo único que otra app puede abrir, y solo si Kairos se lo da: la cámara para escribir una foto, y el visor o «Compartir» para leer un apunte. -->
+<paths>
+    <files-path
+        name="notes"
+        path="notes/" />
+</paths>

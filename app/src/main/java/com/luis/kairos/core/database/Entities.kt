@@ -7,8 +7,11 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Relation
+import com.luis.kairos.core.data.NoteKind
+import com.luis.kairos.core.data.NoteType
 import com.luis.kairos.core.data.Phase
 import com.luis.kairos.core.data.SubjectColor
+import com.luis.kairos.core.data.UploadState
 
 @Entity(tableName = "subjects", indices = [Index("classroom_course_id", unique = true)])
 data class SubjectEntity(
@@ -108,6 +111,69 @@ data class ExamSuggestionEntity(
     val status: SuggestionStatus,
     @ColumnInfo("published_date") val publishedDate: Long,
     @ColumnInfo("created_at") val createdAt: Long,
+)
+
+/** Un cuaderno de Gemini Notebook: uno por examen, o [part] 2 si el primero se llenó. */
+@Entity(
+    tableName = "notebooks",
+    foreignKeys = [
+        ForeignKey(SubjectEntity::class, ["id"], ["subject_id"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(ExamEntity::class, ["id"], ["exam_id"], onDelete = ForeignKey.SET_NULL),
+    ],
+    indices = [Index("subject_id"), Index("exam_id")],
+)
+data class NotebookEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo("subject_id") val subjectId: Long,
+    @ColumnInfo("exam_id") val examId: Long?,
+    @ColumnInfo("remote_id") val remoteId: String,
+    val name: String,
+    val number: Int,
+    val part: Int,
+    @ColumnInfo("created_at") val createdAt: Long,
+)
+
+/** Una foto o un archivo. [file] es su nombre en la carpeta privada, puesto por Kairos; [name], el que traía un archivo. */
+@Entity(
+    tableName = "notes",
+    foreignKeys = [
+        ForeignKey(SubjectEntity::class, ["id"], ["subject_id"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(NotebookEntity::class, ["id"], ["notebook_id"], onDelete = ForeignKey.SET_NULL),
+    ],
+    indices = [Index("subject_id"), Index("notebook_id"), Index("file", unique = true)],
+)
+data class NoteEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo("subject_id") val subjectId: Long,
+    val kind: NoteKind,
+    val date: Long,
+    val file: String,
+    val type: NoteType,
+    val name: String?,
+    val upload: UploadState,
+    @ColumnInfo("notebook_id") val notebookId: Long? = null,
+    /** Su nombre en el cuaderno, elegido antes de subirlo. */
+    val title: String? = null,
+    @ColumnInfo("source_id") val sourceId: String? = null,
+    val error: String? = null,
+    @ColumnInfo("created_at") val createdAt: Long,
+)
+
+/** Lo escrito para repasar la clase de [date] o, sin fecha, para preparar un examen. */
+@Entity(
+    tableName = "drafts",
+    foreignKeys = [
+        ForeignKey(SubjectEntity::class, ["id"], ["subject_id"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(ExamEntity::class, ["id"], ["exam_id"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("subject_id"), Index("exam_id")],
+)
+data class DraftEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo("subject_id") val subjectId: Long,
+    @ColumnInfo("exam_id") val examId: Long?,
+    val date: Long?,
+    val text: String,
 )
 
 @Entity(tableName = "search_recents")

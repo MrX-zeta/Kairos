@@ -186,7 +186,7 @@
     <string name="sessions_no_times">Sin horario</string>
     <string name="sessions_exams">Exámenes</string>
     <string name="sessions_empty_text">Aquí verás tu horario y tus materias.</string>
-    <string name="sessions_edit_subject">editar la materia</string>
+    <string name="sessions_open_subject">abrir sus apuntes</string>
     <!-- «7:00 a 9:00» -->
     <string name="sessions_hours">%1$s a %2$s</string>
     <string name="sessions_hours_now">%1$s a %2$s, ahora</string>
@@ -243,7 +243,7 @@
     <string name="subject_saved">Se guardó %1$s</string>
     <string name="subject_delete">Eliminar materia</string>
     <string name="subject_delete_title">¿Eliminar %1$s?</string>
-    <string name="subject_delete_text">También se borran sus exámenes y sesiones programadas. Tu historial de estudio se conserva.</string>
+    <string name="subject_delete_text">También se borran sus exámenes, sesiones programadas y apuntes. Tu historial de estudio se conserva.</string>
     <string name="subject_deleted">Se eliminó %1$s</string>
 
     <!-- Exámenes -->
@@ -455,4 +455,44 @@
     <string name="search_recents_clear_title">¿Borrar las búsquedas recientes?</string>
     <string name="search_recents_clear_text">Tus materias y exámenes no cambian.</string>
     <string name="search_recent_forget">Quitar «%1$s»</string>
+    <!-- Apuntes -->
+    <string name="notes_title">Apuntes</string>
+    <string name="notes_classes">Clases</string>
+    <string name="notes_syllabus">Temario</string>
+    <string name="notes_empty_classes_title">Agrega tus apuntes</string>
+    <string name="notes_empty_classes_text">Toma fotos de tu cuaderno o elige las diapositivas de la clase.</string>
+    <string name="notes_empty_syllabus_title">Agrega tu temario</string>
+    <string name="notes_empty_syllabus_text">El primer día suelen repartirlo. Toma una foto o elige el PDF.</string>
+    <string name="notes_take_photo">Tomar foto</string>
+    <string name="notes_choose_file">Elegir archivo</string>
+    <string name="notes_photo">Foto %1$d</string>
+    <string name="notes_photo_of">Foto: %1$s</string>
+    <string name="notes_unnamed">Archivo sin nombre</string>
+    <string name="notes_delete_title">¿Eliminar este apunte?</string>
+    <string name="notes_delete_text">Se borra del teléfono. Si ya está en tu cuaderno, ahí se queda.</string>
+    <string name="notes_no_app">No hay una app en el teléfono para hacerlo.</string>
+    <string name="notes_photos_title">Fotos nuevas</string>
+    <string name="notes_photos_day">%1$s, %2$s</string>
+    <string name="notes_photos_syllabus">%1$s, temario</string>
+    <string name="notes_photo_another">Tomar otra</string>
+    <string name="notes_photo_gallery">Elegir fotos</string>
+    <string name="notes_photos_done">Listo</string>
+    <string name="notes_photos_notice">Revisa que se lean. Después de «Listo» ya no se pueden quitar del cuaderno desde Kairos.</string>
+    <string name="notes_photo_failed">No se pudo leer la foto. Tómala otra vez.</string>
+    <string name="notes_remove">Quitar</string>
+    <string name="notes_remove_named">Quitar «%1$s»</string>
+    <string name="notes_discard_text">Se perderán las fotos y los archivos que agregaste.</string>
+    <string name="notes_save_title">Guardar en Apuntes</string>
+    <string name="notes_save">Guardar</string>
+    <string name="notes_save_notice">Revisa la materia y la fecha. Después de «Guardar» ya no se pueden quitar del cuaderno desde Kairos.</string>
+    <string name="notes_class">Clase</string>
+    <string name="notes_needs_subject">Es para guardar aquí tus archivos. No se pierden.</string>
+    <plurals name="notes_files">
+        <item quantity="one">%d archivo</item>
+        <item quantity="other">%d archivos</item>
+    </plurals>
+    <string name="notes_too_big">«%1$s» pesa más de 200 MB.</string>
+    <string name="notes_not_supported">«%1$s» no es una foto, un PDF ni un PPTX.</string>
+    <string name="notes_unreadable">No se pudo copiar «%1$s». Descárgalo en el teléfono y revisa que haya espacio.</string>
+    <string name="notes_too_many">Se agregan hasta %1$d a la vez. Los demás no se agregaron.</string>
 </resources>

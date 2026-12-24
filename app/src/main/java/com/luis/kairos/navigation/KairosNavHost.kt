@@ -1,7 +1,9 @@
 package com.luis.kairos.navigation
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterExitState
@@ -34,10 +36,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -55,6 +59,9 @@ import androidx.navigation.navArgument
 import com.luis.kairos.AppContainer
 import com.luis.kairos.R
 import com.luis.kairos.core.data.DeviceClock
+import com.luis.kairos.core.data.Note
+import com.luis.kairos.core.data.NoteKind
+import com.luis.kairos.core.data.NoteType
 import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.designsystem.FabClearance
 import com.luis.kairos.core.designsystem.KairosFab
@@ -78,6 +85,14 @@ import com.luis.kairos.feature.exams.ExamsViewModel
 import com.luis.kairos.feature.exams.PreviousExamsScreen
 import com.luis.kairos.feature.home.HomeScreen
 import com.luis.kairos.feature.home.HomeViewModel
+import com.luis.kairos.feature.notes.NewNotesForm
+import com.luis.kairos.feature.notes.NewNotesViewModel
+import com.luis.kairos.feature.notes.NewPhotosScreen
+import com.luis.kairos.feature.notes.NotesScreen
+import com.luis.kairos.feature.notes.NotesViewModel
+import com.luis.kairos.feature.notes.PhotoScreen
+import com.luis.kairos.feature.notes.PhotoViewModel
+import com.luis.kairos.feature.notes.SaveNotesScreen
 import com.luis.kairos.feature.search.SearchScreen
 import com.luis.kairos.feature.search.SearchViewModel
 import com.luis.kairos.feature.sessions.SessionFormScreen
@@ -99,6 +114,7 @@ import com.luis.kairos.feature.settings.SettingsScreen
 import com.luis.kairos.feature.settings.SettingsViewModel
 import com.luis.kairos.feature.stats.StatsScreen
 import com.luis.kairos.feature.stats.StatsViewModel
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -112,9 +128,6 @@ private const val COURSES = "settings/classroom/courses"
 private const val SEARCH = "search"
 private const val PREVIOUS_EXAMS = "exams/previous"
 
-/** Las que entran desde el final. Las demás suben. */
-internal val Details = setOf(SETTINGS, APPEARANCE, LANGUAGE, CLASSROOM, NOTEBOOK, PREVIOUS_EXAMS)
-
 /** El mismo formulario crea y edita: sin `id`, lo que se guarda es nuevo. */
 private const val ID = "id"
 private const val SUBJECT_FORM = "subjects/form"
@@ -123,6 +136,18 @@ private const val SUGGESTION = "suggestion"
 private const val SUGGESTION_FORM = "exams/suggestion"
 private const val SESSION_FORM = "planned-sessions/form"
 private const val WITH_ID = "?$ID={$ID}"
+
+/** Con el `id` de la materia, y el de la foto en la segunda. */
+private const val NOTES = "notes"
+private const val PHOTO = "notes/photo"
+
+/** Lo que se va a guardar: en qué materia, 0 si llega de otra app, y si es de Clases o de Temario. */
+private const val KIND = "kind"
+private const val NEW_PHOTOS = "notes/photos/{$ID}/{$KIND}"
+private const val SAVE_NOTES = "notes/save/{$ID}/{$KIND}"
+
+/** Las que entran desde el final. Las demás suben. */
+internal val Details = setOf(SETTINGS, APPEARANCE, LANGUAGE, CLASSROOM, NOTEBOOK, PREVIOUS_EXAMS, NOTES + WITH_ID)
 
 /** Las pantallas, la barra inferior y lo que va encima: el botón de agregar y los avisos. */
 @Composable
@@ -160,6 +185,27 @@ fun KairosNavHost(
     val editSubject = { id: Long -> navController.open("$SUBJECT_FORM?$ID=$id") }
     val editExam = { id: Long -> navController.open("$EXAM_FORM?$ID=$id") }
     var sessionsTab by rememberSaveable { mutableStateOf(SessionsTab.SCHEDULE) }
+    var notesKind by rememberSaveable { mutableStateOf(NoteKind.CLASS) }
+    val openNotes = { subjectId: Long, kind: NoteKind ->
+        notesKind = kind
+        navController.open("$NOTES?$ID=$subjectId")
+    }
+    // Los archivos que se van a revisar: la pantalla los copia en cuanto se abre.
+    var shared by remember { mutableStateOf(emptyList<Uri>()) }
+    val saveNotes = { files: List<Uri>, subjectId: Long, kind: NoteKind ->
+        shared = files
+        navController.open(SAVE_NOTES.with(subjectId, kind))
+    }
+    val showSaved = { route: String, subjectId: Long, kind: NoteKind ->
+        navController.popBackStack(route, inclusive = true)
+        // Si se cambió de materia, sus apuntes toman el lugar de los que estaban abiertos.
+        if (navController.currentBackStackEntry?.arguments?.getLong(ID) != subjectId) {
+            navController.popBackStack(NOTES + WITH_ID, inclusive = true)
+        }
+        openNotes(subjectId, kind)
+    }
+    val context = LocalContext.current
+    val activity = LocalActivity.current
     val exams = viewModel { ExamsViewModel(container.exams, container.reminders.observeUpcoming(), container.suggestions) }
     val removed by exams.removed.collectAsStateWithLifecycle()
     val added by exams.added.collectAsStateWithLifecycle()
@@ -170,6 +216,18 @@ fun KairosNavHost(
     val clearNotices = { notice = null; exams.forget(); home.forget() }
     val show = { message: String -> clearNotices(); failed = false; notice = message }
     val resources = LocalResources.current
+    val showFailed = { message: String -> show(message); failed = true }
+    val openNote = { note: Note ->
+        if (note.type == NoteType.PHOTO) {
+            navController.open("$PHOTO?$ID=${note.id}")
+        } else {
+            try {
+                context.startActivity(container.noteFiles.viewer(note))
+            } catch (_: ActivityNotFoundException) {
+                showFailed(resources.getString(R.string.notes_no_app))
+            }
+        }
+    }
     val showSynced: (GoogleResult<Int>) -> Unit = { result ->
         syncNotice(result)?.let {
             show(resources.getString(it))
@@ -183,6 +241,11 @@ fun KairosNavHost(
                 // Espera a que exista el grafo, como abajo.
                 navController.currentBackStackEntryFlow.first()
                 navController.open(if (opened.action == ACTION_NOTEBOOK) NOTEBOOK else CLASSROOM)
+            }
+            Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE -> null.also {
+                val files = opened.sharedFiles()
+                navController.currentBackStackEntryFlow.first()
+                if (files.isNotEmpty()) saveNotes(files, 0, NoteKind.CLASS)
             }
             ACTION_SESSION -> {
                 // La actividad es pública: otra app también puede mandar esto, así que la materia debe existir.
@@ -248,7 +311,7 @@ fun KairosNavHost(
                         onSelectTab = { sessionsTab = it },
                         onSearch = { navController.open(SEARCH) },
                         onAddSubject = addSubject,
-                        onEditSubject = editSubject,
+                        onOpenSubject = { openNotes(it, NoteKind.CLASS) },
                         onEditSession = { navController.open("$SESSION_FORM?$ID=$it") },
                         exams = {
                             ExamsTab(
@@ -335,6 +398,55 @@ fun KairosNavHost(
                         addSubject,
                         onClose = close,
                         onDone = { message -> show(message); close() },
+                        Modifier.safeDrawingPadding(),
+                    )
+                }
+                form(NOTES, navController) { id, close ->
+                    NotesScreen(
+                        viewModel { NotesViewModel(id, container.subjects.subjects, container.notes, DeviceClock) },
+                        container.noteFiles,
+                        notesKind,
+                        onSelectKind = { notesKind = it },
+                        onEdit = { editSubject(id) },
+                        onCamera = { navController.open(NEW_PHOTOS.with(id, notesKind)) },
+                        onFiles = { saveNotes(it, id, notesKind) },
+                        onOpen = openNote,
+                        onNotice = showFailed,
+                        onBack = close,
+                        Modifier.safeDrawingPadding(),
+                    )
+                }
+                form(PHOTO, navController) { id, close ->
+                    PhotoScreen(
+                        viewModel { PhotoViewModel(id, container.notes) },
+                        container.noteFiles,
+                        onBack = close,
+                        Modifier.safeDrawingPadding(),
+                    )
+                }
+                over(NEW_PHOTOS) { entry ->
+                    NewPhotosScreen(
+                        viewModel {
+                            val form = NewNotesForm(entry.subjectId, LocalDate.now(DeviceClock), entry.kind)
+                            NewNotesViewModel(createSavedStateHandle(), container.noteFiles, container.notes, container.subjects.subjects, DeviceClock, form)
+                        },
+                        container.noteFiles,
+                        onNotice = showFailed,
+                        onSaved = { id, kind -> showSaved(NEW_PHOTOS, id, kind) },
+                        onClose = { navController.popBackStack(NEW_PHOTOS, inclusive = true) },
+                        Modifier.safeDrawingPadding(),
+                    )
+                }
+                over(SAVE_NOTES) { entry ->
+                    SaveNotesScreen(
+                        viewModel {
+                            val form = NewNotesForm(entry.subjectId, kind = entry.kind)
+                            NewNotesViewModel(createSavedStateHandle(), container.noteFiles, container.notes, container.subjects.subjects, DeviceClock, form, shared)
+                        },
+                        addSubject,
+                        onSaved = { id, kind -> showSaved(SAVE_NOTES, id, kind) },
+                        // Lo que llegó de otra app vuelve a ella.
+                        onClose = { if (entry.subjectId == null) activity?.finish() else navController.popBackStack(SAVE_NOTES, inclusive = true) },
                         Modifier.safeDrawingPadding(),
                     )
                 }
@@ -484,6 +596,18 @@ private fun NavGraphBuilder.form(
     // Por su ruta y no por la de arriba: un segundo toque no cierra también la pantalla de atrás.
     content(entry.arguments?.getLong(ID) ?: 0L) { navController.popBackStack(route + WITH_ID, inclusive = true) }
 }
+
+/** La materia desde donde se abrió. Nula si llega de otra app. */
+private val NavBackStackEntry.subjectId: Long? get() = arguments?.getString(ID)?.toLongOrNull()?.takeIf { it > 0 }
+
+private val NavBackStackEntry.kind: NoteKind get() = NoteKind.entries.find { it.name == arguments?.getString(KIND) } ?: NoteKind.CLASS
+
+private fun String.with(subjectId: Long, kind: NoteKind) = replace("{$ID}", "$subjectId").replace("{$KIND}", kind.name)
+
+/** Lo que manda «Compartir». */
+private fun Intent.sharedFiles(): List<Uri> =
+    IntentCompat.getParcelableArrayListExtra(this, Intent.EXTRA_STREAM, Uri::class.java)
+        ?: listOfNotNull(IntentCompat.getParcelableExtra(this, Intent.EXTRA_STREAM, Uri::class.java))
 
 /** Lo que se dice al terminar de buscar. Nulo si la cuenta se desconectó: eso ya lo avisa la notificación. */
 @StringRes

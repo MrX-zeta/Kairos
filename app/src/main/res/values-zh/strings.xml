@@ -178,7 +178,7 @@
     <string name="sessions_no_times">没有课表</string>
     <string name="sessions_exams">考试</string>
     <string name="sessions_empty_text">这里会显示你的课程表和科目。</string>
-    <string name="sessions_edit_subject">编辑科目</string>
+    <string name="sessions_open_subject">打开笔记</string>
     <string name="sessions_hours">%1$s 至 %2$s</string>
     <string name="sessions_hours_now">%1$s 至 %2$s，正在上课</string>
     <string name="sessions_days_hours">%1$s，%2$s</string>
@@ -229,7 +229,7 @@
     <string name="subject_saved">已保存%1$s</string>
     <string name="subject_delete">删除科目</string>
     <string name="subject_delete_title">删除%1$s？</string>
-    <string name="subject_delete_text">它的考试和学习计划也会删除。你的学习记录会保留。</string>
+    <string name="subject_delete_text">它的考试、学习计划和笔记也会删除。你的学习记录会保留。</string>
     <string name="subject_deleted">已删除%1$s</string>
 
     <!-- Exámenes -->
@@ -418,4 +418,43 @@
     <string name="search_recents_clear_title">清除最近搜索？</string>
     <string name="search_recents_clear_text">你的科目和考试不会改变。</string>
     <string name="search_recent_forget">移除“%1$s”</string>
+    <!-- Apuntes -->
+    <string name="notes_title">笔记</string>
+    <string name="notes_classes">课堂</string>
+    <string name="notes_syllabus">教学大纲</string>
+    <string name="notes_empty_classes_title">添加你的笔记</string>
+    <string name="notes_empty_classes_text">给笔记本拍照，或选择课堂幻灯片。</string>
+    <string name="notes_empty_syllabus_title">添加教学大纲</string>
+    <string name="notes_empty_syllabus_text">通常在第一天发放。拍张照片或选择 PDF。</string>
+    <string name="notes_take_photo">拍照</string>
+    <string name="notes_choose_file">选择文件</string>
+    <string name="notes_photo">照片 %1$d</string>
+    <string name="notes_photo_of">照片：%1$s</string>
+    <string name="notes_unnamed">未命名文件</string>
+    <string name="notes_delete_title">删除这条笔记？</string>
+    <string name="notes_delete_text">将从手机中删除。如果已在你的笔记本中，它会留在那里。</string>
+    <string name="notes_no_app">手机上没有可以执行此操作的应用。</string>
+    <string name="notes_photos_title">新照片</string>
+    <string name="notes_photos_day">%1$s，%2$s</string>
+    <string name="notes_photos_syllabus">%1$s，教学大纲</string>
+    <string name="notes_photo_another">再拍一张</string>
+    <string name="notes_photo_gallery">选择照片</string>
+    <string name="notes_photos_done">完成</string>
+    <string name="notes_photos_notice">请检查是否清晰。点“完成”后，就不能再通过 Kairos 从笔记本中移除。</string>
+    <string name="notes_photo_failed">无法读取照片。请重新拍摄。</string>
+    <string name="notes_remove">移除</string>
+    <string name="notes_remove_named">移除“%1$s”</string>
+    <string name="notes_discard_text">你添加的照片和文件将会丢失。</string>
+    <string name="notes_save_title">保存到笔记</string>
+    <string name="notes_save">保存</string>
+    <string name="notes_save_notice">请检查科目和日期。点“保存”后，就不能再通过 Kairos 从笔记本中移除。</string>
+    <string name="notes_class">课程日期</string>
+    <string name="notes_needs_subject">你的文件会保存在其中，不会丢失。</string>
+    <plurals name="notes_files">
+        <item quantity="other">%d 个文件</item>
+    </plurals>
+    <string name="notes_too_big">“%1$s”超过 200 MB。</string>
+    <string name="notes_not_supported">“%1$s”不是照片、PDF 或 PPTX。</string>
+    <string name="notes_unreadable">无法复制“%1$s”。请先下载到手机，并检查剩余空间。</string>
+    <string name="notes_too_many">一次最多添加 %1$d 个。其余的没有添加。</string>
 </resources>

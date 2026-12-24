@@ -203,3 +203,24 @@ interface SearchRecentDao {
         upsert(recent)
     }
 }
+
+@Dao
+interface NoteDao {
+    @Query("SELECT * FROM notes WHERE subject_id = :subjectId ORDER BY date DESC, id")
+    fun observe(subjectId: Long): Flow<List<NoteEntity>>
+
+    @Query("SELECT * FROM notes WHERE id = :id")
+    fun observeOne(id: Long): Flow<NoteEntity?>
+
+    @Query("SELECT * FROM notes")
+    suspend fun all(): List<NoteEntity>
+
+    @Query("SELECT file FROM notes WHERE subject_id = :subjectId")
+    suspend fun filesOf(subjectId: Long): List<String>
+
+    @Insert
+    suspend fun insert(notes: List<NoteEntity>)
+
+    @Query("DELETE FROM notes WHERE id IN (:ids)")
+    suspend fun delete(ids: List<Long>)
+}

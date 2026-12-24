@@ -5,7 +5,7 @@ import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.IndicationNodeFactory
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.FocusInteraction
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -57,6 +57,8 @@ internal fun Modifier.pressable(
     flat: Boolean = false,
     onClickLabel: String? = null,
     ink: Color = if (color == KairosTheme.colors.onSurface) KairosTheme.colors.inverseOnSurface else KairosTheme.colors.onSurface,
+    onLongClickLabel: String? = null,
+    onLongClick: (() -> Unit)? = null,
     onClick: (() -> Unit)?,
 ): Modifier {
     if (onClick == null) return elevated(shape, color)
@@ -70,7 +72,15 @@ internal fun Modifier.pressable(
     return then(if (press != null) Modifier.shrink(press) else Modifier)
         .then(if (flat) Modifier.background(color, shape) else Modifier.elevated(shape, color, press))
         .clip(shape)
-        .clickable(interaction, indication, onClickLabel = onClickLabel, role = Role.Button, onClick = onClick)
+        .combinedClickable(
+            interaction,
+            indication,
+            onClickLabel = onClickLabel,
+            role = Role.Button,
+            onLongClickLabel = onLongClickLabel,
+            onLongClick = onLongClick,
+            onClick = onClick,
+        )
 }
 
 /** De 0 a 1 mientras se toca. */

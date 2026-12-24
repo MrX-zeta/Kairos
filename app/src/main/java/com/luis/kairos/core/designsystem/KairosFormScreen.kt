@@ -37,13 +37,15 @@ fun KairosFormScreen(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     scroll: ScrollState = rememberScrollState(),
+    working: Boolean = false,
+    discard: String = stringResource(R.string.form_discard_text),
     actions: @Composable RowScope.() -> Unit = {},
     fields: @Composable ColumnScope.() -> Unit,
 ) {
     val margin = KairosTheme.spacing.screenMargin
     var leaving by rememberSaveable { mutableStateOf(false) }
     BackHandler(changed) { leaving = true }
-    val button = @Composable { if (save != null) KairosButton(save, onSave, ready = ready) }
+    val button = @Composable { if (save != null) KairosButton(save, onSave, ready = ready, working = working) }
     Column(modifier.fillMaxSize()) {
         KairosSubscreenHeader(title, onClose = { if (changed) leaving = true else onClose() }, actions = actions)
         BoxWithConstraints {
@@ -66,7 +68,7 @@ fun KairosFormScreen(
     if (leaving) {
         KairosDialog(
             stringResource(R.string.form_discard_title),
-            stringResource(R.string.form_discard_text),
+            discard,
             stringResource(R.string.form_discard),
             onConfirm = { leaving = false; onClose() },
             onDismiss = { leaving = false },
