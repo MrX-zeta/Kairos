@@ -54,6 +54,7 @@ import com.luis.kairos.core.designsystem.KairosSearchSuggestions
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.SearchSuggestion
 import com.luis.kairos.core.designsystem.pressable
+import com.luis.kairos.core.designsystem.primaryText
 import com.luis.kairos.core.designsystem.rowMotion
 import java.time.LocalDate
 
@@ -185,7 +186,7 @@ private fun RecentsHeader(onClear: () -> Unit) {
         ) {
             Text(
                 stringResource(R.string.search_recents_clear),
-                color = colors.primary,
+                color = colors.primaryText,
                 style = type.support.copy(fontWeight = FontWeight.SemiBold),
             )
         }

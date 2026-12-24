@@ -45,6 +45,7 @@ import com.luis.kairos.core.designsystem.archive
 import com.luis.kairos.core.designsystem.container
 import com.luis.kairos.core.designsystem.elevated
 import com.luis.kairos.core.designsystem.ink
+import com.luis.kairos.core.designsystem.primaryText
 
 /** Tokens y componentes a la vista. Tocar un tema lo aplica. */
 class ShowcaseActivity : ComponentActivity() {
@@ -77,7 +78,7 @@ private fun Showcase() {
         ) {
             Swatches {
                 AppTheme.entries.forEach {
-                    Swatch(it.name, colors.surfaceContainerHigh, if (it == theme) colors.primary else colors.onSurface) {
+                    Swatch(it.name, colors.surfaceContainerHigh, if (it == theme) colors.primaryText else colors.onSurface) {
                         theme = it
                     }
                 }
@@ -132,7 +133,7 @@ private fun TokenShowcase() {
             style = if (KairosTheme.style == AppStyle.KAIROS) type.clockKairos else type.clockCesium,
             color = colors.onSurface,
         )
-        Text("symbol Da 67", style = type.symbol, color = colors.primary)
+        Text("symbol Da 67", style = type.symbol, color = colors.primaryText)
         Text("screenTitle", style = type.screenTitle, color = colors.onSurface)
         Text("subscreenTitle", style = type.subscreenTitle, color = colors.onSurface)
         Text("title", style = type.title, color = colors.onSurface)
