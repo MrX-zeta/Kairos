@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,6 +43,7 @@ import com.luis.kairos.core.designsystem.FittedText
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.elevated
 import com.luis.kairos.core.designsystem.ink
+import com.luis.kairos.core.designsystem.reliefScroll
 import java.time.LocalDate
 import java.time.YearMonth
 import kotlin.math.ceil
@@ -81,7 +81,7 @@ internal fun StatsScreen(
         if (state == null) return@Column
         Column(
             Modifier
-                .verticalScroll(rememberScrollState())
+                .reliefScroll(rememberScrollState())
                 .padding(start = margin, end = margin, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenCards),
         ) {
