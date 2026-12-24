@@ -25,10 +25,13 @@ import com.luis.kairos.core.data.SettingsRepository
 import com.luis.kairos.core.data.SubjectRepository
 import com.luis.kairos.core.database.KairosDatabase
 import com.luis.kairos.core.database.MIGRATION_1_2
+import com.luis.kairos.core.database.MIGRATION_2_3
 import com.luis.kairos.core.google.GoogleAuth
 import com.luis.kairos.core.google.GoogleStatus
 import com.luis.kairos.core.google.GoogleStore
 import com.luis.kairos.core.google.PlayGoogleAuth
+import com.luis.kairos.core.notes.NoteFiles
+import com.luis.kairos.core.notes.NoteRepository
 import com.luis.kairos.core.reminders.DeviceReminderEffects
 import com.luis.kairos.core.notebook.HttpNotebookClient
 import com.luis.kairos.core.notebook.NOTEBOOK_SCOPES
@@ -65,9 +68,11 @@ class AppContainer(
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val database =
-        Room.databaseBuilder(context, KairosDatabase::class.java, KairosDatabase.FILE_NAME).addMigrations(MIGRATION_1_2).build()
+        Room.databaseBuilder(context, KairosDatabase::class.java, KairosDatabase.FILE_NAME).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
 
-    val subjects = SubjectRepository(database.subjects(), DeviceClock)
+    val noteFiles = NoteFiles(context)
+    val notes = NoteRepository(database.notes(), noteFiles, DeviceClock)
+    val subjects = SubjectRepository(database.subjects(), DeviceClock, notes::deleteFilesOf)
     val exams = ExamRepository(database.exams(), DeviceClock)
     val plannedSessions = PlannedSessionRepository(database.plannedSessions(), DeviceClock)
     val sessionLog = SessionLogRepository(database.sessionLog(), DeviceClock)

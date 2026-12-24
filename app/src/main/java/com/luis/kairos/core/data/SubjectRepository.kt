@@ -16,7 +16,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
-class SubjectRepository(private val dao: SubjectDao, private val clock: Clock) {
+class SubjectRepository(
+    private val dao: SubjectDao,
+    private val clock: Clock,
+    private val deleteNoteFiles: suspend (subjectId: Long) -> Unit = {},
+) {
     val subjects: Flow<List<Subject>> = dao.observeAll().map { rows -> rows.map(SubjectWithTimes::toModel) }
 
     /** Las materias enlazadas a un curso de Classroom, por el id del curso. */
@@ -77,8 +81,11 @@ class SubjectRepository(private val dao: SubjectDao, private val clock: Clock) {
         return true
     }
 
-    /** Se lleva su horario, exámenes y sesiones programadas. El historial queda sin materia. */
-    suspend fun delete(id: Long) = dao.delete(id)
+    /** Se lleva su horario, exámenes, sesiones programadas y apuntes. El historial queda sin materia. */
+    suspend fun delete(id: Long) {
+        deleteNoteFiles(id)
+        dao.delete(id)
+    }
 }
 
 /** Las filas llegan por nombre, y así quedan los empates y las normales. */

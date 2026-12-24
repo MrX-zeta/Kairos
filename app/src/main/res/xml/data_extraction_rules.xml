@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12 o más. Solo se copia lo incluido: quedan fuera el cronómetro en curso (kairos_timer) y las conexiones con Google (kairos_classroom y kairos_notebook). -->
+<!-- Android 12 o más. Solo se copia lo incluido: quedan fuera el cronómetro en curso (kairos_timer), los archivos de los apuntes (files/notes) y las conexiones con Google (kairos_classroom y kairos_notebook). -->
 <data-extraction-rules>
     <cloud-backup>
         <include domain="database" path="kairos.db" />
