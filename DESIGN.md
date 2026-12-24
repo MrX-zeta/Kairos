@@ -2,14 +2,22 @@
 
 Instrumento de precisión: un cronómetro que se lee de lejos y materias tratadas como elementos de la tabla periódica.
 
-**Fuente visual:** [Figma](https://www.figma.com/design/iUIvlnRv8V5rITdFsXYpJV). Kit de marca `24:5072`, componentes `15:532`. Si este archivo y Figma no coinciden, manda Figma.
+**Fuente visual:** [Figma](https://www.figma.com/design/iUIvlnRv8V5rITdFsXYpJV). Si este archivo y Figma no coinciden, manda Figma.
+
+| Página | Qué tiene |
+|---|---|
+| Vistas · Oscuro (`87:7847`) y Vistas · Claro (`90:31255`) | Todas las pantallas en los cuatro estilos: Kairos, Cesio, Terminal y Linterna. **Es la referencia vigente** |
+| Base y prototipo (`0:1`) | Kit de marca `24:5072`, componentes `15:532`, arranque, onboarding y prototipo |
+| Descartadas (`14:826`) | Exploraciones. No se implementan |
 
 ## Principios
 
 - **El cronómetro es el protagonista.** Nada compite con él en Inicio.
 - **Bento con jerarquía.** El tamaño de cada tarjeta dice su importancia.
 - **Un color, un significado.** Concentración, descanso y examen nunca intercambian colores.
-- **Elevación por luz.** La luz viene de arriba a la izquierda, en claro y en oscuro. Sin brillos de color.
+- **Elevación por luz.** La luz viene de arriba a la izquierda, en claro y en oscuro. Sin brillos de color; la única excepción es el punto de luz de Linterna.
+- **El avance es una barra por tramos.** Un tramo por sesión, en todos los estilos; cada uno solo cambia cómo la dibuja.
+- **Acompaña, no califica.** Las estadísticas muestran lo hecho sin juzgarlo: sin rachas, puntos, metas ni notas. Un día vacío no se señala como falla.
 
 ## Logotipo
 
@@ -67,11 +75,11 @@ El fondo va teñido de la paleta; nunca es blanco puro.
 
 Todos los pares de texto cumplen 4.5:1 o más, en ambos modos.
 
-**El acento en un texto usa su versión de texto.** El vivo rellena botones, reloj y mapa de calor o dibuja un ícono; el de bloque es el fondo del reloj de Cesio. Sobre un relleno del color del texto va `superficie` en claro y `sobreAcento` en oscuro (`inverseOnSurface`).
+**El acento en un texto usa su versión de texto,** y sobre `elevada` también en íconos, puntos y marcas. El vivo rellena botones, reloj y mapa de calor o dibuja un ícono sobre `fondo` y `superficie`; el de bloque es el fondo del reloj de Cesio. Sobre un relleno del color del texto va `superficie` en claro y `sobreAcento` en oscuro (`inverseOnSurface`).
 
 ### Materias
 
-Iguales en los seis temas. El fondo llena la tarjeta; la tinta va en símbolo, profesor y horario; el nombre va en blanco sobre oscuro y en `#1B1B18` sobre claro.
+Iguales en todos los temas. El fondo llena la tarjeta; la tinta va en símbolo, profesor y horario; el nombre va en blanco sobre oscuro y en `#1B1B18` sobre claro.
 
 | Color | Fondo oscuro | Tinta oscuro | Fondo claro | Tinta claro | Palabras que lo sugieren |
 |---|---|---|---|---|---|
@@ -131,7 +139,7 @@ Los números que cambian usan cifras tabulares (`tnum`) para que no brinquen.
 | Componente | Reglas |
 |---|---|
 | **Reloj Kairos** | Carátula de 100 marcas. Se apagan conforme pasa el tiempo; cada cuarta marca es más larga. En pausa, las marcas pasan a `textoSecundario` y «Terminar ciclo» toma el lugar de «Después, …». |
-| **Reloj Cesio** | Bloque de color con una celda por minuto. En pausa, el bloque pasa a `elevada` y «Terminar ciclo» toma el lugar de los minutos. |
+| **Reloj Cesio** | Bloque de color con una celda por minuto. En pausa, el bloque conserva el color de su fase, suavizado sobre `elevada` (45 % en claro y 30 % en oscuro), con texto y celdas en `texto`; «Terminar ciclo» toma el lugar de los minutos. |
 | **Botones de sesión** | 76 de alto. Pausa o Reanudar en `texto`; Descanso o Concentrarme en `elevada`. |
 | **Elemento** | Tarjeta de Inicio: sesiones, símbolo, nombre y dato. Estados: ahora, alta, media y normal. Tocar la de ahora la quita. |
 | **Materia** | Bloque para el horario y celda para la lista, con su color. |
@@ -204,6 +212,104 @@ Al deslizar, la ilustración sigue al dedo, un poco más lenta que el texto. La 
 | Mapa de calor | Cada vez que se entra, las celdas se encienden en diagonal hasta su nivel, en 450 ms en total. No se repite al elegir un día, cambiar de mes, girar o volver a la app. |
 
 - Con «Quitar animaciones» activo, solo fundidos de hasta 100 ms.
+
+## Terminal y Linterna
+
+> Diseñados y aprobados, pero **todavía no están en la app**. Todo lo anterior describe Kairos y Cesio, que no cambian. Lo que aquí no se menciona se hereda.
+
+| Estilo | Idea | Colores | Qué cambia |
+|---|---|---|---|
+| **Terminal** | Una hoja de texto que se escribe sola, con botones de arcade | Ámbar, Magenta, Menta | Letra, marcos, botones, barra inferior, mapa y títulos de toda la app |
+| **Linterna** | Curvas de luz que se apagan conforme pasa el tiempo | Voluntad, Miedo, Esperanza | El reloj, la barra de sesiones y la letra de títulos, botones y símbolos |
+
+Un estilo nunca cambia el lugar, el tamaño ni el texto de las cosas, ni los colores de las materias. Lo que cambia se decide en los componentes; ninguna pantalla pregunta qué estilo está activo.
+
+### Sus colores
+
+**Oscuro**
+
+| Rol | Ámbar | Magenta | Menta | Voluntad | Miedo | Esperanza |
+|---|---|---|---|---|---|---|
+| Estilo | Terminal | Terminal | Terminal | Linterna | Linterna | Linterna |
+| fondo | `#0F0C07` | `#140A10` | `#07110F` | `#08120F` | `#0E1013` | `#081019` |
+| superficie | `#1C170D` | `#21121B` | `#0F1F1C` | `#10201B` | `#191C20` | `#101C29` |
+| elevada | `#2A2314` | `#321C29` | `#193029` | `#1B312A` | `#272C32` | `#1B2B3C` |
+| texto | `#FFF6E0` | `#FFF0F7` | `#E9FAF5` | `#F0F7F2` | `#F5F6F7` | `#EFF6FC` |
+| textoSecundario | `#B5A583` | `#BC9FAF` | `#8FB0A6` | `#9CB3A9` | `#A6ACB3` | `#9AAEC0` |
+| concentracion | `#FFB52E` | `#FF7DB8` | `#7FD4C1` | `#5FE0B0` | `#EBDC55` | `#5CBDFF` |
+| descanso | `#7FD4C1` | `#8FD8E8` | `#FFC46B` | `#E6C079` | `#8FB3C9` | `#F0C489` |
+| examen | `#FF8370` | `#FF9A6B` | `#FF8F80` | `#FF8A66` | `#F58A7A` | `#FF8F86` |
+| sobreAcento | `#191204` | `#1C0812` | `#04140F` | `#06120D` | `#13120A` | `#04101B` |
+
+**Claro**
+
+| Rol | Ámbar | Magenta | Menta | Voluntad | Miedo | Esperanza |
+|---|---|---|---|---|---|---|
+| Estilo | Terminal | Terminal | Terminal | Linterna | Linterna | Linterna |
+| fondo | `#EFE9DB` | `#F5E4EA` | `#DCEEE9` | `#E1EDE7` | `#EBEAE0` | `#E2EBF2` |
+| superficie | `#F9F5ED` | `#FDF3F6` | `#EEF9F6` | `#F1F8F4` | `#F7F6F0` | `#F1F7FB` |
+| elevada | `#E3DBC8` | `#EBD5DD` | `#CAE2DC` | `#D1E0D9` | `#DEDCCE` | `#D1DEE7` |
+| texto | `#1C1912` | `#1F171A` | `#121C19` | `#131C18` | `#1B1A12` | `#131A20` |
+| textoSecundario | `#615C50` | `#66585D` | `#51605C` | `#526059` | `#5E5D50` | `#535E67` |
+| concentracion | `#B17A05` | `#D55793` | `#079681` | `#04976E` | `#A67E04` | `#228CCB` |
+| descanso | `#269380` | `#198FA4` | `#B17A11` | `#A48038` | `#3D8CB6` | `#A97B39` |
+| examen | `#D75F4E` | `#C9693A` | `#D06558` | `#D46340` | `#CC6657` | `#CE635C` |
+| sobreAcento | `#191204` | `#1C0812` | `#04140F` | `#06120D` | `#13120A` | `#04101B` |
+| concentracionTexto | `#7E5602` | `#A82C6C` | `#006C5C` | `#036D4F` | `#785A00` | `#026496` |
+| descansoTexto | `#036B5B` | `#026777` | `#825700` | `#7C5901` | `#06658E` | `#815609` |
+| examenTexto | `#A93527` | `#9E420A` | `#A33D32` | `#A73A14` | `#A13F33` | `#A33C38` |
+
+- Todos los pares de texto cumplen 4.5:1 o más, y las marcas sobre `fondo` y `superficie`, 3:1 o más.
+- **Bloques:** en Linterna son el acento vivo. En Terminal claro conservan los tres acentos del modo oscuro, siempre dentro de un borde de `texto`, que es el que los separa del fondo.
+- **Borde de Terminal:** `textoSecundario` en oscuro y `texto` en claro.
+- El nombre y los colores de Linterna son un guiño. Todo lo demás es propio: nada de faroles, anillos, emblemas ni frases de ninguna serie.
+
+### Su tipografía
+
+| Estilo | Fuente | Uso |
+|---|---|---|
+| Terminal | JetBrains Mono | Todo, en minúsculas. Es solo visual: lo que se escribe se guarda tal cual, y los formularios, los símbolos y TalkBack lo conservan |
+| Linterna | Big Shoulders Display ExtraBold | Cifras y símbolos |
+| Linterna | Big Shoulders Display Bold | Títulos, botones y el rótulo del reloj, que va en mayúsculas |
+| Linterna | Inter | Lo demás |
+
+Ambas con licencia OFL. En chino se usa la fuente del sistema con los mismos marcos. Las notificaciones conservan la letra del sistema y solo toman el acento.
+
+### Forma de Terminal
+
+- **Brutalismo ligero:** esquinas rectas, borde de 2 y sin relieve suave.
+- **Los botones y las tarjetas que se tocan** llevan sombra dura de 4, sin difuminar y del color de su borde. Lo que solo informa va sin sombra; también las pestañas, los campos, los interruptores, las filas de una lista y la barra inferior.
+- El título de una tarjeta va sobre su borde. Lo elegido va en bloque relleno.
+- Los círculos se vuelven cuadros: casillas, interruptores, colores y FAB.
+- Una materia con nombre largo usa hasta tres líneas; las dos tarjetas de su fila crecen parejas.
+
+Linterna conserva las esquinas y el relieve de Kairos.
+
+### Sus componentes
+
+| Componente | Terminal | Linterna |
+|---|---|---|
+| **Reloj** | Hoja de 50 × 30 letras: una por segundo. Repite el nombre de la materia y las cifras se forman con `#` | 25 curvas alrededor de las cifras; se apaga una por cada 1/25 de la fase. Un punto de luz marca la que sigue |
+| **Sesiones** | `[######] [##····]` | La barra de Kairos, con un punto de luz en la punta del tramo actual |
+| **Título de pantalla** | `> estadísticas_`. En una pantalla de detalle, volver o cerrar ocupa el lugar de `>` | Igual que en Kairos |
+| **Barra inferior** | Solo palabras, con un bloque de acento | Igual, con un resplandor leve en el indicador |
+| **Mapa de calor** | Bloques de un tono con la orilla pixelada. El día elegido va entre `[ ]`, a 2 de distancia por los cuatro lados | Igual que en Kairos |
+| **Horas por materia** | `[####····]` | Igual que en Kairos |
+| **Examen** | Se marca con `!`, además del color | Igual que en Kairos |
+
+**Apariencia** muestra los cuatro estilos en dos columnas, con su reloj como vista previa, después los tres colores del estilo elegido y al final el modo.
+
+### Su movimiento
+
+| Dónde | Terminal | Linterna |
+|---|---|---|
+| Al tocar | La pieza se hunde 4 en diagonal sobre su sombra (90 ms), se queda abajo mientras se mantiene y vuelve al soltar (90 ms), sin rebote | Como en Kairos |
+| Al entrar | El título se escribe: 45 ms por letra y 420 como máximo. El contenido no lo espera | La luz sale del centro y enciende las curvas |
+| Mientras corre | Una letra por segundo | Las curvas ondulan despacio y el punto respira cada 4 s |
+| Fin de fase | Una franja diagonal revuelve las letras y limpia la hoja (1.1 s) | Una onda sale del centro y repinta todo (1.1 s) |
+| Pausa | Se apaga y el cursor se detiene | Se atenúa y todo queda quieto |
+
+**Para no marear ni afectar a personas con epilepsia:** las curvas se mueven a 6 dp por segundo como máximo, sin giro ni zoom, y nunca se tocan; las cifras no se mueven. El fin de fase es un solo cambio de luz, sin destellos. Con las animaciones del sistema desactivadas no hay vaivén, onda ni título que se escribe.
 
 ## Textos
 

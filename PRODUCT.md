@@ -38,6 +38,11 @@ Estudiantes con clases entre semana y exámenes repartidos en varias materias. L
 - La app propone un símbolo de dos letras y un color según el nombre. Ambos se pueden cambiar.
 - Si el color sugerido ya está ocupado, propone el siguiente libre.
 
+**Apariencia**
+- Un estilo, uno de sus tres colores y el modo: Sistema, Claro u Oscuro. De inicio: Kairos, Brasa, Oscuro.
+- Hoy hay dos estilos, Kairos y Cesio. Siguen Terminal y Linterna, ya diseñados en [DESIGN.md](DESIGN.md#terminal-y-linterna).
+- Cambiar de estilo nunca mueve las cosas de lugar ni detiene el cronómetro.
+
 **Classroom** (opcional)
 - Solo lee: importa materias y busca exámenes en los anuncios del tablón. No ve tareas ni al profesor, que se escribe a mano.
 - Tú marcas qué cursos se agregan y a qué materia va cada uno. Quitar un curso no borra la materia.
@@ -53,7 +58,8 @@ Estudiantes con clases entre semana y exámenes repartidos en varias materias. L
 2. **Sin conexión primero.** Los datos viven en el teléfono. Solo Classroom usa internet.
 3. **Siempre responder.** Toda acción tiene una respuesta visible y, si borra algo, se puede deshacer o se confirma.
 4. **Pocos avisos.** Solo cambios de fase, sesiones programadas, exámenes y, con Classroom conectado, cuándo volver a entrar.
-5. **Seria y clara.** Sin rachas que presionen, sin mascotas y sin publicidad.
+5. **Seria y clara.** Sin mascotas y sin publicidad.
+6. **Acompaña, no califica.** Sin rachas, puntos, metas ni notas. Muestra lo hecho sin juzgarlo.
 
 ## Fuera del MVP
 
