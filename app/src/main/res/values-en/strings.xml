@@ -89,8 +89,8 @@
     <string name="classroom_disconnect">Disconnect</string>
     <string name="classroom_again_title">Sign in again</string>
     <string name="classroom_again_text">Google closed the connection. Your subjects and exams are still here.</string>
-    <string name="classroom_blocked_title">Your school doesn\'t allow this connection</string>
-    <string name="classroom_blocked_text">The administrator has to authorize Kairos. Your schedule and exams still work without Classroom.</string>
+    <string name="classroom_blocked_title">Google didn\'t let us read your classes</string>
+    <string name="classroom_blocked_text">Your school may need to authorize Kairos. Your schedule and exams still work without Classroom.</string>
     <string name="classroom_add_by_hand">Add exams by hand</string>
     <string name="classroom_retry">Try again</string>
     <string name="classroom_offline">No internet. Nothing changed.</string>

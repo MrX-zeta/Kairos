@@ -27,7 +27,8 @@ class ClassroomSyncTest {
     private val connection = ClassroomConnection(FakeClassroomAuth(), client, store, suggestions, clock) {}
     private val links = MutableStateFlow(mapOf("c1" to 5L))
     private val notices = mutableListOf<List<LocalDate>>()
-    private val sync = ClassroomSync(connection, links, suggestions, clock) { found -> notices += found.map { it.date } }
+    private var visible = false
+    private val sync = ClassroomSync(connection, links, suggestions, clock, { visible }) { found -> notices += found.map { it.date } }
 
     /** Los anuncios de cada curso: id, días desde que se publicó y texto. */
     private var board = mapOf("c1" to listOf(Triple("1", 0L, "El examen será el 10 de noviembre")))
@@ -50,6 +51,25 @@ class ClassroomSyncTest {
         assertEquals("c1/1", suggestion.announcementId)
         assertEquals(date("2026-11-05"), suggestion.published)
         assertEquals(now, connection.state.first().checkedAt)
+    }
+
+    @Test
+    fun `a mano y con la app a la vista no notifica`() = runTest {
+        connect()
+        visible = true
+        assertEquals(ClassroomResult.Success(1), sync.sync(byHand = true))
+        assertEquals(emptyList<List<LocalDate>>(), notices)
+
+        board = mapOf("c1" to listOf(Triple("2", 0L, "El examen será el 11 de noviembre")))
+        visible = false
+        sync.sync(byHand = true)
+        assertEquals(1, notices.size)
+
+        // La automática avisa siempre: en la pantalla nadie lo dice.
+        board = mapOf("c1" to listOf(Triple("3", 0L, "El examen será el 12 de noviembre")))
+        visible = true
+        sync.sync()
+        assertEquals(2, notices.size)
     }
 
     @Test

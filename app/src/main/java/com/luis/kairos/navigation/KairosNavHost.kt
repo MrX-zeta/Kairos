@@ -84,6 +84,7 @@ import com.luis.kairos.feature.settings.SettingsScreen
 import com.luis.kairos.feature.settings.SettingsViewModel
 import com.luis.kairos.feature.stats.StatsScreen
 import com.luis.kairos.feature.stats.StatsViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -206,7 +207,7 @@ fun KairosNavHost(
                 }
                 composable(TopDestination.SESSIONS.route) {
                     SessionsScreen(
-                        viewModel { SessionsViewModel(container.subjects.subjects, container.plannedSessions, DeviceClock, container.classroomSync::sync) },
+                        viewModel { SessionsViewModel(container.subjects.subjects, container.plannedSessions, DeviceClock, { container.classroomSync.sync(byHand = true) }) },
                         sessionsTab,
                         onSelectTab = { sessionsTab = it },
                         onSearch = { navController.open(SEARCH) },
@@ -338,7 +339,11 @@ fun KairosNavHost(
                     CoursesScreen(
                         viewModel {
                             CoursesViewModel(createSavedStateHandle(), container.classroom, container.subjects) {
-                                container.scope.launch { container.classroomSync.sync() }
+                                container.scope.launch(Dispatchers.Main) {
+                                    val result = container.classroomSync.sync(byHand = true)
+                                    // Nadie pidió buscar: solo se dice si hubo algo.
+                                    if (result is ClassroomResult.Success && result.value > 0) showSynced(result)
+                                }
                             }
                         },
                         onClose = { close() },

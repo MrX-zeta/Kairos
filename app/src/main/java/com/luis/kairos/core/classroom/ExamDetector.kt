@@ -45,6 +45,9 @@ private val FILLER = Regex("""$START(?:el|del|dia)$END|[^\p{L}\p{N}]""")
 
 private const val MAX_FILLER_LENGTH = 20
 
+/** Más lejos, una fecha sin año suele ser de una que ya pasó. */
+private const val MAX_DAYS_WITHOUT_YEAR = 120L
+
 private class Mention(val range: IntRange, val date: LocalDate?)
 
 /**
@@ -102,12 +105,13 @@ private fun String.areTogether(one: IntRange, other: IntRange): Boolean {
     return second.first - first.last <= MAX_FILLER_LENGTH && substring(first.last + 1, second.first).replace(FILLER, "").isEmpty()
 }
 
-/** Sin [year], la próxima vez que ocurra. */
+/** Sin [year], la próxima vez que ocurra, si falta poco. */
 private fun dateOf(day: Int, month: Int, year: Int?, published: LocalDate): LocalDate? {
     if (month !in 1..12) return null
     fun inYear(year: Int) = YearMonth.of(year, month).let { if (it.isValidDay(day)) it.atDay(day) else null }
     if (year != null) return inYear(year)
-    return listOfNotNull(inYear(published.year), inYear(published.year + 1)).firstOrNull { it >= published }
+    return listOfNotNull(inYear(published.year), inYear(published.year + 1))
+        .firstOrNull { it in published..published.plusDays(MAX_DAYS_WITHOUT_YEAR) }
 }
 
 /** «El lunes» es el siguiente después de publicado. Con [number], «lunes 16» es ese día si de verdad cae en lunes; si no, era una hora. */
