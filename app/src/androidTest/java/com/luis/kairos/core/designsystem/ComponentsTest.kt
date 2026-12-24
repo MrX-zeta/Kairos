@@ -20,6 +20,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -31,7 +32,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.then
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
@@ -40,6 +43,8 @@ import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import androidx.test.platform.app.InstrumentationRegistry
 import com.luis.kairos.R
+import com.luis.kairos.core.data.Phase
+import kotlin.math.hypot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -167,6 +172,37 @@ class ComponentsTest {
         val layouts = mutableListOf<TextLayoutResult>()
         rule.onNodeWithText("30. Nov.").performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         assertFalse(layouts.single().hasVisualOverflow)
+    }
+
+    @Test
+    fun unaPalabraQueNoCabeSeParteEntreSilabas() {
+        val word = "Konzentrationssitzung"
+        rule.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.Locales(LocaleList("de")) then DeviceConfigurationOverride.FontScale(1f)) {
+                KairosTheme { Box(Modifier.width(130.dp)) { Text(word, style = KairosTheme.type.body) } }
+            }
+        }
+        val layouts = mutableListOf<TextLayoutResult>()
+        rule.onNodeWithText(word).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        assertEquals("Konzentrations", word.take(layouts.single().getLineEnd(0)))
+    }
+
+    @Test
+    fun losTextosDelRelojNoPisanLasMarcasConLetraAl200() {
+        rule.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
+                // Lo que queda a los lados en una pantalla de 360 dp. En cero, todas las marcas están apagadas.
+                KairosTheme { KairosClock(Phase.FOCUS, false, { 0 }, 1_500_000, 1, "Fokus", "Sitzung 1 von 4", "", Modifier.width(328.dp)) }
+            }
+        }
+        val pixels = rule.onNodeWithContentDescription("Sitzung 1 von 4", substring = true).captureToImage().toPixelMap()
+        val center = pixels.width / 2f
+        val ring = 142 * pixels.width / FACE
+        // Solo la mitad de abajo: en cero, la manecilla está arriba.
+        val touching = (pixels.height / 2 until pixels.height).sumOf { y ->
+            (0 until pixels.width).count { x -> hypot(x - center, y - center) > ring && pixels[x, y].luminance() > 0.15f }
+        }
+        assertEquals(0, touching)
     }
 
     @Test

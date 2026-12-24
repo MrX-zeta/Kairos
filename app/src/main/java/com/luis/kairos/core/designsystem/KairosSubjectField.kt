@@ -79,7 +79,7 @@ fun KairosSubjectField(
                         Modifier.weight(1f),
                         color = colors.onSubject,
                         overflow = TextOverflow.Ellipsis,
-                        maxLines = if (KairosTheme.largeFont) 2 else 1,
+                        maxLines = if (KairosTheme.largeFont) 3 else 1,
                         style = KairosTheme.type.body.copy(fontWeight = FontWeight.SemiBold),
                     )
                 }

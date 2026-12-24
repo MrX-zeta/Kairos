@@ -97,6 +97,7 @@ fun KairosBottomBar(current: TopDestination?, onSelect: (TopDestination) -> Unit
                         stringResource(destination.label),
                         KairosTheme.type.label.copy(fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium),
                         position.tint(index, colors.primaryText, colors.onSurfaceVariant),
+                        Modifier.padding(horizontal = 3.dp),
                     )
                 }
             }

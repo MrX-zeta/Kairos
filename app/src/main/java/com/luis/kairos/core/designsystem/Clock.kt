@@ -115,14 +115,11 @@ fun KairosClock(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                FittedText(label, type.body.copy(fontWeight = FontWeight.Medium), labelColor)
+                // Con letra grande bajan hasta donde el anillo se angosta: sin este margen pisan las marcas.
+                val inside = Modifier.padding(horizontal = if (KairosTheme.largeFont) 20.dp else 0.dp)
+                FittedText(label, type.body.copy(fontWeight = FontWeight.Medium), labelColor, inside)
                 ClockTime(remainingMs, type.clockKairos, { colors.onSurface })
-                Text(
-                    detail,
-                    color = colors.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    style = type.support.copy(fontWeight = FontWeight.Normal),
-                )
+                FittedText(detail, type.support.copy(fontWeight = FontWeight.Normal), colors.onSurfaceVariant, inside)
             }
         }
         Column(

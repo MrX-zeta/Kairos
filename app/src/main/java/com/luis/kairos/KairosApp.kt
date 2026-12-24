@@ -17,7 +17,10 @@ open class KairosApp : Application() {
     lateinit var container: AppContainer
         private set
 
-    /** De aquí salen los textos fuera de la pantalla: las notificaciones y los exámenes del buscador. */
+    /**
+     * De aquí salen los textos fuera de la pantalla: las notificaciones y los exámenes del buscador.
+     * Android solo pone el idioma de la app en sus pantallas: sin una abierta, el proceso vuelve al del teléfono.
+     */
     private var texts: Context? = null
     private var shownLocale: Locale? = null
 
@@ -48,13 +51,15 @@ open class KairosApp : Application() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        if (resources.configuration.locales[0] != shownLocale) onLanguageChanged()
+        onLanguageChanged()
     }
 
     /** La notificación del cronómetro, si se ve, se vuelve a escribir en el idioma nuevo. */
     fun onLanguageChanged() {
         texts = baseContext.withSavedLanguage()
-        shownLocale = resources.configuration.locales[0]
+        val locale = resources.configuration.locales[0]
+        if (locale == shownLocale) return
+        shownLocale = locale
         container.scope.launch { container.timer.sync() }
     }
 

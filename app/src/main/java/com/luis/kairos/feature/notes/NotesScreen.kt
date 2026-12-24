@@ -226,11 +226,14 @@ internal fun NotesScreen(
                     KairosTextButton(prepare, onPrepare, Modifier.weight(1f))
                 }
             } else {
+                // Con letra grande no cabe al lado: partía las palabras.
+                val below = KairosTheme.largeFont
                 Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                     AddButton(R.drawable.ic_camera, stringResource(R.string.notes_take_photo), onCamera)
                     AddButton(R.drawable.ic_file, stringResource(R.string.notes_choose_file), onChooseFile)
-                    KairosButton(review, onReview, Modifier.weight(1f))
+                    if (!below) KairosButton(review, onReview, Modifier.weight(1f))
                 }
+                if (below) KairosButton(review, onReview)
                 KairosTextButton(prepare, onPrepare, Modifier.fillMaxWidth())
             }
         }
