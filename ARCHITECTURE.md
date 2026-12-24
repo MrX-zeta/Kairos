@@ -115,7 +115,8 @@ La API está en vista previa: todas sus rutas viven en `NotebookClient`. Una cue
 |---|---|
 | `NotebookClient` | Crea cuadernos, lee sus fuentes y sube archivos por partes |
 | `NotebookConnection` | La conexión personal |
-| `NotebookUploader` | Sube lo pendiente, de uno en uno, y espera a que Google lo lea |
+| `NotebookUploader` | Sube lo pendiente, de uno en uno, espera a que Google lo lea y mira qué sigue en el cuaderno |
+| `UploadMeter` | Cuántos bytes van de cada tanda. En memoria, con 5 avisos por segundo como máximo |
 | `NotebookTexts` | Nombres de cuadernos y fuentes, y las dos fuentes de instrucciones |
 | `NotebookWorker` | Lo llama con internet, o solo con wifi. Sobrevive a cerrar la app y a reiniciar |
 
@@ -123,6 +124,7 @@ La API está en vista previa: todas sus rutas viven en `NotebookClient`. Una cue
 - **Un cuaderno por examen.** El siguiente se crea con el primer apunte después del examen, con las instrucciones y el temario. Con 50 fuentes sigue en «Parcial 1 (2)».
 - Van 3 segundos entre una subida y otra, por el límite de 20 por minuto.
 - Sin internet o con Google caído se reintenta solo, hasta 6 veces. Si Google cerró la conexión, se espera a que vuelvas a entrar. Lo demás queda en «falló» con su código, y se puede reintentar.
+- **Lo que se quita allá se marca aquí.** Al abrir Apuntes o Preparar examen, y al volver a ellos, se leen las fuentes del cuaderno de ahora. Lo que ya no está pasa a `REMOVED`: sigue en el teléfono y solo se vuelve a subir si se pide. Si falta una página, no hay internet o Google da un error, nada cambia; algo recién subido tiene 2 minutos para salir en la lista. Un cuaderno borrado, o que la cuenta conectada no puede ver, se olvida.
 
 ## Apuntes
 
@@ -130,7 +132,7 @@ La API está en vista previa: todas sus rutas viven en `NotebookClient`. Una cue
 
 Las celdas usan una versión reducida, con un límite de memoria. La completa solo se lee al abrirla.
 
-**Repasar y preparar examen** no llaman a Google: `StudyMessage` arma el texto, la navegación lo copia y abre la dirección que da `notebookUrl`. `DraftRepository` guarda lo escrito medio segundo después de la última tecla y al salir. La fecha del examen la busca `detectExam`, el mismo de los anuncios de Classroom.
+**Repasar y preparar examen** no mandan nada a Google: `StudyMessage` arma el texto, la navegación lo copia y abre la dirección que da `notebookUrl`. `DraftRepository` guarda lo escrito medio segundo después de la última tecla y al salir. La fecha del examen la busca `detectExam`, el mismo de los anuncios de Classroom.
 
 ## Classroom
 
