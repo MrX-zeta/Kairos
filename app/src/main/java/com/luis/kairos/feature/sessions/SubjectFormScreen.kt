@@ -76,6 +76,7 @@ import com.luis.kairos.core.designsystem.SubjectCard
 import com.luis.kairos.core.designsystem.container
 import com.luis.kairos.core.designsystem.ink
 import com.luis.kairos.core.designsystem.rememberTimeFormat
+import com.luis.kairos.core.designsystem.weekText
 import java.io.Serializable
 import java.time.DayOfWeek
 import java.time.LocalTime

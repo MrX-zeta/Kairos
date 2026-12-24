@@ -84,6 +84,10 @@ object KairosMotion {
     val screenEnter = fadeIn(tween(SCREEN_ENTER, easing = easeOut))
     val screenExit = fadeOut(tween(SCREEN_EXIT, easing = easeOut))
 
+    /** Una fila o una celda que aparece o se borra. */
+    val itemEnter = tween<Float>(SCREEN_ENTER, easing = easeOut)
+    val itemExit = tween<Float>(SCREEN_EXIT, easing = easeOut)
+
     /** De un lugar a otro, sin rebote. Si cambia el destino, sigue desde donde va y con la misma velocidad. */
     fun <T> travel(threshold: T? = null) = spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow, threshold)
 
@@ -122,8 +126,8 @@ internal fun Modifier.placementMotion(): Modifier {
 /** Al borrar o archivar, la fila sale y las demás suben con resorte. Sin [moves] se acomodan al instante. */
 fun Modifier.rowMotion(scope: LazyItemScope, moves: Boolean = true): Modifier = with(scope) {
     animateItem(
-        fadeInSpec = tween(KairosMotion.SCREEN_ENTER, easing = KairosMotion.easeOut),
+        fadeInSpec = KairosMotion.itemEnter,
         placementSpec = if (moves) KairosMotion.travel(IntOffset(1, 1)) else null,
-        fadeOutSpec = tween(KairosMotion.SCREEN_EXIT, easing = KairosMotion.easeOut),
+        fadeOutSpec = KairosMotion.itemExit,
     )
 }

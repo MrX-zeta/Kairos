@@ -340,6 +340,27 @@ fun KairosButton(
     }
 }
 
+/** Acción secundaria que solo lleva su texto. */
+@Composable
+fun KairosTextButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    color: Color = KairosTheme.colors.onSurface,
+    /** Para TalkBack, si el texto solo no dice sobre qué actúa. */
+    description: String = text,
+) {
+    Box(
+        modifier
+            .heightIn(min = KairosTheme.spacing.minTouch)
+            .pressable(KairosTheme.shapes.control, Color.Transparent, Touch.RIPPLE, flat = true, onClick = onClick)
+            .padding(horizontal = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, Modifier.semantics { contentDescription = description }, color = color, textAlign = TextAlign.Center, style = KairosTheme.type.support.copy(fontWeight = FontWeight.SemiBold))
+    }
+}
+
 /** El interruptor de Material con los colores de Kairos. Sin [onCheckedChange], lo mueve su fila. */
 @Composable
 fun KairosSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier) {

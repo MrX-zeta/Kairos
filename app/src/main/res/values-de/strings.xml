@@ -183,7 +183,7 @@
     <string name="sessions_no_times">Ohne Stundenplan</string>
     <string name="sessions_exams">Prüfungen</string>
     <string name="sessions_empty_text">Hier siehst du deinen Stundenplan und deine Fächer.</string>
-    <string name="sessions_edit_subject">Fach bearbeiten</string>
+    <string name="sessions_open_subject">Notizen öffnen</string>
     <string name="sessions_hours">%1$s bis %2$s</string>
     <string name="sessions_hours_now">%1$s bis %2$s, jetzt</string>
     <string name="sessions_days_hours">%1$s, %2$s</string>
@@ -236,7 +236,7 @@
     <string name="subject_saved">%1$s gespeichert</string>
     <string name="subject_delete">Fach löschen</string>
     <string name="subject_delete_title">%1$s löschen?</string>
-    <string name="subject_delete_text">Auch die Prüfungen und geplanten Sitzungen werden gelöscht. Dein Lernverlauf bleibt erhalten.</string>
+    <string name="subject_delete_text">Auch die Prüfungen, geplanten Sitzungen und Notizen werden gelöscht. Dein Lernverlauf bleibt erhalten.</string>
     <string name="subject_deleted">%1$s gelöscht</string>
 
     <!-- Exámenes -->
@@ -431,4 +431,44 @@
     <string name="search_recents_clear_title">Letzte Suchen löschen?</string>
     <string name="search_recents_clear_text">Deine Fächer und Prüfungen ändern sich nicht.</string>
     <string name="search_recent_forget">„%1$s“ entfernen</string>
+    <!-- Apuntes -->
+    <string name="notes_title">Notizen</string>
+    <string name="notes_classes">Stunden</string>
+    <string name="notes_syllabus">Lehrplan</string>
+    <string name="notes_empty_classes_title">Füge deine Notizen hinzu</string>
+    <string name="notes_empty_classes_text">Fotografiere dein Heft oder wähle die Folien der Stunde.</string>
+    <string name="notes_empty_syllabus_title">Füge deinen Lehrplan hinzu</string>
+    <string name="notes_empty_syllabus_text">Meist gibt es ihn am ersten Tag. Mach ein Foto oder wähle das PDF.</string>
+    <string name="notes_take_photo">Foto aufnehmen</string>
+    <string name="notes_choose_file">Datei auswählen</string>
+    <string name="notes_photo">Foto %1$d</string>
+    <string name="notes_photo_of">Foto: %1$s</string>
+    <string name="notes_unnamed">Datei ohne Namen</string>
+    <string name="notes_delete_title">Diese Notiz löschen?</string>
+    <string name="notes_delete_text">Sie wird vom Telefon gelöscht. Wenn sie schon in deinem Notizbuch ist, bleibt sie dort.</string>
+    <string name="notes_no_app">Auf dem Telefon gibt es dafür keine App.</string>
+    <string name="notes_photos_title">Neue Fotos</string>
+    <string name="notes_photos_day">%1$s, %2$s</string>
+    <string name="notes_photos_syllabus">%1$s, Lehrplan</string>
+    <string name="notes_photo_another">Noch eins</string>
+    <string name="notes_photo_gallery">Fotos auswählen</string>
+    <string name="notes_photos_done">Fertig</string>
+    <string name="notes_photos_notice">Prüfe, ob sie lesbar sind. Nach „Fertig“ kann Kairos sie nicht mehr aus dem Notizbuch entfernen.</string>
+    <string name="notes_photo_failed">Das Foto konnte nicht gelesen werden. Nimm es noch einmal auf.</string>
+    <string name="notes_remove">Entfernen</string>
+    <string name="notes_remove_named">„%1$s“ entfernen</string>
+    <string name="notes_discard_text">Die hinzugefügten Fotos und Dateien gehen verloren.</string>
+    <string name="notes_save_title">In Notizen speichern</string>
+    <string name="notes_save">Speichern</string>
+    <string name="notes_save_notice">Prüfe Fach und Datum. Nach „Speichern“ kann Kairos sie nicht mehr aus dem Notizbuch entfernen.</string>
+    <string name="notes_class">Stunde</string>
+    <string name="notes_needs_subject">Darin werden deine Dateien gespeichert. Sie gehen nicht verloren.</string>
+    <plurals name="notes_files">
+        <item quantity="one">%d Datei</item>
+        <item quantity="other">%d Dateien</item>
+    </plurals>
+    <string name="notes_too_big">„%1$s“ ist größer als 200 MB.</string>
+    <string name="notes_not_supported">„%1$s“ ist weder ein Foto noch ein PDF noch ein PPTX.</string>
+    <string name="notes_unreadable">„%1$s“ konnte nicht kopiert werden. Lade die Datei aufs Telefon und prüfe den freien Speicher.</string>
+    <string name="notes_too_many">Bis zu %1$d auf einmal. Die übrigen wurden nicht hinzugefügt.</string>
 </resources>

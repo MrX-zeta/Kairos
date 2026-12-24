@@ -1,4 +1,4 @@
-package com.luis.kairos.feature.sessions
+package com.luis.kairos.core.designsystem
 
 import android.icu.text.ListFormatter
 import androidx.compose.runtime.Composable
@@ -7,8 +7,6 @@ import androidx.compose.ui.res.stringResource
 import com.luis.kairos.R
 import com.luis.kairos.core.data.ClassTime
 import com.luis.kairos.core.data.textLocale
-import com.luis.kairos.core.designsystem.rememberTimeFormat
-import com.luis.kairos.core.designsystem.shortName
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -21,6 +19,11 @@ internal fun daysText(times: List<ClassTime>): String {
     return ListFormatter.getInstance(locale).format(days).replaceFirstChar { it.titlecase(locale) }
 }
 
+/** «jue 14 ene» */
+@Composable
+internal fun dateText(date: LocalDate): String =
+    DateTimeFormatter.ofPattern(stringResource(R.string.date_pattern_day_month), LocalResources.current.textLocale).format(date)
+
 /** «Hoy, mié 23», «Mañana, jue 24» o «Vie 8 ene» */
 @Composable
 internal fun dayText(date: LocalDate, today: LocalDate): String {
@@ -30,9 +33,8 @@ internal fun dayText(date: LocalDate, today: LocalDate): String {
         today.plusDays(1) -> R.string.session_tomorrow
         else -> null
     }
-    val pattern = stringResource(if (near == null) R.string.date_pattern_day_month else R.string.date_pattern_day)
-    val day = DateTimeFormatter.ofPattern(pattern, locale).format(date)
-    return near?.let { stringResource(it, day) } ?: day.replaceFirstChar { it.titlecase(locale) }
+    if (near == null) return dateText(date).replaceFirstChar { it.titlecase(locale) }
+    return stringResource(near, DateTimeFormatter.ofPattern(stringResource(R.string.date_pattern_day), locale).format(date))
 }
 
 /** «7:00 a 9:00» */

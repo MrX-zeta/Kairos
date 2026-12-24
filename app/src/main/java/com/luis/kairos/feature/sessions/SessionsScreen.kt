@@ -57,6 +57,9 @@ import com.luis.kairos.core.designsystem.SubjectCard
 import com.luis.kairos.core.designsystem.SubjectCell
 import com.luis.kairos.core.designsystem.Touch
 import com.luis.kairos.core.designsystem.ViewShift
+import com.luis.kairos.core.designsystem.dayText
+import com.luis.kairos.core.designsystem.daysText
+import com.luis.kairos.core.designsystem.hoursText
 import com.luis.kairos.core.designsystem.ink
 import com.luis.kairos.core.designsystem.placementMotion
 import com.luis.kairos.core.designsystem.pressable
@@ -82,7 +85,7 @@ fun SessionsScreen(
     onSelectTab: (SessionsTab) -> Unit,
     onSearch: () -> Unit,
     onAddSubject: () -> Unit,
-    onEditSubject: (Long) -> Unit,
+    onOpenSubject: (Long) -> Unit,
     onEditSession: (Long) -> Unit,
     exams: @Composable () -> Unit,
     /** Nulo sin una cuenta de Classroom conectada. */
@@ -108,7 +111,7 @@ fun SessionsScreen(
         viewModel::selectDay,
         onSearch,
         onAddSubject,
-        onEditSubject,
+        onOpenSubject,
         onEditSession,
         exams,
         modifier,
@@ -126,7 +129,7 @@ internal fun SessionsScreen(
     onSelectDay: (DayOfWeek) -> Unit,
     onSearch: () -> Unit,
     onAddSubject: () -> Unit,
-    onEditSubject: (Long) -> Unit,
+    onOpenSubject: (Long) -> Unit,
     onEditSession: (Long) -> Unit,
     exams: @Composable () -> Unit,
     modifier: Modifier = Modifier,
@@ -176,12 +179,12 @@ internal fun SessionsScreen(
                                 state,
                                 transitionSpec = { KairosMotion.sideways(targetState.day > initialState.day, shift) },
                                 contentKey = { it.day },
-                            ) { Schedule(it, onEditSubject) }
+                            ) { Schedule(it, onOpenSubject) }
                         }
                         if (state.planned.isNotEmpty()) Planned(state.planned, state.today, onEditSession, Modifier.placementMotion())
                     }
                     SessionsTab.SUBJECTS -> {
-                        val page = @Composable { Page { WithSubjects(state.subjects, onAddSubject) { Subjects(it, onEditSubject) } } }
+                        val page = @Composable { Page { WithSubjects(state.subjects, onAddSubject) { Subjects(it, onOpenSubject) } } }
                         if (onSync != null) PullToSync(syncing, onSync, page) else page()
                     }
                     SessionsTab.EXAMS -> exams()
@@ -221,7 +224,7 @@ private fun WithSubjects(
 }
 
 @Composable
-private fun Schedule(state: SessionsUiState, onEditSubject: (Long) -> Unit) {
+private fun Schedule(state: SessionsUiState, onOpenSubject: (Long) -> Unit) {
     if (state.schedule.isEmpty()) {
         val locale = LocalResources.current.textLocale
         FreeSlot(stringResource(R.string.sessions_free_day, state.day.getDisplayName(TextStyle.FULL, locale)))
@@ -240,8 +243,8 @@ private fun Schedule(state: SessionsUiState, onEditSubject: (Long) -> Unit) {
                             Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 142.dp),
-                            onClickLabel = stringResource(R.string.sessions_edit_subject),
-                            onClick = { onEditSubject(item.subject.id) },
+                            onClickLabel = stringResource(R.string.sessions_open_subject),
+                            onClick = { onOpenSubject(item.subject.id) },
                         )
                     }
                 }
@@ -363,7 +366,7 @@ private fun Planned(sessions: List<PlannedSession>, today: LocalDate, onEdit: (L
 }
 
 @Composable
-private fun Subjects(subjects: List<Subject>, onEditSubject: (Long) -> Unit) {
+private fun Subjects(subjects: List<Subject>, onOpenSubject: (Long) -> Unit) {
     val gap = Arrangement.spacedBy(KairosTheme.spacing.betweenCards)
     val columns = if (KairosTheme.largeFont) 1 else 2
     Column(verticalArrangement = gap) {
@@ -377,8 +380,8 @@ private fun Subjects(subjects: List<Subject>, onEditSubject: (Long) -> Unit) {
                             Modifier
                                 .weight(1f)
                                 .fillMaxHeight(),
-                            onClickLabel = stringResource(R.string.sessions_edit_subject),
-                            onClick = { onEditSubject(subject.id) },
+                            onClickLabel = stringResource(R.string.sessions_open_subject),
+                            onClick = { onOpenSubject(subject.id) },
                         )
                     }
                 }
@@ -413,7 +416,7 @@ private fun SessionsPreview(tab: SessionsTab = SessionsTab.SCHEDULE, subjects: L
         onSelectDay = {},
         onSearch = {},
         onAddSubject = {},
-        onEditSubject = {},
+        onOpenSubject = {},
         onEditSession = {},
         exams = {},
     )
