@@ -29,6 +29,7 @@ abstract class KairosDatabase : RoomDatabase() {
     abstract fun searchRecents(): SearchRecentDao
     abstract fun suggestions(): ExamSuggestionDao
     abstract fun notes(): NoteDao
+    abstract fun notebooks(): NotebookDao
 
     companion object {
         const val FILE_NAME = "kairos.db"
@@ -70,6 +71,7 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
                 `name` TEXT NOT NULL,
                 `number` INTEGER NOT NULL,
                 `part` INTEGER NOT NULL,
+                `sources` INTEGER NOT NULL,
                 `created_at` INTEGER NOT NULL,
                 FOREIGN KEY(`subject_id`) REFERENCES `subjects`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE,
                 FOREIGN KEY(`exam_id`) REFERENCES `exams`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL
@@ -89,6 +91,7 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
                 `upload` TEXT NOT NULL,
                 `notebook_id` INTEGER,
                 `title` TEXT,
+                `upload_link` TEXT,
                 `source_id` TEXT,
                 `error` TEXT,
                 `created_at` INTEGER NOT NULL,

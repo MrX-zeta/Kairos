@@ -35,7 +35,10 @@ open class KairosApp : Application() {
         // Al abrir y con cada cambio de ajustes, el cronómetro se pone al día con lo guardado.
         container.scope.launch { container.settings.settings.collect { container.timer.sync() } }
         container.scope.launch { container.reminders.watch() }
-        container.scope.launch { container.notes.clean() }
+        container.scope.launch {
+            container.notes.clean()
+            container.uploads.watch()
+        }
         container.scope.launch {
             container.classroom.state.map { it.status == GoogleStatus.CONNECTED && it.detectExams }
                 .distinctUntilChanged()

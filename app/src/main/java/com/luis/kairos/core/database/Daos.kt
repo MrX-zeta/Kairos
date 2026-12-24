@@ -5,7 +5,9 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
+import androidx.room.Update
 import androidx.room.Upsert
+import com.luis.kairos.core.data.UploadState
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -215,6 +217,62 @@ interface NoteDao {
     @Query("SELECT * FROM notes")
     suspend fun all(): List<NoteEntity>
 
+    /** Lo que falta subir: antes lo que se cortó, luego el temario y luego por orden. */
+    @Query(
+        """
+        SELECT * FROM notes WHERE upload IN ('SENDING', 'WAITING')
+        ORDER BY upload = 'SENDING' DESC, kind = 'SYLLABUS' DESC, id LIMIT 1
+        """,
+    )
+    suspend fun nextToSend(): NoteEntity?
+
+    /** Google ya los tiene, pero aún los está leyendo. */
+    @Query("SELECT * FROM notes WHERE upload = 'PROCESSING'")
+    suspend fun processing(): List<NoteEntity>
+
+    /** El último apunte, si a alguno le falta algo por subir. Cambia al agregar otro. */
+    @Query("SELECT (SELECT MAX(id) FROM notes) FROM notes WHERE upload IN ('WAITING', 'SENDING', 'PROCESSING') LIMIT 1")
+    fun observeUnfinished(): Flow<Long?>
+
+    @Query("SELECT upload FROM notes WHERE upload IN ('WAITING', 'SENDING', 'FAILED')")
+    fun observeUnsent(): Flow<List<UploadState>>
+
+    /** Los nombres ya elegidos en un cuaderno. */
+    @Query("SELECT title FROM notes WHERE notebook_id = :notebookId AND title IS NOT NULL")
+    suspend fun titles(notebookId: Long): List<String>
+
+    /** Si se borró mientras tanto, no pasa nada. */
+    @Update
+    suspend fun update(note: NoteEntity)
+
+    @Query("UPDATE notes SET upload = 'FAILED', error = :error WHERE upload IN ('WAITING', 'SENDING')")
+    suspend fun failUnsent(error: String): Int
+
+    /**
+     * De una materia o, sin ella, de todas. Si Google no llegó a contestar, conserva su nombre para buscarlo antes de
+     * mandarlo otra vez; si lo recibió y no lo pudo leer, va con otro.
+     */
+    @Query(
+        """
+        UPDATE notes SET
+            upload = CASE WHEN source_id IS NULL AND title IS NOT NULL THEN 'SENDING' ELSE 'WAITING' END,
+            title = CASE WHEN source_id IS NULL THEN title END,
+            notebook_id = CASE WHEN source_id IS NULL THEN notebook_id END,
+            source_id = NULL, error = NULL
+        WHERE upload = 'FAILED' AND (:subjectId IS NULL OR subject_id = :subjectId)
+        """,
+    )
+    suspend fun retry(subjectId: Long?)
+
+    /** Para que el temario vaya también al cuaderno que sigue. */
+    @Query(
+        """
+        UPDATE notes SET upload = 'WAITING', notebook_id = NULL, title = NULL, upload_link = NULL, source_id = NULL
+        WHERE subject_id = :subjectId AND kind = 'SYLLABUS' AND upload != 'FAILED'
+        """,
+    )
+    suspend fun resendSyllabus(subjectId: Long)
+
     @Query("SELECT file FROM notes WHERE subject_id = :subjectId")
     suspend fun filesOf(subjectId: Long): List<String>
 
@@ -223,4 +281,39 @@ interface NoteDao {
 
     @Query("DELETE FROM notes WHERE id IN (:ids)")
     suspend fun delete(ids: List<Long>)
+}
+
+@Dao
+interface NotebookDao {
+    /** El que recibe lo nuevo. */
+    @Query("SELECT * FROM notebooks WHERE subject_id = :subjectId ORDER BY number DESC, part DESC LIMIT 1")
+    suspend fun latest(subjectId: Long): NotebookEntity?
+
+    @Query("SELECT * FROM notebooks WHERE subject_id = :subjectId ORDER BY number DESC, part DESC LIMIT 1")
+    fun observeLatest(subjectId: Long): Flow<NotebookEntity?>
+
+    @Query("SELECT * FROM notebooks WHERE id = :id")
+    suspend fun find(id: Long): NotebookEntity?
+
+    @Query("SELECT remote_id FROM notebooks")
+    suspend fun remoteIds(): List<String>
+
+    @Insert
+    suspend fun insert(notebook: NotebookEntity): Long
+
+    @Query("UPDATE notebooks SET sources = :sources WHERE id = :id")
+    suspend fun setSources(id: Long, sources: Int)
+
+    @Query("DELETE FROM notebooks WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("SELECT name FROM subjects WHERE id = :id")
+    suspend fun subjectName(id: Long): String?
+
+    /** Si hubo examen desde [from] y antes de [day]. Uno archivado también se presentó. */
+    @Query("SELECT EXISTS (SELECT 1 FROM exams WHERE subject_id = :subjectId AND date >= :from AND date < :day)")
+    suspend fun hadExam(subjectId: Long, from: Long, day: Long): Boolean
+
+    @Query("SELECT id FROM exams WHERE subject_id = :subjectId AND archived_at IS NULL AND date >= :day ORDER BY date LIMIT 1")
+    suspend fun nextExam(subjectId: Long, day: Long): Long?
 }

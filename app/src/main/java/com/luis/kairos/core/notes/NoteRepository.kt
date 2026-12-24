@@ -3,25 +3,36 @@ package com.luis.kairos.core.notes
 import com.luis.kairos.core.data.Note
 import com.luis.kairos.core.data.NoteKind
 import com.luis.kairos.core.data.NoteType
+import com.luis.kairos.core.data.SubjectNotebook
+import com.luis.kairos.core.data.UploadProblem
 import com.luis.kairos.core.data.UploadState
 import com.luis.kairos.core.database.NoteDao
 import com.luis.kairos.core.database.NoteEntity
+import com.luis.kairos.core.database.NotebookDao
+import java.time.Clock
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import java.time.Clock
-import java.time.LocalDate
 
 /** Tiempo de sobra para volver a una pantalla que quedó a medias en Recientes. */
 private const val ABANDONED_MS = 7 * 24 * 60 * 60 * 1000L
 
 /** Los apuntes: cada fila va con su archivo, y se borran juntos. */
-class NoteRepository(private val dao: NoteDao, private val files: NoteFiles, private val clock: Clock) {
+class NoteRepository(
+    private val dao: NoteDao,
+    private val notebooks: NotebookDao,
+    private val files: NoteFiles,
+    private val clock: Clock,
+) {
     /** Primero la fecha más nueva; en el mismo día, como se agregaron. */
     fun notes(subjectId: Long): Flow<List<Note>> = dao.observe(subjectId).map { rows -> rows.map(NoteEntity::toModel) }
 
     fun note(id: Long): Flow<Note?> = dao.observeOne(id).map { it?.toModel() }
+
+    fun notebook(subjectId: Long): Flow<SubjectNotebook?> =
+        notebooks.observeLatest(subjectId).map { row -> row?.let { SubjectNotebook(it.id, it.remoteId, it.sources) } }
 
     /** Todos o ninguno. Los archivos ya están en su lugar: guardar es solo anotarlos. */
     suspend fun save(subjectId: Long, kind: NoteKind, date: LocalDate, new: List<NewNote>) = dao.insert(
@@ -58,4 +69,15 @@ class NoteRepository(private val dao: NoteDao, private val files: NoteFiles, pri
     }
 }
 
-private fun NoteEntity.toModel() = Note(id, subjectId, kind, LocalDate.ofEpochDay(date), file, type, name, upload)
+private fun NoteEntity.toModel() = Note(
+    id,
+    subjectId,
+    kind,
+    LocalDate.ofEpochDay(date),
+    file,
+    type,
+    name,
+    upload,
+    notebookId,
+    UploadProblem(error.orEmpty(), sourceId != null).takeIf { upload == UploadState.FAILED },
+)

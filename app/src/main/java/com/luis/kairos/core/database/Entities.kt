@@ -130,6 +130,8 @@ data class NotebookEntity(
     val name: String,
     val number: Int,
     val part: Int,
+    /** Cuántas fuentes tenía la última vez que se vio. */
+    val sources: Int,
     @ColumnInfo("created_at") val createdAt: Long,
 )
 
@@ -154,7 +156,10 @@ data class NoteEntity(
     @ColumnInfo("notebook_id") val notebookId: Long? = null,
     /** Su nombre en el cuaderno, elegido antes de subirlo. */
     val title: String? = null,
+    /** Adónde seguir mandándolo si se cortó a la mitad. */
+    @ColumnInfo("upload_link") val uploadLink: String? = null,
     @ColumnInfo("source_id") val sourceId: String? = null,
+    /** El código que dio Google. Con [sourceId], recibió el archivo pero no pudo leerlo. */
     val error: String? = null,
     @ColumnInfo("created_at") val createdAt: Long,
 )

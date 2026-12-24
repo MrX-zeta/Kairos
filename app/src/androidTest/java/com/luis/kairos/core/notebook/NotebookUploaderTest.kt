@@ -1,0 +1,343 @@
+package com.luis.kairos.core.notebook
+
+import android.content.Intent
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.room.Room
+import androidx.test.platform.app.InstrumentationRegistry
+import com.luis.kairos.core.data.NoteKind
+import com.luis.kairos.core.data.NoteType
+import com.luis.kairos.core.data.SubjectColor
+import com.luis.kairos.core.data.UploadState
+import com.luis.kairos.core.database.ExamEntity
+import com.luis.kairos.core.database.KairosDatabase
+import com.luis.kairos.core.database.NoteEntity
+import com.luis.kairos.core.database.SubjectEntity
+import com.luis.kairos.core.google.AuthResult
+import com.luis.kairos.core.google.GoogleAuth
+import com.luis.kairos.core.google.GoogleResult
+import com.luis.kairos.core.google.GoogleStatus
+import com.luis.kairos.core.google.GoogleStore
+import java.io.File
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+/** Con la base de verdad, porque el orden y los reintentos viven en sus consultas, y una cuenta de mentira. */
+class NotebookUploaderTest {
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val database = Room.inMemoryDatabaseBuilder(context, KairosDatabase::class.java).build()
+    private val notes = database.notes()
+    private val folder = File(context.cacheDir, "uploads").apply { mkdirs() }
+    private val google = FakeAccount()
+    private val clock = MovableClock(LocalDate.of(2027, 1, 14))
+    private val connection = NotebookConnection(FakeAuth, google, GoogleStore(MemoryPreferences()), clock, onLost = { lost++ })
+    private val failures = mutableListOf<Pair<Long, Int>>()
+    private val waits = mutableListOf<Long>()
+    private var lost = 0
+    private val uploader =
+        NotebookUploader(connection, notes, database.notebooks(), { File(folder, it) }, Texts, clock, { id, count -> failures += id to count }) {
+            waits += it
+            clock.now += java.time.Duration.ofMillis(it)
+        }
+
+    @Before
+    fun connect() = runBlocking {
+        database.subjects().upsert(SubjectEntity(1, "Forense", "Fo", SubjectColor.BLUE, teacher = null, createdAt = 1))
+        connection.finish(null, "personal")
+        google.calls.clear()
+    }
+
+    @After
+    fun close() {
+        database.close()
+        folder.deleteRecursively()
+    }
+
+    @Test
+    fun el_primero_crea_el_cuaderno_con_sus_instrucciones_y_su_temario() = runBlocking {
+        add(photo(), photo(), document("Unidad 2"), document("Unidad 2"), photo(NoteKind.SYLLABUS))
+        assertTrue(uploader.run())
+
+        assertEquals(listOf("Forense · Parcial 1"), google.notebooks.map { it.name })
+        val names = listOf(
+            "Cómo repasar",
+            "Cómo preparar un examen",
+            "Forense temario 1",
+            "Forense 14 ene 1",
+            "Forense 14 ene 2",
+            "Forense 14 ene · Unidad 2",
+            "Forense 14 ene · Unidad 2 (2)",
+        )
+        assertEquals(names, google.names())
+        assertTrue(states().all { it == UploadState.READY })
+        assertEquals(7, database.notebooks().latest(1)?.sources)
+        assertEquals(emptyList<Any>(), failures)
+
+        // Sin nada pendiente no habla con Google.
+        google.calls.clear()
+        assertTrue(uploader.run())
+        assertEquals(emptyList<String>(), google.calls)
+    }
+
+    @Test
+    fun nunca_repite_lo_que_llego_aunque_se_corte_en_cualquier_paso() = runBlocking {
+        add(photo(), document("Unidad 2"))
+        listOf("create", "text", "send").forEach { step ->
+            google.lose = step
+            assertFalse(uploader.run())
+        }
+        google.lose = "send"
+        assertFalse(uploader.run())
+        google.lose = null
+        assertTrue(uploader.run())
+
+        assertEquals(1, google.notebooks.size)
+        assertEquals(listOf("Cómo repasar", "Cómo preparar un examen", "Forense 14 ene 1", "Forense 14 ene · Unidad 2"), google.names())
+        assertTrue(states().all { it == UploadState.READY })
+    }
+
+    @Test
+    fun un_archivo_a_medias_sigue_donde_iba() = runBlocking {
+        add(document("Unidad 2"))
+        google.failSend = GoogleResult.Offline
+        assertFalse(uploader.run())
+        google.failSend = null
+        google.received = GoogleResult.Success(4L)
+        assertTrue(uploader.run())
+        assertEquals(listOf("start", "send 0", "received", "send 4"), google.calls.filter { it.startsWith("s") && it != "sources" || it == "received" })
+
+        // Si Google ya olvidó el envío, empieza otro.
+        add(document("Unidad 3"))
+        google.failSend = GoogleResult.Offline
+        uploader.run()
+        google.calls.clear()
+        google.failSend = null
+        google.received = GoogleResult.Unavailable(200)
+        assertTrue(uploader.run())
+        assertEquals(listOf("received", "start", "send 0"), google.calls.filter { it != "sources" })
+    }
+
+    @Test
+    fun cuando_pasa_el_examen_la_siguiente_crea_el_que_sigue_con_su_temario() = runBlocking {
+        database.exams().upsert(ExamEntity(1, 1, LocalDate.of(2027, 1, 20).toEpochDay(), null, remindWeek = true, remindDay = true, archivedAt = null, createdAt = 1))
+        add(photo(NoteKind.SYLLABUS), photo())
+        uploader.run()
+
+        // El mismo día todavía es de ese parcial.
+        clock.set(LocalDate.of(2027, 1, 20))
+        add(photo())
+        uploader.run()
+        assertEquals(1, google.notebooks.size)
+
+        clock.set(LocalDate.of(2027, 1, 21))
+        add(photo())
+        assertTrue(uploader.run())
+        assertEquals(listOf("Forense · Parcial 1", "Forense · Parcial 2"), google.notebooks.map { it.name })
+        assertEquals(listOf("Cómo repasar", "Cómo preparar un examen", "Forense temario 1", "Forense 21 ene 1"), google.names(1))
+    }
+
+    @Test
+    fun al_llenarse_sigue_en_otro_sin_perder_ninguna() = runBlocking {
+        add(*Array(60) { photo() })
+        assertTrue(uploader.run())
+        assertEquals(listOf("Forense · Parcial 1", "Forense · Parcial 1 (2)"), google.notebooks.map { it.name })
+        assertEquals(listOf(50, 14), listOf(0, 1).map { google.names(it).size })
+        assertEquals(60, (google.names(0) + google.names(1)).count { it.startsWith("Forense") })
+        // 20 por minuto: tres segundos entre una y otra.
+        assertTrue(waits.filter { it != 5_000L }.sum() >= 60 * 3_000L)
+    }
+
+    @Test
+    fun lo_que_google_no_lee_falla_solo_y_se_reintenta_con_otro_nombre() = runBlocking {
+        google.broken = true
+        add(document("Con clave"))
+        assertTrue(uploader.run())
+        val failed = notes.all().single()
+        assertEquals(UploadState.FAILED to "3", failed.upload to failed.error)
+        assertEquals(listOf(1L to 1), failures)
+
+        google.broken = false
+        uploader.retry(1)
+        assertTrue(uploader.run())
+        assertEquals("Forense 14 ene · Con clave (2)", notes.all().single().title)
+        assertEquals(listOf(UploadState.READY), states())
+    }
+
+    @Test
+    fun un_rechazo_dice_su_codigo_y_no_borra_nada() = runBlocking {
+        add(photo(), photo())
+        // Uno solo: los demás siguen.
+        google.failStart = GoogleResult.Unavailable(400, "INVALID_ARGUMENT")
+        assertTrue(uploader.run())
+        assertEquals(listOf("400 INVALID_ARGUMENT", "400 INVALID_ARGUMENT"), notes.all().map { it.error })
+        google.failStart = null
+
+        // De la cuenta: fallan todos a la vez y avisa una.
+        uploader.retry(null)
+        failures.clear()
+        google.failSources = GoogleResult.Forbidden("SERVICE_DISABLED")
+        assertTrue(uploader.run())
+        assertEquals(listOf("403 SERVICE_DISABLED", "403 SERVICE_DISABLED"), notes.all().map { it.error })
+        assertEquals(listOf(1L to 2), failures)
+
+        // Uno pasajero espera, hasta el último intento.
+        uploader.retry(null)
+        google.failSources = GoogleResult.Unavailable(503)
+        assertFalse(uploader.run())
+        assertTrue(states().none { it == UploadState.FAILED })
+        assertTrue(uploader.run(lastTry = true))
+        assertTrue(states().all { it == UploadState.FAILED })
+
+        google.failSources = null
+        uploader.retry(null)
+        assertTrue(uploader.run())
+        assertEquals(listOf("Forense 14 ene 1", "Forense 14 ene 2"), google.names().filter { it.startsWith("Forense") })
+    }
+
+    @Test
+    fun si_borro_el_cuaderno_lo_nuevo_va_a_otro() = runBlocking {
+        add(photo())
+        uploader.run()
+        google.notebooks.clear()
+        add(photo())
+        assertTrue(uploader.run())
+        assertEquals(listOf("Forense · Parcial 1"), google.notebooks.map { it.name })
+        assertEquals(1, google.names().count { it.startsWith("Forense") })
+    }
+
+    @Test
+    fun si_google_cierra_la_sesion_espera_sin_dar_nada_por_perdido() = runBlocking {
+        add(photo())
+        google.failSources = GoogleResult.Unauthorized
+        google.failNotebooks = GoogleResult.Unauthorized
+        assertTrue(uploader.run())
+        assertEquals(GoogleStatus.RECONNECT, connection.state.first().status)
+        assertEquals(listOf(UploadState.WAITING), states())
+        assertEquals(1, lost)
+        assertEquals(emptyList<Any>(), failures)
+    }
+
+    private fun photo(kind: NoteKind = NoteKind.CLASS) = note(NoteType.PHOTO, null, kind)
+
+    private fun document(name: String) = note(NoteType.PDF, name, NoteKind.CLASS)
+
+    private var files = 0
+
+    private fun note(type: NoteType, name: String?, kind: NoteKind): NoteEntity {
+        val file = File(folder, "${files++}").apply { writeText("contenido") }
+        return NoteEntity(
+            subjectId = 1,
+            kind = kind,
+            date = LocalDate.now(clock).toEpochDay(),
+            file = file.name,
+            type = type,
+            name = name,
+            upload = UploadState.WAITING,
+            createdAt = clock.millis(),
+        )
+    }
+
+    private suspend fun add(vararg new: NoteEntity) = notes.insert(new.toList())
+
+    private suspend fun states() = notes.all().map { it.upload }
+
+    private object Texts : NotebookTexts {
+        override val instructions = mapOf("Cómo repasar" to "# Cómo repasar", "Cómo preparar un examen" to "# Cómo preparar un examen")
+        override fun notebook(subject: String, number: Int, part: Int) = "$subject · Parcial $number" + if (part > 1) " ($part)" else ""
+        override fun source(subject: String, kind: NoteKind, date: LocalDate, name: String?, count: Int): String {
+            val from = if (kind == NoteKind.SYLLABUS) "temario" else "${date.dayOfMonth} ene"
+            return if (name == null) "$subject $from $count" else "$subject $from · $name" + if (count > 1) " ($count)" else ""
+        }
+    }
+
+    /** Como la de verdad: lo recién agregado tarda en leerse y nada se puede borrar. */
+    private class FakeAccount : NotebookClient {
+        val notebooks = mutableListOf<Notebook>()
+        val calls = mutableListOf<String>()
+        private val sources = mutableMapOf<String, MutableList<Source>>()
+
+        /** El paso que sí ocurre, pero cuya respuesta no llega. */
+        var lose: String? = null
+        var broken = false
+        var received: GoogleResult<Long> = GoogleResult.Success(0L)
+        var failNotebooks: GoogleResult.Failure? = null
+        var failSources: GoogleResult.Failure? = null
+        var failStart: GoogleResult.Failure? = null
+        var failSend: GoogleResult.Failure? = null
+
+        fun names(notebook: Int = 0) = sources[notebooks[notebook].id].orEmpty().map { it.name }
+
+        override suspend fun notebooks(token: String) = failNotebooks ?: GoogleResult.Success(notebooks.toList()).also { calls += "notebooks" }
+
+        override suspend fun create(token: String, name: String): GoogleResult<Notebook> =
+            answer("create", Notebook("notebooks/${sources.size}", name).also { notebooks += it; sources[it.id] = mutableListOf() })
+
+        override suspend fun sources(token: String, notebookId: String): GoogleResult<List<Source>> {
+            calls += "sources"
+            failSources?.let { return it }
+            if (notebooks.none { it.id == notebookId }) return GoogleResult.Unavailable(404, "NOT_FOUND")
+            val list = sources.getValue(notebookId)
+            return GoogleResult.Success(list.toList()).also { list.replaceAll { if (it.state == SourceState.PROCESSING) it.read() else it } }
+        }
+
+        override suspend fun addText(token: String, notebookId: String, name: String, text: String) = answer("text", add(notebookId, name, SourceState.READY))
+
+        override suspend fun startUpload(token: String, notebookId: String, name: String, type: String, size: Long): GoogleResult<String> {
+            calls += "start"
+            return failStart ?: GoogleResult.Success("$notebookId|$name")
+        }
+
+        override suspend fun received(link: String) = received.also { calls += "received" }
+
+        override suspend fun send(link: String, file: File, from: Long): GoogleResult<Source> {
+            calls += "send $from"
+            return failSend ?: answer("send", add(link.substringBefore('|'), link.substringAfter('|'), SourceState.PROCESSING))
+        }
+
+        override suspend fun revoke(token: String) = GoogleResult.Success(Unit)
+
+        private fun Source.read() = if (broken) copy(state = SourceState.FAILED, error = 3) else copy(state = SourceState.READY)
+
+        private fun add(notebookId: String, name: String, state: SourceState) =
+            Source("$notebookId/${sources.getValue(notebookId).size}", name, state).also { sources.getValue(notebookId) += it }
+
+        private fun <T> answer(step: String, value: T): GoogleResult<T> = if (lose == step) GoogleResult.Offline else GoogleResult.Success(value)
+    }
+
+    private object FakeAuth : GoogleAuth {
+        override fun picker() = Intent()
+        override suspend fun authorize(account: String?) = AuthResult.Granted("t")
+        override fun resultFrom(data: Intent?) = AuthResult.Granted("t")
+        override suspend fun forget(token: String) = Unit
+    }
+
+    private class MemoryPreferences : DataStore<Preferences> {
+        override val data = MutableStateFlow(emptyPreferences())
+        override suspend fun updateData(transform: suspend (Preferences) -> Preferences) = transform(data.value).also { data.value = it }
+    }
+
+    private class MovableClock(day: LocalDate) : Clock() {
+        var now: Instant = day.atTime(9, 0).toInstant(ZoneOffset.UTC)
+
+        fun set(day: LocalDate) {
+            now = day.atTime(9, 0).toInstant(ZoneOffset.UTC)
+        }
+
+        override fun instant() = now
+        override fun getZone(): ZoneId = ZoneOffset.UTC
+        override fun withZone(zone: ZoneId) = this
+    }
+}

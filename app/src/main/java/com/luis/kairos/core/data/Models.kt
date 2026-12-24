@@ -66,4 +66,12 @@ data class Note(
     val type: NoteType,
     val name: String?,
     val upload: UploadState,
+    val notebookId: Long? = null,
+    val problem: UploadProblem? = null,
 )
+
+/** Por qué no se subió. Con [unreadable], Google lo recibió pero no pudo leerlo. */
+data class UploadProblem(val code: String, val unreadable: Boolean)
+
+/** El cuaderno que recibe lo nuevo de una materia. [sources] son las que tenía la última vez que se vio. */
+data class SubjectNotebook(val id: Long, val remoteId: String, val sources: Int)
