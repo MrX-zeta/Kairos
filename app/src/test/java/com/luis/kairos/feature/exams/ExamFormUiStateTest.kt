@@ -42,6 +42,13 @@ class ExamFormUiStateTest {
     }
 
     @Test
+    fun `desde una materia ya viene elegida`() {
+        val state = examFormUiState(null, null, both, today, subjectId = 2)
+        assertEquals(calculus, state.subject)
+        assertFalse(state.changed)
+    }
+
+    @Test
     fun `se guarda sin hora y con sus dos avisos`() {
         val state = examFormUiState(ExamForm(subjectId = 2, date = today), null, both, today)
         assertEquals(Exam(0, calculus, today, start = null, remindWeek = true, remindDay = true), state.exam)

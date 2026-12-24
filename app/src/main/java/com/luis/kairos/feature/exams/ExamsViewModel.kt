@@ -8,8 +8,10 @@ import com.luis.kairos.core.data.ExamSuggestion
 import com.luis.kairos.core.data.ExamSuggestionRepository
 import com.luis.kairos.core.data.PreviousExam
 import com.luis.kairos.core.data.SaveResult
+import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.UpcomingExam
 import com.luis.kairos.core.reminders.Reminder
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,8 +24,8 @@ import kotlinx.coroutines.launch
 /** Un examen que se acaba de quitar de la lista y todavía se puede recuperar. */
 data class RemovedExam(val exam: Exam, val archived: Boolean)
 
-/** Uno de Classroom que se acaba de agregar y todavía se puede deshacer. */
-data class AddedExam(val examId: Long, val suggestion: ExamSuggestion)
+/** Uno que se acaba de agregar, desde Classroom o desde un texto, y todavía se puede deshacer. Con [previous], solo cambió de fecha. */
+data class AddedExam(val examId: Long, val subject: Subject, val suggestion: ExamSuggestion? = null, val previous: Exam? = null)
 
 /** Un examen de la lista y cuántos avisos le quedan, contando los interruptores de Ajustes. */
 data class ExamItem(val upcoming: UpcomingExam, val reminders: Int)
@@ -56,16 +58,22 @@ class ExamsViewModel(
     private var adding = false
 
     /** Con sus dos avisos. */
-    fun add(suggestion: ExamSuggestion) {
+    fun add(suggestion: ExamSuggestion) = add(Exam(subject = suggestion.subject, date = suggestion.date), suggestion)
+
+    /** La fecha que dice un texto: un examen nuevo, con sus dos avisos, u otra fecha para [previous]. */
+    fun schedule(subject: Subject, date: LocalDate, previous: Exam?) =
+        add(previous?.copy(date = date) ?: Exam(subject = subject, date = date), previous = previous)
+
+    private fun add(exam: Exam, suggestion: ExamSuggestion? = null, previous: Exam? = null) {
         // Dos toques seguidos no lo agregan dos veces.
         if (adding) return
         adding = true
         viewModelScope.launch {
-            val result = repository.save(Exam(subject = suggestion.subject, date = suggestion.date))
+            val result = repository.save(exam)
             if (result is SaveResult.Saved) {
-                suggestionRepository.accept(suggestion)
+                suggestion?.let { suggestionRepository.accept(it) }
                 forget()
-                _added.value = AddedExam(result.id, suggestion)
+                _added.value = AddedExam(result.id, exam.subject, suggestion, previous)
             }
             adding = false
         }
@@ -102,11 +110,11 @@ class ExamsViewModel(
     }
 
     fun undo() {
-        _added.value?.let { (examId, suggestion) ->
+        _added.value?.let { added ->
             forget()
             viewModelScope.launch {
-                repository.delete(examId)
-                suggestionRepository.restore(suggestion)
+                if (added.previous != null) repository.save(added.previous) else repository.undoAdd(added.examId)
+                added.suggestion?.let { suggestionRepository.restore(it) }
             }
             return
         }
