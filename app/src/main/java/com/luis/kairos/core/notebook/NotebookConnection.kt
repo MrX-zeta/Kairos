@@ -38,7 +38,7 @@ class NotebookConnection(
     // Sin token y sin esperar turno: un archivo grande no debe impedir desconectar la cuenta.
     suspend fun received(link: String) = client.received(link)
 
-    suspend fun send(link: String, file: File, from: Long) = client.send(link, file, from)
+    suspend fun send(link: String, file: File, from: Long, onSent: (Long) -> Unit) = client.send(link, file, from, onSent)
 
     suspend fun setWifiOnly(on: Boolean) = store.update { it.copy(wifiOnly = on) }
 }

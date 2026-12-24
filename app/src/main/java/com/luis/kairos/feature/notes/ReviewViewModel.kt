@@ -114,4 +114,6 @@ internal fun reviewDate(subject: Subject, notes: List<Note>, now: LocalDateTime)
 
 /** Los que faltan por llegar al cuaderno. Sin cuenta no va ninguno. */
 internal fun List<Note>.onTheWay(account: GoogleState): Int =
-    if (account.status == GoogleStatus.CONNECTED) count { it.upload != UploadState.READY && it.upload != UploadState.FAILED } else 0
+    if (account.status == GoogleStatus.CONNECTED) count { it.upload in ON_THE_WAY } else 0
+
+private val ON_THE_WAY = setOf(UploadState.WAITING, UploadState.SENDING, UploadState.PROCESSING)

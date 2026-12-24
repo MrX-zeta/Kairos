@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luis.kairos.R
 import com.luis.kairos.core.data.Exam
@@ -68,6 +69,10 @@ fun PrepareExamScreen(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    LifecycleResumeEffect(viewModel) {
+        viewModel.check()
+        onPauseOrDispose {}
+    }
     val current by viewModel.uiState.collectAsStateWithLifecycle()
     val text = viewModel.text
     val state = current ?: return

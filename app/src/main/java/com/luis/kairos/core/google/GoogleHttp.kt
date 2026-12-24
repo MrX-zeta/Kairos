@@ -69,7 +69,8 @@ class GoogleHttp(private val open: (URL) -> HttpURLConnection = { it.openConnect
             if (next.isEmpty()) return GoogleResult.Success(all)
             page = next
         }
-        return GoogleResult.Success(all)
+        // Media lista haría creer que lo demás ya no está.
+        return GoogleResult.Unavailable(200)
     }
 
     /**
@@ -86,22 +87,31 @@ class GoogleHttp(private val open: (URL) -> HttpURLConnection = { it.openConnect
     suspend fun <T> post(url: String, headers: Map<String, String>, body: ByteArray, read: (HttpURLConnection, String) -> T): GoogleResult<T> =
         request(url, { connection -> connection.post(headers) { it.write(body) } }, read = read)
 
-    /** Manda un archivo desde [from] conforme lo lee: puede no caber en la memoria. */
+    /** Manda un archivo desde [from] conforme lo lee: puede no caber en la memoria. [onSent] recibe cuántos bytes van, con los de antes. */
     suspend fun <T> post(
         url: String,
         headers: Map<String, String>,
         file: File,
         from: Long,
         limitMs: Long,
+        onSent: (Long) -> Unit,
         read: (HttpURLConnection, String) -> T,
     ): GoogleResult<T> = request(
         url,
         { connection ->
             connection.setFixedLengthStreamingMode(file.length() - from)
             connection.post(headers) { output ->
-                file.inputStream().use {
-                    it.channel.position(from)
-                    it.copyTo(output)
+                file.inputStream().use { input ->
+                    input.channel.position(from)
+                    val buffer = ByteArray(16 * 1024)
+                    var sent = from
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        output.write(buffer, 0, count)
+                        sent += count
+                        onSent(sent)
+                    }
                 }
             }
         },

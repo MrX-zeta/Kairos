@@ -143,8 +143,8 @@ Los números que cambian usan cifras tabulares (`tnum`) para que no brinquen.
 | **Botones de sesión** | 76 de alto. Pausa o Reanudar en `texto`; Descanso o Concentrarme en `elevada`. |
 | **Elemento** | Tarjeta de Inicio: sesiones, símbolo, nombre y dato. Estados: ahora, alta, media y normal. Tocar la de ahora la quita. |
 | **Materia** | Bloque para el horario y celda para la lista, con su color. |
-| **Apunte** | Celda de 121 × 150 en tres columnas, dos con letra grande. La foto va recortada y sin sombra; el documento, en `elevada`, con su tipo y su nombre. Tocar lo abre y mantener pregunta si se elimina. Si no se pudo subir, lleva el ícono de aviso. |
-| **Franja del cuaderno** | Bajo las pestañas de Apuntes, en `elevada`: ícono, estado y una acción. Dice qué se guardó, qué espera, qué sube, qué está listo y qué falló. |
+| **Apunte** | Celda de 121 × 150 en tres columnas, dos con letra grande. La foto va recortada y sin sombra; el documento, en `elevada`, con su tipo y su nombre. Tocar lo abre y mantener pregunta si se elimina. Si no se pudo subir, lleva el ícono de aviso; si se quitó del cuaderno, una nube tachada: «Solo en tu teléfono». |
+| **Franja del cuaderno** | Bajo las pestañas de Apuntes, en `elevada`: ícono, estado y una acción. Dice qué se guardó, qué espera, qué está listo y qué falló. Mientras sube no lleva ícono ni acción: el porcentaje y una línea de 4 con la pista en `textoSecundario` al 30 %, que avanza con lo ya mandado y nunca retrocede. Lo que se quitó del cuaderno va en una segunda línea, con «Volver a subir». TalkBack anuncia al empezar y al terminar, no cada porcentaje. |
 | **Campo que crece** | «¿Cómo llegas al examen?» y «¿Qué recuerdas?»: sin tope de renglones. La pantalla se desplaza y el cursor queda a la vista sobre el teclado. Al llegar al límite de caracteres, lo dice. |
 | **Fecha encontrada** | La franja del cuaderno, bajo el campo: «¿Examen el jueves 4 feb?» y «Agregar», o «Cambiar» si ya había otra. |
 | **Navegación** | Tres destinos con ícono y etiqueta. El activo usa `concentracion` y una píldora superior. |

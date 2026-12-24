@@ -53,8 +53,8 @@ enum class NoteKind { CLASS, SYLLABUS }
 
 enum class NoteType { PHOTO, PDF, PPTX }
 
-/** Cómo va su subida al cuaderno. */
-enum class UploadState { WAITING, SENDING, PROCESSING, READY, FAILED }
+/** Cómo va su subida al cuaderno. `REMOVED`: se subió, pero ya no está ahí. */
+enum class UploadState { WAITING, SENDING, PROCESSING, READY, FAILED, REMOVED }
 
 /** Una foto o un archivo de la materia. [name] solo lo traen los archivos. */
 data class Note(

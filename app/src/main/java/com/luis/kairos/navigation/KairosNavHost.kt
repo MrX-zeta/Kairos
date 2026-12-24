@@ -467,7 +467,10 @@ fun KairosNavHost(
                                 DeviceClock,
                                 container.notebook.state,
                                 container.uploader.active,
+                                container.uploader.progress,
                                 container.uploads::retry,
+                                container.uploads::uploadAgain,
+                                container.uploader::check,
                             )
                         },
                         container.noteFiles,
@@ -531,6 +534,7 @@ fun KairosNavHost(
                                 container.notebook.state,
                                 DeviceClock,
                                 container.scope,
+                                container.uploader::check,
                             )
                         },
                         onAddExam = { navController.open(SUBJECT_EXAM_FORM.replace("{$ID}", "$id")) },

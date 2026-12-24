@@ -11,6 +11,7 @@ import java.io.File
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +29,9 @@ private const val PACE_MS = 3_000L
 private const val READ_EVERY_MS = 5_000L
 private const val READS = 12
 
+/** Lo que puede tardar en salir en la lista algo recién subido. */
+private const val SETTLES_MS = 120_000L
+
 /**
  * Sube los apuntes, de uno en uno. Cada paso queda anotado antes de darlo, así que se puede cortar en cualquier
  * momento: el siguiente intento mira qué hay en el cuaderno y sigue desde ahí, sin repetir nada.
@@ -44,10 +48,14 @@ class NotebookUploader(
     private val wait: suspend (Long) -> Unit = { delay(it) },
 ) {
     private val mutex = Mutex()
+    private val meter = UploadMeter(clock) { file(it.file).length() }
     private val working = MutableStateFlow(false)
 
     /** Si está subiendo ahora. */
     val active: StateFlow<Boolean> = working
+
+    /** Cuánto va de cada materia mientras sube. */
+    val progress: StateFlow<Map<Long, UploadProgress>> = meter.progress
 
     /** Cambia cuando hay algo nuevo que subir. Nulo si no falta nada. */
     val unfinished: Flow<Long?> = notes.observeUnfinished()
@@ -60,28 +68,86 @@ class NotebookUploader(
     private val created = mutableSetOf<Long>()
     private var lastSent = 0L
 
+    /** Cuándo se subió cada uno. Si la app se cierra y uno se marca antes de tiempo, se corrige al volver a mirar. */
+    private val sentAt = mutableMapOf<Long, Long>()
+
+    private val checking = ConcurrentHashMap.newKeySet<Long>()
+
     /** Falso si hace falta otro intento. Con [lastTry], un error de Google que no se quita se da por definitivo. */
     suspend fun run(lastTry: Boolean = false): Boolean = mutex.withLock {
         working.value = true
         failed.clear()
         created.clear()
+        var finished = false
         try {
-            repeat(READS) {
-                while (true) advance(notes.nextToSend() ?: break)
-                if (notes.processing().isEmpty()) return true
-                wait(READ_EVERY_MS)
-                readAgain()
-            }
-            false
-        } catch (e: Stopped) {
-            stop(e.failure, lastTry)
+            finished = sendAll(lastTry)
+            finished
         } finally {
             working.value = false
+            meter.stop(finished)
             if (failed.isNotEmpty()) onFailed(failed.first(), failed.size)
         }
     }
 
+    private suspend fun sendAll(lastTry: Boolean): Boolean = try {
+        repeat(READS) {
+            while (true) {
+                val next = notes.nextToSend() ?: break
+                meter.update(notes.unsent(), next)
+                advance(next)
+            }
+            if (notes.processing().isEmpty()) return true
+            wait(READ_EVERY_MS)
+            readAgain()
+        }
+        false
+    } catch (e: Stopped) {
+        stop(e.failure, lastTry)
+    }
+
     suspend fun retry(subjectId: Long?) = notes.retry(subjectId)
+
+    suspend fun uploadAgain(subjectId: Long) = notes.uploadAgain(subjectId)
+
+    /**
+     * Mira qué sigue en el cuaderno de ahora. Solo le cree a una respuesta completa: con un error, todo se queda como
+     * estaba. Si ya hay otra lectura de esa materia, no hace falta.
+     */
+    suspend fun check(subjectId: Long) {
+        if (!checking.add(subjectId)) return
+        try {
+            mutex.withLock {
+                val notebook = current(subjectId) ?: return
+                when (val answer = connection.sources(notebook.remoteId)) {
+                    is GoogleResult.Success -> compare(notebook, answer.value)
+                    is GoogleResult.Failure -> if (answer.isGone) forget(notebook.id)
+                }
+            }
+        } finally {
+            checking -= subjectId
+        }
+    }
+
+    private suspend fun compare(notebook: NotebookEntity, sources: List<Source>) {
+        val ids = sources.map { it.id }.toSet()
+        val changed = notes.sentTo(notebook.subjectId, notebook.id).mapNotNull { note ->
+            val now = when {
+                note.sourceId in ids -> note.copy(upload = UploadState.READY, notebookId = notebook.id)
+                note.isSettling() -> note
+                else -> note.copy(upload = UploadState.REMOVED)
+            }
+            now.takeIf { it != note }
+        }
+        notes.update(changed)
+        notebooks.setSources(notebook.id, sources.size)
+    }
+
+    private fun NoteEntity.isSettling() = sentAt[id]?.let { clock.millis() - it in 0 until SETTLES_MS } == true
+
+    private suspend fun forget(notebookId: Long) {
+        notes.unassign(notebookId)
+        notebooks.delete(notebookId)
+    }
 
     private suspend fun stop(failure: GoogleResult.Failure, lastTry: Boolean): Boolean {
         val temporary = failure is GoogleResult.Unavailable && (failure.code <= 200 || failure.code == 429 || failure.code >= 500)
@@ -107,12 +173,11 @@ class NotebookUploader(
             is GoogleResult.Failure -> {
                 // Si el que se acaba de crear tampoco está, el problema es otro.
                 if (!answer.isGone || notebook.id in created) throw Stopped(answer)
-                notes.unassign(notebook.id)
-                return notebooks.delete(notebook.id)
+                return forget(notebook.id)
             }
         }
-        // Se subió, pero la respuesta no llegó.
-        sources.find { it.name == note.title }?.let { return finish(note, it) }
+        // Se subió, pero la respuesta no llegó; o la había quitado y ya la devolvió.
+        sources.find { it.name == note.title || it.id == note.sourceId }?.let { return finish(note.copy(notebookId = notebook.id), it) }
         val instructions = texts.instructions.filterKeys { name -> sources.none { it.name == name } }
         val total = sources.size + instructions.size + 1
         if (total > MAX_SOURCES) {
@@ -128,12 +193,15 @@ class NotebookUploader(
         notebooks.setSources(notebook.id, total)
     }
 
-    /** Lo que se cortó sigue en el suyo; lo demás va al último, salvo que su examen ya haya pasado. */
-    private suspend fun notebookFor(note: NoteEntity): NotebookEntity? {
-        note.notebookId?.let { return notebooks.find(it) }
-        val latest = notebooks.latest(note.subjectId) ?: return null
+    /** Lo que se cortó sigue en el suyo. */
+    private suspend fun notebookFor(note: NoteEntity): NotebookEntity? =
+        if (note.notebookId != null) notebooks.find(note.notebookId) else current(note.subjectId)
+
+    /** El que recibe lo nuevo: el último, salvo que su examen ya haya pasado. */
+    private suspend fun current(subjectId: Long): NotebookEntity? {
+        val latest = notebooks.latest(subjectId) ?: return null
         val since = Instant.ofEpochMilli(latest.createdAt).atZone(clock.zone).toLocalDate()
-        return latest.takeUnless { notebooks.hadExam(note.subjectId, since.toEpochDay(), LocalDate.now(clock).toEpochDay()) }
+        return latest.takeUnless { notebooks.hadExam(subjectId, since.toEpochDay(), LocalDate.now(clock).toEpochDay()) }
     }
 
     /** El del parcial que sigue o, si [full] se llenó, su continuación. */
@@ -167,10 +235,13 @@ class NotebookUploader(
         val taken = sources.map { it.name } + notes.titles(notebook.id)
         val subject = notebooks.subjectName(note.subjectId) ?: return
         val title = note.title ?: texts.freeSource(subject, note.kind, LocalDate.ofEpochDay(note.date), note.name, taken)
-        val sending = note.copy(upload = UploadState.SENDING, notebookId = notebook.id, title = title)
+        val sending = note.copy(upload = UploadState.SENDING, notebookId = notebook.id, title = title, sourceId = null)
         notes.update(sending)
         when (val answer = send(sending, notebook, title)) {
-            is GoogleResult.Success -> finish(sending, answer.value)
+            is GoogleResult.Success -> {
+                sentAt[note.id] = clock.millis()
+                finish(sending, answer.value)
+            }
             is GoogleResult.Failure -> {
                 // Google no quiere ese archivo; los demás siguen.
                 if ((answer as? GoogleResult.Unavailable)?.code !in listOf(400, 413)) throw Stopped(answer)
@@ -183,19 +254,23 @@ class NotebookUploader(
         val file = file(note.file)
         note.uploadLink?.let { link ->
             when (val received = connection.received(link)) {
-                is GoogleResult.Success -> return connection.send(link, file, received.value)
+                is GoogleResult.Success -> {
+                    meter.sent(note, received.value)
+                    return connection.send(link, file, received.value) { meter.sent(note, it) }
+                }
                 GoogleResult.Offline -> return GoogleResult.Offline
                 // Caducó: se empieza otro.
                 is GoogleResult.Failure -> Unit
             }
         }
+        meter.sent(note, 0)
         pace()
         val link = when (val started = connection.startUpload(notebook.remoteId, title, note.type.mimeType, file.length())) {
             is GoogleResult.Success -> started.value
             is GoogleResult.Failure -> return started
         }
         notes.update(note.copy(uploadLink = link))
-        return connection.send(link, file, 0)
+        return connection.send(link, file, 0) { meter.sent(note, it) }
     }
 
     private suspend fun finish(note: NoteEntity, source: Source) {
@@ -215,11 +290,15 @@ class NotebookUploader(
     private suspend fun readAgain() = notes.processing().groupBy { it.notebookId }.forEach { (notebookId, group) ->
         val remoteId = notebookId?.let { notebooks.find(it) }?.remoteId
         val answer = remoteId?.let { connection.sources(it) }
-        val sources = if (answer == null || answer is GoogleResult.Failure && answer.isGone) emptyList() else answer.orStop()
+        if (notebookId != null && answer is GoogleResult.Failure && answer.isGone) return@forEach forget(notebookId)
+        val sources = answer?.orStop().orEmpty()
         group.forEach { note ->
             val source = sources.find { it.id == note.sourceId }
-            // Si ya no está, lo quitó del cuaderno: no hay nada que esperar.
-            if (source == null) notes.update(note.copy(upload = UploadState.READY)) else if (source.state != SourceState.PROCESSING) finish(note, source)
+            when {
+                source != null -> if (source.state != SourceState.PROCESSING) finish(note, source)
+                // Lo quitó del cuaderno: no hay nada que esperar.
+                !note.isSettling() -> notes.update(note.copy(upload = UploadState.REMOVED))
+            }
         }
     }
 

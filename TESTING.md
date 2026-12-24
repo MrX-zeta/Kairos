@@ -77,6 +77,7 @@ adb shell am broadcast -n $r --es do on              # «off» vuelve a Google
 adb shell am broadcast -n $r --es do mode --es mode offline   # ok, noplay, blocked, off, expired, unopened, down o slow
 adb shell am broadcast -n $r --es do mode --es use NOTEBOOK --es mode offline   # lo mismo para los cuadernos; además, broken (no lee el archivo) y cut (llega, pero sin respuesta)
 adb shell am broadcast -n $r --es do fill --ei count 46   # llena los cuadernos
+adb shell am broadcast -n $r --es do remove --ei count 2  # quita las dos últimas fuentes; «forget» borra los cuadernos
 adb shell am broadcast -n $r --es do revoke          # como si Google cerrara las conexiones
 adb shell "am broadcast -n $r --es do announce --es course c5 --es id a1 --es text 'Examen el 8 de enero' --ei ago 1"
 ```
@@ -107,7 +108,8 @@ En un teléfono real, antes de cada release y cuando la tarea toque esa parte.
 - [ ] Conectar con Classroom ya conectado: los dos siguen conectados.
 - [ ] Desconectar uno no toca al otro.
 - [ ] Guardar fotos, un PDF y un PPTX: aparecen una sola vez en el cuaderno, con su nombre.
-- [ ] Cerrar la app a media subida, o quitar el internet: termina sola al volver.
+- [ ] Cerrar la app a media subida, o quitar el internet: termina sola al volver, y la línea sigue donde iba.
+- [ ] Quitar en Gemini Notebook una fuente subida hace más de 2 minutos y volver a Kairos: se marca y «Volver a subir» la regresa una sola vez.
 - [ ] Un PDF con contraseña dice por qué no se pudo leer.
 - [ ] «Repasar clase» y «Preparar examen» abren su cuaderno, y al pegar el mensaje Gemini sigue sus instrucciones.
 

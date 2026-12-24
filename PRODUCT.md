@@ -73,7 +73,9 @@ Estudiantes con clases entre semana y exámenes repartidos en varias materias. L
 - Al guardar un apunte, Kairos lo sube solo a un cuaderno por examen: «Informática forense · Parcial 1». Con internet, o solo con wifi.
 - Cada cuaderno lleva dos fuentes que le dicen a Gemini cómo ayudarte, y el temario.
 - Caben 50 fuentes. Con 45, avisa; al llenarse, crea otro.
+- Mientras sube, una línea muestra cuánto falta.
 - Si algo falla, dice por qué y deja reintentar. Nunca se borra del teléfono.
+- Lo que quitas en Gemini Notebook se marca en Apuntes. No vuelve solo: tú decides si se sube otra vez.
 - Sin conectar una cuenta, «Compartir» manda los apuntes con el menú de Android.
 - Google pide volver a entrar cada 7 días. Kairos avisa un día antes.
 

@@ -37,8 +37,8 @@ interface NotebookClient {
     /** Cuántos bytes tiene ya Google de un envío que se cortó. */
     suspend fun received(link: String): GoogleResult<Long>
 
-    /** Manda lo que falta del archivo, desde [from], y lo da por terminado. */
-    suspend fun send(link: String, file: File, from: Long): GoogleResult<Source>
+    /** Manda lo que falta del archivo, desde [from], y lo da por terminado. [onSent] recibe cuántos bytes van. */
+    suspend fun send(link: String, file: File, from: Long, onSent: (Long) -> Unit): GoogleResult<Source>
 
     /** Quita el permiso de Kairos en la cuenta. */
     suspend fun revoke(token: String): GoogleResult<Unit>
@@ -97,13 +97,13 @@ class HttpNotebookClient(private val http: GoogleHttp = GoogleHttp()) : Notebook
             connection.received() ?: throw JSONException("ya no está abierto")
         }
 
-    override suspend fun send(link: String, file: File, from: Long): GoogleResult<Source> {
+    override suspend fun send(link: String, file: File, from: Long, onSent: (Long) -> Unit): GoogleResult<Source> {
         val headers = mapOf(
             "X-Goog-Upload-Command" to "upload, finalize",
             "X-Goog-Upload-Offset" to "$from",
             "Content-Type" to "application/octet-stream",
         )
-        return http.post(link, headers, file, from, SEND_LIMIT_MS) { _, body ->
+        return http.post(link, headers, file, from, SEND_LIMIT_MS, onSent) { _, body ->
             JSONObject(body).optJSONObject("source")?.toSource() ?: throw JSONException("sin fuente")
         }
     }

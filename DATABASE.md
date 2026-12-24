@@ -117,7 +117,7 @@ Decidir sobre una sugerencia decide por todos los anuncios de esa materia y ese 
 | `file` | TEXT | Único. Nombre al azar dentro de `files/notes` |
 | `type` | TEXT | `PHOTO`, `PDF` o `PPTX` |
 | `name` | TEXT, opcional | El que traía un documento; las fotos no lo guardan |
-| `upload` | TEXT | `WAITING`, `SENDING`, `PROCESSING`, `READY` o `FAILED` |
+| `upload` | TEXT | `WAITING`, `SENDING`, `PROCESSING`, `READY`, `FAILED` o `REMOVED`, si se subió y ya no está en el cuaderno |
 | `notebook_id` | INTEGER, opcional | Cuaderno al que se sube |
 | `title` | TEXT, opcional | Su nombre en el cuaderno; se guarda antes de subirlo, para no repetirlo |
 | `source_id` | TEXT, opcional | Su identificador en Gemini Notebook |

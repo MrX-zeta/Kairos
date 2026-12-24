@@ -14,7 +14,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -150,6 +152,27 @@ class NotesScreensTest {
         assertEquals(listOf("abrir"), calls)
         rule.onNodeWithText(context.getString(R.string.swipe_delete)).performClick()
         assertEquals(listOf("abrir", "borrar"), calls)
+    }
+
+    @Test
+    fun lo_que_quito_del_cuaderno_se_ve_y_se_puede_volver_a_subir() {
+        val notes = listOf(UploadState.READY, UploadState.REMOVED).mapIndexed { index, state ->
+            Note(index + 1L, 1, NoteKind.CLASS, today, "$index.pdf", NoteType.PDF, "Unidad ${index + 1}", state)
+        }
+        var again = 0
+        rule.setContent {
+            KairosTheme {
+                NotesScreen(NotesUiState(subject, notes, today, strip = NotebookStrip.Ready(1, null, removed = 1)), null, NoteKind.CLASS, {}, {}, {}, {}, {}, {}, {}, {}, {}) {
+                    NotebookStripRow(it, { null }, {}, {}, {}, {}, { again++ })
+                }
+            }
+        }
+        val onlyPhone = hasStateDescription(context.getString(R.string.notes_only_phone))
+        rule.onNodeWithText("Unidad 2").assert(onlyPhone)
+        rule.onNodeWithText("Unidad 1").assert(!onlyPhone)
+        rule.onNodeWithText(context.getString(R.string.notes_upload_ready, 1, 2)).assertIsDisplayed()
+        press(R.string.notes_upload_again)
+        assertEquals(1, again)
     }
 
     private fun saving(subjects: List<Subject>) = NewNotesUiState(
