@@ -38,6 +38,7 @@ import com.luis.kairos.core.designsystem.KairosSubscreenHeader
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.elevated
 import com.luis.kairos.core.designsystem.pressable
+import com.luis.kairos.core.designsystem.primaryText
 import com.luis.kairos.core.designsystem.rowMotion
 import java.time.LocalDate
 import java.time.LocalTime
@@ -124,7 +125,7 @@ private fun PreviousExamRow(exam: Exam, onRecover: (() -> Unit)?, onDelete: () -
                 ) {
                     Text(
                         stringResource(R.string.exam_recover),
-                        color = colors.primary,
+                        color = colors.primaryText,
                         style = type.support.copy(fontWeight = FontWeight.SemiBold),
                     )
                 }

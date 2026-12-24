@@ -82,8 +82,8 @@ fun KairosSnackbar(
         val (text, button, mark) = content
         val label = @Composable { modifier: Modifier ->
             Row(modifier, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                Icon(painterResource(mark), contentDescription = null, Modifier.size(20.dp), tint = colors.onPrimary)
-                Text(text, Modifier.padding(vertical = 12.dp), color = colors.onPrimary, style = type.support)
+                Icon(painterResource(mark), contentDescription = null, Modifier.size(20.dp), tint = colors.inverseOnSurface)
+                Text(text, Modifier.padding(vertical = 12.dp), color = colors.inverseOnSurface, style = type.support)
             }
         }
         val actionButton = @Composable { modifier: Modifier ->
@@ -95,7 +95,7 @@ fun KairosSnackbar(
                         .padding(horizontal = 12.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(button, color = colors.onPrimary, style = type.support.copy(fontWeight = FontWeight.SemiBold))
+                    Text(button, color = colors.inverseOnSurface, style = type.support.copy(fontWeight = FontWeight.SemiBold))
                 }
             }
         }

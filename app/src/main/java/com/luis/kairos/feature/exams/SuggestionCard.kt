@@ -29,6 +29,8 @@ import com.luis.kairos.core.data.publishedDate
 import com.luis.kairos.core.data.shortDate
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.pressable
+import com.luis.kairos.core.designsystem.primaryText
+import com.luis.kairos.core.designsystem.tertiaryText
 import java.time.LocalDate
 
 /** Un examen que se encontró en Classroom. Tocarla abre el formulario para corregirlo antes. */
@@ -59,14 +61,14 @@ internal fun SuggestionCard(
             Icon(painterResource(R.drawable.ic_cap), contentDescription = null, Modifier.size(18.dp), tint = colors.primary)
             Text(
                 stringResource(R.string.suggestion_source),
-                color = colors.primary,
+                color = colors.primaryText,
                 style = type.support.copy(fontWeight = FontWeight.SemiBold),
             )
         }
         Text(stringResource(R.string.suggestion_title, suggestion.subject.name), color = colors.onSurface, style = type.title)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(painterResource(R.drawable.ic_calendar), contentDescription = null, Modifier.size(20.dp), tint = colors.tertiary)
-            Text(resources.shortDate(suggestion.date), color = colors.tertiary, style = type.title)
+            Text(resources.shortDate(suggestion.date), color = colors.tertiaryText, style = type.title)
         }
         Text(
             stringResource(R.string.suggestion_quote, resources.publishedDate(suggestion.published), suggestion.excerpt),

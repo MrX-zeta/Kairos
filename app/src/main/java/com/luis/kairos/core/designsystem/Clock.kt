@@ -96,6 +96,14 @@ fun KairosClock(
         },
         tween(KairosMotion.PHASE_CHANGE),
     )
+    val labelColor by animateColorAsState(
+        when {
+            paused -> colors.onSurfaceVariant
+            phase == Phase.FOCUS -> colors.primaryText
+            else -> colors.secondaryText
+        },
+        tween(KairosMotion.PHASE_CHANGE),
+    )
     val elapsed = rememberElapsedMarks(phase, remainingMs, totalMs)
     Column(
         modifier
@@ -118,7 +126,7 @@ fun KairosClock(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                FittedText(label, type.body.copy(fontWeight = FontWeight.Medium), accent.value)
+                FittedText(label, type.body.copy(fontWeight = FontWeight.Medium), labelColor)
                 ClockTime(remainingMs, type.clockKairos, colors.onSurface)
                 Text(
                     detail,
@@ -174,8 +182,8 @@ fun CesiumClock(
     val block = animateColorAsState(
         when {
             paused -> colors.surfaceContainerHigh
-            phase == Phase.FOCUS -> colors.primary
-            else -> colors.secondary
+            phase == Phase.FOCUS -> colors.primaryBlock
+            else -> colors.secondaryBlock
         },
         tween(KairosMotion.PHASE_CHANGE),
     )

@@ -20,11 +20,11 @@ private val MaterialShapes = Shapes(
     extraLarge = KairosShapes.clock,
 )
 
-/** Solo oscuro mientras el modo claro no esté diseñado, y sin color dinámico. */
+/** Sin color dinámico: cada tema trae sus dos modos. */
 @Composable
-fun KairosTheme(theme: AppTheme = AppTheme.EMBER, content: @Composable () -> Unit) {
+fun KairosTheme(theme: AppTheme = AppTheme.EMBER, light: Boolean = false, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalStyle provides theme.style) {
-        MaterialTheme(theme.colorScheme, shapes = MaterialShapes, typography = MaterialTypography, content = content)
+        MaterialTheme(theme.colorScheme(light), shapes = MaterialShapes, typography = MaterialTypography, content = content)
     }
 }
 

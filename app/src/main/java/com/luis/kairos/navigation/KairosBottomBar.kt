@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.luis.kairos.R
 import com.luis.kairos.core.designsystem.FittedText
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.primaryText
 
 /** Los tres destinos de la barra inferior. */
 enum class TopDestination(val route: String, @param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
@@ -55,7 +56,6 @@ fun KairosBottomBar(current: TopDestination?, onSelect: (TopDestination) -> Unit
     ) {
         TopDestination.entries.forEach { destination ->
             val active = destination == current
-            val tint = if (active) colors.primary else colors.onSurfaceVariant
             Column(
                 Modifier
                     .weight(1f)
@@ -73,11 +73,11 @@ fun KairosBottomBar(current: TopDestination?, onSelect: (TopDestination) -> Unit
                     verticalArrangement = Arrangement.spacedBy(5.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Icon(painterResource(destination.icon), contentDescription = null, Modifier.size(22.dp), tint = tint)
+                    Icon(painterResource(destination.icon), contentDescription = null, Modifier.size(22.dp), tint = if (active) colors.primary else colors.onSurfaceVariant)
                     FittedText(
                         stringResource(destination.label),
                         KairosTheme.type.label.copy(fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium),
-                        tint,
+                        if (active) colors.primaryText else colors.onSurfaceVariant,
                     )
                 }
             }

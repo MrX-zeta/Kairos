@@ -2,7 +2,10 @@ package com.luis.kairos.core.designsystem
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import com.luis.kairos.core.data.AppTheme
 import com.luis.kairos.core.data.SubjectColor
 
@@ -22,6 +25,13 @@ private fun scheme(
     rest: Color,
     exam: Color,
     onAccent: Color,
+    // En oscuro el acento vivo ya se lee como texto y ya sirve de bloque.
+    focusText: Color = focus,
+    restText: Color = rest,
+    examText: Color = exam,
+    focusBlock: Color = focus,
+    restBlock: Color = rest,
+    onText: Color = onAccent,
 ) = darkColorScheme(
     background = background,
     onBackground = text,
@@ -51,7 +61,7 @@ private fun scheme(
     tertiaryContainer = elevated,
     onTertiaryContainer = text,
     inverseSurface = text,
-    inverseOnSurface = background,
+    inverseOnSurface = onText,
     outline = textSecondary,
     outlineVariant = elevated,
     error = Danger,
@@ -59,6 +69,14 @@ private fun scheme(
     errorContainer = Danger,
     onErrorContainer = White,
     scrim = Black,
+    // Ningún componente de Material usa los «fixed»: guardan lo que Kairos necesita y Material no tiene.
+    primaryFixed = focusBlock,
+    onPrimaryFixed = onAccent,
+    onPrimaryFixedVariant = focusText,
+    secondaryFixed = restBlock,
+    onSecondaryFixed = onAccent,
+    onSecondaryFixedVariant = restText,
+    onTertiaryFixedVariant = examText,
 )
 
 private val Ember = scheme(
@@ -133,15 +151,133 @@ private val PaleGold = scheme(
     onAccent = Color(0xFF14120C),
 )
 
-val AppTheme.colorScheme: ColorScheme
-    get() = when (this) {
-        AppTheme.EMBER -> Ember
-        AppTheme.STEEL -> Steel
-        AppTheme.BONE -> Bone
-        AppTheme.GROUPS -> Groups
-        AppTheme.BLUE_LINE -> BlueLine
-        AppTheme.PALE_GOLD -> PaleGold
-    }
+private val EmberLight = scheme(
+    background = Color(0xFFEAEAE0),
+    surface = Color(0xFFF6F6EF),
+    elevated = Color(0xFFDDDDD0),
+    text = Color(0xFF1B1B14),
+    textSecondary = Color(0xFF606055),
+    focus = Color(0xFFDE5D04),
+    rest = Color(0xFF748B6E),
+    exam = Color(0xFFD35E79),
+    onAccent = Color(0xFF14100C),
+    focusText = Color(0xFFA14302),
+    restText = Color(0xFF51654C),
+    examText = Color(0xFFA33B5A),
+    focusBlock = Color(0xFFDE5D04),
+    restBlock = Color(0xFF748B6E),
+    onText = Color(0xFFF6F6EF),
+)
+
+private val SteelLight = scheme(
+    background = Color(0xFFE3EBF1),
+    surface = Color(0xFFF1F6FB),
+    elevated = Color(0xFFD4DEE6),
+    text = Color(0xFF161B20),
+    textSecondary = Color(0xFF586068),
+    focus = Color(0xFF3A89CE),
+    rest = Color(0xFFAC7D1C),
+    exam = Color(0xFFDB5D54),
+    onAccent = Color(0xFF0A1018),
+    focusText = Color(0xFF1D62A0),
+    restText = Color(0xFF7E5900),
+    examText = Color(0xFFAA3930),
+    focusBlock = Color(0xFF3A89CE),
+    restBlock = Color(0xFFAC7D1C),
+    onText = Color(0xFFF1F6FB),
+)
+
+private val BoneLight = scheme(
+    background = Color(0xFFEDE9E1),
+    surface = Color(0xFFF8F5F0),
+    elevated = Color(0xFFE1DCD1),
+    text = Color(0xFF1D1A14),
+    textSecondary = Color(0xFF635F55),
+    focus = Color(0xFF4B4130),
+    rest = Color(0xFF3E6474),
+    exam = Color(0xFFA43F23),
+    onAccent = Color(0xFFFCFAF6),
+    focusText = Color(0xFF4B4130),
+    restText = Color(0xFF3E6474),
+    examText = Color(0xFFA43F23),
+    focusBlock = Color(0xFF4B4130),
+    restBlock = Color(0xFF3E6474),
+    onText = Color(0xFFF8F5F0),
+)
+
+private val GroupsLight = scheme(
+    background = Color(0xFFE7EBE7),
+    surface = Color(0xFFF4F6F4),
+    elevated = Color(0xFFD9DED9),
+    text = Color(0xFF191B19),
+    textSecondary = Color(0xFF5D605D),
+    focus = Color(0xFF1F9939),
+    rest = Color(0xFFC47000),
+    exam = Color(0xFFA86BD2),
+    onAccent = Color(0xFF0A0A0A),
+    focusText = Color(0xFF006E25),
+    restText = Color(0xFF8E5000),
+    examText = Color(0xFF7F47A4),
+    focusBlock = Color(0xFF92EA98),
+    restBlock = Color(0xFFFEBB71),
+    onText = Color(0xFFF4F6F4),
+)
+
+private val BlueLineLight = scheme(
+    background = Color(0xFFE5EAF3),
+    surface = Color(0xFFF2F6FD),
+    elevated = Color(0xFFD6DCE9),
+    text = Color(0xFF171B21),
+    textSecondary = Color(0xFF5A5F6A),
+    focus = Color(0xFF3D84EA),
+    rest = Color(0xFF9F8216),
+    exam = Color(0xFFDF5A4B),
+    onAccent = Color(0xFF060911),
+    focusText = Color(0xFF1D5BC0),
+    restText = Color(0xFF755C04),
+    examText = Color(0xFFAE3426),
+    focusBlock = Color(0xFF95C0FF),
+    restBlock = Color(0xFFF1D680),
+    onText = Color(0xFFF2F6FD),
+)
+
+private val PaleGoldLight = scheme(
+    background = Color(0xFFEFE9DB),
+    surface = Color(0xFFF9F6EB),
+    elevated = Color(0xFFE3DCC9),
+    text = Color(0xFF1E1A10),
+    textSecondary = Color(0xFF655F4F),
+    focus = Color(0xFFA47F21),
+    rest = Color(0xFF4E9085),
+    exam = Color(0xFFCF654D),
+    onAccent = Color(0xFF14120C),
+    focusText = Color(0xFF795B04),
+    restText = Color(0xFF266A60),
+    examText = Color(0xFFA0422D),
+    focusBlock = Color(0xFFE6C77C),
+    restBlock = Color(0xFF93CBC0),
+    onText = Color(0xFFF9F6EB),
+)
+
+fun AppTheme.colorScheme(light: Boolean): ColorScheme = when (this) {
+    AppTheme.EMBER -> if (light) EmberLight else Ember
+    AppTheme.STEEL -> if (light) SteelLight else Steel
+    AppTheme.BONE -> if (light) BoneLight else Bone
+    AppTheme.GROUPS -> if (light) GroupsLight else Groups
+    AppTheme.BLUE_LINE -> if (light) BlueLineLight else BlueLine
+    AppTheme.PALE_GOLD -> if (light) PaleGoldLight else PaleGold
+}
+
+val ColorScheme.isLight: Boolean get() = background.luminance() > 0.5f
+
+/** El acento cuando es letra. En rellenos, íconos, bordes y marcas va el vivo. */
+val ColorScheme.primaryText: Color get() = onPrimaryFixedVariant
+val ColorScheme.secondaryText: Color get() = onSecondaryFixedVariant
+val ColorScheme.tertiaryText: Color get() = onTertiaryFixedVariant
+
+/** Fondo del reloj de Cesio. Lleva `onPrimary` encima. */
+val ColorScheme.primaryBlock: Color get() = primaryFixed
+val ColorScheme.secondaryBlock: Color get() = secondaryFixed
 
 /** Fondo de archivar; eliminar usa `error`. Ambos llevan `onError` encima. */
 @Suppress("UnusedReceiverParameter")
@@ -155,29 +291,30 @@ val ColorScheme.edge: Color get() = Color(0x14FFFFFF)
 val ColorScheme.shadow: Color get() = Color(0x59000000)
 
 /** Nombre de la materia sobre su color. */
-@Suppress("UnusedReceiverParameter")
-val ColorScheme.onSubject: Color get() = White
+val ColorScheme.onSubject: Color get() = if (isLight) Color(0xFF1B1B18) else White
 
-val SubjectColor.container: Color
-    get() = when (this) {
-        SubjectColor.GREEN -> Color(0xFF12291D)
-        SubjectColor.TURQUOISE -> Color(0xFF0E2C2E)
-        SubjectColor.BLUE -> Color(0xFF132540)
-        SubjectColor.VIOLET -> Color(0xFF271B3D)
-        SubjectColor.PINK -> Color(0xFF3A1828)
-        SubjectColor.CORAL -> Color(0xFF3A1B15)
-        SubjectColor.AMBER -> Color(0xFF33260D)
-        SubjectColor.OLIVE -> Color(0xFF262B10)
-    }
+val SubjectColor.container: Color @Composable @ReadOnlyComposable get() = container(KairosTheme.colors.isLight)
 
-val SubjectColor.ink: Color
-    get() = when (this) {
-        SubjectColor.GREEN -> Color(0xFF7FE0A3)
-        SubjectColor.TURQUOISE -> Color(0xFF6FD6D0)
-        SubjectColor.BLUE -> Color(0xFF8FBCFF)
-        SubjectColor.VIOLET -> Color(0xFFC9A6F5)
-        SubjectColor.PINK -> Color(0xFFF5A0C0)
-        SubjectColor.CORAL -> Color(0xFFFF9C85)
-        SubjectColor.AMBER -> Color(0xFFF2C265)
-        SubjectColor.OLIVE -> Color(0xFFC5D36B)
-    }
+val SubjectColor.ink: Color @Composable @ReadOnlyComposable get() = ink(KairosTheme.colors.isLight)
+
+internal fun SubjectColor.container(light: Boolean): Color = when (this) {
+    SubjectColor.GREEN -> if (light) Color(0xFFBDE4CA) else Color(0xFF12291D)
+    SubjectColor.TURQUOISE -> if (light) Color(0xFFAFE5E4) else Color(0xFF0E2C2E)
+    SubjectColor.BLUE -> if (light) Color(0xFFC3DBFE) else Color(0xFF132540)
+    SubjectColor.VIOLET -> if (light) Color(0xFFE0D1F8) else Color(0xFF271B3D)
+    SubjectColor.PINK -> if (light) Color(0xFFF8CBDB) else Color(0xFF3A1828)
+    SubjectColor.CORAL -> if (light) Color(0xFFFBCDC2) else Color(0xFF3A1B15)
+    SubjectColor.AMBER -> if (light) Color(0xFFEFD5B1) else Color(0xFF33260D)
+    SubjectColor.OLIVE -> if (light) Color(0xFFD5DFB6) else Color(0xFF262B10)
+}
+
+internal fun SubjectColor.ink(light: Boolean): Color = when (this) {
+    SubjectColor.GREEN -> if (light) Color(0xFF036639) else Color(0xFF7FE0A3)
+    SubjectColor.TURQUOISE -> if (light) Color(0xFF056363) else Color(0xFF6FD6D0)
+    SubjectColor.BLUE -> if (light) Color(0xFF1956AB) else Color(0xFF8FBCFF)
+    SubjectColor.VIOLET -> if (light) Color(0xFF6F3EA4) else Color(0xFFC9A6F5)
+    SubjectColor.PINK -> if (light) Color(0xFF9B2760) else Color(0xFFF5A0C0)
+    SubjectColor.CORAL -> if (light) Color(0xFF9F301B) else Color(0xFFFF9C85)
+    SubjectColor.AMBER -> if (light) Color(0xFF795001) else Color(0xFFF2C265)
+    SubjectColor.OLIVE -> if (light) Color(0xFF535F01) else Color(0xFFC5D36B)
+}

@@ -50,6 +50,7 @@ import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.pressable
 import com.luis.kairos.core.designsystem.rememberTimeFormat
 import com.luis.kairos.core.designsystem.rowMotion
+import com.luis.kairos.core.designsystem.tertiaryText
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -223,7 +224,7 @@ private fun DaysLeft(upcoming: UpcomingExam) {
     val days = upcoming.daysLeft
     val number = when (upcoming.priority) {
         ExamPriority.HIGH -> colors.onTertiary
-        ExamPriority.MEDIUM -> colors.tertiary
+        ExamPriority.MEDIUM -> colors.tertiaryText
         ExamPriority.NORMAL -> colors.onSurface
     }
     Column(

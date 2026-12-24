@@ -42,7 +42,7 @@ fun KairosTimeDialog(
     TimePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton({ onConfirm(LocalTime.of(state.hour, state.minute)) }) { Text(stringResource(R.string.time_confirm)) }
+            TextButton({ onConfirm(LocalTime.of(state.hour, state.minute)) }) { Text(stringResource(R.string.time_confirm), color = colors.primaryText) }
         },
         title = {
             Text(
@@ -55,7 +55,7 @@ fun KairosTimeDialog(
             )
         },
         modifier = modifier,
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.dialog_cancel)) } },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.dialog_cancel), color = colors.primaryText) } },
         shape = KairosTheme.shapes.dialog,
         // Más oscuro que los demás diálogos para que la carátula, en `elevada`, se distinga.
         containerColor = colors.surface,

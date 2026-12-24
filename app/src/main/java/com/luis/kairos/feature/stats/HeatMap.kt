@@ -56,6 +56,7 @@ import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.elevated
 import com.luis.kairos.core.designsystem.monthTransition
+import com.luis.kairos.core.designsystem.primaryText
 import com.luis.kairos.core.designsystem.shortName
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -202,7 +203,7 @@ private fun Foot(state: StatsUiState, modifier: Modifier = Modifier) {
                 color = colors.onSurface,
                 style = style.copy(fontWeight = FontWeight.SemiBold),
             )
-            Text(dayText(state.stats.days[state.selected]), color = colors.primary, style = style)
+            Text(dayText(state.stats.days[state.selected]), color = colors.primaryText, style = style)
         }
     }
 }

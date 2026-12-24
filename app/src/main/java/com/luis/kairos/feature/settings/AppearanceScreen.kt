@@ -61,6 +61,7 @@ import com.luis.kairos.core.designsystem.SessionAction
 import com.luis.kairos.core.designsystem.SessionButton
 import com.luis.kairos.core.designsystem.colorScheme
 import com.luis.kairos.core.designsystem.elevated
+import com.luis.kairos.core.designsystem.isLight
 import com.luis.kairos.core.designsystem.pressScale
 
 @Composable
@@ -156,7 +157,7 @@ internal fun ChosenMark() = Box(
 
 @Composable
 private fun ColorOption(theme: AppTheme, selected: Boolean) {
-    val sample = theme.colorScheme
+    val sample = theme.colorScheme(KairosTheme.colors.isLight)
     Column(Modifier.padding(start = 10.dp, top = 10.dp, end = 10.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
             Modifier
@@ -192,7 +193,7 @@ private const val HOME_WIDTH = 412f
 
 /** Inicio en pequeño, con sus componentes de verdad y datos de ejemplo. */
 @Composable
-private fun HomePreview(theme: AppTheme) = KairosTheme(theme) {
+private fun HomePreview(theme: AppTheme) = KairosTheme(theme, KairosTheme.colors.isLight) {
     BoxWithConstraints(
         Modifier
             .fillMaxWidth()
