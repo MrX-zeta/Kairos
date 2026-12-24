@@ -5,6 +5,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import com.luis.kairos.core.data.AppTheme
 import com.luis.kairos.core.data.SubjectColor
@@ -272,7 +273,7 @@ fun AppTheme.colorScheme(light: Boolean): ColorScheme = when (this) {
 
 val ColorScheme.isLight: Boolean get() = background.luminance() > 0.5f
 
-/** El acento cuando es letra. En rellenos, íconos, bordes y marcas va el vivo. */
+/** El acento cuando es letra y, sobre `elevada`, también cuando es ícono, punto o marca. En lo demás va el vivo. */
 val ColorScheme.primaryText: Color get() = onPrimaryFixedVariant
 val ColorScheme.secondaryText: Color get() = onSecondaryFixedVariant
 val ColorScheme.tertiaryText: Color get() = onTertiaryFixedVariant
@@ -280,6 +281,10 @@ val ColorScheme.tertiaryText: Color get() = onTertiaryFixedVariant
 /** Fondo del reloj de Cesio. Lleva `onPrimary` encima. */
 val ColorScheme.primaryBlock: Color get() = primaryFixed
 val ColorScheme.secondaryBlock: Color get() = secondaryFixed
+
+/** El bloque de Cesio en pausa: el color de su fase, suavizado. Con más, el texto no llega a 4.5 a 1. */
+internal fun ColorScheme.paused(block: Color): Color =
+    block.copy(alpha = if (isLight) 0.45f else 0.30f).compositeOver(surfaceContainerHigh)
 
 /** Fondo de archivar; eliminar usa `error`. Ambos llevan `onError` encima. */
 @Suppress("UnusedReceiverParameter")

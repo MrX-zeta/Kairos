@@ -89,7 +89,7 @@ fun PriorityCard(
                     painterResource(R.drawable.ic_calendar),
                     stringResource(R.string.priority_card_exam),
                     Modifier.size(15.dp),
-                    tint = if (high) colors.onTertiary else colors.tertiary,
+                    tint = if (high) colors.onTertiary else colors.tertiaryText,
                 )
                 PriorityLevel.NORMAL -> {}
             }
@@ -126,7 +126,7 @@ private fun NowDot() {
     Box(
         Modifier
             .size(9.dp)
-            .background(KairosTheme.colors.primary, CircleShape)
+            .background(KairosTheme.colors.primaryText, CircleShape)
             .semantics { contentDescription = now },
     )
 }

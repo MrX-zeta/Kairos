@@ -25,7 +25,7 @@ Un error en esta lista detiene cualquier otra tarea.
 | Validaciones | Unitaria | Los límites de [SECURITY.md](SECURITY.md) |
 | DAO y migraciones | Instrumentada | Cascadas, únicos y cada salto de versión |
 | Pantallas | Compose | Acciones principales, estado vacío, error y letra al 200 % |
-| Contraste | Unitaria | Los pares de [DESIGN.md](DESIGN.md) en los 6 temas y 8 materias |
+| Contraste | Unitaria | Los pares de [DESIGN.md](DESIGN.md) en todos los temas que ya están en la app, en claro y en oscuro, y 8 materias |
 
 No se prueban Compose, Room ni getters. No se persigue un porcentaje de cobertura.
 

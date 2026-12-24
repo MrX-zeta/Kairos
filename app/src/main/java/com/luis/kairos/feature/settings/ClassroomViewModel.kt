@@ -28,19 +28,26 @@ data class ClassroomUiState(
     val classroom: ClassroomState = ClassroomState(),
     val busy: ClassroomWork? = null,
     val notice: ClassroomNotice? = null,
+    /** Lo que dejó [notice]. */
+    val noticeFrom: ClassroomWork? = null,
     /** La pantalla de Google que falta abrir. */
     val consent: PendingIntent? = null,
     /** Se acaba de conectar: toca elegir las materias. */
     val choose: Boolean = false,
 )
 
+/** Lo que dijo una búsqueda ya no vale si la cuenta se bloqueó o se desconectó después. */
+internal fun classroomUiState(classroom: ClassroomState, progress: ClassroomUiState) = progress.copy(
+    classroom = classroom,
+    notice = progress.notice.takeUnless { progress.noticeFrom == ClassroomWork.SYNC && classroom.status != ClassroomStatus.CONNECTED },
+)
+
 class ClassroomViewModel(private val connection: ClassroomConnection, private val sync: ClassroomSync) : ViewModel() {
     private val progress = MutableStateFlow(ClassroomUiState())
 
     /** Nulo hasta leer lo guardado: no se ve «Conectar» con la cuenta ya conectada. */
-    val uiState: StateFlow<ClassroomUiState?> = combine(connection.state, progress) { classroom, progress ->
-        progress.copy(classroom = classroom)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val uiState: StateFlow<ClassroomUiState?> = combine(connection.state, progress, ::classroomUiState)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** También reconecta. */
     fun connect() = work(ClassroomWork.CONNECT) { attend { connection.connect() } }
@@ -90,7 +97,7 @@ class ClassroomViewModel(private val connection: ClassroomConnection, private va
         progress.update { it.copy(busy = kind, notice = null) }
         viewModelScope.launch {
             val notice = action()
-            progress.update { it.copy(busy = null, notice = notice) }
+            progress.update { it.copy(busy = null, notice = notice, noticeFrom = kind) }
         }
     }
 }

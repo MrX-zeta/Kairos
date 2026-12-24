@@ -34,6 +34,8 @@ class ContrastTest {
                 Pair("$theme sobre examen", c.onTertiary to c.tertiary),
                 Pair("$theme sobre el bloque de concentración", c.onPrimary to c.primaryBlock),
                 Pair("$theme sobre el bloque de descanso", c.onPrimary to c.secondaryBlock),
+                Pair("$theme reloj de Cesio en pausa", c.onSurface to c.paused(c.primaryBlock)),
+                Pair("$theme reloj de Cesio en pausa del descanso", c.onSurface to c.paused(c.secondaryBlock)),
                 Pair("$theme botón Pausa", c.inverseOnSurface to c.onSurface),
                 Pair("$theme eliminar", c.onError to c.error),
                 Pair("$theme archivar", c.onError to c.archive),
@@ -45,8 +47,8 @@ class ContrastTest {
     fun `los íconos y las marcas de los doce esquemas cumplen 3 a 1`() = assertContrast(
         3f,
         schemes.flatMap { (theme, c) ->
-            // En claro, sobre `elevada` el acento vivo queda en 2.7 a 1 (menos Hueso): ahí siempre lo acompaña un texto.
-            c.levels.filter { (name) -> !c.isLight || name != "elevada" }.flatMap { (name, background) ->
+            // Sobre `elevada` van con su versión de texto, que ya se revisa arriba con 4,5 a 1.
+            listOf("fondo" to c.background, "superficie" to c.surface).flatMap { (name, background) ->
                 listOf(
                     Pair("$theme concentración en $name", c.primary to background),
                     Pair("$theme descanso en $name", c.secondary to background),

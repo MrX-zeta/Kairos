@@ -60,7 +60,7 @@ internal fun SuggestionCard(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(R.drawable.ic_cap), contentDescription = null, Modifier.size(18.dp), tint = colors.primary)
+            Icon(painterResource(R.drawable.ic_cap), contentDescription = null, Modifier.size(18.dp), tint = colors.primaryText)
             Text(
                 stringResource(R.string.suggestion_source),
                 color = colors.primaryText,
@@ -69,7 +69,7 @@ internal fun SuggestionCard(
         }
         Text(stringResource(R.string.suggestion_title, suggestion.subject.name), color = colors.onSurface, style = type.title)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(R.drawable.ic_calendar), contentDescription = null, Modifier.size(20.dp), tint = colors.tertiary)
+            Icon(painterResource(R.drawable.ic_calendar), contentDescription = null, Modifier.size(20.dp), tint = colors.tertiaryText)
             Text(resources.shortDate(suggestion.date), color = colors.tertiaryText, style = type.title)
         }
         Text(

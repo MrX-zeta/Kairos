@@ -48,6 +48,8 @@ import com.luis.kairos.core.designsystem.KairosSubscreenHeader
 import com.luis.kairos.core.designsystem.KairosSwitchRow
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.elevated
+import com.luis.kairos.core.designsystem.primaryText
+import com.luis.kairos.core.designsystem.tertiaryText
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -155,7 +157,7 @@ internal fun ClassroomScreen(
             ClassroomStatus.BLOCKED -> Body(
                 state.notice,
                 content = {
-                    Intro(R.drawable.ic_alert, R.string.classroom_blocked_title, R.string.classroom_blocked_text, colors.tertiary)
+                    Intro(R.drawable.ic_alert, R.string.classroom_blocked_title, R.string.classroom_blocked_text, colors.tertiaryText)
                     Card(RowsPadding) {
                         LinkRow(R.drawable.ic_plus, stringResource(R.string.classroom_add_by_hand), value = null, onAddExam)
                     }
@@ -189,7 +191,7 @@ private fun Body(notice: ClassroomNotice?, content: @Composable ColumnScope.() -
 }
 
 @Composable
-private fun Intro(@DrawableRes icon: Int, @StringRes title: Int, @StringRes text: Int? = null, tint: Color = KairosTheme.colors.primary) {
+private fun Intro(@DrawableRes icon: Int, @StringRes title: Int, @StringRes text: Int? = null, tint: Color = KairosTheme.colors.primaryText) {
     val colors = KairosTheme.colors
     val type = KairosTheme.type
     Column(
@@ -244,7 +246,7 @@ private fun Expiry(expiresAt: Instant?, reconnect: Action) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Icon(painterResource(R.drawable.ic_clock), contentDescription = null, Modifier.size(22.dp), tint = colors.primary)
+            Icon(painterResource(R.drawable.ic_clock), contentDescription = null, Modifier.size(22.dp), tint = colors.primaryText)
             Text(
                 if (date == null || date <= LocalDate.now()) {
                     stringResource(R.string.classroom_expiry_now)
