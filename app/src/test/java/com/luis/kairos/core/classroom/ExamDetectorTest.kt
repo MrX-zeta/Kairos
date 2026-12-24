@@ -51,14 +51,23 @@ class ExamDetectorTest {
     fun `sin año es la próxima vez que ocurra`() {
         assertEquals("2027-01-10", detect("2026-12-20", "Examen el 10 de enero"))
         assertEquals("2027-01-08", detect("2026-12-31", "Examen el viernes de la próxima semana"))
-        assertEquals("2027-11-04", detect("Examen el 4 de noviembre"))
     }
 
     @Test
-    fun `el 29 de febrero solo cuenta si cae en menos de un año`() {
+    fun `sin año solo cuenta en los 120 días siguientes`() {
+        assertNull(detect("Examen el 29/10"))
+        assertNull(detect("Examen el jueves 29/10"))
+        assertNull(detect("Examen el 4 de noviembre"))
+        assertEquals("2027-03-05", detect("Examen el 5 de marzo"))
+        assertNull(detect("Examen el 6 de marzo"))
+        assertEquals("2027-03-06", detect("Examen el 6 de marzo de 2027"))
+    }
+
+    @Test
+    fun `el 29 de febrero solo cuenta si existe y falta poco`() {
         assertNull(detect("Examen el 29/02"))
         assertNull(detect("Examen el 29/02/2027"))
-        assertEquals("2028-02-29", detect("2027-03-01", "Examen el 29/02"))
+        assertEquals("2028-02-29", detect("2027-11-05", "Examen el 29/02"))
     }
 
     @Test
