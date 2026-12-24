@@ -113,7 +113,8 @@ En un teléfono real, antes de cada release y cuando la tarea toque esa parte.
 
 **Uso general**
 - [ ] Modo avión.
-- [ ] TalkBack en Inicio, Exámenes y formularios.
+- [ ] TalkBack en Inicio, Exámenes, Apuntes y formularios.
+- [ ] Con unas 200 fotos en una materia, Apuntes se desplaza sin tirones.
 - [ ] Letra al 200 % y «Quitar animaciones».
 - [ ] Los 5 idiomas sin textos cortados.
 - [ ] Android 9 y la versión más nueva disponible.
