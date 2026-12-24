@@ -118,6 +118,7 @@
     <string name="sync_nothing">已是最新。没有新的考试。</string>
     <string name="sync_found">发现可能的考试。请在“考试”中查看。</string>
     <string name="classroom_courses">选择科目</string>
+    <string name="loading">正在加载</string>
     <string name="courses_hint">勾选你在上的课程。其他课程不会添加。</string>
     <string name="courses_loading">正在 Classroom 中查找你的课程</string>
     <string name="courses_empty">你在 Classroom 中没有进行中的课程。</string>
