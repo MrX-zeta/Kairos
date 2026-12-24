@@ -13,6 +13,8 @@ import com.luis.kairos.core.data.SubjectColor
 
 private val White = Color(0xFFFFFFFF)
 private val Black = Color(0xFF000000)
+/** La sombra del modo claro. */
+private val LightShade = Color(0xFF1C1C14)
 private val Danger = Color(0xFFC93A3A)
 
 private fun scheme(
@@ -283,12 +285,28 @@ val ColorScheme.secondaryBlock: Color get() = secondaryFixed
 @Suppress("UnusedReceiverParameter")
 val ColorScheme.archive: Color get() = Color(0xFF5C5F66)
 
-/** Filo superior y sombra de lo elevado. */
-@Suppress("UnusedReceiverParameter")
-val ColorScheme.edge: Color get() = Color(0x14FFFFFF)
+/** Las cuatro capas de lo elevado: sombra abajo a la derecha, luz arriba a la izquierda y las dos por dentro. */
+internal class Relief(val shade: Color, val light: Color, val innerShade: Color, val innerLight: Color)
 
-@Suppress("UnusedReceiverParameter")
-val ColorScheme.shadow: Color get() = Color(0x59000000)
+/** «Vivo» es un relleno de acento, de examen o del color del texto. */
+internal fun ColorScheme.relief(fill: Color): Relief {
+    val vivid = fill == primary || fill == secondary || fill == tertiary || fill == onSurface
+    return if (isLight) {
+        Relief(
+            shade = LightShade.copy(alpha = 0.15f),
+            light = White.copy(alpha = 0.85f),
+            innerShade = LightShade.copy(alpha = if (vivid) 0.14f else 0.07f),
+            innerLight = White.copy(alpha = if (vivid) 0.30f else 0.90f),
+        )
+    } else {
+        Relief(
+            shade = Black.copy(alpha = 0.55f),
+            light = White.copy(alpha = 0.06f),
+            innerShade = Black.copy(alpha = if (vivid) 0.12f else 0.26f),
+            innerLight = White.copy(alpha = if (vivid) 0.35f else 0.13f),
+        )
+    }
+}
 
 /** Nombre de la materia sobre su color. */
 val ColorScheme.onSubject: Color get() = if (isLight) Color(0xFF1B1B18) else White

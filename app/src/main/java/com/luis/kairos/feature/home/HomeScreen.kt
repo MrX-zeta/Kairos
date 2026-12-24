@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,6 +63,7 @@ import com.luis.kairos.core.designsystem.PriorityLevel
 import com.luis.kairos.core.designsystem.SessionAction
 import com.luis.kairos.core.designsystem.SessionButton
 import com.luis.kairos.core.designsystem.placementMotion
+import com.luis.kairos.core.designsystem.reliefScroll
 import com.luis.kairos.core.designsystem.totalMinutes
 import com.luis.kairos.core.timer.TimerState
 import com.luis.kairos.core.timer.TimerStatus
@@ -138,7 +138,7 @@ internal fun HomeScreen(
             val viewport = maxHeight - top - margin
             Column(
                 Modifier
-                    .verticalScroll(rememberScrollState())
+                    .reliefScroll(rememberScrollState())
                     .padding(start = margin, top = top, end = margin, bottom = margin),
                 verticalArrangement = Arrangement.spacedBy(gap),
             ) {
@@ -177,6 +177,7 @@ private fun Header(onSettings: () -> Unit) {
     val colors = KairosTheme.colors
     Row(
         Modifier
+            .zIndex(1f)
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .padding(horizontal = KairosTheme.spacing.screenMargin),
