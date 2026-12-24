@@ -4,6 +4,11 @@ import com.luis.kairos.core.data.ExamSuggestion
 import com.luis.kairos.core.data.ExamSuggestionRepository
 import com.luis.kairos.core.data.FakeExamSuggestionDao
 import com.luis.kairos.core.data.FakePreferences
+import com.luis.kairos.core.google.FakeGoogleAuth
+import com.luis.kairos.core.google.GoogleResult
+import com.luis.kairos.core.google.GoogleState
+import com.luis.kairos.core.google.GoogleStatus
+import com.luis.kairos.core.google.GoogleStore
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -23,8 +28,8 @@ class ClassroomSyncTest {
     private val dao = FakeExamSuggestionDao()
     private val suggestions = ExamSuggestionRepository(dao, clock)
     private val client = FakeClassroomClient()
-    private val store = ClassroomStore(FakePreferences())
-    private val connection = ClassroomConnection(FakeClassroomAuth(), client, store, suggestions, clock) {}
+    private val store = GoogleStore(FakePreferences())
+    private val connection = ClassroomConnection(FakeGoogleAuth(), client, store, suggestions, clock) {}
     private val links = MutableStateFlow(mapOf("c1" to 5L))
     private val notices = mutableListOf<List<LocalDate>>()
     private var visible = false
@@ -35,7 +40,7 @@ class ClassroomSyncTest {
 
     init {
         client.announcements = { course ->
-            ClassroomResult.Success(
+            GoogleResult.Success(
                 board[course].orEmpty().map { (id, ago, text) -> Announcement(id, text, now - Duration.ofDays(ago)) },
             )
         }
@@ -44,8 +49,8 @@ class ClassroomSyncTest {
     @Test
     fun `propone una sola vez y avisa una sola vez`() = runTest {
         connect()
-        assertEquals(ClassroomResult.Success(1), sync.sync())
-        assertEquals(ClassroomResult.Success(0), sync.sync())
+        assertEquals(GoogleResult.Success(1), sync.sync())
+        assertEquals(GoogleResult.Success(0), sync.sync())
         assertEquals(listOf(listOf(date("2026-11-10"))), notices)
         val suggestion = pending().single()
         assertEquals("c1/1", suggestion.announcementId)
@@ -57,7 +62,7 @@ class ClassroomSyncTest {
     fun `a mano y con la app a la vista no notifica`() = runTest {
         connect()
         visible = true
-        assertEquals(ClassroomResult.Success(1), sync.sync(byHand = true))
+        assertEquals(GoogleResult.Success(1), sync.sync(byHand = true))
         assertEquals(emptyList<List<LocalDate>>(), notices)
 
         board = mapOf("c1" to listOf(Triple("2", 0L, "El examen será el 11 de noviembre")))
@@ -90,7 +95,7 @@ class ClassroomSyncTest {
         connect()
         sync.sync()
         board = mapOf("c1" to listOf(Triple("1", 0L, "El examen se mueve al 12 de noviembre")))
-        assertEquals(ClassroomResult.Success(0), sync.sync())
+        assertEquals(GoogleResult.Success(0), sync.sync())
         assertEquals(date("2026-11-12"), pending().single().date)
 
         board = mapOf("c1" to listOf(Triple("1", 0L, "Traigan su libro")))
@@ -107,7 +112,7 @@ class ClassroomSyncTest {
                 Triple("3", 0L, "Recuerden: examen el 12 de noviembre"),
             ),
         )
-        assertEquals(ClassroomResult.Success(0), sync.sync())
+        assertEquals(GoogleResult.Success(0), sync.sync())
         assertEquals(emptyList<ExamSuggestion>(), pending())
         assertEquals(2, notices.size)
     }
@@ -123,7 +128,7 @@ class ClassroomSyncTest {
                 Triple("3", 1L, "Examen: 12 de noviembre"),
             ),
         )
-        assertEquals(ClassroomResult.Success(1), sync.sync())
+        assertEquals(GoogleResult.Success(1), sync.sync())
         assertEquals(listOf(date("2026-11-12")), pending().map { it.date })
     }
 
@@ -132,13 +137,13 @@ class ClassroomSyncTest {
         connect()
         links.value = linkedMapOf("x" to 4L, "c1" to 5L)
         val read = client.announcements
-        client.announcements = { if (it == "x") ClassroomResult.Forbidden else read(it) }
-        assertEquals(ClassroomResult.Success(1), sync.sync())
+        client.announcements = { if (it == "x") GoogleResult.Forbidden() else read(it) }
+        assertEquals(GoogleResult.Success(1), sync.sync())
 
-        client.announcements = { ClassroomResult.Unavailable }
-        assertEquals(ClassroomResult.Unavailable, sync.sync())
+        client.announcements = { GoogleResult.Unavailable(500) }
+        assertEquals(GoogleResult.Unavailable(500), sync.sync())
         assertEquals(1, pending().size)
-        assertEquals(ClassroomStatus.CONNECTED, connection.state.first().status)
+        assertEquals(GoogleStatus.CONNECTED, connection.state.first().status)
     }
 
     @Test
@@ -147,12 +152,12 @@ class ClassroomSyncTest {
         connection.setDetectExams(false)
         val read = client.announcements
         client.announcements = { error("no debía leer") }
-        assertEquals(ClassroomResult.Success(0), sync.sync())
+        assertEquals(GoogleResult.Success(0), sync.sync())
 
         connection.setDetectExams(true)
         links.value = linkedMapOf("c1" to 5L, "c2" to 6L)
         client.announcements = { course ->
-            if (course == "c2") runBlocking { store.update { ClassroomState() } }
+            if (course == "c2") runBlocking { store.update { GoogleState() } }
             read(course)
         }
         sync.sync()
@@ -160,7 +165,7 @@ class ClassroomSyncTest {
         assertEquals(emptyList<List<LocalDate>>(), notices)
     }
 
-    private suspend fun connect() = store.update { it.copy(status = ClassroomStatus.CONNECTED, authorizedAt = now) }
+    private suspend fun connect() = store.update { it.copy(status = GoogleStatus.CONNECTED, authorizedAt = now) }
     private suspend fun pending() = suggestions.pending.first()
     private fun date(text: String) = LocalDate.parse(text)
 }

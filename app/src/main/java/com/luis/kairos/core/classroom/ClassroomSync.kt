@@ -2,6 +2,8 @@ package com.luis.kairos.core.classroom
 
 import com.luis.kairos.core.data.ExamSuggestion
 import com.luis.kairos.core.data.ExamSuggestionRepository
+import com.luis.kairos.core.google.GoogleResult
+import com.luis.kairos.core.google.GoogleStatus
 import java.time.Clock
 import java.time.Duration
 import kotlinx.coroutines.flow.Flow
@@ -28,30 +30,30 @@ class ClassroomSync(
     private val mutex = Mutex()
 
     /** Cuántos exámenes nuevos encontró. */
-    suspend fun sync(byHand: Boolean = false): ClassroomResult<Int> = mutex.withLock {
-        if (!connection.state.first().detectExams) return ClassroomResult.Success(0)
+    suspend fun sync(byHand: Boolean = false): GoogleResult<Int> = mutex.withLock {
+        if (!connection.state.first().detectExams) return GoogleResult.Success(0)
         var found = 0
-        var failure: ClassroomResult.Failure? = null
+        var failure: GoogleResult.Failure? = null
         for ((courseId, subjectId) in links.first()) {
             when (val result = connection.announcements(courseId)) {
-                is ClassroomResult.Success -> found += result.value.count { propose(it, courseId, subjectId) }
+                is GoogleResult.Success -> found += result.value.count { propose(it, courseId, subjectId) }
                 // Solo ese curso: los demás se siguen leyendo.
-                ClassroomResult.Forbidden -> Unit
-                is ClassroomResult.Failure -> {
+                is GoogleResult.Forbidden -> Unit
+                is GoogleResult.Failure -> {
                     failure = result
                     break
                 }
             }
         }
-        if (connection.state.first().status == ClassroomStatus.DISCONNECTED) {
+        if (connection.state.first().status == GoogleStatus.DISCONNECTED) {
             // Se desconectó a la mitad: no queda nada de lo leído.
             suggestions.deletePending()
-            return ClassroomResult.Unauthorized
+            return GoogleResult.Unauthorized
         }
         if (found > 0 && !(byHand && visible())) onFound(suggestions.pending.first())
         if (failure != null) return failure
         connection.onChecked()
-        ClassroomResult.Success(found)
+        GoogleResult.Success(found)
     }
 
     private suspend fun propose(announcement: Announcement, courseId: String, subjectId: Long): Boolean {

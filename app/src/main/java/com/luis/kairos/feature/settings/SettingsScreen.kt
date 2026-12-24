@@ -51,21 +51,23 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luis.kairos.R
-import com.luis.kairos.core.classroom.ClassroomStatus
 import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.designsystem.KairosSubscreenHeader
 import com.luis.kairos.core.designsystem.KairosSwitchRow
 import com.luis.kairos.core.designsystem.KairosTheme
-import com.luis.kairos.core.designsystem.toneIndication
 import com.luis.kairos.core.designsystem.elevated
+import com.luis.kairos.core.designsystem.toneIndication
+import com.luis.kairos.core.google.GoogleStatus
 
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
-    classroom: ClassroomStatus,
+    classroom: GoogleStatus,
+    notebook: GoogleStatus,
     onAppearance: () -> Unit,
     onLanguage: () -> Unit,
     onClassroom: () -> Unit,
+    onNotebook: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -77,7 +79,7 @@ fun SettingsScreen(
         noticesOn = NotificationManagerCompat.from(context).areNotificationsEnabled()
         onPauseOrDispose {}
     }
-    SettingsScreen(settings, classroom, viewModel::update, onAppearance, onLanguage, onClassroom, onBack, modifier, noticesOn, onAllowNotices = {
+    SettingsScreen(settings, classroom, notebook, viewModel::update, onAppearance, onLanguage, onClassroom, onNotebook, onBack, modifier, noticesOn, onAllowNotices = {
         context.startActivity(
             Intent(AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(AndroidSettings.EXTRA_APP_PACKAGE, context.packageName),
         )
@@ -89,11 +91,13 @@ internal val RowsPadding = PaddingValues(start = 18.dp, top = 4.dp, end = 16.dp,
 @Composable
 internal fun SettingsScreen(
     settings: Settings,
-    classroom: ClassroomStatus,
+    classroom: GoogleStatus,
+    notebook: GoogleStatus,
     onUpdate: ((Settings) -> Settings) -> Unit,
     onAppearance: () -> Unit,
     onLanguage: () -> Unit,
     onClassroom: () -> Unit,
+    onNotebook: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     noticesOn: Boolean = true,
@@ -107,6 +111,8 @@ internal fun SettingsScreen(
             LinkRow(R.drawable.ic_globe, stringResource(R.string.language), languageName(), onLanguage)
             Line()
             LinkRow(R.drawable.ic_cap, stringResource(R.string.classroom), stringResource(classroom.label), onClassroom)
+            Line()
+            LinkRow(R.drawable.ic_book, stringResource(R.string.notebook), stringResource(notebook.label), onNotebook)
         }
         Section(stringResource(R.string.settings_times)) {
             Card(PaddingValues(18.dp), arrangement = Arrangement.spacedBy(18.dp)) {
@@ -175,12 +181,12 @@ internal fun SettingsScreen(
 }
 
 @get:StringRes
-private val ClassroomStatus.label
+private val GoogleStatus.label
     get() = when (this) {
-        ClassroomStatus.DISCONNECTED -> R.string.classroom_status_off
-        ClassroomStatus.CONNECTED -> R.string.classroom_status_on
-        ClassroomStatus.RECONNECT -> R.string.classroom_reconnect
-        ClassroomStatus.BLOCKED -> R.string.classroom_status_blocked
+        GoogleStatus.DISCONNECTED -> R.string.classroom_status_off
+        GoogleStatus.CONNECTED -> R.string.classroom_status_on
+        GoogleStatus.RECONNECT -> R.string.classroom_reconnect
+        GoogleStatus.BLOCKED -> R.string.classroom_status_blocked
     }
 
 /** Encabezado con flecha y contenido que se desplaza. */
@@ -299,8 +305,8 @@ private fun Minutes(label: Int, options: List<Int>, selected: Int, accent: Color
 
 @Preview(widthDp = 412, heightDp = 1200)
 @Composable
-private fun SettingsPreview() = KairosTheme { SettingsScreen(Settings(), ClassroomStatus.CONNECTED, {}, {}, {}, {}, {}, noticesOn = false) }
+private fun SettingsPreview() = KairosTheme { SettingsScreen(Settings(), GoogleStatus.CONNECTED, GoogleStatus.DISCONNECTED, {}, {}, {}, {}, {}, {}, noticesOn = false) }
 
 @Preview(widthDp = 412, heightDp = 1600, fontScale = 2f)
 @Composable
-private fun SettingsLargeFontPreview() = KairosTheme { SettingsScreen(Settings(), ClassroomStatus.DISCONNECTED, {}, {}, {}, {}, {}) }
+private fun SettingsLargeFontPreview() = KairosTheme { SettingsScreen(Settings(), GoogleStatus.DISCONNECTED, GoogleStatus.CONNECTED, {}, {}, {}, {}, {}, {}) }

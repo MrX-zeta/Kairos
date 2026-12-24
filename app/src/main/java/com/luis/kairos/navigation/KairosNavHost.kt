@@ -54,9 +54,6 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.luis.kairos.AppContainer
 import com.luis.kairos.R
-import com.luis.kairos.core.classroom.ClassroomResult
-import com.luis.kairos.core.classroom.ClassroomState
-import com.luis.kairos.core.classroom.ClassroomStatus
 import com.luis.kairos.core.data.DeviceClock
 import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.designsystem.FabClearance
@@ -65,8 +62,12 @@ import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosSnackbar
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.ViewShift
+import com.luis.kairos.core.google.GoogleResult
+import com.luis.kairos.core.google.GoogleState
+import com.luis.kairos.core.google.GoogleStatus
 import com.luis.kairos.core.reminders.ACTION_CLASSROOM
 import com.luis.kairos.core.reminders.ACTION_EXAMS
+import com.luis.kairos.core.reminders.ACTION_NOTEBOOK
 import com.luis.kairos.core.reminders.ACTION_SESSION
 import com.luis.kairos.core.reminders.EXTRA_SUBJECT_ID
 import com.luis.kairos.core.timer.TimerStatus
@@ -92,6 +93,8 @@ import com.luis.kairos.feature.settings.ClassroomViewModel
 import com.luis.kairos.feature.settings.CoursesScreen
 import com.luis.kairos.feature.settings.CoursesViewModel
 import com.luis.kairos.feature.settings.LanguageScreen
+import com.luis.kairos.feature.settings.NotebookScreen
+import com.luis.kairos.feature.settings.NotebookViewModel
 import com.luis.kairos.feature.settings.SettingsScreen
 import com.luis.kairos.feature.settings.SettingsViewModel
 import com.luis.kairos.feature.stats.StatsScreen
@@ -104,12 +107,13 @@ private const val SETTINGS = "settings"
 private const val APPEARANCE = "settings/appearance"
 private const val LANGUAGE = "settings/language"
 private const val CLASSROOM = "settings/classroom"
+private const val NOTEBOOK = "settings/notebook"
 private const val COURSES = "settings/classroom/courses"
 private const val SEARCH = "search"
 private const val PREVIOUS_EXAMS = "exams/previous"
 
 /** Las que entran desde el final. Las demás suben. */
-internal val Details = setOf(SETTINGS, APPEARANCE, LANGUAGE, CLASSROOM, PREVIOUS_EXAMS)
+internal val Details = setOf(SETTINGS, APPEARANCE, LANGUAGE, CLASSROOM, NOTEBOOK, PREVIOUS_EXAMS)
 
 /** El mismo formulario crea y edita: sin `id`, lo que se guarda es nuevo. */
 private const val ID = "id"
@@ -166,19 +170,19 @@ fun KairosNavHost(
     val clearNotices = { notice = null; exams.forget(); home.forget() }
     val show = { message: String -> clearNotices(); failed = false; notice = message }
     val resources = LocalResources.current
-    val showSynced: (ClassroomResult<Int>) -> Unit = { result ->
+    val showSynced: (GoogleResult<Int>) -> Unit = { result ->
         syncNotice(result)?.let {
             show(resources.getString(it))
-            failed = result !is ClassroomResult.Success
+            failed = result !is GoogleResult.Success
         }
     }
     LaunchedEffect(opened) {
         val destination = when (opened?.action) {
             ACTION_EXAMS -> TopDestination.SESSIONS.also { sessionsTab = SessionsTab.EXAMS }
-            ACTION_CLASSROOM -> null.also {
+            ACTION_CLASSROOM, ACTION_NOTEBOOK -> null.also {
                 // Espera a que exista el grafo, como abajo.
                 navController.currentBackStackEntryFlow.first()
-                navController.open(CLASSROOM)
+                navController.open(if (opened.action == ACTION_NOTEBOOK) NOTEBOOK else CLASSROOM)
             }
             ACTION_SESSION -> {
                 // La actividad es pública: otra app también puede mandar esto, así que la materia debe existir.
@@ -200,8 +204,9 @@ fun KairosNavHost(
         }
         onOpened()
     }
-    val classroom by container.classroom.state.collectAsStateWithLifecycle(ClassroomState())
-    val connected = classroom.status == ClassroomStatus.CONNECTED
+    val classroom by container.classroom.state.collectAsStateWithLifecycle(GoogleState())
+    val notebook by container.notebook.state.collectAsStateWithLifecycle(GoogleState())
+    val connected = classroom.status == GoogleStatus.CONNECTED
     val timer by container.timer.state.collectAsStateWithLifecycle()
     val keepScreenOn = settings.keepScreenOn && timer.status == TimerStatus.RUNNING
     Box(if (keepScreenOn) modifier.keepScreenOn() else modifier) {
@@ -354,9 +359,11 @@ fun KairosNavHost(
                     SettingsScreen(
                         viewModel { SettingsViewModel(currentSettings, container.settings, container.timer) },
                         classroom.status,
+                        notebook.status,
                         onAppearance = { navController.open(APPEARANCE) },
                         onLanguage = { navController.open(LANGUAGE) },
                         onClassroom = { navController.open(CLASSROOM) },
+                        onNotebook = { navController.open(NOTEBOOK) },
                         onBack = { navController.popBackStack(SETTINGS, inclusive = true) },
                         Modifier.safeDrawingPadding(),
                     )
@@ -370,6 +377,13 @@ fun KairosNavHost(
                         Modifier.safeDrawingPadding(),
                     )
                 }
+                over(NOTEBOOK) {
+                    NotebookScreen(
+                        viewModel { NotebookViewModel(container.notebook) },
+                        onBack = { navController.popBackStack(NOTEBOOK, inclusive = true) },
+                        Modifier.safeDrawingPadding(),
+                    )
+                }
                 over(COURSES) {
                     val close = { navController.popBackStack(COURSES, inclusive = true) }
                     CoursesScreen(
@@ -378,7 +392,7 @@ fun KairosNavHost(
                                 container.scope.launch(Dispatchers.Main) {
                                     val result = container.classroomSync.sync(byHand = true)
                                     // Nadie pidió buscar: solo se dice si hubo algo.
-                                    if (result is ClassroomResult.Success && result.value > 0) showSynced(result)
+                                    if (result is GoogleResult.Success && result.value > 0) showSynced(result)
                                 }
                             }
                         },
@@ -473,11 +487,11 @@ private fun NavGraphBuilder.form(
 
 /** Lo que se dice al terminar de buscar. Nulo si la cuenta se desconectó: eso ya lo avisa la notificación. */
 @StringRes
-private fun syncNotice(result: ClassroomResult<Int>): Int? = when (result) {
-    is ClassroomResult.Success -> if (result.value > 0) R.string.sync_found else R.string.sync_nothing
-    ClassroomResult.Offline -> R.string.classroom_offline
-    ClassroomResult.Unavailable -> R.string.courses_down
-    ClassroomResult.Unauthorized, ClassroomResult.Forbidden -> null
+private fun syncNotice(result: GoogleResult<Int>): Int? = when (result) {
+    is GoogleResult.Success -> if (result.value > 0) R.string.sync_found else R.string.sync_nothing
+    GoogleResult.Offline -> R.string.classroom_offline
+    is GoogleResult.Unavailable -> R.string.courses_down
+    GoogleResult.Unauthorized, is GoogleResult.Forbidden -> null
 }
 
 /** Dos toques seguidos no abren la pantalla dos veces. */

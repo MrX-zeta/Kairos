@@ -1,7 +1,10 @@
 package com.luis.kairos.feature.settings
 
+import android.app.PendingIntent
+import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -24,6 +27,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,8 +46,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luis.kairos.R
-import com.luis.kairos.core.classroom.ClassroomState
-import com.luis.kairos.core.classroom.ClassroomStatus
 import com.luis.kairos.core.data.longDate
 import com.luis.kairos.core.designsystem.KairosButton
 import com.luis.kairos.core.designsystem.KairosSubscreenHeader
@@ -50,6 +54,9 @@ import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.elevated
 import com.luis.kairos.core.designsystem.primaryText
 import com.luis.kairos.core.designsystem.tertiaryText
+import com.luis.kairos.core.google.GoogleState
+import com.luis.kairos.core.google.GoogleStatus
+import com.luis.kairos.core.google.pickedAccount
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -63,14 +70,7 @@ fun ClassroomScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val google = rememberLauncherForActivityResult(StartIntentSenderForResult()) { viewModel.onConsentAnswered(it.data) }
-    val consent = state?.consent
-    LaunchedEffect(consent) {
-        if (consent != null) {
-            viewModel.onConsentOpened()
-            google.launch(IntentSenderRequest.Builder(consent).build())
-        }
-    }
+    val connect = rememberGoogleSignIn(state?.consent, viewModel::picker, viewModel::onConsentOpened, viewModel::connect, viewModel::onConsentAnswered)
     val choose = state?.choose == true
     LaunchedEffect(choose) {
         if (choose) {
@@ -81,7 +81,8 @@ fun ClassroomScreen(
     state?.let {
         ClassroomScreen(
             it,
-            onConnect = viewModel::connect,
+            // Si la escuela la bloqueó, quizá toca otra.
+            onConnect = { connect(it.classroom.account.takeUnless { _ -> it.classroom.status == GoogleStatus.BLOCKED }) },
             onSync = viewModel::sync,
             onDisconnect = viewModel::disconnect,
             onDetectExams = viewModel::setDetectExams,
@@ -106,14 +107,15 @@ internal fun ClassroomScreen(
     modifier: Modifier = Modifier,
 ) {
     val colors = KairosTheme.colors
-    val connect = action(state, ClassroomWork.CONNECT, onConnect)
-    val sync = action(state, ClassroomWork.SYNC, onSync)
-    val disconnect = action(state, ClassroomWork.DISCONNECT, onDisconnect)
+    val notice = state.notice?.shown()
+    val connect = action(state.busy, ClassroomWork.CONNECT, onConnect)
+    val sync = action(state.busy, ClassroomWork.SYNC, onSync)
+    val disconnect = action(state.busy, ClassroomWork.DISCONNECT, onDisconnect)
     Column(modifier.fillMaxSize()) {
         KairosSubscreenHeader(stringResource(R.string.classroom), onBack, back = true)
         when (state.classroom.status) {
-            ClassroomStatus.DISCONNECTED -> Body(
-                state.notice,
+            GoogleStatus.DISCONNECTED -> Body(
+                notice,
                 content = {
                     Intro(R.drawable.ic_cap, R.string.classroom_connect_title, R.string.classroom_connect_text)
                     Card(RowsPadding) {
@@ -126,8 +128,8 @@ internal fun ClassroomScreen(
                 MainButton(R.string.classroom_connect, connect)
                 KairosButton(stringResource(R.string.classroom_skip), onBack, secondary = true)
             }
-            ClassroomStatus.CONNECTED -> Body(
-                state.notice,
+            GoogleStatus.CONNECTED -> Body(
+                notice,
                 content = {
                     Intro(R.drawable.ic_check, R.string.classroom_connected)
                     Card(RowsPadding) {
@@ -147,15 +149,15 @@ internal fun ClassroomScreen(
                 if (state.classroom.detectExams) MainButton(R.string.classroom_sync, sync)
                 SecondButton(R.string.classroom_disconnect, disconnect)
             }
-            ClassroomStatus.RECONNECT -> Body(
-                state.notice,
+            GoogleStatus.RECONNECT -> Body(
+                notice,
                 content = { Intro(R.drawable.ic_clock, R.string.classroom_again_title, R.string.classroom_again_text) },
             ) {
                 MainButton(R.string.classroom_reconnect, connect)
                 SecondButton(R.string.classroom_disconnect, disconnect)
             }
-            ClassroomStatus.BLOCKED -> Body(
-                state.notice,
+            GoogleStatus.BLOCKED -> Body(
+                notice,
                 content = {
                     Intro(R.drawable.ic_alert, R.string.classroom_blocked_title, R.string.classroom_blocked_text, colors.tertiaryText)
                     Card(RowsPadding) {
@@ -169,9 +171,45 @@ internal fun ClassroomScreen(
     }
 }
 
+/**
+ * Lo que hace entrar con Google: elige la cuenta si todavía no se sabe cuál es, y abre [consent] cuando falta aceptar.
+ */
+@Composable
+internal fun rememberGoogleSignIn(
+    consent: PendingIntent?,
+    picker: () -> Intent,
+    onConsentOpened: () -> Unit,
+    onConnect: (account: String) -> Unit,
+    onConsentAnswered: (data: Intent?, account: String?) -> Unit,
+): (account: String?) -> Unit {
+    // Guardada: Android puede cerrar la app mientras se ve la pantalla de Google.
+    var account by rememberSaveable { mutableStateOf<String?>(null) }
+    val google = rememberLauncherForActivityResult(StartIntentSenderForResult()) { onConsentAnswered(it.data, account) }
+    val accounts = rememberLauncherForActivityResult(StartActivityForResult()) { result ->
+        result.data.pickedAccount()?.let {
+            account = it
+            onConnect(it)
+        }
+    }
+    LaunchedEffect(consent) {
+        if (consent != null) {
+            onConsentOpened()
+            google.launch(IntentSenderRequest.Builder(consent).build())
+        }
+    }
+    return { known ->
+        if (known == null) {
+            accounts.launch(picker())
+        } else {
+            account = known
+            onConnect(known)
+        }
+    }
+}
+
 /** El contenido arriba y los botones abajo. Si no caben, todo se desplaza junto. */
 @Composable
-private fun Body(notice: ClassroomNotice?, content: @Composable ColumnScope.() -> Unit, buttons: @Composable ColumnScope.() -> Unit) {
+internal fun Body(notice: Notice?, content: @Composable ColumnScope.() -> Unit, buttons: @Composable ColumnScope.() -> Unit) {
     val margin = KairosTheme.spacing.screenMargin
     BoxWithConstraints(Modifier.fillMaxSize()) {
         Column(
@@ -183,7 +221,7 @@ private fun Body(notice: ClassroomNotice?, content: @Composable ColumnScope.() -
         ) {
             Column(Modifier.padding(bottom = margin), Arrangement.spacedBy(margin), content = content)
             Column(verticalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenCards)) {
-                if (notice != null) Notice(notice)
+                if (notice != null) NoticeRow(notice)
                 buttons()
             }
         }
@@ -191,7 +229,7 @@ private fun Body(notice: ClassroomNotice?, content: @Composable ColumnScope.() -
 }
 
 @Composable
-private fun Intro(@DrawableRes icon: Int, @StringRes title: Int, @StringRes text: Int? = null, tint: Color = KairosTheme.colors.primaryText) {
+internal fun Intro(@DrawableRes icon: Int, @StringRes title: Int, @StringRes text: Int? = null, tint: Color = KairosTheme.colors.primaryText) {
     val colors = KairosTheme.colors
     val type = KairosTheme.type
     Column(
@@ -220,7 +258,7 @@ private fun Intro(@DrawableRes icon: Int, @StringRes title: Int, @StringRes text
 }
 
 @Composable
-private fun TextRow(@DrawableRes icon: Int, @StringRes text: Int) = Row(
+internal fun TextRow(@DrawableRes icon: Int, @StringRes text: Int) = Row(
     Modifier
         .fillMaxWidth()
         .heightIn(min = 60.dp)
@@ -235,7 +273,7 @@ private fun TextRow(@DrawableRes icon: Int, @StringRes text: Int) = Row(
 
 /** Cuándo toca volver a entrar, y el botón para hacerlo antes. */
 @Composable
-private fun Expiry(expiresAt: Instant?, reconnect: Action) {
+internal fun Expiry(expiresAt: Instant?, reconnect: Action) {
     val colors = KairosTheme.colors
     val date = expiresAt?.atZone(ZoneId.systemDefault())?.toLocalDate()
     Column(
@@ -262,21 +300,24 @@ private fun Expiry(expiresAt: Instant?, reconnect: Action) {
 }
 
 /** Mientras una trabaja no responde ninguna, y solo esa lo dice. */
-private class Action(val working: Boolean, val ready: Boolean, val run: () -> Unit)
+internal class Action(val working: Boolean, val ready: Boolean, val run: () -> Unit)
 
-private fun action(state: ClassroomUiState, work: ClassroomWork, run: () -> Unit) =
-    Action(state.busy == work, state.busy == null) { if (state.busy == null) run() }
+/** [busy] es lo que se está haciendo, si hay algo. */
+internal fun action(busy: Any?, work: Any, run: () -> Unit) = Action(busy == work, busy == null) { if (busy == null) run() }
 
 @Composable
-private fun MainButton(@StringRes text: Int, action: Action) =
+internal fun MainButton(@StringRes text: Int, action: Action) =
     KairosButton(stringResource(text), action.run, ready = action.ready, working = action.working)
 
 @Composable
-private fun SecondButton(@StringRes text: Int, action: Action) =
+internal fun SecondButton(@StringRes text: Int, action: Action) =
     KairosButton(stringResource(text), action.run, secondary = true, working = action.working)
 
+/** Lo que hay que explicar del último intento. */
+internal class Notice(val text: String, val good: Boolean = false)
+
 @Composable
-private fun Notice(notice: ClassroomNotice) = Row(
+private fun NoticeRow(notice: Notice) = Row(
     Modifier
         .fillMaxWidth()
         .semantics { liveRegion = LiveRegionMode.Polite }
@@ -284,51 +325,52 @@ private fun Notice(notice: ClassroomNotice) = Row(
     horizontalArrangement = Arrangement.spacedBy(12.dp),
 ) {
     val colors = KairosTheme.colors
-    val good = notice == ClassroomNotice.NOTHING_NEW || notice == ClassroomNotice.FOUND
     Icon(
-        painterResource(if (good) R.drawable.ic_check else R.drawable.ic_alert),
+        painterResource(if (notice.good) R.drawable.ic_check else R.drawable.ic_alert),
         contentDescription = null,
         Modifier.size(20.dp),
-        tint = if (good) colors.primary else colors.tertiary,
+        tint = if (notice.good) colors.primary else colors.tertiary,
     )
-    Text(
-        stringResource(
-            when (notice) {
-                ClassroomNotice.OFFLINE -> R.string.classroom_offline
-                ClassroomNotice.NOT_AVAILABLE -> R.string.classroom_not_available
-                ClassroomNotice.INCOMPLETE -> R.string.classroom_incomplete
-                ClassroomNotice.FAILED -> R.string.classroom_failed
-                ClassroomNotice.ACCESS_LEFT -> R.string.classroom_access_left
-                ClassroomNotice.DOWN -> R.string.courses_down
-                ClassroomNotice.NOTHING_NEW -> R.string.sync_nothing
-                ClassroomNotice.FOUND -> R.string.sync_found
-            },
-        ),
-        color = colors.onSurface,
-        style = KairosTheme.type.support,
-    )
+    Text(notice.text, color = colors.onSurface, style = KairosTheme.type.support)
 }
 
 @Composable
-private fun PreviewOf(status: ClassroomStatus, notice: ClassroomNotice? = null) = KairosTheme {
+private fun ClassroomNotice.shown() = Notice(
+    stringResource(
+        when (this) {
+            ClassroomNotice.OFFLINE -> R.string.classroom_offline
+            ClassroomNotice.NOT_AVAILABLE -> R.string.classroom_not_available
+            ClassroomNotice.INCOMPLETE -> R.string.classroom_incomplete
+            ClassroomNotice.FAILED -> R.string.classroom_failed
+            ClassroomNotice.ACCESS_LEFT -> R.string.classroom_access_left
+            ClassroomNotice.DOWN -> R.string.courses_down
+            ClassroomNotice.NOTHING_NEW -> R.string.sync_nothing
+            ClassroomNotice.FOUND -> R.string.sync_found
+        },
+    ),
+    good = this == ClassroomNotice.NOTHING_NEW || this == ClassroomNotice.FOUND,
+)
+
+@Composable
+private fun PreviewOf(status: GoogleStatus, notice: ClassroomNotice? = null) = KairosTheme {
     ClassroomScreen(
-        ClassroomUiState(ClassroomState(status, authorizedAt = Instant.now()), notice = notice),
+        ClassroomUiState(GoogleState(status, authorizedAt = Instant.now()), notice = notice),
         {}, {}, {}, {}, {}, {}, {},
     )
 }
 
 @Preview(widthDp = 412, heightDp = 917)
 @Composable
-private fun ConnectPreview() = PreviewOf(ClassroomStatus.DISCONNECTED, ClassroomNotice.OFFLINE)
+private fun ConnectPreview() = PreviewOf(GoogleStatus.DISCONNECTED, ClassroomNotice.OFFLINE)
 
 @Preview(widthDp = 412, heightDp = 917)
 @Composable
-private fun ConnectedPreview() = PreviewOf(ClassroomStatus.CONNECTED)
+private fun ConnectedPreview() = PreviewOf(GoogleStatus.CONNECTED)
 
 @Preview(widthDp = 412, heightDp = 917)
 @Composable
-private fun ReconnectPreview() = PreviewOf(ClassroomStatus.RECONNECT)
+private fun ReconnectPreview() = PreviewOf(GoogleStatus.RECONNECT)
 
 @Preview(widthDp = 412, heightDp = 917)
 @Composable
-private fun BlockedPreview() = PreviewOf(ClassroomStatus.BLOCKED)
+private fun BlockedPreview() = PreviewOf(GoogleStatus.BLOCKED)

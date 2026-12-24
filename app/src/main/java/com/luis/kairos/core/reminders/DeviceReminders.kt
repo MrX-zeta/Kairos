@@ -31,8 +31,13 @@ const val ACTION_SESSION = "planned_sessions"
 /** Lo mismo para volver a conectar Classroom. */
 const val ACTION_CLASSROOM = "classroom"
 
+/** Lo mismo para Gemini Notebook. */
+const val ACTION_NOTEBOOK = "notebook"
+
 /** Id de la materia que se va a estudiar, en el `Intent` del aviso de una sesión programada. */
 const val EXTRA_SUBJECT_ID = "com.luis.kairos.SUBJECT_ID"
+
+private val GoogleUse.action get() = if (this == GoogleUse.CLASSROOM) ACTION_CLASSROOM else ACTION_NOTEBOOK
 
 class DeviceReminderEffects(private val context: Context) : ReminderEffects {
     private val alarms = context.getSystemService(AlarmManager::class.java)
@@ -44,6 +49,7 @@ class DeviceReminderEffects(private val context: Context) : ReminderEffects {
                 ACTION_EXAMS to R.string.reminder_exams_channel,
                 ACTION_SESSION to R.string.reminder_sessions_channel,
                 ACTION_CLASSROOM to R.string.classroom,
+                ACTION_NOTEBOOK to R.string.notebook,
             )
                 .map { (id, name) ->
                     NotificationChannel(id, context.getString(name), NotificationManager.IMPORTANCE_DEFAULT)
@@ -68,11 +74,11 @@ class DeviceReminderEffects(private val context: Context) : ReminderEffects {
     private fun openApp() = Intent(context, MainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
     /** Google dejó de aceptar el permiso. Ocupa el lugar del aviso de que iba a vencer. */
-    fun showClassroomLost() = notify(
-        ACTION_CLASSROOM,
+    fun showLost(use: GoogleUse) = notify(
+        use.action,
         0,
-        context.getString(R.string.classroom_lost_title),
-        context.getString(R.string.classroom_lost_text),
+        context.getString(if (use == GoogleUse.CLASSROOM) R.string.classroom_lost_title else R.string.notebook_lost_title),
+        context.getString(if (use == GoogleUse.CLASSROOM) R.string.classroom_lost_text else R.string.notebook_lost_text),
         openApp(),
     )
 
@@ -118,10 +124,12 @@ class DeviceReminderEffects(private val context: Context) : ReminderEffects {
                     open.putExtra(EXTRA_SUBJECT_ID, session.subject.id),
                 )
             }
-            is Reminder.OfClassroom -> notify(
-                ACTION_CLASSROOM,
+            is Reminder.OfAccount -> notify(
+                reminder.use.action,
                 0,
-                context.getString(R.string.classroom_expiry_title),
+                context.getString(
+                    if (reminder.use == GoogleUse.CLASSROOM) R.string.classroom_expiry_title else R.string.notebook_expiry_title,
+                ),
                 context.getString(R.string.classroom_expiry_text, context.resources.longDate(reminder.expiresAt.atZone(ZoneId.systemDefault()).toLocalDate())),
                 open,
             )

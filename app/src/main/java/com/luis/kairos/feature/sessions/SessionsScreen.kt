@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luis.kairos.R
-import com.luis.kairos.core.classroom.ClassroomResult
 import com.luis.kairos.core.data.ClassTime
 import com.luis.kairos.core.data.PlannedSession
 import com.luis.kairos.core.data.Subject
@@ -62,6 +61,7 @@ import com.luis.kairos.core.designsystem.ink
 import com.luis.kairos.core.designsystem.placementMotion
 import com.luis.kairos.core.designsystem.pressable
 import com.luis.kairos.core.designsystem.rememberTimeFormat
+import com.luis.kairos.core.google.GoogleResult
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -89,7 +89,7 @@ fun SessionsScreen(
     onClassroom: (() -> Unit)?,
     /** Si hay anuncios que buscar al jalar en Materias. */
     canSync: Boolean,
-    onSynced: (ClassroomResult<Int>) -> Unit,
+    onSynced: (GoogleResult<Int>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
