@@ -189,7 +189,7 @@ class StudyScreensTest {
         val factory = viewModelFactory {
             initializer {
                 val scope = CoroutineScope(Dispatchers.Default + saving)
-                PrepareExamViewModel(1, SavedStateHandle(), subjects.subjects, exams, notes, drafts, flowOf(Settings()), flowOf(GoogleState()), clock, scope)
+                PrepareExamViewModel(1, SavedStateHandle(), subjects.subjects, exams, notes, drafts, flowOf(Settings()), flowOf(GoogleState()), clock, scope) {}
             }
         }
         return ViewModelProvider.create(store, factory)[PrepareExamViewModel::class]

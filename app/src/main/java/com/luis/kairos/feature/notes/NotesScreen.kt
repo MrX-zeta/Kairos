@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luis.kairos.R
 import com.luis.kairos.core.data.ClassTime
@@ -99,6 +100,11 @@ fun NotesScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Al abrir y al volver de Gemini Notebook.
+    LifecycleResumeEffect(viewModel) {
+        viewModel.check()
+        onPauseOrDispose {}
+    }
     val current by viewModel.uiState.collectAsStateWithLifecycle()
     val state = current ?: return
     // Se borró desde el lápiz.
@@ -135,6 +141,7 @@ fun NotesScreen(
             onShare = { state.subject?.let { onShare(it, state.shown(kind)) } },
             onReconnect,
             onRetry = viewModel::retry,
+            onUploadAgain = viewModel::uploadAgain,
         )
     }
 }
@@ -154,7 +161,7 @@ internal fun NotesScreen(
     onPrepare: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    strip: @Composable (NotebookStrip) -> Unit = { NotebookStripRow(it, { null }, {}, {}, {}, {}) },
+    strip: @Composable (NotebookStrip) -> Unit = { NotebookStripRow(it, { null }, {}, {}, {}, {}, {}) },
 ) {
     val subject = state.subject ?: return
     val margin = KairosTheme.spacing.screenMargin
@@ -280,15 +287,19 @@ private fun SubjectBar(subject: Subject) {
 private fun NoteCell(note: Note, number: Int, files: NoteFiles?, onOpen: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
     val delete = stringResource(R.string.swipe_delete)
     val failed = note.upload == UploadState.FAILED
-    val failure = stringResource(R.string.notes_not_uploaded)
+    val mark = when (note.upload) {
+        UploadState.FAILED -> R.string.notes_not_uploaded
+        UploadState.REMOVED -> R.string.notes_only_phone
+        else -> null
+    }?.let { stringResource(it) }
     Box(modifier) {
-        val cell = if (failed) Modifier.semantics { stateDescription = failure } else Modifier
+        val cell = if (mark != null) Modifier.semantics { stateDescription = mark } else Modifier
         if (note.type == NoteType.PHOTO) {
             PhotoCell(note.file, files, stringResource(R.string.notes_photo, number), cell, delete, onDelete, onOpen)
         } else {
             FileCell(note.type, note.name ?: stringResource(R.string.notes_unnamed), cell, delete, onDelete, onOpen)
         }
-        if (failed) {
+        if (mark != null) {
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
@@ -297,7 +308,12 @@ private fun NoteCell(note: Note, number: Int, files: NoteFiles?, onOpen: () -> U
                     .background(KairosTheme.colors.surface, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(R.drawable.ic_alert), contentDescription = null, Modifier.size(18.dp), tint = KairosTheme.colors.tertiaryText)
+                Icon(
+                    painterResource(if (failed) R.drawable.ic_alert else R.drawable.ic_cloud_off),
+                    contentDescription = null,
+                    Modifier.size(18.dp),
+                    tint = if (failed) KairosTheme.colors.tertiaryText else KairosTheme.colors.onSurface,
+                )
             }
         }
     }

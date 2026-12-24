@@ -45,6 +45,8 @@ class NotesViewModel(
     uploading: Flow<Boolean>,
     progress: Flow<Map<Long, UploadProgress>>,
     private val onRetry: suspend (subjectId: Long) -> Unit,
+    private val onUploadAgain: suspend (subjectId: Long) -> Unit,
+    private val onCheck: suspend (subjectId: Long) -> Unit,
 ) : ViewModel() {
     private val upload = progress.map { it[subjectId] }
 
@@ -64,6 +66,15 @@ class NotesViewModel(
 
     fun retry() {
         viewModelScope.launch { onRetry(subjectId) }
+    }
+
+    fun uploadAgain() {
+        viewModelScope.launch { onUploadAgain(subjectId) }
+    }
+
+    /** Mira qué sigue en el cuaderno, por si quitó algo en Gemini Notebook. */
+    fun check() {
+        viewModelScope.launch { onCheck(subjectId) }
     }
 
     fun delete(note: Note) {

@@ -69,7 +69,8 @@ class GoogleHttp(private val open: (URL) -> HttpURLConnection = { it.openConnect
             if (next.isEmpty()) return GoogleResult.Success(all)
             page = next
         }
-        return GoogleResult.Success(all)
+        // Media lista haría creer que lo demás ya no está.
+        return GoogleResult.Unavailable(200)
     }
 
     /**

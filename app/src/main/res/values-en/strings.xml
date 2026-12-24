@@ -498,6 +498,12 @@
         <item quantity="other">Gemini is reading them</item>
     </plurals>
     <string name="notes_upload_ready">%1$d of %2$d in your notebook</string>
+    <plurals name="notes_upload_removed">
+        <item quantity="one">%d is no longer there</item>
+        <item quantity="other">%d are no longer there</item>
+    </plurals>
+    <string name="notes_upload_again">Upload again</string>
+    <string name="notes_only_phone">Only on your phone</string>
     <plurals name="notes_upload_left">
         <item quantity="one">%d spot left. When it’s full, Kairos creates another notebook.</item>
         <item quantity="other">%d spots left. When it’s full, Kairos creates another notebook.</item>

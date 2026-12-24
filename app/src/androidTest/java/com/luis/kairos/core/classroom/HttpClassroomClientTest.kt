@@ -100,6 +100,21 @@ class HttpClassroomClientTest {
     }
 
     @Test
+    fun unaListaIncompletaNoEsUnaRespuesta() = runBlocking {
+        val notebooks = HttpNotebookClient(http)
+        val page = """{"sources":[{"name":"s/1","displayName":"Foto 1","state":"ACTIVE"}],"nextPageToken":"b"}"""
+        answer(page)
+        answer("", 503)
+        assertEquals(GoogleResult.Unavailable(503), notebooks.sources("t", "notebooks/a"))
+        answer(page)
+        answers.add(200 to { throw IOException() })
+        assertEquals(GoogleResult.Offline, notebooks.sources("t", "notebooks/a"))
+        // Nunca termina.
+        repeat(20) { answer(page) }
+        assertEquals(GoogleResult.Unavailable(200), notebooks.sources("t", "notebooks/a"))
+    }
+
+    @Test
     fun creaCuadernosYLeeComoVaCadaFuente() = runBlocking {
         val notebooks = HttpNotebookClient(http)
         answer("""{"name":"notebooks/a-1","displayName":"Redes · Parcial 1"}""")

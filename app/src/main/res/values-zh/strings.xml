@@ -481,6 +481,11 @@
         <item quantity="other">Gemini 正在阅读</item>
     </plurals>
     <string name="notes_upload_ready">%2$d 份中有 %1$d 份已在笔记本中</string>
+    <plurals name="notes_upload_removed">
+        <item quantity="other">%d 份已不在其中</item>
+    </plurals>
+    <string name="notes_upload_again">重新上传</string>
+    <string name="notes_only_phone">仅在手机上</string>
     <plurals name="notes_upload_left">
         <item quantity="other">还剩 %d 个位置。满了之后，Kairos 会新建一个笔记本。</item>
     </plurals>

@@ -258,7 +258,31 @@ interface NoteDao {
     @Update
     suspend fun update(note: NoteEntity)
 
-    @Query("UPDATE notes SET upload = 'FAILED', error = :error WHERE upload IN ('WAITING', 'SENDING')")
+    @Update
+    suspend fun update(notes: List<NoteEntity>)
+
+    /** Los que están o estuvieron en el cuaderno [notebookId], y los de uno que ya no existe. */
+    @Query(
+        """
+        SELECT * FROM notes WHERE subject_id = :subjectId AND upload IN ('READY', 'REMOVED')
+        AND (notebook_id IS NULL OR notebook_id = :notebookId)
+        """,
+    )
+    suspend fun sentTo(subjectId: Long, notebookId: Long): List<NoteEntity>
+
+    /** Lo que quitó en Gemini Notebook, menos lo de parciales pasados. Conserva su fuente, por si ya la devolvió. */
+    @Query(
+        """
+        UPDATE notes SET upload = 'WAITING', notebook_id = NULL, title = NULL
+        WHERE subject_id = :subjectId AND upload = 'REMOVED' AND (
+            notebook_id IS NULL
+            OR notebook_id = (SELECT id FROM notebooks WHERE subject_id = :subjectId ORDER BY number DESC, part DESC LIMIT 1)
+        )
+        """,
+    )
+    suspend fun uploadAgain(subjectId: Long)
+
+    @Query("UPDATE notes SET upload = 'FAILED', error = :error, source_id = NULL WHERE upload IN ('WAITING', 'SENDING')")
     suspend fun failUnsent(error: String): Int
 
     /**
@@ -277,19 +301,24 @@ interface NoteDao {
     )
     suspend fun retry(subjectId: Long?)
 
-    /** Lo que faltaba subir a un cuaderno que ya no está. Sin su enlace, que sigue llevando al viejo. */
+    /** El cuaderno ya no está: lo que tenía queda como quitado y lo que faltaba, sin su enlace, que sigue llevando a él. */
     @Query(
         """
-        UPDATE notes SET upload = CASE upload WHEN 'SENDING' THEN 'WAITING' ELSE upload END, notebook_id = NULL, title = NULL, upload_link = NULL
-        WHERE notebook_id = :notebookId AND upload IN ('SENDING', 'FAILED')
+        UPDATE notes SET
+            upload = CASE WHEN upload IN ('PROCESSING', 'READY') THEN 'REMOVED' WHEN upload = 'SENDING' THEN 'WAITING' ELSE upload END,
+            notebook_id = NULL, title = NULL, upload_link = NULL
+        WHERE notebook_id = :notebookId
         """,
     )
     suspend fun unassign(notebookId: Long)
 
-    /** Para que el temario vaya también al cuaderno que sigue. */
+    /** Para que el temario vaya también al cuaderno que sigue. El que quitó no va solo, pero se puede volver a subir. */
     @Query(
         """
-        UPDATE notes SET upload = 'WAITING', notebook_id = NULL, title = NULL, upload_link = NULL, source_id = NULL
+        UPDATE notes SET
+            upload = CASE upload WHEN 'REMOVED' THEN 'REMOVED' ELSE 'WAITING' END,
+            source_id = CASE upload WHEN 'REMOVED' THEN source_id END,
+            notebook_id = NULL, title = NULL, upload_link = NULL
         WHERE subject_id = :subjectId AND kind = 'SYLLABUS' AND upload != 'FAILED'
         """,
     )

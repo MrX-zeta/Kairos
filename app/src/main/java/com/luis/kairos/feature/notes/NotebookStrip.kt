@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -77,8 +78,8 @@ sealed interface NotebookStrip {
     data class Failed(val count: Int, val first: Note) : NotebookStrip
     data class Waiting(val count: Int, val wifiOnly: Boolean) : NotebookStrip
 
-    /** [left] solo si quedan pocos lugares. */
-    data class Ready(val count: Int, val left: Int?) : NotebookStrip
+    /** De los que se subieron, [removed] ya no están en el cuaderno. [left] solo si quedan pocos lugares. */
+    data class Ready(val count: Int, val left: Int?, val removed: Int = 0) : NotebookStrip
 }
 
 /**
@@ -97,6 +98,7 @@ internal fun notebookStrip(
     val failed = notes.filter { it.upload == UploadState.FAILED }
     val left = notes.count { it.upload == UploadState.WAITING || it.upload == UploadState.SENDING }
     val reading = notes.count { it.upload == UploadState.PROCESSING }
+    val removed = notes.count { it.upload == UploadState.REMOVED && (it.notebookId == null || it.notebookId == notebook?.id) }
     return when {
         account.status == GoogleStatus.RECONNECT -> NotebookStrip.Reconnect
         account.status != GoogleStatus.CONNECTED -> NotebookStrip.Unconnected
@@ -105,8 +107,8 @@ internal fun notebookStrip(
         failed.isNotEmpty() -> NotebookStrip.Failed(failed.size, failed.first())
         left > 0 -> NotebookStrip.Waiting(left, account.wifiOnly)
         reading > 0 -> NotebookStrip.Reading(reading)
-        notebook == null || inNotebook == 0 -> null
-        else -> NotebookStrip.Ready(inNotebook, (MAX_SOURCES - notebook.sources).coerceAtLeast(0).takeIf { it <= FEW_LEFT })
+        inNotebook + removed == 0 -> null
+        else -> NotebookStrip.Ready(inNotebook, notebook?.run { (MAX_SOURCES - sources).coerceAtLeast(0) }?.takeIf { it <= FEW_LEFT }, removed)
     }
 }
 
@@ -119,6 +121,7 @@ internal fun NotebookStripRow(
     onShare: () -> Unit,
     onReconnect: () -> Unit,
     onRetry: () -> Unit,
+    onUploadAgain: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val open = onOpen?.let { StripAction(stringResource(R.string.notes_open), it, stringResource(R.string.notes_open_notebook)) }
@@ -158,11 +161,17 @@ internal fun NotebookStripRow(
             modifier,
         )
         is NotebookStrip.Ready -> Strip(
-            R.drawable.ic_check,
-            stringResource(R.string.notes_upload_ready, strip.count, strip.count),
+            if (strip.count > 0) R.drawable.ic_check else R.drawable.ic_cloud_off,
+            stringResource(R.string.notes_upload_ready, strip.count, strip.count + strip.removed),
             open,
             modifier,
             strip.left?.let { pluralStringResource(R.plurals.notes_upload_left, it, it) },
+            below = if (strip.removed == 0) {
+                null
+            } else {
+                pluralStringResource(R.plurals.notes_upload_removed, strip.removed, strip.removed) to
+                    StripAction(stringResource(R.string.notes_upload_again), onUploadAgain)
+            },
         )
     }
 }
@@ -221,6 +230,7 @@ private fun SendingStrip(text: String, sent: () -> Float?, modifier: Modifier = 
 
 internal class StripAction(val text: String, val run: () -> Unit, val description: String = text)
 
+/** [below] es otra línea con su propia acción. */
 @Composable
 internal fun Strip(
     @DrawableRes icon: Int?,
@@ -229,32 +239,53 @@ internal fun Strip(
     modifier: Modifier = Modifier,
     detail: String? = null,
     alert: Boolean = false,
+    below: Pair<String, StripAction>? = null,
 ) {
     val colors = KairosTheme.colors
-    Row(
+    Column(
         modifier
             .fillMaxWidth()
             .background(colors.surfaceContainerHigh, KairosTheme.shapes.group)
-            .heightIn(min = 60.dp)
-            .padding(start = 16.dp, top = 6.dp, end = if (action == null) 16.dp else 8.dp, bottom = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(start = 16.dp, top = 6.dp, end = if (action == null && below == null) 16.dp else 8.dp, bottom = 6.dp),
     ) {
-        if (icon != null) {
-            Icon(painterResource(icon), contentDescription = null, Modifier.size(20.dp), tint = if (alert) colors.tertiaryText else colors.primaryText)
+        StripLine(action) {
+            if (icon != null) {
+                Icon(painterResource(icon), contentDescription = null, Modifier.size(20.dp), tint = if (alert) colors.tertiaryText else colors.primaryText)
+            }
+            Column(
+                Modifier
+                    .weight(1f)
+                    .padding(vertical = 4.dp)
+                    .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(text, color = colors.onSurface, style = KairosTheme.type.support.copy(fontWeight = FontWeight.Medium))
+                if (detail != null) Text(detail, color = colors.onSurfaceVariant, style = KairosTheme.type.data)
+            }
         }
-        Column(
-            Modifier
-                .weight(1f)
-                .padding(vertical = 4.dp)
-                .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(text, color = colors.onSurface, style = KairosTheme.type.support.copy(fontWeight = FontWeight.Medium))
-            if (detail != null) Text(detail, color = colors.onSurfaceVariant, style = KairosTheme.type.data)
+        if (below != null) {
+            StripLine(below.second) {
+                Text(
+                    below.first,
+                    Modifier
+                        .weight(1f)
+                        .padding(start = 32.dp),
+                    color = colors.onSurfaceVariant,
+                    style = KairosTheme.type.support.copy(fontWeight = FontWeight.Medium),
+                )
+            }
         }
-        if (action != null) KairosTextButton(action.text, action.run, color = colors.primaryText, description = action.description)
     }
+}
+
+@Composable
+private fun StripLine(action: StripAction?, content: @Composable RowScope.() -> Unit) = Row(
+    Modifier.heightIn(min = KairosTheme.spacing.minTouch),
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    content()
+    if (action != null) KairosTextButton(action.text, action.run, color = KairosTheme.colors.primaryText, description = action.description)
 }
 
 @Preview(widthDp = 380)
@@ -264,10 +295,11 @@ private fun NotebookStripPreview() = KairosTheme {
         listOf(
             NotebookStrip.Ready(5, null),
             NotebookStrip.Ready(43, 5),
+            NotebookStrip.Ready(1, null, removed = 2),
             NotebookStrip.Sending(2, 3),
             NotebookStrip.Reading(3),
             NotebookStrip.Waiting(3, true),
             NotebookStrip.Unconnected,
-        ).forEach { NotebookStripRow(it, { 0.64f }, {}, {}, {}, {}) }
+        ).forEach { NotebookStripRow(it, { 0.64f }, {}, {}, {}, {}, {}) }
     }
 }

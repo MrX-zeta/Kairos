@@ -498,6 +498,12 @@
         <item quantity="other">Gemini liest sie gerade</item>
     </plurals>
     <string name="notes_upload_ready">%1$d von %2$d in deinem Notizbuch</string>
+    <plurals name="notes_upload_removed">
+        <item quantity="one">%d ist nicht mehr da</item>
+        <item quantity="other">%d sind nicht mehr da</item>
+    </plurals>
+    <string name="notes_upload_again">Erneut hochladen</string>
+    <string name="notes_only_phone">Nur auf deinem Handy</string>
     <plurals name="notes_upload_left">
         <item quantity="one">Noch %d Platz. Ist es voll, legt Kairos ein weiteres Notizbuch an.</item>
         <item quantity="other">Noch %d Plätze. Ist es voll, legt Kairos ein weiteres Notizbuch an.</item>

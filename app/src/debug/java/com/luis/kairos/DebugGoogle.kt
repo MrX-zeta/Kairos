@@ -218,7 +218,7 @@ class DebugConsentActivity : Activity() {
  * `do`: `on`, `off`, `mode` (con `mode`: `ok`, `offline`, `noplay`, `blocked`, `off`, `expired`, `unopened`, `down` o
  * `slow`, y `use`: `CLASSROOM`, si no se dice, o `NOTEBOOK`, que también admite `broken`, para que no pueda leer lo que
  * reciba, y `cut`, para que lo reciba sin contestar), `announce` (con `course`, `id`, `text` y `ago`, en días), `fill`
- * (con `count`: llena los cuadernos hasta ahí), `forget`, que los borra, o `revoke`, como si se quitara desde Google.
+ * (con `count`: llena los cuadernos hasta ahí), `remove` (con `count`: quita las últimas), `forget`, que los borra, o `revoke`, como si se quitara desde Google.
  * Sin nada, dice cómo está todo.
  */
 class DebugGoogleReceiver : BroadcastReceiver() {
@@ -236,6 +236,10 @@ class DebugGoogleReceiver : BroadcastReceiver() {
                         putString("$SOURCE$notebook:$it", JSONObject().put("name", "Relleno $it").put("at", Instant.EPOCH).toString())
                     }
                 }
+                "remove" -> prefs.all.entries.filter { it.key.startsWith(SOURCE) }
+                    .sortedByDescending { Instant.parse(JSONObject("${it.value}").getString("at")) }
+                    .take(intent.getIntExtra("count", 1))
+                    .forEach { remove(it.key) }
                 "revoke" -> prefs.all.keys.filter { it.startsWith(GRANTED) }.forEach(::remove)
                 "announce" -> putString(
                     "$ANNOUNCEMENT${intent.getStringExtra("course")}:${intent.getStringExtra("id")}",

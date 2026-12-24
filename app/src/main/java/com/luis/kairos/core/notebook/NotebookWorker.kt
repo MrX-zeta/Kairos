@@ -49,6 +49,16 @@ class UploadScheduler(private val context: Context, private val connection: Note
     /** Lo que falló, de una materia o de todas, y lo que esperaba. */
     suspend fun retry(subjectId: Long? = null) {
         uploader.retry(subjectId)
+        startNow()
+    }
+
+    /** Lo que quitó en Gemini Notebook. */
+    suspend fun uploadAgain(subjectId: Long) {
+        uploader.uploadAgain(subjectId)
+        startNow()
+    }
+
+    private suspend fun startNow() {
         val state = connection.state.first()
         if (state.status == GoogleStatus.CONNECTED) start(state.wifiOnly)
     }

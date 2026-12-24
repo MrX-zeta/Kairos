@@ -52,6 +52,19 @@ class NotebookStripTest {
     }
 
     @Test
+    fun `lo que se quitó sale con lo que queda`() {
+        val some = notes(UploadState.READY, UploadState.REMOVED, UploadState.REMOVED)
+        assertEquals(NotebookStrip.Ready(1, null, 2), notebookStrip(some, notebook, connected, false))
+        // Borró el cuaderno completo.
+        val alone = some.drop(1).map { it.copy(notebookId = null) }
+        assertEquals(NotebookStrip.Ready(0, null, 2), notebookStrip(alone, null, connected, false))
+        // Lo de parciales pasados no cuenta.
+        assertEquals(NotebookStrip.Ready(1, null), notebookStrip(some.map { if (it.upload == UploadState.REMOVED) it.copy(notebookId = 3) else it }, notebook, connected, false))
+        // Lo que va subiendo se dice antes.
+        assertEquals(NotebookStrip.Waiting(1, false), notebookStrip(some + notes(UploadState.WAITING), notebook, connected, false))
+    }
+
+    @Test
     fun `lo que falló se dice antes que lo que espera`() {
         val some = notes(UploadState.WAITING, UploadState.FAILED, UploadState.READY)
         assertEquals(NotebookStrip.Failed(1, some[1]), notebookStrip(some, notebook, connected, false))

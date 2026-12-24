@@ -98,6 +98,7 @@ class PrepareExamViewModel(
     clock: Clock,
     /** Para guardar lo último al salir. */
     private val scope: CoroutineScope,
+    private val onCheck: suspend (subjectId: Long) -> Unit,
 ) : ViewModel() {
     /** Estado de Compose y no un flujo: el campo lo necesita al momento para no perder letras al escribir rápido. */
     var text by mutableStateOf("")
@@ -132,6 +133,11 @@ class PrepareExamViewModel(
                 save(text)
             }
         }
+    }
+
+    /** Mira qué sigue en el cuaderno, para contar lo que hay. */
+    fun check() {
+        viewModelScope.launch { onCheck(subjectId) }
     }
 
     fun write(new: String) {
