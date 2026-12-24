@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -45,7 +46,7 @@ fun KairosSessionCount(title: String, detail: String, count: Int, onChange: (Int
             StepButton(R.drawable.ic_minus, stringResource(R.string.session_fewer), count > SESSION_COUNT_RANGE.first) { onChange(count - 1) }
             Box(
                 Modifier
-                    .size(KairosTheme.spacing.minTouch)
+                    .defaultMinSize(KairosTheme.spacing.minTouch, KairosTheme.spacing.minTouch)
                     .clearAndSetSemantics {
                         contentDescription = spoken
                         liveRegion = LiveRegionMode.Polite
