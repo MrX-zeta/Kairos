@@ -58,7 +58,7 @@ No hay servidor que valide, así que valida la app, en el repositorio y no solo 
 | Sesiones programadas | 1 a 12 |
 | Búsqueda | Hasta 80 caracteres; siempre con parámetros de Room, nunca SQL armado con texto |
 | Respuestas de Classroom | Se tratan como texto no confiable: hasta 2 MB y 15 segundos, sin seguir redirecciones, campos opcionales y fechas de hoy a un año. Nunca crean un examen solas |
-| Respuestas de Gemini Notebook | Los mismos límites. Del error solo se muestran el código y la causa, si es una constante de Google |
+| Respuestas de Gemini Notebook | Los mismos límites. Un archivo solo se manda por `https` a `googleapis.com`, y sin el token. Del error solo se muestran el código y la causa, si es una constante de Google |
 | Fotos y archivos, elegidos o de otra app | Solo direcciones `content://` que no sean de Kairos, hasta 50 a la vez y 200 MB cada uno, contados al copiar. El tipo se mira por dentro: solo fotos, PDF y PPTX. Su nombre solo se muestra, en una línea y hasta 120 caracteres; el archivo recibe uno al azar en la carpeta privada |
 | Fotos | Se vuelven a escribir a 2048 px como máximo: se pierden la ubicación y los demás datos de la cámara |
 | Intents y enlaces | Los propios y «Compartir»; cualquier dato extra desconocido se ignora |
@@ -66,7 +66,7 @@ No hay servidor que valide, así que valida la app, en el repositorio y no solo 
 ## Componentes de Android
 
 - De lo propio, solo `MainActivity` es `exported="true"`. Servicios y receptores van en `false`.
-- Los apuntes se prestan por `FileProvider`, sin exportar: un archivo a la vez, y solo a la app que eliges.
+- Los apuntes se prestan por `FileProvider`, sin exportar: solo los que mandas o abres, y solo a la app que eliges.
 - De las librerías queda exportado `SystemJobService`, de WorkManager: lo protege `BIND_JOB_SERVICE`, que solo tiene Android. Los demás se quitan del manifiesto.
 - Los `PendingIntent` son explícitos e inmutables.
 - Tráfico sin cifrar deshabilitado.

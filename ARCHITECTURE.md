@@ -13,7 +13,7 @@ App Android de un solo módulo (`:app`), con MVVM y flujo unidireccional: el est
 | Datos | Room y DataStore |
 | Cronómetro | Servicio en primer plano y alarmas exactas |
 | Recordatorios | AlarmManager |
-| Revisión de Classroom | WorkManager |
+| Revisión de Classroom y subida de apuntes | WorkManager |
 | Dependencias | A mano, con `AppContainer` |
 
 ## Paquetes
@@ -110,6 +110,19 @@ Classroom usa la cuenta escolar y Gemini Notebook, la personal. Cada conexión t
 ## Gemini Notebook
 
 La API está en vista previa: todas sus rutas viven en `NotebookClient`. Una cuenta que no puede usar los cuadernos no queda conectada, y la pantalla dice por qué con el código de Google. Conectar solo lee; no crea nada.
+
+| Pieza | Hace |
+|---|---|
+| `NotebookClient` | Crea cuadernos, lee sus fuentes y sube archivos por partes |
+| `NotebookConnection` | La conexión personal |
+| `NotebookUploader` | Sube lo pendiente, de uno en uno, y espera a que Google lo lea |
+| `NotebookTexts` | Nombres de cuadernos y fuentes, y las dos fuentes de instrucciones |
+| `NotebookWorker` | Lo llama con internet, o solo con wifi. Sobrevive a cerrar la app y a reiniciar |
+
+- **Nada se sube dos veces.** El nombre de cada apunte se guarda antes de mandarlo. Si se corta sin respuesta, primero se busca ese nombre en el cuaderno; un archivo a medias sigue donde iba.
+- **Un cuaderno por examen.** El siguiente se crea con el primer apunte después del examen, con las instrucciones y el temario. Con 50 fuentes sigue en «Parcial 1 (2)».
+- Van 3 segundos entre una subida y otra, por el límite de 20 por minuto.
+- Sin internet o con Google caído se reintenta solo, hasta 6 veces. Si Google cerró la conexión, se espera a que vuelvas a entrar. Lo demás queda en «falló» con su código, y se puede reintentar.
 
 ## Apuntes
 
