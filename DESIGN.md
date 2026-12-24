@@ -143,6 +143,7 @@ Los números que cambian usan cifras tabulares (`tnum`) para que no brinquen.
 | **Botones de sesión** | 76 de alto. Pausa o Reanudar en `texto`; Descanso o Concentrarme en `elevada`. |
 | **Elemento** | Tarjeta de Inicio: sesiones, símbolo, nombre y dato. Estados: ahora, alta, media y normal. Tocar la de ahora la quita. |
 | **Materia** | Bloque para el horario y celda para la lista, con su color. |
+| **Apunte** | Celda de 121 × 150 en tres columnas, dos con letra grande. La foto va recortada y sin sombra; el documento, en `elevada`, con su tipo y su nombre. Tocar lo abre y mantener pregunta si se elimina. |
 | **Navegación** | Tres destinos con ícono y etiqueta. El activo usa `concentracion` y una píldora superior. |
 | **FAB** | Círculo de 56. Se abre en tres acciones con etiqueta: sesión, examen y materia. |
 | **Snackbar** | Ícono, una línea y acción. Sube en 250 ms y se va a los 4 s. |

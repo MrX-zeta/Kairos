@@ -1,8 +1,8 @@
 # Base de datos de Kairos
 
-**Motor:** Room sobre SQLite, en el teléfono. **Archivo:** `kairos.db`. **Versión:** 2.
+**Motor:** Room sobre SQLite, en el teléfono. **Archivo:** `kairos.db`. **Versión:** 3.
 
-> La versión 2 agrega `exam_suggestions`, para Classroom.
+> La versión 2 agrega `exam_suggestions`, para Classroom. La 3, `notes`, `notebooks` y `drafts`, para los apuntes.
 
 ## Nombres
 
@@ -33,6 +33,12 @@ erDiagram
     subjects ||--o{ planned_sessions : programa
     subjects |o--o{ session_log : registra
     subjects ||--o{ exam_suggestions : recibe
+    subjects ||--o{ notes : guarda
+    subjects ||--o{ notebooks : "sube a"
+    subjects ||--o{ drafts : repasa
+    exams |o--o{ notebooks : prepara
+    exams |o--o{ drafts : prepara
+    notebooks |o--o{ notes : contiene
 ```
 
 ## Tablas
@@ -101,6 +107,45 @@ erDiagram
 
 Decidir sobre una sugerencia decide por todos los anuncios de esa materia y ese día. Las decididas se quedan para no proponerlas otra vez. Las que ya tienen un examen ese día no se muestran, y desconectar Classroom borra las pendientes.
 
+### `notes` · apuntes
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | INTEGER | Llave primaria |
+| `subject_id` | INTEGER | Se borra con la materia |
+| `kind` | TEXT | `CLASS` o `SYLLABUS` |
+| `date` | INTEGER | Día de la clase; en el temario, el día en que se agregó |
+| `file` | TEXT | Único. Nombre al azar dentro de `files/notes` |
+| `type` | TEXT | `PHOTO`, `PDF` o `PPTX` |
+| `name` | TEXT, opcional | El que traía un documento; las fotos no lo guardan |
+| `upload` | TEXT | `WAITING`, `SENDING`, `PROCESSING`, `READY` o `FAILED` |
+| `notebook_id` | INTEGER, opcional | Cuaderno al que se sube |
+| `title` | TEXT, opcional | Su nombre en el cuaderno; se guarda antes de subirlo, para no repetirlo |
+| `source_id` | TEXT, opcional | Su identificador en Gemini Notebook |
+| `error` | TEXT, opcional | Código del último fallo |
+| `created_at` | INTEGER | |
+
+Borrar un apunte o su materia borra también su archivo. Al abrir la app se limpian los archivos sin apunte de hace más de 7 días y los apuntes sin archivo, como los que llegan de una copia de seguridad.
+
+### `notebooks` · cuadernos de Gemini Notebook
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | INTEGER | Llave primaria |
+| `subject_id` | INTEGER | Se borra con la materia; el cuaderno se queda en Google |
+| `exam_id` | INTEGER, opcional | Queda vacío si se borra el examen |
+| `remote_id` | TEXT | Su identificador en Gemini Notebook |
+| `name` | TEXT | «Informática forense · Parcial 1» |
+| `number`, `part` | INTEGER | Parcial, y parte si el anterior se llenó |
+| `created_at` | INTEGER | |
+
+### `drafts` · lo que se escribe al repasar o preparar un examen
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | INTEGER | Llave primaria |
+| `subject_id` | INTEGER | Se borra con la materia |
+| `exam_id` | INTEGER, opcional | Se borra con el examen |
+| `date` | INTEGER, opcional | La clase que se repasa |
+| `text` | TEXT | Hasta 4,000 caracteres |
+
 ### `search_recents` · búsquedas recientes
 | Columna | Tipo | Notas |
 |---|---|---|
@@ -122,6 +167,9 @@ Decidir sobre una sugerencia decide por todos los anuncios de esa materia y ese 
 | `session_log(local_date)` | Mapa de calor y resumen del mes |
 | `session_log(subject_id)` | Horas por materia |
 | `exam_suggestions(subject_id)` | Borrado en cascada |
+| `notes(subject_id)`, `notes(notebook_id)` | Apuntes de una materia o de un cuaderno, y borrado en cascada |
+| `notes(file)`, único | Un archivo es de un solo apunte |
+| `notebooks(subject_id)`, `notebooks(exam_id)`, `drafts(subject_id)`, `drafts(exam_id)` | Borrado en cascada |
 
 ## Cómo se cuentan las estadísticas
 
@@ -152,7 +200,8 @@ Decidir sobre una sugerencia decide por todos los anuncios de esa materia y ese 
 | Nombres de profesores | No salen del teléfono ni van a los registros |
 | Texto de anuncios | Solo un extracto, y se vacía al decidir |
 | Hábitos de estudio | Sin analítica ni envío a nadie |
+| Fotos y archivos de apuntes | En la carpeta privada, sin ubicación y fuera de la copia de seguridad |
 | Cuentas de Google | Solo el nombre, en DataStore y fuera de la copia de seguridad |
 | Tokens de Google | No se guardan |
 
-La copia de seguridad de Android incluye la base y los ajustes, para no perder el historial al cambiar de teléfono. El cronómetro en curso, los avisos atendidos y las conexiones con Google se excluyen: en otro teléfono hay que volver a entrar.
+La copia de seguridad de Android incluye la base y los ajustes, para no perder el historial al cambiar de teléfono. El cronómetro en curso, los avisos atendidos, los archivos de los apuntes y las conexiones con Google se excluyen: en otro teléfono hay que volver a entrar.
