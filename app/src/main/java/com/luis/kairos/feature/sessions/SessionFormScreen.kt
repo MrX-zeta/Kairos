@@ -36,7 +36,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -216,8 +215,8 @@ private fun SubjectTile(subject: Subject, selected: Boolean, modifier: Modifier 
             color = KairosTheme.colors.onSubject,
             textAlign = TextAlign.Center,
             overflow = TextOverflow.Ellipsis,
-            maxLines = 2,
-            style = KairosTheme.type.label.copy(lineHeight = 16.sp, hyphens = Hyphens.Auto),
+            maxLines = if (KairosTheme.largeFont) 3 else 2,
+            style = KairosTheme.type.label.copy(lineHeight = 16.sp),
         )
     }
 }

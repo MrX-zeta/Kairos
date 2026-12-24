@@ -204,7 +204,7 @@ private fun ExamRow(
                 exam.subject.name,
                 color = text,
                 overflow = TextOverflow.Ellipsis,
-                maxLines = if (KairosTheme.largeFont) 2 else 1,
+                maxLines = if (KairosTheme.largeFont) 3 else 1,
                 style = KairosTheme.type.body.copy(fontWeight = FontWeight.SemiBold),
             )
             Text(examDate(exam), color = quiet, style = KairosTheme.type.data.copy(fontWeight = FontWeight.Normal))

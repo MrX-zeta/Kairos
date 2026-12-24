@@ -37,7 +37,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
@@ -198,10 +197,7 @@ private fun ColorOption(theme: AppTheme, selected: Boolean) {
             Modifier.fillMaxWidth(),
             color = KairosTheme.colors.onSurface,
             textAlign = TextAlign.Center,
-            style = KairosTheme.type.data.copy(
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                hyphens = Hyphens.Auto,
-            ),
+            style = KairosTheme.type.data.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium),
         )
     }
 }

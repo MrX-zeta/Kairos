@@ -13,6 +13,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -32,7 +33,10 @@ private val SpaceGrotesk = FontFamily(Font(R.font.space_grotesk_bold, FontWeight
 
 private const val TABULAR = "tnum"
 
-/** Escala de DESIGN.md y Figma. Las cifras que cambian son tabulares para que no brinquen. */
+/**
+ * Escala de DESIGN.md y Figma. Las cifras que cambian son tabulares para que no brinquen.
+ * Donde caben varias líneas, una palabra que no entra completa se parte con guion.
+ */
 object KairosType {
     val clockKairos = TextStyle(
         fontFamily = Inter,
@@ -64,6 +68,7 @@ object KairosType {
         fontSize = 36.sp,
         lineHeight = 42.sp,
         letterSpacing = (-0.03).em,
+        hyphens = Hyphens.Auto,
     )
     val screenTitle = TextStyle(
         fontFamily = Inter,
@@ -76,29 +81,33 @@ object KairosType {
         fontWeight = FontWeight.SemiBold,
         fontSize = 22.sp,
         letterSpacing = (-0.02).em,
+        hyphens = Hyphens.Auto,
     )
     val dialogTitle = TextStyle(
         fontFamily = Inter,
         fontWeight = FontWeight.SemiBold,
         fontSize = 20.sp,
         lineHeight = 26.sp,
+        hyphens = Hyphens.Auto,
     )
     val clockStatus = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
-    val title = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-    val body = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Normal, fontSize = 16.sp)
+    val title = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, hyphens = Hyphens.Auto)
+    val body = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Normal, fontSize = 16.sp, hyphens = Hyphens.Auto)
     val support = TextStyle(
         fontFamily = Inter,
         fontWeight = FontWeight.Medium,
         fontSize = 15.sp,
         fontFeatureSettings = TABULAR,
+        hyphens = Hyphens.Auto,
     )
     val data = TextStyle(
         fontFamily = Inter,
         fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         fontFeatureSettings = TABULAR,
+        hyphens = Hyphens.Auto,
     )
-    val label = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 13.sp)
+    val label = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 13.sp, hyphens = Hyphens.Auto)
 }
 
 /** Una sola línea que se encoge antes que cortarse, con letra grande o pantallas angostas. */

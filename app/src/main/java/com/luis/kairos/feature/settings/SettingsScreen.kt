@@ -262,7 +262,7 @@ internal fun LinkRow(@DrawableRes icon: Int, text: String, value: String?, onCli
             horizontalArrangement = Arrangement.SpaceBetween,
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text, color = colors.onSurface, style = type.body.copy(fontWeight = FontWeight.Medium))
+            Text(text, Modifier.padding(end = 12.dp), color = colors.onSurface, style = type.body.copy(fontWeight = FontWeight.Medium))
             if (value != null) {
                 Text(value, color = colors.onSurfaceVariant, style = type.support.copy(fontWeight = FontWeight.Normal))
             }
