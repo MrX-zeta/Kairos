@@ -493,6 +493,10 @@
     <string name="notes_upload_unconnected">Saved on your phone</string>
     <string name="notes_upload_reconnect">Reconnect your account</string>
     <string name="notes_upload_sending">Uploading %1$d of %2$d</string>
+    <plurals name="notes_upload_reading">
+        <item quantity="one">Gemini is reading it</item>
+        <item quantity="other">Gemini is reading them</item>
+    </plurals>
     <string name="notes_upload_ready">%1$d of %2$d in your notebook</string>
     <plurals name="notes_upload_left">
         <item quantity="one">%d spot left. When it’s full, Kairos creates another notebook.</item>

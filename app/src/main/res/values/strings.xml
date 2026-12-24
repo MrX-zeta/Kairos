@@ -517,6 +517,10 @@
     <string name="notes_upload_unconnected">Guardados en tu teléfono</string>
     <string name="notes_upload_reconnect">Falta reconectar tu cuenta</string>
     <string name="notes_upload_sending">Subiendo %1$d de %2$d</string>
+    <plurals name="notes_upload_reading">
+        <item quantity="one">Gemini lo está leyendo</item>
+        <item quantity="other">Gemini los está leyendo</item>
+    </plurals>
     <string name="notes_upload_ready">%1$d de %2$d en tu cuaderno</string>
     <plurals name="notes_upload_left">
         <item quantity="one">Queda %d lugar. Al llenarse, Kairos crea otro cuaderno.</item>

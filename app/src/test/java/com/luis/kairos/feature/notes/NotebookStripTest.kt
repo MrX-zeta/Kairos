@@ -7,6 +7,7 @@ import com.luis.kairos.core.data.SubjectNotebook
 import com.luis.kairos.core.data.UploadState
 import com.luis.kairos.core.google.GoogleState
 import com.luis.kairos.core.google.GoogleStatus
+import com.luis.kairos.core.notebook.UploadProgress
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -25,12 +26,16 @@ class NotebookStripTest {
     @Test
     fun `cuenta lo que falta y lo que ya está en el cuaderno de ahora`() {
         val some = notes(UploadState.READY, UploadState.READY, UploadState.SENDING, UploadState.WAITING)
-        assertEquals(NotebookStrip.Sending(3, 4), notebookStrip(some, notebook, connected, true))
+        assertEquals(NotebookStrip.Sending(1, 2), notebookStrip(some, notebook, connected, true))
+        assertEquals(NotebookStrip.Sending(2, 3), notebookStrip(some, notebook, connected, true, UploadProgress(2, 3, null)))
         assertEquals(NotebookStrip.Waiting(2, true), notebookStrip(some, notebook, connected.copy(wifiOnly = true), false))
 
-        val reading = notes(UploadState.PROCESSING, UploadState.PROCESSING, UploadState.WAITING)
-        assertEquals(NotebookStrip.Sending(3, 3), notebookStrip(reading, notebook, connected, true))
-        assertEquals(NotebookStrip.Sending(2, 2), notebookStrip(reading.take(2), notebook, connected, true))
+        // Cuando ya se mandó todo, falta que Google los lea, conteste o no el último.
+        val reading = notes(UploadState.PROCESSING, UploadState.PROCESSING, UploadState.SENDING)
+        assertEquals(NotebookStrip.Sending(3, 3), notebookStrip(reading, notebook, connected, true, UploadProgress(3, 3, null)))
+        assertEquals(NotebookStrip.Reading(3), notebookStrip(reading, notebook, connected, true, UploadProgress(3, 3, 1f)))
+        assertEquals(NotebookStrip.Reading(2), notebookStrip(reading.take(2), notebook, connected, true))
+        assertEquals(NotebookStrip.Reading(2), notebookStrip(reading.take(2), notebook, connected, false))
 
         // Dos quedaron en el del parcial pasado.
         val old = notes(UploadState.READY, UploadState.READY).map { it.copy(notebookId = 3) }
@@ -50,7 +55,7 @@ class NotebookStripTest {
     fun `lo que falló se dice antes que lo que espera`() {
         val some = notes(UploadState.WAITING, UploadState.FAILED, UploadState.READY)
         assertEquals(NotebookStrip.Failed(1, some[1]), notebookStrip(some, notebook, connected, false))
-        assertEquals(NotebookStrip.Sending(2, 2), notebookStrip(some, notebook, connected, true))
+        assertEquals(NotebookStrip.Sending(1, 1), notebookStrip(some, notebook, connected, true))
     }
 
     private fun notes(vararg states: UploadState) = states.mapIndexed { index, state ->

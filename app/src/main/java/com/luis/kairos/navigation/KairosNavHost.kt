@@ -467,6 +467,7 @@ fun KairosNavHost(
                                 DeviceClock,
                                 container.notebook.state,
                                 container.uploader.active,
+                                container.uploader.progress,
                                 container.uploads::retry,
                             )
                         },

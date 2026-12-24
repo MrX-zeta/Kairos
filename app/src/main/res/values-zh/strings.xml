@@ -477,6 +477,9 @@
     <string name="notes_upload_unconnected">已保存在手机上</string>
     <string name="notes_upload_reconnect">需要重新连接账号</string>
     <string name="notes_upload_sending">正在上传第 %1$d 份，共 %2$d 份</string>
+    <plurals name="notes_upload_reading">
+        <item quantity="other">Gemini 正在阅读</item>
+    </plurals>
     <string name="notes_upload_ready">%2$d 份中有 %1$d 份已在笔记本中</string>
     <plurals name="notes_upload_left">
         <item quantity="other">还剩 %d 个位置。满了之后，Kairos 会新建一个笔记本。</item>

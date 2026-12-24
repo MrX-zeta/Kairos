@@ -127,8 +127,10 @@ fun NotesScreen(
         onBack,
         modifier,
     ) { strip ->
+        val sent = viewModel.sent.collectAsStateWithLifecycle()
         NotebookStripRow(
             strip,
+            sent::value,
             onOpen = state.notebook?.let { { onOpenNotebook(it) } },
             onShare = { state.subject?.let { onShare(it, state.shown(kind)) } },
             onReconnect,
@@ -152,7 +154,7 @@ internal fun NotesScreen(
     onPrepare: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    strip: @Composable (NotebookStrip) -> Unit = { NotebookStripRow(it, {}, {}, {}, {}) },
+    strip: @Composable (NotebookStrip) -> Unit = { NotebookStripRow(it, { null }, {}, {}, {}, {}) },
 ) {
     val subject = state.subject ?: return
     val margin = KairosTheme.spacing.screenMargin

@@ -510,6 +510,11 @@
     <string name="notes_upload_unconnected">Enregistrées sur ton téléphone</string>
     <string name="notes_upload_reconnect">Reconnecte ton compte</string>
     <string name="notes_upload_sending">Envoi %1$d sur %2$d</string>
+    <plurals name="notes_upload_reading">
+        <item quantity="one">Gemini la lit</item>
+        <item quantity="many">Gemini les lit</item>
+        <item quantity="other">Gemini les lit</item>
+    </plurals>
     <string name="notes_upload_ready">%1$d sur %2$d dans ton carnet</string>
     <plurals name="notes_upload_left">
         <item quantity="one">Il reste %d place. Une fois plein, Kairos crée un autre carnet.</item>
