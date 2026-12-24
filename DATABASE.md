@@ -135,7 +135,8 @@ Decidir sobre una sugerencia decide por todos los anuncios de esa materia y ese 
 
 - **`kairos_settings`:** tiempos, avisos, avisos de examen, sonido, vibración, pantalla encendida, inicio automático, estilo, color, modo (de inicio, oscuro) y onboarding visto. El idioma lo guarda Android; antes de Android 13, la app, en `kairos_language`.
 - **`kairos_reminders`:** hasta qué momento se atendieron los avisos y cuáles ya tocaron.
-- **`kairos_classroom`:** estado de la conexión, cuándo se autorizó, última revisión y si se detectan exámenes. Ni correo ni token.
+- **`kairos_classroom`:** estado de la conexión, cuándo se autorizó, cuenta, última revisión y si se detectan exámenes. Sin token.
+- **`kairos_notebook`:** lo mismo para Gemini Notebook, y si se sube solo con wifi.
 - **`kairos_timer`:** fase, estado, hora de fin, tiempo restante, posición en el ciclo, materia y referencia del arranque.
 
 ## Migraciones
@@ -151,6 +152,7 @@ Decidir sobre una sugerencia decide por todos los anuncios de esa materia y ese 
 | Nombres de profesores | No salen del teléfono ni van a los registros |
 | Texto de anuncios | Solo un extracto, y se vacía al decidir |
 | Hábitos de estudio | Sin analítica ni envío a nadie |
-| Correo y tokens de Google | No se guardan en la base |
+| Cuentas de Google | Solo el nombre, en DataStore y fuera de la copia de seguridad |
+| Tokens de Google | No se guardan |
 
-La copia de seguridad de Android incluye la base y los ajustes, para no perder el historial al cambiar de teléfono. El cronómetro en curso, los avisos atendidos y la conexión con Classroom se excluyen: en otro teléfono hay que volver a entrar.
+La copia de seguridad de Android incluye la base y los ajustes, para no perder el historial al cambiar de teléfono. El cronómetro en curso, los avisos atendidos y las conexiones con Google se excluyen: en otro teléfono hay que volver a entrar.

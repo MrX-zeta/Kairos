@@ -6,7 +6,7 @@
 2. **El registro.** Cada fase se guarda una sola vez, con su duración real.
 3. **Los exámenes.** Los avisos llegan 7 días y 1 día antes, también después de reiniciar.
 4. **Los datos.** Actualizar la app nunca borra materias, exámenes ni historial.
-5. **Sin internet.** Todo funciona en modo avión, salvo Classroom.
+5. **Sin internet.** Todo funciona en modo avión, salvo lo que habla con Google.
 
 Un error en esta lista detiene cualquier otra tarea.
 
@@ -21,7 +21,8 @@ Un error en esta lista detiene cualquier otra tarea.
 | Estadísticas | Unitaria y DAO | Medianoche, mes sin datos, fase saltada, materia borrada |
 | Detección de exámenes | Unitaria | Fechas en español, sin año, sin fecha, «examen» que no es aviso |
 | Conexión y revisión de Classroom | Unitaria, con cliente falso | Permiso vencido, sin internet, curso sin permiso, anuncio repetido, editado o ya decidido, desconectar a la mitad |
-| Lectura de Classroom | Instrumentada, sin red | Páginas, campos vacíos, respuesta enorme o mal formada |
+| Dos cuentas de Google | Unitaria, con cliente falso | Cada una con su cuenta, la misma en las dos, conexión vieja sin cuenta, cuenta que no sirve |
+| Lectura de Google | Instrumentada, sin red | Páginas, campos vacíos, respuesta enorme o mal formada, causa del error |
 | Validaciones | Unitaria | Los límites de [SECURITY.md](SECURITY.md) |
 | DAO y migraciones | Instrumentada | Cascadas, únicos y cada salto de versión |
 | Pantallas | Compose | Acciones principales, estado vacío, error y letra al 200 % |
@@ -66,15 +67,16 @@ Se usa el emulador `Pixel_7` (API 36), abierto **dentro de Android Studio**. Des
 - Un solo agente lo usa a la vez.
 - Si se vuelve lento, se sigue este orden: reiniciar `adb`, reiniciar el dispositivo con `adb reboot` y, como último recurso, abrirlo fuera de Android Studio.
 
-### Classroom sin una cuenta
+### Google sin una cuenta
 
-La compilación de prueba trae una cuenta falsa, que se maneja con `adb`. Al cambiar entre la falsa y la real hay que cerrar la app.
+La compilación de prueba trae dos cuentas falsas, «escuela» y «personal», que se manejan con `adb`. Al cambiar entre las falsas y las reales hay que cerrar la app.
 
 ```powershell
-$r = "com.luis.kairos/.DebugClassroomReceiver"
+$r = "com.luis.kairos/.DebugGoogleReceiver"
 adb shell am broadcast -n $r --es do on              # «off» vuelve a Google
-adb shell am broadcast -n $r --es do mode --es mode offline   # ok, noplay, blocked, expired o down
-adb shell am broadcast -n $r --es do revoke          # como si Google cerrara la conexión
+adb shell am broadcast -n $r --es do mode --es mode offline   # ok, noplay, blocked, off, expired, unopened, down o slow
+adb shell am broadcast -n $r --es do mode --es use NOTEBOOK --es mode offline   # lo mismo para los cuadernos
+adb shell am broadcast -n $r --es do revoke          # como si Google cerrara las conexiones
 adb shell "am broadcast -n $r --es do announce --es course c5 --es id a1 --es text 'Examen el 8 de enero' --ei ago 1"
 ```
 
@@ -99,6 +101,10 @@ En un teléfono real, antes de cada release y cuando la tarea toque esa parte.
 - [ ] Conectar, elegir materias y encontrar un examen de un anuncio.
 - [ ] Reconectar mueve la fecha 7 días; pasados los 7 días, avisa y se puede volver a entrar.
 - [ ] Desconectar conserva materias y exámenes, y quita a Kairos de la cuenta de Google.
+
+**Gemini Notebook**, con la cuenta personal
+- [ ] Conectar con Classroom ya conectado: los dos siguen conectados.
+- [ ] Desconectar uno no toca al otro.
 
 **Uso general**
 - [ ] Modo avión.
