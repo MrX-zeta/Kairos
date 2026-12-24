@@ -24,7 +24,7 @@ interface ReminderEffects {
 }
 
 /**
- * Los avisos de exámenes, de sesiones y del permiso de Classroom. En Android solo vive la alarma del próximo: al sonar programa el
+ * Los avisos de exámenes, de sesiones y de los permisos de Google. En Android solo vive la alarma del próximo: al sonar programa el
  * siguiente, y uno que ya no toca no deja nada que cancelar aunque el proceso haya muerto.
  */
 class ReminderScheduler(
@@ -35,8 +35,8 @@ class ReminderScheduler(
     private val clock: Clock,
     private val effects: ReminderEffects,
     private val examTime: () -> LocalTime = { EXAM_REMINDER_TIME },
-    /** Cuándo vence el permiso de Classroom. Nulo sin conectar. */
-    private val classroomExpiry: Flow<Instant?> = flowOf(null),
+    /** Cuándo vence el permiso de cada cuenta conectada. */
+    private val accountExpiry: Flow<Map<GoogleUse, Instant>> = flowOf(emptyMap()),
 ) {
     private val mutex = Mutex()
 
@@ -80,7 +80,7 @@ class ReminderScheduler(
             exams.exams,
             sessions.observeFrom(LocalDate.now(clock).minusDays(1)),
             settings,
-            classroomExpiry,
+            accountExpiry,
         ) { exams, sessions, settings, expiry ->
             remindersFor(exams, sessions, settings, clock.zone, examTime(), expiry)
         }

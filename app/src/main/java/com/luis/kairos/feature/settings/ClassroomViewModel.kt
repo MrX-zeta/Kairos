@@ -4,12 +4,12 @@ import android.app.PendingIntent
 import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.luis.kairos.core.classroom.AuthResult
 import com.luis.kairos.core.classroom.ClassroomConnection
-import com.luis.kairos.core.classroom.ClassroomResult
-import com.luis.kairos.core.classroom.ClassroomState
-import com.luis.kairos.core.classroom.ClassroomStatus
 import com.luis.kairos.core.classroom.ClassroomSync
+import com.luis.kairos.core.google.AuthResult
+import com.luis.kairos.core.google.GoogleResult
+import com.luis.kairos.core.google.GoogleState
+import com.luis.kairos.core.google.GoogleStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -25,7 +25,7 @@ enum class ClassroomNotice { OFFLINE, NOT_AVAILABLE, INCOMPLETE, FAILED, ACCESS_
 enum class ClassroomWork { CONNECT, SYNC, DISCONNECT }
 
 data class ClassroomUiState(
-    val classroom: ClassroomState = ClassroomState(),
+    val classroom: GoogleState = GoogleState(),
     val busy: ClassroomWork? = null,
     val notice: ClassroomNotice? = null,
     /** Lo que dejó [notice]. */
@@ -37,9 +37,9 @@ data class ClassroomUiState(
 )
 
 /** Lo que dijo una búsqueda ya no vale si la cuenta se bloqueó o se desconectó después. */
-internal fun classroomUiState(classroom: ClassroomState, progress: ClassroomUiState) = progress.copy(
+internal fun classroomUiState(classroom: GoogleState, progress: ClassroomUiState) = progress.copy(
     classroom = classroom,
-    notice = progress.notice.takeUnless { progress.noticeFrom == ClassroomWork.SYNC && classroom.status != ClassroomStatus.CONNECTED },
+    notice = progress.notice.takeUnless { progress.noticeFrom == ClassroomWork.SYNC && classroom.status != GoogleStatus.CONNECTED },
 )
 
 class ClassroomViewModel(private val connection: ClassroomConnection, private val sync: ClassroomSync) : ViewModel() {
@@ -49,22 +49,24 @@ class ClassroomViewModel(private val connection: ClassroomConnection, private va
     val uiState: StateFlow<ClassroomUiState?> = combine(connection.state, progress, ::classroomUiState)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    fun picker(): Intent = connection.picker()
+
     /** También reconecta. */
-    fun connect() = work(ClassroomWork.CONNECT) { attend { connection.connect() } }
+    fun connect(account: String?) = work(ClassroomWork.CONNECT) { attend { connection.connect(account) } }
 
     fun onConsentOpened() = progress.update { it.copy(consent = null) }
 
-    fun onConsentAnswered(data: Intent?) = work(ClassroomWork.CONNECT) { attend { connection.finish(data) } }
+    fun onConsentAnswered(data: Intent?, account: String?) = work(ClassroomWork.CONNECT) { attend { connection.finish(data, account) } }
 
     fun onChooseOpened() = progress.update { it.copy(choose = false) }
 
     fun sync() = work(ClassroomWork.SYNC) {
         when (val result = sync.sync(byHand = true)) {
-            is ClassroomResult.Success -> if (result.value > 0) ClassroomNotice.FOUND else ClassroomNotice.NOTHING_NEW
-            ClassroomResult.Offline -> ClassroomNotice.OFFLINE
-            ClassroomResult.Unavailable -> ClassroomNotice.DOWN
+            is GoogleResult.Success -> if (result.value > 0) ClassroomNotice.FOUND else ClassroomNotice.NOTHING_NEW
+            GoogleResult.Offline -> ClassroomNotice.OFFLINE
+            is GoogleResult.Unavailable -> ClassroomNotice.DOWN
             // La pantalla ya cambió y lo explica.
-            ClassroomResult.Unauthorized, ClassroomResult.Forbidden -> null
+            GoogleResult.Unauthorized, is GoogleResult.Forbidden -> null
         }
     }
 
@@ -79,15 +81,15 @@ class ClassroomViewModel(private val connection: ClassroomConnection, private va
         when (val result = attempt()) {
             is AuthResult.NeedsConsent -> progress.update { it.copy(consent = result.screen) }
             is AuthResult.Granted -> {
-                val connected = connection.state.first().status == ClassroomStatus.CONNECTED
+                val connected = connection.state.first().status == GoogleStatus.CONNECTED
                 // Al reconectar ya estaban elegidas.
-                if (connected && before != ClassroomStatus.RECONNECT) progress.update { it.copy(choose = true) }
+                if (connected && before != GoogleStatus.RECONNECT) progress.update { it.copy(choose = true) }
             }
             AuthResult.Cancelled -> Unit
             AuthResult.Incomplete -> return ClassroomNotice.INCOMPLETE
             AuthResult.Offline -> return ClassroomNotice.OFFLINE
             AuthResult.NotAvailable -> return ClassroomNotice.NOT_AVAILABLE
-            AuthResult.Failed -> return ClassroomNotice.FAILED
+            is AuthResult.Refused, AuthResult.Failed -> return ClassroomNotice.FAILED
         }
         return null
     }

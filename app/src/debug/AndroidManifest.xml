@@ -30,9 +30,9 @@
             android:exported="true"
             android:permission="android.permission.DUMP" />
 
-        <!-- Un Classroom de mentira que se controla desde adb. -->
+        <!-- Classroom y Gemini Notebook de mentira, que se controlan desde adb. -->
         <receiver
-            android:name=".DebugClassroomReceiver"
+            android:name=".DebugGoogleReceiver"
             android:exported="true"
             android:permission="android.permission.DUMP" />
         <activity

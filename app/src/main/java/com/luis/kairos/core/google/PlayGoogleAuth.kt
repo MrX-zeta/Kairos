@@ -1,5 +1,7 @@
-package com.luis.kairos.core.classroom
+package com.luis.kairos.core.google
 
+import android.accounts.Account
+import android.accounts.AccountManager
 import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
@@ -16,19 +18,24 @@ import com.google.android.gms.tasks.Task
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
 
-private val SCOPES = listOf("courses", "announcements").map { Scope("https://www.googleapis.com/auth/classroom.$it.readonly") }
+private const val GOOGLE_ACCOUNT = "com.google"
 
 /** Google Play Services reconoce la app por su paquete y su firma: aquí no hay ningún ID ni secreto. */
-class GoogleClassroomAuth(private val context: Context) : ClassroomAuth {
+class PlayGoogleAuth(private val context: Context, scopes: List<String>) : GoogleAuth {
+    private val scopes = scopes.map(::Scope)
     private val google = Identity.getAuthorizationClient(context)
 
-    override suspend fun authorize(): AuthResult {
+    override fun picker(): Intent = AccountManager.newChooseAccountIntent(null, null, arrayOf(GOOGLE_ACCOUNT), null, null, null, null)
+
+    override suspend fun authorize(account: String?): AuthResult {
         if (GoogleApiAvailabilityLight.getInstance().isGooglePlayServicesAvailable(context) != ConnectionResult.SUCCESS) {
             return AuthResult.NotAvailable
         }
         // Sin red, Google puede tardar o abrir su pantalla para nada.
         if (context.getSystemService(ConnectivityManager::class.java).activeNetwork == null) return AuthResult.Offline
-        val task = google.authorize(AuthorizationRequest.builder().setRequestedScopes(SCOPES).build()).await()
+        val request = AuthorizationRequest.builder().setRequestedScopes(scopes)
+        if (account != null) request.setAccount(Account(account, GOOGLE_ACCOUNT))
+        val task = google.authorize(request.build()).await()
         return if (task.isSuccessful) task.result.toAuthResult() else task.exception.toAuthResult()
     }
 
@@ -52,8 +59,8 @@ class GoogleClassroomAuth(private val context: Context) : ClassroomAuth {
         return when {
             hasResolution() && screen != null -> AuthResult.NeedsConsent(screen)
             token == null -> AuthResult.Failed
-            // En la pantalla de Google se puede aceptar solo uno.
-            !grantedScopes.containsAll(SCOPES.map(Scope::getScopeUri)) -> AuthResult.Incomplete
+            // En la pantalla de Google se puede aceptar solo una parte.
+            !grantedScopes.containsAll(scopes.map(Scope::getScopeUri)) -> AuthResult.Incomplete
             else -> AuthResult.Granted(token)
         }
     }

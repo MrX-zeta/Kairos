@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 9 a 11. Solo se copia lo incluido: quedan fuera el cronómetro en curso (kairos_timer) y la conexión con Classroom (kairos_classroom). -->
+<!-- Android 9 a 11. Solo se copia lo incluido: quedan fuera el cronómetro en curso (kairos_timer) y las conexiones con Google (kairos_classroom y kairos_notebook). -->
 <full-backup-content>
     <include domain="database" path="kairos.db" />
     <include domain="database" path="kairos.db-wal" />

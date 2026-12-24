@@ -4,9 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.luis.kairos.core.classroom.ClassroomConnection
-import com.luis.kairos.core.classroom.ClassroomResult
 import com.luis.kairos.core.classroom.Course
 import com.luis.kairos.core.data.SubjectRepository
+import com.luis.kairos.core.google.GoogleResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -50,11 +50,11 @@ class CoursesViewModel(
         outcome.value = CoursesUiState.Loading
         viewModelScope.launch {
             outcome.value = when (val result = connection.courses()) {
-                is ClassroomResult.Success -> null.also { courses.value = result.value }
-                ClassroomResult.Offline -> CoursesUiState.Failed(offline = true)
-                ClassroomResult.Unavailable -> CoursesUiState.Failed(offline = false)
+                is GoogleResult.Success -> null.also { courses.value = result.value }
+                GoogleResult.Offline -> CoursesUiState.Failed(offline = true)
+                is GoogleResult.Unavailable -> CoursesUiState.Failed(offline = false)
                 // La pantalla de atrás explica qué pasó con la cuenta.
-                ClassroomResult.Unauthorized, ClassroomResult.Forbidden -> CoursesUiState.Closed(saved = false)
+                GoogleResult.Unauthorized, is GoogleResult.Forbidden -> CoursesUiState.Closed(saved = false)
             }
         }
     }

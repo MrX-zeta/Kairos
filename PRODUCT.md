@@ -20,7 +20,7 @@ Estudiantes con clases entre semana y exámenes repartidos en varias materias. L
 | **Inicio** | Cronómetro Pomodoro con pausa y salto entre concentración y descanso. Muestra la materia en curso y los exámenes cercanos. |
 | **Sesiones** | Horario de lunes a viernes, materias, exámenes y sesiones programadas. |
 | **Estadísticas** | Mapa de calor del mes, sesiones, días activos, tiempo de concentración y de descanso, y horas por materia. |
-| **Ajustes** | Tiempos, avisos, sonido, vibración, pantalla encendida, idioma, apariencia y Classroom. |
+| **Ajustes** | Tiempos, avisos, sonido, vibración, pantalla encendida, idioma, apariencia, Classroom y Gemini Notebook. |
 
 ## Reglas del producto
 
@@ -52,12 +52,16 @@ Estudiantes con clases entre semana y exámenes repartidos en varias materias. L
 - Desconectar conserva materias y exámenes.
 - La escuela puede bloquear la conexión. Todo lo demás funciona sin ella.
 
+**Gemini Notebook** (opcional)
+- Usa la cuenta personal; la escolar no puede. Es otra conexión: no toca la de Classroom.
+- Google pide volver a entrar cada 7 días. Kairos avisa un día antes.
+
 ## Principios
 
 1. **No interrumpir.** Lo frecuente se resuelve con un toque o sin tocar nada.
-2. **Sin conexión primero.** Los datos viven en el teléfono. Solo Classroom usa internet.
+2. **Sin conexión primero.** Los datos viven en el teléfono. Solo Classroom y Gemini Notebook usan internet.
 3. **Siempre responder.** Toda acción tiene una respuesta visible y, si borra algo, se puede deshacer o se confirma.
-4. **Pocos avisos.** Solo cambios de fase, sesiones programadas, exámenes y, con Classroom conectado, cuándo volver a entrar.
+4. **Pocos avisos.** Solo cambios de fase, sesiones programadas, exámenes y, con una cuenta de Google conectada, cuándo volver a entrar.
 5. **Seria y clara.** Sin mascotas y sin publicidad.
 6. **Acompaña, no califica.** Sin rachas, puntos, metas ni notas. Muestra lo hecho sin juzgarlo.
 
@@ -76,5 +80,5 @@ Español (castellano), inglés, francés, alemán y chino.
 
 - Un ciclo de 4 sesiones termina con la app cerrada, con avisos a tiempo y registro correcto.
 - Los avisos de examen llegan aunque el teléfono se haya reiniciado.
-- Todo, salvo Classroom, funciona en modo avión.
+- Todo, salvo Classroom y Gemini Notebook, funciona en modo avión.
 - La app se puede usar completa con TalkBack y con letra grande.

@@ -2,9 +2,9 @@ package com.luis.kairos.feature.sessions
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.luis.kairos.core.classroom.ClassroomResult
 import com.luis.kairos.core.data.PlannedSessionRepository
 import com.luis.kairos.core.data.Subject
+import com.luis.kairos.core.google.GoogleResult
 import java.time.Clock
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -25,15 +25,15 @@ class SessionsViewModel(
     subjects: Flow<List<Subject>>,
     planned: PlannedSessionRepository,
     private val clock: Clock,
-    private val sync: suspend () -> ClassroomResult<Int>,
+    private val sync: suspend () -> GoogleResult<Int>,
 ) : ViewModel() {
     private val _syncing = MutableStateFlow(false)
     val syncing: StateFlow<Boolean> = _syncing.asStateFlow()
 
-    private val _synced = MutableStateFlow<ClassroomResult<Int>?>(null)
+    private val _synced = MutableStateFlow<GoogleResult<Int>?>(null)
 
     /** Cómo terminó la última búsqueda, hasta que la pantalla lo dice. */
-    val synced: StateFlow<ClassroomResult<Int>?> = _synced.asStateFlow()
+    val synced: StateFlow<GoogleResult<Int>?> = _synced.asStateFlow()
 
     fun sync() {
         if (_syncing.value) return

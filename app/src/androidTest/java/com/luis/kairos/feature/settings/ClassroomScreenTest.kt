@@ -16,10 +16,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import com.luis.kairos.R
-import com.luis.kairos.core.classroom.ClassroomState
-import com.luis.kairos.core.classroom.ClassroomStatus
 import com.luis.kairos.core.data.longDate
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.google.GoogleState
+import com.luis.kairos.core.google.GoogleStatus
 import java.time.Instant
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
@@ -42,13 +42,13 @@ class ClassroomScreenTest {
         press(R.string.classroom_skip)
         assertEquals(listOf("conectar", "atras"), calls)
 
-        become(ClassroomStatus.RECONNECT)
+        become(GoogleStatus.RECONNECT)
         press(R.string.classroom_reconnect)
         press(R.string.classroom_disconnect)
         assertEquals(listOf("conectar", "atras", "conectar", "desconectar"), calls)
 
         calls.clear()
-        become(ClassroomStatus.BLOCKED)
+        become(GoogleStatus.BLOCKED)
         press(R.string.classroom_add_by_hand)
         press(R.string.classroom_retry)
         assertEquals(listOf("examen", "conectar"), calls)
@@ -58,7 +58,7 @@ class ClassroomScreenTest {
     fun conectadoDiceCuandoTocaVolverAEntrar() {
         show()
         val entered = Instant.now()
-        state = ClassroomUiState(ClassroomState(ClassroomStatus.CONNECTED, authorizedAt = entered))
+        state = ClassroomUiState(GoogleState(GoogleStatus.CONNECTED, authorizedAt = entered))
         val date = entered.atZone(ZoneId.systemDefault()).toLocalDate().plusDays(7)
         rule.onNodeWithText(context.getString(R.string.classroom_expiry, context.resources.longDate(date)))
             .performScrollTo().assertIsDisplayed()
@@ -103,8 +103,8 @@ class ClassroomScreenTest {
         }
     }
 
-    private fun become(status: ClassroomStatus) {
-        state = ClassroomUiState(ClassroomState(status))
+    private fun become(status: GoogleStatus) {
+        state = ClassroomUiState(GoogleState(status))
     }
 
     private fun press(text: Int) {

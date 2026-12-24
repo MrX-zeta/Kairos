@@ -4,9 +4,9 @@ import android.app.Application
 import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
-import com.luis.kairos.core.classroom.ClassroomStatus
 import com.luis.kairos.core.classroom.setClassroomChecks
 import com.luis.kairos.core.data.withSavedLanguage
+import com.luis.kairos.core.google.GoogleStatus
 import java.util.Locale
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -36,7 +36,7 @@ open class KairosApp : Application() {
         container.scope.launch { container.settings.settings.collect { container.timer.sync() } }
         container.scope.launch { container.reminders.watch() }
         container.scope.launch {
-            container.classroom.state.map { it.status == ClassroomStatus.CONNECTED && it.detectExams }
+            container.classroom.state.map { it.status == GoogleStatus.CONNECTED && it.detectExams }
                 .distinctUntilChanged()
                 .collect { setClassroomChecks(it) }
         }

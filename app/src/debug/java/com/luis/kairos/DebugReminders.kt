@@ -30,7 +30,7 @@ class DebugRemindersReceiver : BroadcastReceiver() {
             when (it) {
                 is Reminder.OfExam -> "$at examen ${it.exam.id}, ${it.daysBefore} dias antes"
                 is Reminder.OfSession -> "$at sesion ${it.session.id}"
-                is Reminder.OfClassroom -> "$at classroom"
+                is Reminder.OfAccount -> "$at ${it.use}"
             }
         }
     }

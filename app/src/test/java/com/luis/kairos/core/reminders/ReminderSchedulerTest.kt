@@ -346,7 +346,7 @@ class ReminderSchedulerTest {
         scheduler.sync()
         assertEquals("2027-01-03T10:00", effects.alarm())
         ringAlarm()
-        assertEquals(listOf(Reminder.OfClassroom(instant("2027-01-03T10:00"), instant("2027-01-04T10:00"))), effects.shown)
+        assertEquals(listOf(Reminder.OfAccount(instant("2027-01-03T10:00"), GoogleUse.CLASSROOM, instant("2027-01-04T10:00"))), effects.shown)
 
         expiry.value = null
         scheduler.sync()
@@ -367,7 +367,7 @@ class ReminderSchedulerTest {
     }
 
     private fun newScheduler() =
-        ReminderScheduler(exams, sessions, settings, store, clock, effects, classroomExpiry = expiry)
+        ReminderScheduler(exams, sessions, settings, store, clock, effects, accountExpiry = expiry.map { at -> listOfNotNull(at?.let { GoogleUse.CLASSROOM to it }).toMap() })
 
     private fun instant(local: String) = LocalDateTime.parse(local).atZone(clock.zone).toInstant()
 

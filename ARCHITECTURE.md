@@ -27,7 +27,9 @@ Código en `app/src/main/java/com/luis/kairos/`.
 | `core/data` | Repositorios, ajustes y sugerencia de símbolo y color |
 | `core/timer` | Motor del cronómetro, servicio y notificación |
 | `core/reminders` | Avisos de exámenes y sesiones programadas |
-| `core/classroom` | Autorización, lectura y detección de exámenes |
+| `core/google` | Cuentas de Google: permiso, conexión y lectura por internet |
+| `core/classroom` | Lectura de Classroom y detección de exámenes |
+| `core/notebook` | Gemini Notebook, donde viven los cuadernos |
 | `navigation` | Rutas y barra inferior |
 | `feature/*` | `home`, `sessions`, `exams`, `search`, `stats`, `settings` y `onboarding` |
 
@@ -40,7 +42,8 @@ flowchart TD
     F --> D[core/designsystem]
     C --> B[core/database]
     R[core/reminders] --> C
-    G[core/classroom] --> C
+    G["core/classroom y core/notebook"] --> C
+    G --> O[core/google]
 ```
 
 - `core` nunca depende de `feature`.
@@ -87,22 +90,39 @@ Un examen programa hasta dos alarmas: 7 días y 1 día antes, a las 18:00. Se re
 
 `ReminderScheduler` guarda hasta qué momento atendió los avisos. Si el teléfono estaba apagado, al volver manda los que tocaron desde entonces: el de un examen, solo el mismo día; el de una sesión, hasta 60 minutos tarde. No repite ninguno ni manda uno anterior a la creación del examen. Los interruptores de Ajustes silencian sin cambiar lo elegido en cada examen, y un aviso silenciado cuenta como atendido.
 
+## Cuentas de Google
+
+Classroom usa la cuenta escolar y Gemini Notebook, la personal. Cada conexión tiene su cuenta, su permiso y su DataStore: leer, renovar o desconectar una no toca a la otra.
+
+| Pieza | Hace |
+|---|---|
+| `GoogleAuth` | Abre el selector de cuentas de Android, pide el permiso a Google Play Services y devuelve un token de una hora, que no se guarda |
+| `GoogleHttp` | Peticiones con `HttpURLConnection` y `org.json`, con límite de tiempo y tamaño |
+| `GoogleConnection` | Conecta, reconecta y desconecta. Es la única que toca el token |
+| `GoogleStore` | Estado y cuenta de una conexión |
+
+- Un token rechazado se pide otra vez una sola vez. Si Google ya no lo da, la conexión queda en «Vuelve a entrar» y se avisa.
+- Google retira el permiso de toda la app en una cuenta. Si las dos conexiones usan la misma, no se retira mientras quede una.
+- Una conexión de antes de recordar la cuenta sigue funcionando: Google responde con la que ya tenía.
+- En las compilaciones de prueba, `DebugGoogle` cambia a Google por cuentas falsas. No existe en el *release*.
+
+## Gemini Notebook
+
+La API está en vista previa: todas sus rutas viven en `NotebookClient`. Una cuenta que no puede usar los cuadernos no queda conectada, y la pantalla dice por qué con el código de Google. Conectar solo lee; no crea nada.
+
 ## Classroom
 
 Opcional y de solo lectura. Un trabajo periódico revisa los anuncios cuando hay internet, busca palabras y fechas, y guarda una **sugerencia**. Nunca crea un examen por su cuenta. Si falla o la escuela lo bloquea, el resto de la app no se entera.
 
 | Pieza | Hace |
 |---|---|
-| `ClassroomAuth` | Pide el permiso a Google Play Services y devuelve un token de una hora, que no se guarda |
-| `ClassroomClient` | Lee cursos y anuncios con `HttpURLConnection` y `org.json`, con límite de tiempo y tamaño |
-| `ClassroomConnection` | Conecta, reconecta y desconecta. Es la única que toca el token |
+| `ClassroomClient` | Lee cursos y anuncios |
+| `ClassroomConnection` | La conexión escolar |
 | `ExamDetector` | Reglas simples: palabra y fecha en la misma oración |
 | `ClassroomSync` | Revisa los cursos enlazados y guarda lo que encuentra |
 | `ClassroomWorker` | La llama cada 6 horas. Solo existe con la cuenta conectada y la detección encendida |
 
-- Un token rechazado se pide otra vez una sola vez. Si Google ya no lo da, la conexión queda en «Vuelve a entrar» y se avisa.
 - Un curso sin permiso se salta. Sin internet o con Google caído, se espera a la siguiente revisión.
-- En las compilaciones de prueba, `DebugClassroom` cambia a Google por una cuenta falsa. No existe en el *release*.
 
 ## Dónde vive cada dato
 
@@ -113,6 +133,7 @@ Opcional y de solo lectura. Un trabajo periódico revisa los anuncios cuando hay
 | Cronómetro en curso | DataStore `kairos_timer` |
 | Avisos atendidos | DataStore `kairos_reminders` |
 | Conexión con Classroom | DataStore `kairos_classroom` |
+| Conexión con Gemini Notebook | DataStore `kairos_notebook` |
 | Permiso de Google | Lo administra Google Play Services; Kairos no guarda tokens |
 
 ## Decisiones que no se cambian sin acuerdo

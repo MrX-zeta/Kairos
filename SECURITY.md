@@ -4,7 +4,7 @@
 
 No hay cuentas, servidor ni inicio de sesión propio. Entra quien tiene el teléfono desbloqueado, y Android aísla los datos de la app.
 
-El único inicio de sesión es el de **Google para Classroom**, es opcional y ocurre en la pantalla de Google. Kairos nunca ve la contraseña. El límite de intentos y la verificación en dos pasos también son de Google.
+El único inicio de sesión es el de **Google**, es opcional y ocurre en sus pantallas: la cuenta escolar para Classroom y la personal para Gemini Notebook. Kairos nunca ve la contraseña. El límite de intentos y la verificación en dos pasos también son de Google.
 
 ## Quién puede qué
 
@@ -12,6 +12,7 @@ El único inicio de sesión es el de **Google para Classroom**, es opcional y oc
 |---|---|---|
 | Dueño del teléfono | Todo | |
 | Kairos en Classroom | Leer cursos y anuncios | Publicar, entregar tareas o ver calificaciones |
+| Kairos en Gemini Notebook | Crear y ver los cuadernos de esa cuenta y agregarles apuntes | Ver otra cosa de la cuenta, como Drive o el correo |
 | Otras apps | Abrir Kairos | Leer sus datos o controlar el cronómetro |
 | Administrador de la escuela | Bloquear la conexión | Ver los datos de Kairos |
 
@@ -24,17 +25,20 @@ El único inicio de sesión es el de **Google para Classroom**, es opcional y oc
 | `SCHEDULE_EXACT_ALARM` (hasta Android 12L) y `USE_EXACT_ALARM` (desde Android 13) | Terminar cada fase a tiempo |
 | `RECEIVE_BOOT_COMPLETED` | Reprogramar avisos al reiniciar |
 | `VIBRATE` | Vibrar al terminar |
-| `INTERNET` | Solo Classroom; sin conectar una cuenta no se usa |
-| `ACCESS_NETWORK_STATE` y `WAKE_LOCK` | Los agrega WorkManager para revisar Classroom solo con internet y sin que el teléfono se duerma a la mitad. El primero también dice si hay red antes de conectar |
+| `INTERNET` | Solo Classroom y Gemini Notebook; sin conectar una cuenta no se usa |
+| `ACCESS_NETWORK_STATE` y `WAKE_LOCK` | Los agrega WorkManager para trabajar en segundo plano solo con internet y sin que el teléfono se duerma a la mitad. El primero también dice si hay red antes de conectar |
 
-Si se niega un permiso, la app explica qué deja de funcionar y sigue. En Classroom solo se piden `classroom.courses.readonly` y `classroom.announcements.readonly`. No incluyen el nombre del profesor, así que se escribe a mano.
+Si se niega un permiso, la app explica qué deja de funcionar y sigue. En Classroom solo se piden `classroom.courses.readonly` y `classroom.announcements.readonly`. No incluyen el nombre del profesor, así que se escribe a mano. En Gemini Notebook, solo `notebook`.
+
+La cuenta se elige en el selector de Android, que no pide permisos.
 
 ## Secretos
 
 - La app **no contiene secretos**: un APK se puede abrir y leer. El identificador de cliente de Google no es secreto; un *client secret* nunca va en la app.
 - La llave de firma y sus contraseñas viven fuera del repositorio, con respaldo. Si se pierde, no se podrá actualizar la app instalada.
 - Los tokens de acceso los entrega Google Play Services al momento y no se guardan. Viajan en el encabezado o en el cuerpo, nunca en la dirección.
-- Reconectar y desconectar retiran el permiso en Google. Sin internet, desconectar limpia el teléfono y la pantalla dice cómo quitar el permiso en la cuenta.
+- De cada conexión se guarda en el teléfono el nombre de su cuenta, para pedir el permiso siempre a la misma. No va a la copia de seguridad ni a los registros.
+- Reconectar y desconectar retiran el permiso en Google. Google lo quita de toda la app en esa cuenta: si las dos conexiones usan la misma, no se retira mientras quede una. Sin internet, desconectar limpia el teléfono y la pantalla dice cómo quitar el permiso en la cuenta.
 - Si un secreto llega al repositorio, se revoca. Borrar el commit no basta.
 
 ## Lo que entra
@@ -51,6 +55,7 @@ No hay servidor que valide, así que valida la app, en el repositorio y no solo 
 | Sesiones programadas | 1 a 12 |
 | Búsqueda | Hasta 80 caracteres; siempre con parámetros de Room, nunca SQL armado con texto |
 | Respuestas de Classroom | Se tratan como texto no confiable: hasta 2 MB y 15 segundos, sin seguir redirecciones, campos opcionales y fechas de hoy a un año. Nunca crean un examen solas |
+| Respuestas de Gemini Notebook | Los mismos límites. Del error solo se muestran el código y la causa, si es una constante de Google |
 | Intents y enlaces | Solo los propios; cualquier dato extra desconocido se ignora |
 
 ## Componentes de Android
@@ -59,7 +64,7 @@ No hay servidor que valide, así que valida la app, en el repositorio y no solo 
 - De las librerías queda exportado `SystemJobService`, de WorkManager: lo protege `BIND_JOB_SERVICE`, que solo tiene Android. Los demás se quitan del manifiesto.
 - Los `PendingIntent` son explícitos e inmutables.
 - Tráfico sin cifrar deshabilitado.
-- La cuenta falsa de Classroom y sus componentes solo existen en las compilaciones de prueba.
+- Las cuentas falsas de Google y sus componentes solo existen en las compilaciones de prueba.
 - El aviso de un posible examen dice materia y fecha, nunca el texto del anuncio.
 - En la pantalla bloqueada, la notificación respeta la configuración de privacidad del teléfono.
 
