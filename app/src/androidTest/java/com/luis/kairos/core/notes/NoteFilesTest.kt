@@ -108,6 +108,8 @@ class NoteFilesTest {
         assertEquals(Refusal.UNREADABLE, refused(context.getDatabasePath("kairos.db").toUri()))
         val own = File(folder, "propia.jpg").apply { parentFile?.mkdirs(); writeText("x") }
         assertEquals(Refusal.UNREADABLE, refused(files.uri(own.name)))
+        // Android quita el usuario de adelante y abre la misma.
+        assertEquals(Refusal.UNREADABLE, refused(files.uri(own.name).run { buildUpon().encodedAuthority("0@$authority").build() }))
         own.delete()
         assertEquals(Refusal.UNREADABLE, refused("content://no.existe/1".toUri()))
         assertEquals(here, folder.list().orEmpty().toSet())

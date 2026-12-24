@@ -112,8 +112,8 @@ class NoteFiles(private val context: Context) {
 
     /** Copia un archivo de otra app. */
     suspend fun take(uri: Uri): Taken = withContext(Dispatchers.IO) {
-        // Con `file://` o con su propio proveedor, otra app podría pedirle a Kairos que lea lo suyo.
-        if (uri.scheme != "content" || uri.authority == authority) return@withContext refused(null, Refusal.UNREADABLE)
+        // Con `file://` o con su propio proveedor, otra app podría pedirle a Kairos que lea lo suyo. Android ignora lo que va antes de la @.
+        if (uri.scheme != "content" || uri.authority?.substringAfterLast('@') == authority) return@withContext refused(null, Refusal.UNREADABLE)
         val copy = newName("tmp")
         var name: String? = null
         try {
