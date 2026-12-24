@@ -11,8 +11,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
@@ -101,7 +104,7 @@ fun KairosFab(
             Box(
                 Modifier
                     .size(56.dp)
-                    .pressable(CircleShape, container) { open = !open },
+                    .pressable(CircleShape, container, Touch.SHRINK) { open = !open },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -134,9 +137,10 @@ private fun FabAction(
             slideOutVertically(tween(KairosMotion.PRESS, easing = KairosMotion.easeOut)) { it / 2 },
     ) {
         val interaction = remember { MutableInteractionSource() }
+        val press = rememberPress(interaction)
         Row(
             Modifier
-                .pressScale(interaction)
+                .shrink(press)
                 .clickable(interaction, indication = null, role = Role.Button, onClick = onClick),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -153,7 +157,9 @@ private fun FabAction(
             Box(
                 Modifier
                     .size(56.dp)
-                    .elevated(KairosTheme.shapes.card, colors.surfaceContainerHigh),
+                    .elevated(KairosTheme.shapes.card, colors.surfaceContainerHigh, press)
+                    .clip(KairosTheme.shapes.card)
+                    .indication(interaction, LocalIndication.current),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(painterResource(icon), contentDescription = null, Modifier.size(22.dp), tint = colors.primary)

@@ -58,7 +58,7 @@ fun KairosSubjectField(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 60.dp)
-                    .pressable(KairosTheme.shapes.group, selected?.color?.container ?: colors.surface, flat = true, onClickLabel = label) { open = true }
+                    .pressable(KairosTheme.shapes.group, selected?.color?.container ?: colors.surface, Touch.TONE, flat = true, onClickLabel = label) { open = true }
                     .then(if (error != null) Modifier.border(FocusBorder, colors.error, KairosTheme.shapes.group) else Modifier)
                     .semantics { error?.let { error(it) } }
                     .padding(horizontal = 16.dp, vertical = 12.dp),

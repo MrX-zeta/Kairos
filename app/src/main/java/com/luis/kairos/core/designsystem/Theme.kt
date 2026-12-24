@@ -1,5 +1,6 @@
 package com.luis.kairos.core.designsystem
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -24,7 +25,10 @@ private val MaterialShapes = Shapes(
 @Composable
 fun KairosTheme(theme: AppTheme = AppTheme.EMBER, light: Boolean = false, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalStyle provides theme.style) {
-        MaterialTheme(theme.colorScheme(light), shapes = MaterialShapes, typography = MaterialTypography, content = content)
+        MaterialTheme(theme.colorScheme(light), shapes = MaterialShapes, typography = MaterialTypography) {
+            // Lo que no pide otra respuesta solo enseña el foco.
+            CompositionLocalProvider(LocalIndication provides focusIndication(), content = content)
+        }
     }
 }
 

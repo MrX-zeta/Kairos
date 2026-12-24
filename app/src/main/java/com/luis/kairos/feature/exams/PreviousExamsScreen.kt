@@ -36,6 +36,7 @@ import com.luis.kairos.core.designsystem.KairosDialog
 import com.luis.kairos.core.designsystem.KairosIconButton
 import com.luis.kairos.core.designsystem.KairosSubscreenHeader
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.Touch
 import com.luis.kairos.core.designsystem.elevated
 import com.luis.kairos.core.designsystem.pressable
 import com.luis.kairos.core.designsystem.primaryText
@@ -120,7 +121,7 @@ private fun PreviousExamRow(exam: Exam, onRecover: (() -> Unit)?, onDelete: () -
                 Box(
                     Modifier
                         .heightIn(min = KairosTheme.spacing.minTouch)
-                        .pressable(KairosTheme.shapes.control, Color.Transparent, flat = true, onClick = onRecover),
+                        .pressable(KairosTheme.shapes.control, Color.Transparent, Touch.RIPPLE, flat = true, onClick = onRecover),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(

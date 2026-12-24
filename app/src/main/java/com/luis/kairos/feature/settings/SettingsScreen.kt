@@ -56,6 +56,7 @@ import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.designsystem.KairosSubscreenHeader
 import com.luis.kairos.core.designsystem.KairosSwitchRow
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.toneIndication
 import com.luis.kairos.core.designsystem.elevated
 
 @Composable
@@ -241,7 +242,7 @@ internal fun LinkRow(@DrawableRes icon: Int, text: String, value: String?, onCli
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(null, toneIndication(bleed = 10.dp), role = Role.Button, onClick = onClick)
             .heightIn(min = 64.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,

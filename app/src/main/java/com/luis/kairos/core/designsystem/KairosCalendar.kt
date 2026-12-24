@@ -10,10 +10,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,10 +26,10 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -156,13 +154,11 @@ internal fun YearMonth.weeks(): List<List<LocalDate?>> {
 @Composable
 private fun Arrow(@DrawableRes icon: Int, @StringRes description: Int, enabled: Boolean, onClick: () -> Unit) {
     val colors = KairosTheme.colors
-    val interaction = remember { MutableInteractionSource() }
     Box(
         Modifier
             .size(KairosTheme.spacing.minTouch)
-            .pressScale(interaction)
             .clip(CircleShape)
-            .clickable(interaction, LocalIndication.current, enabled, role = Role.Button, onClick = onClick),
+            .clickable(null, ripple(color = colors.onSurface), enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -184,7 +180,7 @@ private fun RowScope.Day(day: LocalDate, selected: Boolean, enabled: Boolean, on
             .weight(1f)
             .height(KairosTheme.spacing.minTouch)
             .clip(KairosTheme.shapes.tab)
-            .selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+            .selectable(selected, null, ripple(color = colors.onSurface), enabled, role = Role.RadioButton, onClick = onClick)
             .semantics { contentDescription = fullDate },
         contentAlignment = Alignment.Center,
     ) {

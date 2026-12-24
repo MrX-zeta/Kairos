@@ -109,7 +109,7 @@ fun KairosSwipeRow(
                 }
                 .fillMaxWidth()
                 .heightIn(min = 84.dp)
-                .pressable(KairosTheme.shapes.card, color, onClickLabel = onClickLabel) {
+                .pressable(KairosTheme.shapes.card, color, Touch.TONE, onClickLabel = onClickLabel) {
                     if (state.currentValue) closeThen {} else onClick()
                 }
                 .padding(horizontal = 18.dp, vertical = 14.dp),
@@ -127,7 +127,7 @@ private fun SwipeAction(text: String, @DrawableRes icon: Int, color: Color, onCl
         Modifier
             .width(ActionWidth)
             .fillMaxHeight()
-            .pressable(KairosTheme.shapes.card, color, flat = true, onClick = onClick)
+            .pressable(KairosTheme.shapes.card, color, Touch.SHRINK, flat = true, onClick = onClick)
             .padding(4.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,

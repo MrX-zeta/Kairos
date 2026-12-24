@@ -235,7 +235,7 @@ private fun EndButton(color: Color, onClick: () -> Unit) {
     Box(
         Modifier
             .heightIn(min = KairosTheme.spacing.minTouch)
-            .pressable(KairosTheme.shapes.control, Color.Transparent, flat = true, onClick = onClick)
+            .pressable(KairosTheme.shapes.control, Color.Transparent, Touch.RIPPLE, flat = true, onClick = onClick)
             .padding(vertical = 14.dp),
         contentAlignment = Alignment.Center,
     ) {

@@ -28,6 +28,7 @@ import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.data.publishedDate
 import com.luis.kairos.core.data.shortDate
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.Touch
 import com.luis.kairos.core.designsystem.pressable
 import com.luis.kairos.core.designsystem.primaryText
 import com.luis.kairos.core.designsystem.tertiaryText
@@ -51,6 +52,7 @@ internal fun SuggestionCard(
             .pressable(
                 KairosTheme.shapes.card,
                 colors.surfaceContainerHigh,
+                Touch.TONE,
                 onClickLabel = stringResource(R.string.suggestion_edit),
                 onClick = onEdit,
             )
@@ -101,7 +103,7 @@ internal fun SuggestionCard(
 private fun Choice(text: String, color: Color, ink: Color, onClick: () -> Unit, modifier: Modifier) = Box(
     modifier
         .heightIn(min = KairosTheme.spacing.minTouch)
-        .pressable(KairosTheme.shapes.control, color, flat = true, onClick = onClick)
+        .pressable(KairosTheme.shapes.control, color, Touch.SHRINK, flat = true, onClick = onClick)
         .padding(horizontal = 12.dp, vertical = 8.dp),
     contentAlignment = Alignment.Center,
 ) {

@@ -91,7 +91,7 @@ fun KairosSnackbar(
                 Box(
                     modifier
                         .heightIn(min = KairosTheme.spacing.minTouch)
-                        .pressable(KairosTheme.shapes.control, Color.Transparent, flat = true, onClick = onAction)
+                        .pressable(KairosTheme.shapes.control, Color.Transparent, Touch.RIPPLE, flat = true, ink = colors.inverseOnSurface, onClick = onAction)
                         .padding(horizontal = 12.dp),
                     contentAlignment = Alignment.Center,
                 ) {

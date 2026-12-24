@@ -1,13 +1,17 @@
 package com.luis.kairos.core.designsystem
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.DeviceConfigurationOverride
@@ -193,5 +197,31 @@ class ComponentsTest {
         loading = false
         assertTrue(after(150))
         assertFalse(after(250))
+    }
+
+    @Test
+    fun unToqueBreveTerminaDeBajarYArrastrarNo() {
+        val interaction = MutableInteractionSource()
+        lateinit var press: State<Float>
+        rule.mainClock.autoAdvance = false
+        rule.setContent { press = rememberPress(interaction) }
+        fun after(ms: Long): Float {
+            rule.mainClock.advanceTimeBy(ms)
+            return press.value
+        }
+        after(50)
+        val tap = PressInteraction.Press(Offset.Zero)
+        interaction.tryEmit(tap)
+        after(20)
+        interaction.tryEmit(PressInteraction.Release(tap))
+        assertTrue((1..8).maxOf { after(16) } > 0.95f)
+        assertEquals(0f, after(300))
+
+        val drag = PressInteraction.Press(Offset.Zero)
+        interaction.tryEmit(drag)
+        val before = after(20)
+        interaction.tryEmit(PressInteraction.Cancel(drag))
+        assertTrue((1..8).maxOf { after(16) } <= before + 0.2f)
+        assertEquals(0f, after(300))
     }
 }
