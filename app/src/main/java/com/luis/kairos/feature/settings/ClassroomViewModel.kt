@@ -52,7 +52,7 @@ class ClassroomViewModel(private val connection: ClassroomConnection, private va
     fun onChooseOpened() = progress.update { it.copy(choose = false) }
 
     fun sync() = work(ClassroomWork.SYNC) {
-        when (val result = sync.sync()) {
+        when (val result = sync.sync(byHand = true)) {
             is ClassroomResult.Success -> if (result.value > 0) ClassroomNotice.FOUND else ClassroomNotice.NOTHING_NEW
             ClassroomResult.Offline -> ClassroomNotice.OFFLINE
             ClassroomResult.Unavailable -> ClassroomNotice.DOWN

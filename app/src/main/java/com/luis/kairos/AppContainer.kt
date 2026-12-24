@@ -1,5 +1,7 @@
 package com.luis.kairos
 
+import android.app.ActivityManager
+import android.app.ActivityManager.RunningAppProcessInfo
 import android.content.Context
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -91,6 +93,7 @@ class AppContainer(
         subjects.courseLinks,
         suggestions,
         DeviceClock,
+        visible = ::isAppVisible,
         onFound = reminderEffects::showSuggestions,
     )
 
@@ -110,3 +113,7 @@ class AppContainer(
             context.preferencesDataStoreFile(name)
         }
 }
+
+/** Con el cronómetro corriendo y otra app delante, Android la cuenta como servicio y no como visible. */
+private fun isAppVisible(): Boolean =
+    RunningAppProcessInfo().also(ActivityManager::getMyMemoryState).importance == RunningAppProcessInfo.IMPORTANCE_FOREGROUND

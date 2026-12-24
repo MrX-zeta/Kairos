@@ -11,20 +11,24 @@ import kotlinx.coroutines.sync.withLock
 
 private val WINDOW = Duration.ofDays(30)
 
-/** Busca exámenes en los anuncios de los cursos enlazados. [onFound] recibe todos los pendientes si hay alguno nuevo. */
+/**
+ * Busca exámenes en los anuncios de los cursos enlazados. [onFound] avisa con todos los pendientes si hay alguno
+ * nuevo, salvo que se haya pedido a mano con la app a la vista: ahí lo dice la pantalla.
+ */
 class ClassroomSync(
     private val connection: ClassroomConnection,
     /** Qué materia recibe lo de cada curso, por el id del curso. */
     private val links: Flow<Map<String, Long>>,
     private val suggestions: ExamSuggestionRepository,
     private val clock: Clock,
+    private val visible: () -> Boolean,
     private val onFound: (List<ExamSuggestion>) -> Unit,
 ) {
     // La revisión de cada 6 horas puede coincidir con la que se pide a mano.
     private val mutex = Mutex()
 
     /** Cuántos exámenes nuevos encontró. */
-    suspend fun sync(): ClassroomResult<Int> = mutex.withLock {
+    suspend fun sync(byHand: Boolean = false): ClassroomResult<Int> = mutex.withLock {
         if (!connection.state.first().detectExams) return ClassroomResult.Success(0)
         var found = 0
         var failure: ClassroomResult.Failure? = null
@@ -44,7 +48,7 @@ class ClassroomSync(
             suggestions.deletePending()
             return ClassroomResult.Unauthorized
         }
-        if (found > 0) onFound(suggestions.pending.first())
+        if (found > 0 && !(byHand && visible())) onFound(suggestions.pending.first())
         if (failure != null) return failure
         connection.onChecked()
         ClassroomResult.Success(found)
