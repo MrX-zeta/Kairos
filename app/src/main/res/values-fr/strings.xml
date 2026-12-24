@@ -90,8 +90,8 @@
     <string name="classroom_disconnect">Déconnecter</string>
     <string name="classroom_again_title">Connecte-toi à nouveau</string>
     <string name="classroom_again_text">Google a fermé la connexion. Tes matières et tes examens sont toujours là.</string>
-    <string name="classroom_blocked_title">Ton école n\'autorise pas cette connexion</string>
-    <string name="classroom_blocked_text">L\'administrateur doit autoriser Kairos. Ton emploi du temps et tes examens fonctionnent toujours sans Classroom.</string>
+    <string name="classroom_blocked_title">Google n\'a pas permis de lire tes cours</string>
+    <string name="classroom_blocked_text">Ton école doit peut-être autoriser Kairos. Ton emploi du temps et tes examens fonctionnent toujours sans Classroom.</string>
     <string name="classroom_add_by_hand">Ajouter des examens à la main</string>
     <string name="classroom_retry">Réessayer</string>
     <string name="classroom_offline">Pas d\'internet. Rien n\'a changé.</string>

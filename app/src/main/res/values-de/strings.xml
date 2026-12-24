@@ -89,8 +89,8 @@
     <string name="classroom_disconnect">Trennen</string>
     <string name="classroom_again_title">Melde dich erneut an</string>
     <string name="classroom_again_text">Google hat die Verbindung beendet. Deine Fächer und Prüfungen sind noch da.</string>
-    <string name="classroom_blocked_title">Deine Schule erlaubt diese Verbindung nicht</string>
-    <string name="classroom_blocked_text">Die Administration muss Kairos freigeben. Dein Stundenplan und deine Prüfungen funktionieren weiter ohne Classroom.</string>
+    <string name="classroom_blocked_title">Google hat den Zugriff auf deine Kurse nicht erlaubt</string>
+    <string name="classroom_blocked_text">Vielleicht muss deine Schule Kairos freigeben. Dein Stundenplan und deine Prüfungen funktionieren weiter ohne Classroom.</string>
     <string name="classroom_add_by_hand">Prüfungen selbst hinzufügen</string>
     <string name="classroom_retry">Erneut versuchen</string>
     <string name="classroom_offline">Kein Internet. Nichts wurde geändert.</string>

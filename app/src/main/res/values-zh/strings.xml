@@ -88,8 +88,8 @@
     <string name="classroom_disconnect">断开连接</string>
     <string name="classroom_again_title">请重新登录</string>
     <string name="classroom_again_text">Google 已关闭连接。你的科目和考试都还在。</string>
-    <string name="classroom_blocked_title">你的学校不允许此连接</string>
-    <string name="classroom_blocked_text">需要管理员授权 Kairos。没有 Classroom，你的课表和考试仍可正常使用。</string>
+    <string name="classroom_blocked_title">Google 不允许读取你的课程</string>
+    <string name="classroom_blocked_text">可能需要你的学校授权 Kairos。没有 Classroom，你的课表和考试仍可正常使用。</string>
     <string name="classroom_add_by_hand">手动添加考试</string>
     <string name="classroom_retry">重试</string>
     <string name="classroom_offline">没有网络。未做任何更改。</string>
