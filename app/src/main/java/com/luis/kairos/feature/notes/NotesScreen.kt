@@ -61,6 +61,7 @@ import com.luis.kairos.core.designsystem.KairosIconButton
 import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosSegmented
 import com.luis.kairos.core.designsystem.KairosSubscreenHeader
+import com.luis.kairos.core.designsystem.KairosTextButton
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.Touch
 import com.luis.kairos.core.designsystem.container
@@ -92,6 +93,8 @@ fun NotesScreen(
     onOpenNotebook: (SubjectNotebook) -> Unit,
     onShare: (Subject, List<Note>) -> Unit,
     onReconnect: () -> Unit,
+    onReview: () -> Unit,
+    onPrepare: () -> Unit,
     onNotice: (String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -119,6 +122,8 @@ fun NotesScreen(
         },
         onOpen,
         viewModel::delete,
+        onReview,
+        onPrepare,
         onBack,
         modifier,
     ) { strip ->
@@ -143,6 +148,8 @@ internal fun NotesScreen(
     onChooseFile: () -> Unit,
     onOpen: (Note) -> Unit,
     onDelete: (Note) -> Unit,
+    onReview: () -> Unit,
+    onPrepare: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     strip: @Composable (NotebookStrip) -> Unit = { NotebookStripRow(it, {}, {}, {}, {}) },
@@ -198,15 +205,24 @@ internal fun NotesScreen(
                 }
             }
         }
-        Column(Modifier.padding(start = margin, end = margin, bottom = margin), verticalArrangement = Arrangement.spacedBy(gap)) {
+        Column(Modifier.padding(start = margin, end = margin, bottom = gap), verticalArrangement = Arrangement.spacedBy(gap)) {
+            val review = stringResource(R.string.review_title)
+            val prepare = stringResource(R.string.prepare_title)
             if (empty) {
                 KairosButton(stringResource(R.string.notes_take_photo), onCamera)
                 KairosButton(stringResource(R.string.notes_choose_file), onChooseFile, secondary = true)
+                // Sin apuntes también se repasa: con lo que se recuerda.
+                Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    KairosTextButton(review, onReview, Modifier.weight(1f))
+                    KairosTextButton(prepare, onPrepare, Modifier.weight(1f))
+                }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                     AddButton(R.drawable.ic_camera, stringResource(R.string.notes_take_photo), onCamera)
                     AddButton(R.drawable.ic_file, stringResource(R.string.notes_choose_file), onChooseFile)
+                    KairosButton(review, onReview, Modifier.weight(1f))
                 }
+                KairosTextButton(prepare, onPrepare, Modifier.fillMaxWidth())
             }
         }
     }
@@ -339,13 +355,13 @@ private fun AddButton(@DrawableRes icon: Int, description: String, onClick: () -
 @Preview(widthDp = 412, heightDp = 917)
 @Composable
 private fun NotesScreenPreview() = KairosTheme {
-    NotesScreen(previewNotes, null, NoteKind.CLASS, {}, {}, {}, {}, {}, {}, {})
+    NotesScreen(previewNotes, null, NoteKind.CLASS, {}, {}, {}, {}, {}, {}, {}, {}, {})
 }
 
 @Preview(widthDp = 360, heightDp = 800, fontScale = 2f)
 @Composable
 private fun NotesScreenLargeFontPreview() = KairosTheme(light = true) {
-    NotesScreen(previewNotes, null, NoteKind.SYLLABUS, {}, {}, {}, {}, {}, {}, {})
+    NotesScreen(previewNotes, null, NoteKind.SYLLABUS, {}, {}, {}, {}, {}, {}, {}, {}, {})
 }
 
 private val previewNotes: NotesUiState = LocalDate.of(2027, 1, 14).let { today ->

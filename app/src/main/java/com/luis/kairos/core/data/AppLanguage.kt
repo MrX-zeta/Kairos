@@ -28,9 +28,13 @@ val Resources.language: AppLanguage
 val Resources.textLocale: Locale get() = language.localeFrom(configuration.locales)
 
 /** «Martes 29 dic». Lleva el año si no es el de [today]. */
-fun Resources.shortDate(date: LocalDate, today: LocalDate = LocalDate.now(DeviceClock)): String {
+fun Resources.shortDate(date: LocalDate, today: LocalDate = LocalDate.now(DeviceClock)): String =
+    shortDateInside(date, today).replaceFirstChar { it.titlecase(textLocale) }
+
+/** «martes 29 dic», para dentro de una frase. */
+fun Resources.shortDateInside(date: LocalDate, today: LocalDate): String {
     val pattern = if (date.year == today.year) R.string.date_pattern_short else R.string.date_pattern_short_year
-    return DateTimeFormatter.ofPattern(getString(pattern), textLocale).format(date).replaceFirstChar { it.titlecase(textLocale) }
+    return DateTimeFormatter.ofPattern(getString(pattern), textLocale).format(date)
 }
 
 /** Con la región del teléfono: en México «10.5 h» y no «10,5 h». El chino tradicional no está traducido. */
@@ -64,6 +68,10 @@ internal fun Context.withLocale(locale: Locale): Context =
 /** «30 de diciembre», para dentro de una frase. */
 fun Resources.longDate(date: LocalDate): String =
     DateTimeFormatter.ofPattern(getString(R.string.date_pattern_long), textLocale).format(date)
+
+/** «jueves 14 de enero», para dentro de una frase. */
+fun Resources.fullDate(date: LocalDate): String =
+    DateTimeFormatter.ofPattern(getString(R.string.reminder_date_pattern), textLocale).format(date)
 
 /** «5 nov», para decir cuándo se publicó algo. */
 fun Resources.publishedDate(date: LocalDate): String =
