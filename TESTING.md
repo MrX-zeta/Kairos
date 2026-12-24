@@ -109,6 +109,7 @@ En un teléfono real, antes de cada release y cuando la tarea toque esa parte.
 - [ ] Guardar fotos, un PDF y un PPTX: aparecen una sola vez en el cuaderno, con su nombre.
 - [ ] Cerrar la app a media subida, o quitar el internet: termina sola al volver.
 - [ ] Un PDF con contraseña dice por qué no se pudo leer.
+- [ ] «Repasar clase» y «Preparar examen» abren su cuaderno, y al pegar el mensaje Gemini sigue sus instrucciones.
 
 **Uso general**
 - [ ] Modo avión.

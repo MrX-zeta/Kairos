@@ -46,6 +46,14 @@ Estudiantes con clases entre semana y exámenes repartidos en varias materias. L
 - Se quedan en el teléfono, sin ubicación y fuera de la copia de seguridad. Funcionan completos sin conectar una cuenta.
 - Borrar un apunte lo borra del teléfono, no del cuaderno.
 
+**Repasar clase y preparar examen**
+- Se abren desde los apuntes de la materia. Kairos arma un mensaje, lo copia y abre su cuaderno; se pega en Gemini. Nada es obligatorio.
+- Repasar toma la clase más reciente. Puede empezar una sesión de concentración, sin reiniciar la que ya corre.
+- Lo escrito se guarda solo, por clase o por examen: hasta 4,000 caracteres.
+- Si el texto dice la fecha del examen, Kairos ofrece agregarla o cambiarla. Nunca la guarda solo, y se puede deshacer. El mensaje lleva la fecha registrada.
+- Si faltan apuntes por subir, lo dice y deja continuar. Sin apuntes ni texto, avisa antes de abrir.
+- Sin un cuaderno de Kairos, el mensaje lleva completas las instrucciones y abre la lista de cuadernos.
+
 **Apariencia**
 - Un estilo, uno de sus tres colores y el modo: Sistema, Claro u Oscuro. De inicio: Kairos, Brasa, Oscuro.
 - Hoy hay dos estilos, Kairos y Cesio. Siguen Terminal y Linterna, ya diseñados en [DESIGN.md](DESIGN.md#terminal-y-linterna).
