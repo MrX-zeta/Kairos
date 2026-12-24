@@ -350,6 +350,10 @@
     <string name="theme_groups">Groups</string>
     <string name="theme_blue_line">Blue line</string>
     <string name="theme_pale_gold">Pale gold</string>
+    <string name="appearance_mode">Mode</string>
+    <string name="mode_system">System</string>
+    <string name="mode_light">Light</string>
+    <string name="mode_dark">Dark</string>
     <string name="sample_subject_data">Data</string>
     <string name="sample_subject_networks">Networks</string>
     <string name="sample_subject_calculus">Calculus</string>

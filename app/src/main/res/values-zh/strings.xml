@@ -339,6 +339,10 @@
     <string name="theme_groups">族</string>
     <string name="theme_blue_line">蓝线</string>
     <string name="theme_pale_gold">淡金</string>
+    <string name="appearance_mode">模式</string>
+    <string name="mode_system">跟随系统</string>
+    <string name="mode_light">浅色</string>
+    <string name="mode_dark">深色</string>
     <string name="sample_subject_data">数据</string>
     <string name="sample_subject_networks">网络</string>
     <string name="sample_subject_calculus">微积分</string>

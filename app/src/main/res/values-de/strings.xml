@@ -350,6 +350,10 @@
     <string name="theme_groups">Gruppen</string>
     <string name="theme_blue_line">Blaue Linie</string>
     <string name="theme_pale_gold">Blassgold</string>
+    <string name="appearance_mode">Modus</string>
+    <string name="mode_system">System</string>
+    <string name="mode_light">Hell</string>
+    <string name="mode_dark">Dunkel</string>
     <string name="sample_subject_data">Daten</string>
     <string name="sample_subject_networks">Netzwerke</string>
     <string name="sample_subject_calculus">Analysis</string>

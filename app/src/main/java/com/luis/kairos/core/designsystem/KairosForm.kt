@@ -238,6 +238,7 @@ fun KairosSegmented(
     selected: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    role: Role = Role.Tab,
 ) {
     val colors = KairosTheme.colors
     Row(
@@ -256,7 +257,7 @@ fun KairosSegmented(
                     .heightIn(min = 44.dp)
                     .clip(KairosTheme.shapes.tab)
                     .background(if (chosen) colors.surfaceContainerHigh else Color.Transparent)
-                    .selectable(chosen, role = Role.Tab) { onSelect(index) }
+                    .selectable(chosen, role = role) { onSelect(index) }
                     .padding(horizontal = 4.dp),
                 contentAlignment = Alignment.Center,
             ) {

@@ -371,6 +371,10 @@
     <string name="theme_groups">Grupos</string>
     <string name="theme_blue_line">Línea azul</string>
     <string name="theme_pale_gold">Oro pálido</string>
+    <string name="appearance_mode">Modo</string>
+    <string name="mode_system">Sistema</string>
+    <string name="mode_light">Claro</string>
+    <string name="mode_dark">Oscuro</string>
     <!-- Materias de ejemplo en la vista previa de cada estilo -->
     <string name="sample_subject_data">Datos</string>
     <string name="sample_subject_networks">Redes</string>

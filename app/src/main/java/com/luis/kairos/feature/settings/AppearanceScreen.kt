@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luis.kairos.R
+import com.luis.kairos.core.data.AppMode
 import com.luis.kairos.core.data.AppStyle
 import com.luis.kairos.core.data.AppTheme
 import com.luis.kairos.core.data.Phase
@@ -54,6 +55,7 @@ import com.luis.kairos.core.data.suggestSymbol
 import com.luis.kairos.core.designsystem.CesiumClock
 import com.luis.kairos.core.designsystem.FocusBorder
 import com.luis.kairos.core.designsystem.KairosClock
+import com.luis.kairos.core.designsystem.KairosSegmented
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.PriorityCard
 import com.luis.kairos.core.designsystem.PriorityLevel
@@ -67,11 +69,25 @@ import com.luis.kairos.core.designsystem.pressScale
 @Composable
 fun AppearanceScreen(viewModel: SettingsViewModel, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val settings by viewModel.uiState.collectAsStateWithLifecycle()
-    AppearanceScreen(settings.theme, { theme -> viewModel.update { it.copy(theme = theme) } }, onBack, modifier)
+    AppearanceScreen(
+        settings.theme,
+        settings.mode,
+        { theme -> viewModel.update { it.copy(theme = theme) } },
+        { mode -> viewModel.update { it.copy(mode = mode) } },
+        onBack,
+        modifier,
+    )
 }
 
 @Composable
-internal fun AppearanceScreen(theme: AppTheme, onSelect: (AppTheme) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
+internal fun AppearanceScreen(
+    theme: AppTheme,
+    mode: AppMode,
+    onSelect: (AppTheme) -> Unit,
+    onMode: (AppMode) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val gap = Arrangement.spacedBy(KairosTheme.spacing.betweenCards)
     Subscreen(stringResource(R.string.appearance), onBack, modifier) {
         Section(stringResource(R.string.appearance_style)) {
@@ -103,6 +119,14 @@ internal fun AppearanceScreen(theme: AppTheme, onSelect: (AppTheme) -> Unit, onB
                     ) { ColorOption(option, chosen) }
                 }
             }
+        }
+        Section(stringResource(R.string.appearance_mode)) {
+            KairosSegmented(
+                AppMode.entries.map { stringResource(it.label) },
+                mode.ordinal,
+                { onMode(AppMode.entries[it]) },
+                role = Role.RadioButton,
+            )
         }
     }
 }
@@ -255,6 +279,14 @@ private val AppStyle.label
     }
 
 @get:StringRes
+private val AppMode.label
+    get() = when (this) {
+        AppMode.SYSTEM -> R.string.mode_system
+        AppMode.LIGHT -> R.string.mode_light
+        AppMode.DARK -> R.string.mode_dark
+    }
+
+@get:StringRes
 private val AppTheme.label
     get() = when (this) {
         AppTheme.EMBER -> R.string.theme_ember
@@ -271,8 +303,8 @@ internal fun AppTheme.fullName() = stringResource(R.string.settings_theme, strin
 
 @Preview(widthDp = 412, heightDp = 917)
 @Composable
-private fun AppearancePreview() = KairosTheme { AppearanceScreen(AppTheme.EMBER, {}, {}) }
+private fun AppearancePreview() = KairosTheme { AppearanceScreen(AppTheme.EMBER, AppMode.DARK, {}, {}, {}) }
 
 @Preview(widthDp = 412, heightDp = 917)
 @Composable
-private fun AppearanceCesiumPreview() = KairosTheme(AppTheme.BLUE_LINE) { AppearanceScreen(AppTheme.BLUE_LINE, {}, {}) }
+private fun AppearanceCesiumPreview() = KairosTheme(AppTheme.BLUE_LINE, light = true) { AppearanceScreen(AppTheme.BLUE_LINE, AppMode.LIGHT, {}, {}, {}) }
