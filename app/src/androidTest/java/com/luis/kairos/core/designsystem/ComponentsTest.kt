@@ -13,11 +13,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -244,5 +248,20 @@ class ComponentsTest {
         assertEquals(halfway, position.value, 0.4f)
         rule.mainClock.advanceTimeBy(1_000)
         assertEquals(1f, position.value)
+    }
+
+    @Test
+    fun elNumeroDeSesionesNoSeEncogeConLetraAl200() {
+        lateinit var spoken: String
+        rule.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
+                KairosTheme { KairosSessionCount("Sesiones", "Unas 2 horas y media", 6, {}) }
+            }
+            spoken = pluralStringResource(R.plurals.session_count, 6, 6)
+        }
+        // Se mide el dibujo: la casilla no cambia de tamaño cuando el número se encoge.
+        val pixels = rule.onNodeWithContentDescription(spoken).captureToImage().toPixelMap()
+        val inked = (0 until pixels.height).count { y -> (0 until pixels.width).any { x -> pixels[x, y].luminance() > 0.6f } }
+        assertTrue("$inked px", inked > with(rule.density) { 20.dp.toPx() })
     }
 }
