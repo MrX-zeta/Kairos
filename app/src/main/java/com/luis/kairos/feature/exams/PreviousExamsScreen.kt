@@ -38,6 +38,7 @@ import com.luis.kairos.core.designsystem.KairosSubscreenHeader
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.Touch
 import com.luis.kairos.core.designsystem.elevated
+import com.luis.kairos.core.designsystem.examDate
 import com.luis.kairos.core.designsystem.pressable
 import com.luis.kairos.core.designsystem.primaryText
 import com.luis.kairos.core.designsystem.rowMotion
