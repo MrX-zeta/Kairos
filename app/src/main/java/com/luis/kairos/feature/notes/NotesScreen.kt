@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +40,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -51,6 +53,7 @@ import com.luis.kairos.core.data.NoteKind
 import com.luis.kairos.core.data.NoteType
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
+import com.luis.kairos.core.data.SubjectNotebook
 import com.luis.kairos.core.data.UploadState
 import com.luis.kairos.core.designsystem.KairosButton
 import com.luis.kairos.core.designsystem.KairosDialog
@@ -67,6 +70,7 @@ import com.luis.kairos.core.designsystem.ink
 import com.luis.kairos.core.designsystem.onSubject
 import com.luis.kairos.core.designsystem.pressable
 import com.luis.kairos.core.designsystem.primaryText
+import com.luis.kairos.core.designsystem.tertiaryText
 import com.luis.kairos.core.designsystem.weekText
 import com.luis.kairos.core.notes.NoteFiles
 import com.luis.kairos.core.notes.PICKER_TYPES
@@ -85,6 +89,9 @@ fun NotesScreen(
     onCamera: () -> Unit,
     onFiles: (List<Uri>) -> Unit,
     onOpen: (Note) -> Unit,
+    onOpenNotebook: (SubjectNotebook) -> Unit,
+    onShare: (Subject, List<Note>) -> Unit,
+    onReconnect: () -> Unit,
     onNotice: (String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -114,7 +121,15 @@ fun NotesScreen(
         viewModel::delete,
         onBack,
         modifier,
-    )
+    ) { strip ->
+        NotebookStripRow(
+            strip,
+            onOpen = state.notebook?.let { { onOpenNotebook(it) } },
+            onShare = { state.subject?.let { onShare(it, state.shown(kind)) } },
+            onReconnect,
+            onRetry = viewModel::retry,
+        )
+    }
 }
 
 @Composable
@@ -130,11 +145,12 @@ internal fun NotesScreen(
     onDelete: (Note) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    strip: @Composable (NotebookStrip) -> Unit = { NotebookStripRow(it, {}, {}, {}, {}) },
 ) {
     val subject = state.subject ?: return
     val margin = KairosTheme.spacing.screenMargin
     val gap = KairosTheme.spacing.betweenCards
-    val empty = if (kind == NoteKind.CLASS) state.classes.isEmpty() else state.syllabus.isEmpty()
+    val empty = state.shown(kind).isEmpty()
     var deleting by rememberSaveable { mutableStateOf<Long?>(null) }
     Column(modifier.fillMaxSize()) {
         KairosSubscreenHeader(stringResource(R.string.notes_title), onBack, back = true) {
@@ -156,6 +172,8 @@ internal fun NotesScreen(
                     Modifier.padding(vertical = gap),
                 )
             }
+            // Sin conectar se comparte lo que se ve: en una pestaña vacía no hay nada.
+            state.strip?.takeUnless { empty && it == NotebookStrip.Unconnected }?.let { wide("notebook") { Box(Modifier.cellMotion(this).padding(bottom = if (kind == NoteKind.SYLLABUS) gap else 0.dp)) { strip(it) } } }
             val cells: LazyGridScope.(List<Note>) -> Unit = { notes ->
                 itemsIndexed(notes, key = { _, note -> note.id }, contentType = { _, note -> note.type == NoteType.PHOTO }) { index, note ->
                     NoteCell(note, index + 1, files, { onOpen(note) }, { deleting = note.id }, Modifier.cellMotion(this))
@@ -243,10 +261,27 @@ private fun SubjectBar(subject: Subject) {
 @Composable
 private fun NoteCell(note: Note, number: Int, files: NoteFiles?, onOpen: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
     val delete = stringResource(R.string.swipe_delete)
-    if (note.type == NoteType.PHOTO) {
-        PhotoCell(note.file, files, stringResource(R.string.notes_photo, number), modifier, delete, onDelete, onOpen)
-    } else {
-        FileCell(note.type, note.name ?: stringResource(R.string.notes_unnamed), modifier, delete, onDelete, onOpen)
+    val failed = note.upload == UploadState.FAILED
+    val failure = stringResource(R.string.notes_not_uploaded)
+    Box(modifier) {
+        val cell = if (failed) Modifier.semantics { stateDescription = failure } else Modifier
+        if (note.type == NoteType.PHOTO) {
+            PhotoCell(note.file, files, stringResource(R.string.notes_photo, number), cell, delete, onDelete, onOpen)
+        } else {
+            FileCell(note.type, note.name ?: stringResource(R.string.notes_unnamed), cell, delete, onDelete, onOpen)
+        }
+        if (failed) {
+            Box(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(8.dp)
+                    .size(28.dp)
+                    .background(KairosTheme.colors.surface, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(painterResource(R.drawable.ic_alert), contentDescription = null, Modifier.size(18.dp), tint = KairosTheme.colors.tertiaryText)
+            }
+        }
     }
 }
 

@@ -42,6 +42,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.core.content.IntentCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -63,6 +64,7 @@ import com.luis.kairos.core.data.Note
 import com.luis.kairos.core.data.NoteKind
 import com.luis.kairos.core.data.NoteType
 import com.luis.kairos.core.data.Settings
+import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.designsystem.FabClearance
 import com.luis.kairos.core.designsystem.KairosFab
 import com.luis.kairos.core.designsystem.KairosMotion
@@ -72,9 +74,12 @@ import com.luis.kairos.core.designsystem.ViewShift
 import com.luis.kairos.core.google.GoogleResult
 import com.luis.kairos.core.google.GoogleState
 import com.luis.kairos.core.google.GoogleStatus
+import com.luis.kairos.core.notebook.freeSource
+import com.luis.kairos.core.notebook.notebookUrl
 import com.luis.kairos.core.reminders.ACTION_CLASSROOM
 import com.luis.kairos.core.reminders.ACTION_EXAMS
 import com.luis.kairos.core.reminders.ACTION_NOTEBOOK
+import com.luis.kairos.core.reminders.ACTION_NOTES
 import com.luis.kairos.core.reminders.ACTION_SESSION
 import com.luis.kairos.core.reminders.EXTRA_SUBJECT_ID
 import com.luis.kairos.core.timer.TimerStatus
@@ -217,16 +222,20 @@ fun KairosNavHost(
     val show = { message: String -> clearNotices(); failed = false; notice = message }
     val resources = LocalResources.current
     val showFailed = { message: String -> show(message); failed = true }
-    val openNote = { note: Note ->
-        if (note.type == NoteType.PHOTO) {
-            navController.open("$PHOTO?$ID=${note.id}")
-        } else {
-            try {
-                context.startActivity(container.noteFiles.viewer(note))
-            } catch (_: ActivityNotFoundException) {
-                showFailed(resources.getString(R.string.notes_no_app))
-            }
+    val openOutside = { intent: Intent ->
+        try {
+            context.startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            showFailed(resources.getString(R.string.notes_no_app))
         }
+    }
+    val openNote = { note: Note ->
+        if (note.type == NoteType.PHOTO) navController.open("$PHOTO?$ID=${note.id}") else openOutside(container.noteFiles.viewer(note))
+    }
+    val shareNotes = { subject: Subject, notes: List<Note> ->
+        val titles = mutableListOf<String>()
+        notes.forEach { titles += container.notebookTexts.freeSource(subject.name, it.kind, it.date, it.name, titles) }
+        openOutside(container.noteFiles.share(notes, titles))
     }
     val showSynced: (GoogleResult<Int>) -> Unit = { result ->
         syncNotice(result)?.let {
@@ -241,6 +250,12 @@ fun KairosNavHost(
                 // Espera a que exista el grafo, como abajo.
                 navController.currentBackStackEntryFlow.first()
                 navController.open(if (opened.action == ACTION_NOTEBOOK) NOTEBOOK else CLASSROOM)
+            }
+            ACTION_NOTES -> null.also {
+                val id = opened.getLongExtra(EXTRA_SUBJECT_ID, 0)
+                navController.currentBackStackEntryFlow.first()
+                // Una materia que no existe se cierra sola.
+                openNotes(id, NoteKind.CLASS)
             }
             Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE -> null.also {
                 val files = opened.sharedFiles()
@@ -403,7 +418,17 @@ fun KairosNavHost(
                 }
                 form(NOTES, navController) { id, close ->
                     NotesScreen(
-                        viewModel { NotesViewModel(id, container.subjects.subjects, container.notes, DeviceClock) },
+                        viewModel {
+                            NotesViewModel(
+                                id,
+                                container.subjects.subjects,
+                                container.notes,
+                                DeviceClock,
+                                container.notebook.state,
+                                container.uploader.active,
+                                container.uploads::retry,
+                            )
+                        },
                         container.noteFiles,
                         notesKind,
                         onSelectKind = { notesKind = it },
@@ -411,6 +436,9 @@ fun KairosNavHost(
                         onCamera = { navController.open(NEW_PHOTOS.with(id, notesKind)) },
                         onFiles = { saveNotes(it, id, notesKind) },
                         onOpen = openNote,
+                        onOpenNotebook = { openOutside(Intent(Intent.ACTION_VIEW, notebookUrl(it.remoteId).toUri())) },
+                        onShare = shareNotes,
+                        onReconnect = { navController.open(NOTEBOOK) },
                         onNotice = showFailed,
                         onBack = close,
                         Modifier.safeDrawingPadding(),
@@ -491,7 +519,7 @@ fun KairosNavHost(
                 }
                 over(NOTEBOOK) {
                     NotebookScreen(
-                        viewModel { NotebookViewModel(container.notebook) },
+                        viewModel { NotebookViewModel(container.notebook, container.uploader.unsent, container.uploader.active, container.uploads::retry) },
                         onBack = { navController.popBackStack(NOTEBOOK, inclusive = true) },
                         Modifier.safeDrawingPadding(),
                     )
