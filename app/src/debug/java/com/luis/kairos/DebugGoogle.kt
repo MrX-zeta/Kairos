@@ -17,9 +17,13 @@ import com.luis.kairos.core.google.GoogleAuth
 import com.luis.kairos.core.google.GoogleResult
 import com.luis.kairos.core.notebook.Notebook
 import com.luis.kairos.core.notebook.NotebookClient
+import com.luis.kairos.core.notebook.Source
+import com.luis.kairos.core.notebook.SourceState
 import com.luis.kairos.core.reminders.GoogleUse
+import java.io.File
 import java.time.Duration
 import java.time.Instant
+import java.util.UUID
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import org.json.JSONObject
@@ -29,6 +33,7 @@ private const val MODE = "mode:"
 private const val GRANTED = "granted:"
 private const val ANNOUNCEMENT = "announcement:"
 private const val NOTEBOOK = "notebook:"
+private const val SOURCE = "source:"
 private const val ANSWER = "answer"
 private const val GRANT = "grant"
 
@@ -128,6 +133,52 @@ class FakeNotebook(context: Context) : FakeGoogle(context, GoogleUse.NOTEBOOK), 
             answer { prefs.all.filterKeys { it.startsWith(NOTEBOOK) }.map { (key, name) -> Notebook(key.substringAfter(NOTEBOOK), "$name") } }
         }
 
+    override suspend fun create(token: String, name: String): GoogleResult<Notebook> = answer {
+        Notebook("notebooks/${UUID.randomUUID()}", name).also { prefs.edit { putString("$NOTEBOOK${it.id}", name) } }
+    }
+
+    override suspend fun sources(token: String, notebookId: String): GoogleResult<List<Source>> = when (val answer = answer { read(notebookId) }) {
+        is GoogleResult.Success -> answer.value?.let { GoogleResult.Success(it) } ?: GoogleResult.Unavailable(404, "NOT_FOUND")
+        is GoogleResult.Failure -> answer
+    }
+
+    override suspend fun addText(token: String, notebookId: String, name: String, text: String): GoogleResult<Source> =
+        answer { add(notebookId, name) }
+
+    // El enlace lleva todo lo que hace falta para terminar.
+    override suspend fun startUpload(token: String, notebookId: String, name: String, type: String, size: Long): GoogleResult<String> =
+        answer { "$notebookId|$name" }
+
+    override suspend fun received(link: String): GoogleResult<Long> = answer { 0L }
+
+    override suspend fun send(link: String, file: File, from: Long): GoogleResult<Source> {
+        delay(1_500)
+        val answer = answer { add(link.substringBefore('|'), link.substringAfter('|')) }
+        // Llegó, pero la respuesta no.
+        return if (mode == "cut") GoogleResult.Offline else answer
+    }
+
+    /** Las del cuaderno, o nulo si ya no está. Tardan unos segundos en leerse. */
+    private fun read(notebookId: String): List<Source>? {
+        if ("$NOTEBOOK$notebookId" !in prefs) return null
+        return prefs.all.filterKeys { it.startsWith("$SOURCE$notebookId:") }.map { (key, value) ->
+            val saved = JSONObject(value as String)
+            val state = when {
+                Instant.parse(saved.getString("at")) + Duration.ofSeconds(8) > Instant.now() -> SourceState.PROCESSING
+                saved.optBoolean("broken") -> SourceState.FAILED
+                else -> SourceState.READY
+            }
+            Source(key, saved.getString("name"), state, if (state == SourceState.FAILED) 3 else null)
+        }
+    }
+
+    private fun add(notebookId: String, name: String): Source {
+        val id = "$SOURCE$notebookId:${UUID.randomUUID()}"
+        val saved = JSONObject().put("name", name).put("at", Instant.now()).put("broken", mode == "broken")
+        prefs.edit { putString(id, saved.toString()) }
+        return Source(id, name, SourceState.PROCESSING)
+    }
+
     override suspend fun revoke(token: String) = revokeAll(token)
 }
 
@@ -161,8 +212,10 @@ class DebugConsentActivity : Activity() {
  * Controla el Google de mentira desde adb. Solo la terminal tiene el permiso DUMP.
  *
  * `do`: `on`, `off`, `mode` (con `mode`: `ok`, `offline`, `noplay`, `blocked`, `off`, `expired`, `unopened`, `down` o
- * `slow`, y `use`: `CLASSROOM`, si no se dice, o `NOTEBOOK`), `announce` (con `course`, `id`, `text` y `ago`, en
- * días) o `revoke`, como si se quitara desde Google.
+ * `slow`, y `use`: `CLASSROOM`, si no se dice, o `NOTEBOOK`, que también admite `broken`, para que no pueda leer lo que
+ * reciba, y `cut`, para que lo reciba sin contestar), `announce` (con `course`, `id`, `text` y `ago`, en días), `fill`
+ * (con `count`: llena los cuadernos hasta ahí), `forget`, que los borra, o `revoke`, como si se quitara desde Google.
+ * Sin nada, dice cómo está todo.
  */
 class DebugGoogleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -172,6 +225,13 @@ class DebugGoogleReceiver : BroadcastReceiver() {
                 "on" -> putBoolean(FAKE, true)
                 "off" -> clear()
                 "mode" -> putString("$MODE${intent.getStringExtra("use") ?: GoogleUse.CLASSROOM}", intent.getStringExtra("mode"))
+                "forget" -> prefs.all.keys.filter { it.startsWith(NOTEBOOK) }.forEach(::remove)
+                "fill" -> prefs.all.keys.filter { it.startsWith(NOTEBOOK) }.map { it.substringAfter(NOTEBOOK) }.forEach { notebook ->
+                    val before = prefs.all.keys.count { it.startsWith("$SOURCE$notebook:") }
+                    (before until intent.getIntExtra("count", 0)).forEach {
+                        putString("$SOURCE$notebook:$it", JSONObject().put("name", "Relleno $it").put("at", Instant.EPOCH).toString())
+                    }
+                }
                 "revoke" -> prefs.all.keys.filter { it.startsWith(GRANTED) }.forEach(::remove)
                 "announce" -> putString(
                     "$ANNOUNCEMENT${intent.getStringExtra("course")}:${intent.getStringExtra("id")}",
@@ -182,6 +242,10 @@ class DebugGoogleReceiver : BroadcastReceiver() {
                 )
             }
         }
-        answer(context) { "falso=${context.usesFakeGoogle()}\n${classroom.state.first()}\n${notebook.state.first()}" }
+        val notebooks = prefs.all.filterKeys { it.startsWith(NOTEBOOK) }.map { (key, name) ->
+            val sources = prefs.all.filterKeys { it.startsWith("$SOURCE${key.substringAfter(NOTEBOOK)}:") }.values
+            "$name: ${sources.map { JSONObject("$it").getString("name") }.sorted()}"
+        }
+        answer(context) { "falso=${context.usesFakeGoogle()}\n${classroom.state.first()}\n${notebook.state.first()}\n${notebooks.joinToString("\n")}" }
     }
 }

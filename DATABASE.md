@@ -121,6 +121,7 @@ Decidir sobre una sugerencia decide por todos los anuncios de esa materia y ese 
 | `notebook_id` | INTEGER, opcional | Cuaderno al que se sube |
 | `title` | TEXT, opcional | Su nombre en el cuaderno; se guarda antes de subirlo, para no repetirlo |
 | `source_id` | TEXT, opcional | Su identificador en Gemini Notebook |
+| `upload_link` | TEXT, opcional | Dónde seguir una subida a medias; se borra al terminar |
 | `error` | TEXT, opcional | Código del último fallo |
 | `created_at` | INTEGER | |
 
@@ -135,6 +136,7 @@ Borrar un apunte o su materia borra también su archivo. Al abrir la app se limp
 | `remote_id` | TEXT | Su identificador en Gemini Notebook |
 | `name` | TEXT | «Informática forense · Parcial 1» |
 | `number`, `part` | INTEGER | Parcial, y parte si el anterior se llenó |
+| `sources` | INTEGER | Fuentes que tenía la última vez que se leyó |
 | `created_at` | INTEGER | |
 
 ### `drafts` · lo que se escribe al repasar o preparar un examen

@@ -119,6 +119,19 @@
     <string name="notebook_expiry_title">Gemini Notebook neu verbinden</string>
     <string name="notebook_lost_title">Gemini Notebook wurde getrennt</string>
     <string name="notebook_lost_text">Melde dich erneut an, um weiter Notizen hochzuladen.</string>
+    <string name="notebook_name">%1$s · Prüfung %2$d</string>
+    <string name="notebook_syllabus">Lehrplan</string>
+    <string name="notebook_how_to_review">So wiederhole ich</string>
+    <string name="notebook_how_to_prepare">So bereite ich eine Prüfung vor</string>
+    <string name="notebook_send_pending">Ausstehende hochladen</string>
+    <plurals name="notebook_waiting">
+        <item quantity="one">%d wartet auf Internet</item>
+        <item quantity="other">%d warten auf Internet</item>
+    </plurals>
+    <plurals name="notebook_waiting_wifi">
+        <item quantity="one">%d wartet auf WLAN</item>
+        <item quantity="other">%d warten auf WLAN</item>
+    </plurals>
     <string name="suggestion_notice">Mögliche Prüfung in %1$s</string>
     <plurals name="suggestion_notices">
         <item quantity="one">%d mögliche Prüfung</item>
@@ -471,4 +484,24 @@
     <string name="notes_not_supported">„%1$s“ ist weder ein Foto noch ein PDF noch ein PPTX.</string>
     <string name="notes_unreadable">„%1$s“ konnte nicht kopiert werden. Lade die Datei aufs Telefon und prüfe den freien Speicher.</string>
     <string name="notes_too_many">Bis zu %1$d auf einmal. Die übrigen wurden nicht hinzugefügt.</string>
+    <string name="notes_open">Öffnen</string>
+    <string name="notes_open_notebook">Notizbuch öffnen</string>
+    <string name="notes_share">Teilen</string>
+    <string name="notes_retry">Erneut versuchen</string>
+    <string name="notes_upload_unconnected">Auf deinem Handy gespeichert</string>
+    <string name="notes_upload_reconnect">Konto neu verbinden</string>
+    <string name="notes_upload_sending">%1$d von %2$d wird hochgeladen</string>
+    <string name="notes_upload_ready">%1$d von %2$d in deinem Notizbuch</string>
+    <plurals name="notes_upload_left">
+        <item quantity="one">Noch %d Platz. Ist es voll, legt Kairos ein weiteres Notizbuch an.</item>
+        <item quantity="other">Noch %d Plätze. Ist es voll, legt Kairos ein weiteres Notizbuch an.</item>
+    </plurals>
+    <plurals name="notes_upload_failed">
+        <item quantity="one">%d Notiz konnte nicht hochgeladen werden</item>
+        <item quantity="other">%d Notizen konnten nicht hochgeladen werden</item>
+    </plurals>
+    <string name="notes_upload_failed_notice">Tippe, um den Grund zu sehen und es erneut zu versuchen.</string>
+    <string name="notes_upload_unreadable_file">„%1$s“ ist vielleicht passwortgeschützt oder nicht lesbar. (Code %2$s)</string>
+    <string name="notes_upload_unreadable_photo">Google konnte das Foto nicht lesen. (Code %1$s)</string>
+    <string name="notes_not_uploaded">Nicht hochgeladen</string>
 </resources>

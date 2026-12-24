@@ -34,7 +34,10 @@ const val ACTION_CLASSROOM = "classroom"
 /** Lo mismo para Gemini Notebook. */
 const val ACTION_NOTEBOOK = "notebook"
 
-/** Id de la materia que se va a estudiar, en el `Intent` del aviso de una sesión programada. */
+/** Apuntes que no se pudieron subir. Lleva [EXTRA_SUBJECT_ID] y usa el canal de Gemini Notebook. */
+const val ACTION_NOTES = "notes"
+
+/** Id de la materia, en el `Intent` del aviso de una sesión programada y en el de sus apuntes. */
 const val EXTRA_SUBJECT_ID = "com.luis.kairos.SUBJECT_ID"
 
 private val GoogleUse.action get() = if (this == GoogleUse.CLASSROOM) ACTION_CLASSROOM else ACTION_NOTEBOOK
@@ -80,6 +83,16 @@ class DeviceReminderEffects(private val context: Context) : ReminderEffects {
         context.getString(if (use == GoogleUse.CLASSROOM) R.string.classroom_lost_title else R.string.notebook_lost_title),
         context.getString(if (use == GoogleUse.CLASSROOM) R.string.classroom_lost_text else R.string.notebook_lost_text),
         openApp(),
+    )
+
+    /** Un solo aviso, que abre los apuntes de una materia. El motivo se lee ahí. */
+    fun showUploadFailed(subjectId: Long, count: Int) = notify(
+        ACTION_NOTES,
+        0,
+        context.resources.getQuantityString(R.plurals.notes_upload_failed, count, count),
+        context.getString(R.string.notes_upload_failed_notice),
+        openApp().putExtra(EXTRA_SUBJECT_ID, subjectId),
+        channel = ACTION_NOTEBOOK,
     )
 
     /** Un solo aviso para todos, sin el texto del anuncio. Se toca y abre Exámenes. */
@@ -136,15 +149,15 @@ class DeviceReminderEffects(private val context: Context) : ReminderEffects {
         }
     }
 
-    /** `kind` es a la vez canal, etiqueta y acción: un examen y una sesión con el mismo id no se pisan. */
-    private fun notify(kind: String, id: Long, title: String, text: String, open: Intent) {
+    /** `kind` es a la vez etiqueta, acción y casi siempre canal: un examen y una sesión con el mismo id no se pisan. */
+    private fun notify(kind: String, id: Long, title: String, text: String, open: Intent, channel: String = kind) {
         val tap = PendingIntent.getActivity(
             context,
             id.toInt(),
             open.setAction(kind),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val notification = NotificationCompat.Builder(context, kind)
+        val notification = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(context.getColor(R.color.launch_background))
             .setContentTitle(title)

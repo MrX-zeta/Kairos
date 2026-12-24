@@ -62,6 +62,11 @@ Estudiantes con clases entre semana y exámenes repartidos en varias materias. L
 
 **Gemini Notebook** (opcional)
 - Usa la cuenta personal; la escolar no puede. Es otra conexión: no toca la de Classroom.
+- Al guardar un apunte, Kairos lo sube solo a un cuaderno por examen: «Informática forense · Parcial 1». Con internet, o solo con wifi.
+- Cada cuaderno lleva dos fuentes que le dicen a Gemini cómo ayudarte, y el temario.
+- Caben 50 fuentes. Con 45, avisa; al llenarse, crea otro.
+- Si algo falla, dice por qué y deja reintentar. Nunca se borra del teléfono.
+- Sin conectar una cuenta, «Compartir» manda los apuntes con el menú de Android.
 - Google pide volver a entrar cada 7 días. Kairos avisa un día antes.
 
 ## Principios
@@ -69,7 +74,7 @@ Estudiantes con clases entre semana y exámenes repartidos en varias materias. L
 1. **No interrumpir.** Lo frecuente se resuelve con un toque o sin tocar nada.
 2. **Sin conexión primero.** Los datos viven en el teléfono. Solo Classroom y Gemini Notebook usan internet.
 3. **Siempre responder.** Toda acción tiene una respuesta visible y, si borra algo, se puede deshacer o se confirma.
-4. **Pocos avisos.** Solo cambios de fase, sesiones programadas, exámenes y, con una cuenta de Google conectada, cuándo volver a entrar.
+4. **Pocos avisos.** Solo cambios de fase, sesiones programadas, exámenes y, con una cuenta de Google conectada, cuándo volver a entrar o qué apunte no se pudo subir.
 5. **Seria y clara.** Sin mascotas y sin publicidad.
 6. **Acompaña, no califica.** Sin rachas, puntos, metas ni notas. Muestra lo hecho sin juzgarlo.
 

@@ -122,6 +122,19 @@
     <string name="notebook_expiry_title">Toca reconectar Gemini Notebook</string>
     <string name="notebook_lost_title">Gemini Notebook se desconectó</string>
     <string name="notebook_lost_text">Vuelve a entrar para seguir subiendo tus apuntes.</string>
+    <string name="notebook_name">%1$s · Parcial %2$d</string>
+    <string name="notebook_syllabus">temario</string>
+    <string name="notebook_how_to_review">Cómo repasar</string>
+    <string name="notebook_how_to_prepare">Cómo preparar un examen</string>
+    <string name="notebook_send_pending">Subir pendientes</string>
+    <plurals name="notebook_waiting">
+        <item quantity="one">%d en espera de internet</item>
+        <item quantity="other">%d en espera de internet</item>
+    </plurals>
+    <plurals name="notebook_waiting_wifi">
+        <item quantity="one">%d en espera de wifi</item>
+        <item quantity="other">%d en espera de wifi</item>
+    </plurals>
     <string name="suggestion_notice">Posible examen de %1$s</string>
     <plurals name="suggestion_notices">
         <item quantity="one">%d posible examen</item>
@@ -495,4 +508,24 @@
     <string name="notes_not_supported">«%1$s» no es una foto, un PDF ni un PPTX.</string>
     <string name="notes_unreadable">No se pudo copiar «%1$s». Descárgalo en el teléfono y revisa que haya espacio.</string>
     <string name="notes_too_many">Se agregan hasta %1$d a la vez. Los demás no se agregaron.</string>
+    <string name="notes_open">Abrir</string>
+    <string name="notes_open_notebook">Abrir cuaderno</string>
+    <string name="notes_share">Compartir</string>
+    <string name="notes_retry">Reintentar</string>
+    <string name="notes_upload_unconnected">Guardados en tu teléfono</string>
+    <string name="notes_upload_reconnect">Falta reconectar tu cuenta</string>
+    <string name="notes_upload_sending">Subiendo %1$d de %2$d</string>
+    <string name="notes_upload_ready">%1$d de %2$d en tu cuaderno</string>
+    <plurals name="notes_upload_left">
+        <item quantity="one">Queda %d lugar. Al llenarse, Kairos crea otro cuaderno.</item>
+        <item quantity="other">Quedan %d lugares. Al llenarse, Kairos crea otro cuaderno.</item>
+    </plurals>
+    <plurals name="notes_upload_failed">
+        <item quantity="one">%d apunte no se pudo subir</item>
+        <item quantity="other">%d apuntes no se pudieron subir</item>
+    </plurals>
+    <string name="notes_upload_failed_notice">Toca para ver por qué y volver a intentarlo.</string>
+    <string name="notes_upload_unreadable_file">«%1$s» puede estar protegido con contraseña o no poder leerse. (código %2$s)</string>
+    <string name="notes_upload_unreadable_photo">Google no pudo leer la foto. (código %1$s)</string>
+    <string name="notes_not_uploaded">No se pudo subir</string>
 </resources>

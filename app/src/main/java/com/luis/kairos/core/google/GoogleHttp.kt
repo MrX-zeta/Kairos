@@ -1,11 +1,14 @@
 package com.luis.kairos.core.google
 
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -33,7 +36,10 @@ sealed interface GoogleResult<out T> {
 }
 
 private const val REVOKE = "https://oauth2.googleapis.com/revoke"
-private const val TIMEOUT_MS = 15_000
+private const val TIMEOUT_MS = 15_000L
+
+/** Tras recibir un archivo grande, Google tarda en contestar. */
+private const val MAX_READ_MS = 60_000L
 private const val MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 
 /** Nadie tiene tantas cosas: corta una respuesta que nunca termine de paginar. */
@@ -45,7 +51,7 @@ private val REASON = Regex("[A-Z][A-Z_]{1,60}")
 /** Nada de esto se escribe en Logcat: ni el token ni lo que responde Google. */
 class GoogleHttp(private val open: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection }) {
     suspend fun <T> get(url: String, token: String, read: (JSONObject) -> T): GoogleResult<T> =
-        request(url, { it.authorize(token) }) { read(JSONObject(it)) }
+        request(url, { it.authorize(token) }) { _, body -> read(JSONObject(body)) }
 
     /** Todas las páginas de una lista. [url] ya trae sus propios parámetros. */
     suspend fun <T> pages(url: String, token: String, read: (JSONObject) -> List<T>): GoogleResult<List<T>> {
@@ -70,34 +76,64 @@ class GoogleHttp(private val open: (URL) -> HttpURLConnection = { it.openConnect
      * Quita el permiso de Kairos en la cuenta, para todo lo que tenga aceptado ahí.
      * En el cuerpo y no en la dirección, que puede quedar en registros ajenos.
      */
-    suspend fun revoke(token: String): GoogleResult<Unit> = request(REVOKE, { connection ->
-        connection.requestMethod = "POST"
-        connection.doOutput = true
-        connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
-        connection.outputStream.use { it.write("token=${token.encoded()}".toByteArray()) }
-    }) { }
+    suspend fun revoke(token: String): GoogleResult<Unit> =
+        post(REVOKE, mapOf("Content-Type" to "application/x-www-form-urlencoded"), "token=${token.encoded()}".toByteArray()) { _, _ -> }
+
+    suspend fun <T> post(url: String, token: String, body: JSONObject, read: (JSONObject) -> T): GoogleResult<T> =
+        post(url, jsonHeaders(token), body.toString().toByteArray()) { _, answer -> read(JSONObject(answer)) }
+
+    /** [read] recibe también la conexión, por si lo que importa viene en un encabezado. */
+    suspend fun <T> post(url: String, headers: Map<String, String>, body: ByteArray, read: (HttpURLConnection, String) -> T): GoogleResult<T> =
+        request(url, { connection -> connection.post(headers) { it.write(body) } }, read = read)
+
+    /** Manda un archivo desde [from] conforme lo lee: puede no caber en la memoria. */
+    suspend fun <T> post(
+        url: String,
+        headers: Map<String, String>,
+        file: File,
+        from: Long,
+        limitMs: Long,
+        read: (HttpURLConnection, String) -> T,
+    ): GoogleResult<T> = request(
+        url,
+        { connection ->
+            connection.setFixedLengthStreamingMode(file.length() - from)
+            connection.post(headers) { output ->
+                file.inputStream().use {
+                    it.channel.position(from)
+                    it.copyTo(output)
+                }
+            }
+        },
+        limitMs,
+        read,
+    )
 
     private suspend fun <T> request(
         url: String,
         prepare: (HttpURLConnection) -> Unit,
-        read: (String) -> T,
+        limitMs: Long = TIMEOUT_MS,
+        read: (HttpURLConnection, String) -> T,
     ): GoogleResult<T> = withContext(Dispatchers.IO) {
         val connection = open(URL(url))
-        // Los límites de abajo son por cada lectura; este, para todo.
-        val limit = launch {
-            delay(TIMEOUT_MS.toLong())
-            connection.disconnect()
+        // Los límites de abajo son por cada lectura; este, para todo. También corta si se cancela a la mitad de un envío.
+        val limit = launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                delay(limitMs)
+            } finally {
+                connection.disconnect()
+            }
         }
         try {
-            connection.connectTimeout = TIMEOUT_MS
-            connection.readTimeout = TIMEOUT_MS
+            connection.connectTimeout = TIMEOUT_MS.toInt()
+            connection.readTimeout = limitMs.coerceAtMost(MAX_READ_MS).toInt()
             connection.useCaches = false
             // El token no sale hacia otra dirección.
             connection.instanceFollowRedirects = false
             prepare(connection)
             when (val code = connection.responseCode) {
                 200 -> connection.inputStream.use { it.readLimited() }
-                    ?.let { GoogleResult.Success(read(it)) }
+                    ?.let { GoogleResult.Success(read(connection, it)) }
                     ?: GoogleResult.Unavailable(code)
                 401 -> GoogleResult.Unauthorized
                 403 -> GoogleResult.Forbidden(connection.reason())
@@ -112,6 +148,15 @@ class GoogleHttp(private val open: (URL) -> HttpURLConnection = { it.openConnect
             connection.disconnect()
         }
     }
+}
+
+internal fun jsonHeaders(token: String) = mapOf("Authorization" to "Bearer $token", "Content-Type" to "application/json; charset=utf-8")
+
+private fun HttpURLConnection.post(headers: Map<String, String>, write: (OutputStream) -> Unit) {
+    requestMethod = "POST"
+    doOutput = true
+    headers.forEach(::setRequestProperty)
+    outputStream.use(write)
 }
 
 private fun HttpURLConnection.authorize(token: String) = setRequestProperty("Authorization", "Bearer $token")

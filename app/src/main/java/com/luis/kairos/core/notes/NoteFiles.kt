@@ -84,6 +84,18 @@ class NoteFiles(private val context: Context) {
         .setDataAndType(uri(note.file, note.shownName), note.type.mimeType)
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 
+    /** Manda los apuntes a otra app con el menú de Android. Solo puede leer esos; [titles] es como los recibe. */
+    fun share(notes: List<Note>, titles: List<String>): Intent {
+        val uris = ArrayList(notes.zip(titles) { note, title -> uri(note.file, "$title.${note.file.substringAfterLast('.')}") })
+        val type = notes.map { it.type.mimeType }.distinct().singleOrNull() ?: "*/*"
+        val send = if (uris.size == 1) {
+            Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris.first())
+        } else {
+            Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+        }
+        return Intent.createChooser(send.setType(type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null)
+    }
+
     /** El archivo donde la cámara deja la foto completa. */
     fun newPhoto(): String = newName("jpg").also { folder.mkdirs() }
 

@@ -314,7 +314,7 @@ internal fun SecondButton(@StringRes text: Int, action: Action) =
     KairosButton(stringResource(text), action.run, secondary = true, working = action.working)
 
 /** Lo que hay que explicar del último intento. */
-internal class Notice(val text: String, val good: Boolean = false)
+internal class Notice(val text: String, @param:DrawableRes val icon: Int = R.drawable.ic_alert)
 
 @Composable
 private fun NoticeRow(notice: Notice) = Row(
@@ -326,10 +326,10 @@ private fun NoticeRow(notice: Notice) = Row(
 ) {
     val colors = KairosTheme.colors
     Icon(
-        painterResource(if (notice.good) R.drawable.ic_check else R.drawable.ic_alert),
+        painterResource(notice.icon),
         contentDescription = null,
         Modifier.size(20.dp),
-        tint = if (notice.good) colors.primary else colors.tertiary,
+        tint = if (notice.icon == R.drawable.ic_alert) colors.tertiary else colors.primary,
     )
     Text(notice.text, color = colors.onSurface, style = KairosTheme.type.support)
 }
@@ -348,7 +348,7 @@ private fun ClassroomNotice.shown() = Notice(
             ClassroomNotice.FOUND -> R.string.sync_found
         },
     ),
-    good = this == ClassroomNotice.NOTHING_NEW || this == ClassroomNotice.FOUND,
+    if (this == ClassroomNotice.NOTHING_NEW || this == ClassroomNotice.FOUND) R.drawable.ic_check else R.drawable.ic_alert,
 )
 
 @Composable

@@ -119,6 +119,19 @@
     <string name="notebook_expiry_title">Time to reconnect Gemini Notebook</string>
     <string name="notebook_lost_title">Gemini Notebook was disconnected</string>
     <string name="notebook_lost_text">Sign in again to keep uploading your notes.</string>
+    <string name="notebook_name">%1$s · Exam %2$d</string>
+    <string name="notebook_syllabus">syllabus</string>
+    <string name="notebook_how_to_review">How to review</string>
+    <string name="notebook_how_to_prepare">How to prepare for an exam</string>
+    <string name="notebook_send_pending">Upload pending</string>
+    <plurals name="notebook_waiting">
+        <item quantity="one">%d waiting for internet</item>
+        <item quantity="other">%d waiting for internet</item>
+    </plurals>
+    <plurals name="notebook_waiting_wifi">
+        <item quantity="one">%d waiting for Wi-Fi</item>
+        <item quantity="other">%d waiting for Wi-Fi</item>
+    </plurals>
     <string name="suggestion_notice">Possible %1$s exam</string>
     <plurals name="suggestion_notices">
         <item quantity="one">%d possible exam</item>
@@ -471,4 +484,24 @@
     <string name="notes_not_supported">“%1$s” is not a photo, a PDF or a PPTX.</string>
     <string name="notes_unreadable">“%1$s” could not be copied. Download it to your phone and check that there is space.</string>
     <string name="notes_too_many">You can add up to %1$d at a time. The rest were not added.</string>
+    <string name="notes_open">Open</string>
+    <string name="notes_open_notebook">Open notebook</string>
+    <string name="notes_share">Share</string>
+    <string name="notes_retry">Try again</string>
+    <string name="notes_upload_unconnected">Saved on your phone</string>
+    <string name="notes_upload_reconnect">Reconnect your account</string>
+    <string name="notes_upload_sending">Uploading %1$d of %2$d</string>
+    <string name="notes_upload_ready">%1$d of %2$d in your notebook</string>
+    <plurals name="notes_upload_left">
+        <item quantity="one">%d spot left. When it’s full, Kairos creates another notebook.</item>
+        <item quantity="other">%d spots left. When it’s full, Kairos creates another notebook.</item>
+    </plurals>
+    <plurals name="notes_upload_failed">
+        <item quantity="one">%d note couldn’t be uploaded</item>
+        <item quantity="other">%d notes couldn’t be uploaded</item>
+    </plurals>
+    <string name="notes_upload_failed_notice">Tap to see why and try again.</string>
+    <string name="notes_upload_unreadable_file">“%1$s” may be password-protected or unreadable. (code %2$s)</string>
+    <string name="notes_upload_unreadable_photo">Google couldn’t read the photo. (code %1$s)</string>
+    <string name="notes_not_uploaded">Couldn’t be uploaded</string>
 </resources>

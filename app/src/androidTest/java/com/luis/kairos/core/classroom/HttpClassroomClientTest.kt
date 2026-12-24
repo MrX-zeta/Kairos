@@ -4,7 +4,10 @@ import com.luis.kairos.core.google.GoogleHttp
 import com.luis.kairos.core.google.GoogleResult
 import com.luis.kairos.core.notebook.HttpNotebookClient
 import com.luis.kairos.core.notebook.Notebook
+import com.luis.kairos.core.notebook.Source
+import com.luis.kairos.core.notebook.SourceState
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
@@ -19,13 +22,17 @@ import org.junit.Test
 class HttpClassroomClientTest {
     private val sent = mutableListOf<FakeConnection>()
     private val answers = ArrayDeque<Pair<Int, () -> InputStream>>()
+    private val answerHeaders = ArrayDeque<Map<String, String>>()
     private val http = GoogleHttp { url ->
         val (code, body) = answers.removeFirst()
-        FakeConnection(url, code, body).also { sent += it }
+        FakeConnection(url, code, answerHeaders.removeFirstOrNull().orEmpty(), body).also { sent += it }
     }
     private val client = HttpClassroomClient(http)
 
-    private fun answer(body: String, code: Int = 200) = answers.add(code to { body.byteInputStream() })
+    private fun answer(body: String, code: Int = 200, headers: Map<String, String> = emptyMap()) {
+        answers.add(code to { body.byteInputStream() })
+        answerHeaders.add(headers)
+    }
 
     @Test
     fun juntaTodasLasPaginasDeCursosActivos() = runBlocking {
@@ -93,6 +100,68 @@ class HttpClassroomClientTest {
     }
 
     @Test
+    fun creaCuadernosYLeeComoVaCadaFuente() = runBlocking {
+        val notebooks = HttpNotebookClient(http)
+        answer("""{"name":"notebooks/a-1","displayName":"Redes · Parcial 1"}""")
+        assertEquals(GoogleResult.Success(Notebook("notebooks/a-1", "Redes · Parcial 1")), notebooks.create("secreto", "Redes · Parcial 1"))
+        assertEquals("https://notebook.googleapis.com/v1/notebooks", sent.last().url.toString())
+        assertEquals("""{"display_name":"Redes · Parcial 1"}""", sent.last().body.toString("UTF-8"))
+
+        // Un id con otra forma acabaría dentro de una dirección.
+        answer("""{"name":"../otra?x=","displayName":"x"}""")
+        assertEquals(GoogleResult.Unavailable(200), notebooks.create("secreto", "x"))
+
+        answer(
+            """{"sources":[
+                {"name":"s/1","displayName":"Foto 1","state":"ACTIVE"},
+                {"name":"s/2","displayName":"Foto 2","state":"FAILED","error":{"code":3,"message":"de alguien@ejemplo"}},
+                {"name":"s/3","displayName":"Foto 3","state":"PROCESSING"},
+                {"name":"s/4","displayName":"Foto 4","state":"DELETING"}]}""",
+        )
+        val expected = listOf(
+            Source("s/1", "Foto 1", SourceState.READY),
+            Source("s/2", "Foto 2", SourceState.FAILED, 3),
+            Source("s/3", "Foto 3", SourceState.PROCESSING),
+        )
+        assertEquals(GoogleResult.Success(expected), notebooks.sources("secreto", "notebooks/a-1"))
+        assertEquals("https://notebook.googleapis.com/v1/notebooks/a-1/sources?pageSize=100", sent.last().url.toString())
+    }
+
+    @Test
+    fun unArchivoSeMandaPorPartesYSinElToken() = runBlocking {
+        val notebooks = HttpNotebookClient(http)
+        val file = File.createTempFile("apunte", ".pdf").apply { writeText("0123456789") }
+        val link = "https://notebook.googleapis.com/upload/v1/x?upload_id=7"
+        try {
+            answer("", headers = mapOf("X-Goog-Upload-URL" to link))
+            assertEquals(GoogleResult.Success(link), notebooks.startUpload("secreto", "notebooks/a-1", "Unidad 2", "application/pdf", 10))
+            val start = sent.last()
+            assertEquals("https://notebook.googleapis.com/upload/v1/notebooks/a-1/sources:upload", start.url.toString())
+            assertEquals(listOf("Bearer secreto", "start", "10", "application/pdf"), listOf("Authorization", "X-Goog-Upload-Command", "X-Goog-Upload-Header-Content-Length", "X-Goog-Upload-Header-Content-Type").map(start.headers::get))
+            assertEquals("""{"source":{"displayName":"Unidad 2"}}""", start.body.toString("UTF-8"))
+
+            answer("", headers = mapOf("X-Goog-Upload-Status" to "active", "X-Goog-Upload-Size-Received" to "4"))
+            assertEquals(GoogleResult.Success(4L), notebooks.received(link))
+            answer("", headers = mapOf("X-Goog-Upload-Status" to "final"))
+            assertEquals(GoogleResult.Unavailable(200), notebooks.received(link))
+
+            answer("""{"source":{"name":"s/1","displayName":"Unidad 2","state":"PROCESSING"}}""")
+            assertEquals(GoogleResult.Success(Source("s/1", "Unidad 2", SourceState.PROCESSING)), notebooks.send(link, file, 4))
+            val send = sent.last()
+            assertEquals("456789", send.body.toString())
+            assertEquals(listOf(null, "upload, finalize", "4"), listOf("Authorization", "X-Goog-Upload-Command", "X-Goog-Upload-Offset").map(send.headers::get))
+
+            // Los apuntes solo van a Google.
+            listOf("https://googleapis.com.otro.mx/x", "http://notebook.googleapis.com/x").forEach {
+                answer("", headers = mapOf("X-Goog-Upload-URL" to it))
+                assertEquals(GoogleResult.Unavailable(200), notebooks.startUpload("secreto", "notebooks/a-1", "x", "image/jpeg", 1))
+            }
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test
     fun laCausaDelErrorEsUnaConstanteDeGoogleYNadaMas() = runBlocking {
         val error = { details: String -> """{"error":{"code":403,"message":"de alguien@ejemplo","status":"PERMISSION_DENIED"$details}}""" }
         val reasons = mapOf(
@@ -116,7 +185,7 @@ class HttpClassroomClientTest {
         assertEquals("token=a%2Fb", request.body.toString())
     }
 
-    private class FakeConnection(url: URL, private val code: Int, private val answer: () -> InputStream) : HttpURLConnection(url) {
+    private class FakeConnection(url: URL, private val code: Int, private val answerHeaders: Map<String, String>, private val answer: () -> InputStream) : HttpURLConnection(url) {
         val headers = mutableMapOf<String, String>()
         val body = ByteArrayOutputStream()
 
@@ -124,6 +193,7 @@ class HttpClassroomClientTest {
             headers[key] = value
         }
 
+        override fun getHeaderField(name: String) = answerHeaders[name]
         override fun getResponseCode() = code
         override fun getInputStream() = answer()
         override fun getErrorStream() = answer()

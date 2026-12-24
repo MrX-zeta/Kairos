@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 3,
-    "identityHash": "df3fe5803b3f55404c988ff031c62ba5",
+    "identityHash": "cee3828776ce7edc238db9ae8de1e72e",
     "entities": [
       {
         "tableName": "subjects",
@@ -528,7 +528,7 @@
       },
       {
         "tableName": "notebooks",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `subject_id` INTEGER NOT NULL, `exam_id` INTEGER, `remote_id` TEXT NOT NULL, `name` TEXT NOT NULL, `number` INTEGER NOT NULL, `part` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, FOREIGN KEY(`subject_id`) REFERENCES `subjects`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`exam_id`) REFERENCES `exams`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `subject_id` INTEGER NOT NULL, `exam_id` INTEGER, `remote_id` TEXT NOT NULL, `name` TEXT NOT NULL, `number` INTEGER NOT NULL, `part` INTEGER NOT NULL, `sources` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, FOREIGN KEY(`subject_id`) REFERENCES `subjects`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`exam_id`) REFERENCES `exams`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
         "fields": [
           {
             "fieldPath": "id",
@@ -568,6 +568,12 @@
           {
             "fieldPath": "part",
             "columnName": "part",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sources",
+            "columnName": "sources",
             "affinity": "INTEGER",
             "notNull": true
           },
@@ -631,7 +637,7 @@
       },
       {
         "tableName": "notes",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `subject_id` INTEGER NOT NULL, `kind` TEXT NOT NULL, `date` INTEGER NOT NULL, `file` TEXT NOT NULL, `type` TEXT NOT NULL, `name` TEXT, `upload` TEXT NOT NULL, `notebook_id` INTEGER, `title` TEXT, `source_id` TEXT, `error` TEXT, `created_at` INTEGER NOT NULL, FOREIGN KEY(`subject_id`) REFERENCES `subjects`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`notebook_id`) REFERENCES `notebooks`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `subject_id` INTEGER NOT NULL, `kind` TEXT NOT NULL, `date` INTEGER NOT NULL, `file` TEXT NOT NULL, `type` TEXT NOT NULL, `name` TEXT, `upload` TEXT NOT NULL, `notebook_id` INTEGER, `title` TEXT, `upload_link` TEXT, `source_id` TEXT, `error` TEXT, `created_at` INTEGER NOT NULL, FOREIGN KEY(`subject_id`) REFERENCES `subjects`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`notebook_id`) REFERENCES `notebooks`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
         "fields": [
           {
             "fieldPath": "id",
@@ -688,6 +694,11 @@
           {
             "fieldPath": "title",
             "columnName": "title",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "uploadLink",
+            "columnName": "upload_link",
             "affinity": "TEXT"
           },
           {
@@ -854,7 +865,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'df3fe5803b3f55404c988ff031c62ba5')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'cee3828776ce7edc238db9ae8de1e72e')"
     ]
   }
 }

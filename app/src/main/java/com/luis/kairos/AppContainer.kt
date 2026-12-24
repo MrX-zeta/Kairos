@@ -30,13 +30,16 @@ import com.luis.kairos.core.google.GoogleAuth
 import com.luis.kairos.core.google.GoogleStatus
 import com.luis.kairos.core.google.GoogleStore
 import com.luis.kairos.core.google.PlayGoogleAuth
-import com.luis.kairos.core.notes.NoteFiles
-import com.luis.kairos.core.notes.NoteRepository
-import com.luis.kairos.core.reminders.DeviceReminderEffects
+import com.luis.kairos.core.notebook.DeviceNotebookTexts
 import com.luis.kairos.core.notebook.HttpNotebookClient
 import com.luis.kairos.core.notebook.NOTEBOOK_SCOPES
 import com.luis.kairos.core.notebook.NotebookClient
 import com.luis.kairos.core.notebook.NotebookConnection
+import com.luis.kairos.core.notebook.NotebookUploader
+import com.luis.kairos.core.notebook.UploadScheduler
+import com.luis.kairos.core.notes.NoteFiles
+import com.luis.kairos.core.notes.NoteRepository
+import com.luis.kairos.core.reminders.DeviceReminderEffects
 import com.luis.kairos.core.reminders.EXAM_REMINDER_TIME
 import com.luis.kairos.core.reminders.GoogleUse
 import com.luis.kairos.core.reminders.ReminderScheduler
@@ -71,7 +74,7 @@ class AppContainer(
         Room.databaseBuilder(context, KairosDatabase::class.java, KairosDatabase.FILE_NAME).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
 
     val noteFiles = NoteFiles(context)
-    val notes = NoteRepository(database.notes(), noteFiles, DeviceClock)
+    val notes = NoteRepository(database.notes(), database.notebooks(), noteFiles, DeviceClock)
     val subjects = SubjectRepository(database.subjects(), DeviceClock, notes::deleteFilesOf)
     val exams = ExamRepository(database.exams(), DeviceClock)
     val plannedSessions = PlannedSessionRepository(database.plannedSessions(), DeviceClock)
@@ -113,6 +116,18 @@ class AppContainer(
         isShared = classroomStore::uses,
         onLost = { reminderEffects.showLost(GoogleUse.NOTEBOOK) },
     )
+
+    val notebookTexts = DeviceNotebookTexts(context)
+    val uploader = NotebookUploader(
+        notebook,
+        database.notes(),
+        database.notebooks(),
+        noteFiles::file,
+        notebookTexts,
+        DeviceClock,
+        onFailed = reminderEffects::showUploadFailed,
+    )
+    val uploads = UploadScheduler(context, notebook, uploader)
 
     val classroomSync = ClassroomSync(
         classroom,

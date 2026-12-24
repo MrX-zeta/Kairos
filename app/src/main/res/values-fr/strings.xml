@@ -120,6 +120,21 @@
     <string name="notebook_expiry_title">Il faut reconnecter Gemini Notebook</string>
     <string name="notebook_lost_title">Gemini Notebook s\'est déconnecté</string>
     <string name="notebook_lost_text">Connecte-toi à nouveau pour continuer à envoyer tes notes.</string>
+    <string name="notebook_name">%1$s · Examen %2$d</string>
+    <string name="notebook_syllabus">programme</string>
+    <string name="notebook_how_to_review">Comment réviser</string>
+    <string name="notebook_how_to_prepare">Comment préparer un examen</string>
+    <string name="notebook_send_pending">Envoyer ce qui reste</string>
+    <plurals name="notebook_waiting">
+        <item quantity="one">%d en attente d’Internet</item>
+        <item quantity="many">%d en attente d’Internet</item>
+        <item quantity="other">%d en attente d’Internet</item>
+    </plurals>
+    <plurals name="notebook_waiting_wifi">
+        <item quantity="one">%d en attente du Wi-Fi</item>
+        <item quantity="many">%d en attente du Wi-Fi</item>
+        <item quantity="other">%d en attente du Wi-Fi</item>
+    </plurals>
     <string name="suggestion_notice">Examen de %1$s possible</string>
     <plurals name="suggestion_notices">
         <item quantity="one">%d examen possible</item>
@@ -486,4 +501,26 @@
     <string name="notes_not_supported">« %1$s » n’est ni une photo, ni un PDF, ni un PPTX.</string>
     <string name="notes_unreadable">Impossible de copier « %1$s ». Télécharge-le sur le téléphone et vérifie l’espace libre.</string>
     <string name="notes_too_many">Tu peux en ajouter %1$d à la fois. Les autres n’ont pas été ajoutés.</string>
+    <string name="notes_open">Ouvrir</string>
+    <string name="notes_open_notebook">Ouvrir le carnet</string>
+    <string name="notes_share">Partager</string>
+    <string name="notes_retry">Réessayer</string>
+    <string name="notes_upload_unconnected">Enregistrées sur ton téléphone</string>
+    <string name="notes_upload_reconnect">Reconnecte ton compte</string>
+    <string name="notes_upload_sending">Envoi %1$d sur %2$d</string>
+    <string name="notes_upload_ready">%1$d sur %2$d dans ton carnet</string>
+    <plurals name="notes_upload_left">
+        <item quantity="one">Il reste %d place. Une fois plein, Kairos crée un autre carnet.</item>
+        <item quantity="many">Il reste %d de places. Une fois plein, Kairos crée un autre carnet.</item>
+        <item quantity="other">Il reste %d places. Une fois plein, Kairos crée un autre carnet.</item>
+    </plurals>
+    <plurals name="notes_upload_failed">
+        <item quantity="one">%d note n’a pas pu être envoyée</item>
+        <item quantity="many">%d de notes n’ont pas pu être envoyées</item>
+        <item quantity="other">%d notes n’ont pas pu être envoyées</item>
+    </plurals>
+    <string name="notes_upload_failed_notice">Touche pour voir pourquoi et réessayer.</string>
+    <string name="notes_upload_unreadable_file">« %1$s » est peut-être protégé par un mot de passe ou illisible. (code %2$s)</string>
+    <string name="notes_upload_unreadable_photo">Google n’a pas pu lire la photo. (code %1$s)</string>
+    <string name="notes_not_uploaded">Envoi impossible</string>
 </resources>

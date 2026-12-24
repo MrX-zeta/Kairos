@@ -55,7 +55,7 @@ class NotesScreensTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val files = NoteFiles(context)
     private val database = Room.inMemoryDatabaseBuilder(context, KairosDatabase::class.java).build()
-    private val notes = NoteRepository(database.notes(), files, Clock.systemUTC())
+    private val notes = NoteRepository(database.notes(), database.notebooks(), files, Clock.systemUTC())
     private val subjects = SubjectRepository(database.subjects(), Clock.systemUTC(), notes::deleteFilesOf)
     private val today = LocalDate.of(2027, 1, 14)
     private val subject = Subject(1, "Redes", "Re", SubjectColor.BLUE)

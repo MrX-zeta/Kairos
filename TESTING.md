@@ -75,7 +75,8 @@ La compilación de prueba trae dos cuentas falsas, «escuela» y «personal», q
 $r = "com.luis.kairos/.DebugGoogleReceiver"
 adb shell am broadcast -n $r --es do on              # «off» vuelve a Google
 adb shell am broadcast -n $r --es do mode --es mode offline   # ok, noplay, blocked, off, expired, unopened, down o slow
-adb shell am broadcast -n $r --es do mode --es use NOTEBOOK --es mode offline   # lo mismo para los cuadernos
+adb shell am broadcast -n $r --es do mode --es use NOTEBOOK --es mode offline   # lo mismo para los cuadernos; además, broken (no lee el archivo) y cut (llega, pero sin respuesta)
+adb shell am broadcast -n $r --es do fill --ei count 46   # llena los cuadernos
 adb shell am broadcast -n $r --es do revoke          # como si Google cerrara las conexiones
 adb shell "am broadcast -n $r --es do announce --es course c5 --es id a1 --es text 'Examen el 8 de enero' --ei ago 1"
 ```
@@ -105,6 +106,9 @@ En un teléfono real, antes de cada release y cuando la tarea toque esa parte.
 **Gemini Notebook**, con la cuenta personal
 - [ ] Conectar con Classroom ya conectado: los dos siguen conectados.
 - [ ] Desconectar uno no toca al otro.
+- [ ] Guardar fotos, un PDF y un PPTX: aparecen una sola vez en el cuaderno, con su nombre.
+- [ ] Cerrar la app a media subida, o quitar el internet: termina sola al volver.
+- [ ] Un PDF con contraseña dice por qué no se pudo leer.
 
 **Uso general**
 - [ ] Modo avión.

@@ -1,4 +1,4 @@
-package com.luis.kairos.feature.settings
+package com.luis.kairos.core.notebook
 
 import com.luis.kairos.core.google.GoogleResult
 import org.junit.Assert.assertEquals
