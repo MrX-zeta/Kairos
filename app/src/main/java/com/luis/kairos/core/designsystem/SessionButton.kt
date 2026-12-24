@@ -62,14 +62,14 @@ fun SessionButton(action: SessionAction, onClick: (() -> Unit)?, modifier: Modif
                 tint = when (action) {
                     SessionAction.BREAK -> colors.secondary
                     SessionAction.FOCUS -> colors.primary
-                    else -> colors.onPrimary
+                    else -> colors.inverseOnSurface
                 },
             )
         }
         FittedText(
             stringResource(action.label),
             KairosTheme.type.title,
-            if (skips) colors.onSurface else colors.onPrimary,
+            if (skips) colors.onSurface else colors.inverseOnSurface,
             Modifier.weight(1f, fill = false),
         )
     }

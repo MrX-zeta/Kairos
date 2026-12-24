@@ -97,8 +97,8 @@ fun PriorityCard(
             symbol,
             type.symbol,
             when (level) {
-                PriorityLevel.NOW -> colors.primary
-                PriorityLevel.MEDIUM -> colors.tertiary
+                PriorityLevel.NOW -> colors.primaryText
+                PriorityLevel.MEDIUM -> colors.tertiaryText
                 else -> text
             },
             Modifier.clearAndSetSemantics {},
@@ -113,7 +113,7 @@ fun PriorityCard(
         )
         Text(
             detail,
-            color = if (level == PriorityLevel.MEDIUM) colors.tertiary else quiet,
+            color = if (level == PriorityLevel.MEDIUM) colors.tertiaryText else quiet,
             style = type.label.copy(lineHeight = 19.sp),
         )
     }
