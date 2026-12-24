@@ -77,6 +77,7 @@ fun KairosIconButton(
             .pressable(
                 KairosTheme.shapes.card,
                 if (filled) colors.surface else Color.Transparent,
+                Touch.RIPPLE,
                 flat = !filled,
                 onClick = onClick,
             ),

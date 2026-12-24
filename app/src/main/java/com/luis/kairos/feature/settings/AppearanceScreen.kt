@@ -1,10 +1,8 @@
 package com.luis.kairos.feature.settings
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -29,7 +27,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,7 +61,6 @@ import com.luis.kairos.core.designsystem.SessionButton
 import com.luis.kairos.core.designsystem.colorScheme
 import com.luis.kairos.core.designsystem.elevated
 import com.luis.kairos.core.designsystem.isLight
-import com.luis.kairos.core.designsystem.pressScale
 
 @Composable
 fun AppearanceScreen(viewModel: SettingsViewModel, onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -136,14 +132,12 @@ internal fun AppearanceScreen(
 private fun OptionCard(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val colors = KairosTheme.colors
     val shape = KairosTheme.shapes.card
-    val interaction = remember { MutableInteractionSource() }
     Column(
         modifier
-            .pressScale(interaction)
             .elevated(shape, if (selected) colors.surfaceContainerHigh else colors.surface)
             .then(if (selected) Modifier.border(FocusBorder, colors.primary, shape) else Modifier)
             .clip(shape)
-            .selectable(selected, interaction, LocalIndication.current, role = Role.RadioButton, onClick = onClick),
+            .selectable(selected, role = Role.RadioButton, onClick = onClick),
         content = content,
     )
 }

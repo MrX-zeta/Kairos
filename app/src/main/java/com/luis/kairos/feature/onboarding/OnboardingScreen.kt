@@ -71,6 +71,7 @@ import com.luis.kairos.R
 import com.luis.kairos.core.designsystem.KairosButton
 import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.Touch
 import com.luis.kairos.core.designsystem.pressable
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -251,7 +252,7 @@ private fun Actions(main: String, onMain: () -> Unit, other: String? = null, onO
                 Modifier
                     .widthIn(min = 120.dp)
                     .heightIn(min = 64.dp)
-                    .pressable(KairosTheme.shapes.card, Color.Transparent, flat = true, onClick = onOther),
+                    .pressable(KairosTheme.shapes.card, Color.Transparent, Touch.RIPPLE, flat = true, onClick = onOther),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(other, color = KairosTheme.colors.onSurfaceVariant, style = KairosTheme.type.title)

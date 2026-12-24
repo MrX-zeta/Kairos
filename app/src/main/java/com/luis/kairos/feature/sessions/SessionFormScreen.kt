@@ -66,6 +66,8 @@ import com.luis.kairos.core.designsystem.KairosPickerField
 import com.luis.kairos.core.designsystem.KairosSwitchRow
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.KairosTimeDialog
+import com.luis.kairos.core.designsystem.toneIndication
+import com.luis.kairos.core.designsystem.Touch
 import com.luis.kairos.core.designsystem.container
 import com.luis.kairos.core.designsystem.elevated
 import com.luis.kairos.core.designsystem.ink
@@ -200,7 +202,7 @@ private fun SubjectTile(subject: Subject, selected: Boolean, modifier: Modifier 
             .clip(shape)
             .background(subject.color.container)
             .then(if (selected) Modifier.border(FocusBorder, subject.color.ink, shape) else Modifier)
-            .selectable(selected, role = Role.RadioButton, onClick = onClick)
+            .selectable(selected, null, toneIndication(), role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 6.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -333,7 +335,7 @@ private fun StepButton(@DrawableRes icon: Int, description: String, enabled: Boo
             .size(KairosTheme.spacing.minTouch)
             .then(
                 if (enabled) {
-                    Modifier.pressable(KairosTheme.shapes.control, colors.surfaceContainerHigh, flat = true, onClick = onClick)
+                    Modifier.pressable(KairosTheme.shapes.control, colors.surfaceContainerHigh, Touch.RIPPLE, flat = true, onClick = onClick)
                 } else {
                     Modifier
                 },

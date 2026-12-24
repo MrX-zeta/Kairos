@@ -43,7 +43,7 @@ fun SessionButton(action: SessionAction, onClick: (() -> Unit)?, modifier: Modif
     Row(
         modifier
             .heightIn(min = 76.dp)
-            .pressable(KairosTheme.shapes.card, if (skips) colors.surfaceContainerHigh else colors.onSurface, onClick = onClick)
+            .pressable(KairosTheme.shapes.card, if (skips) colors.surfaceContainerHigh else colors.onSurface, Touch.SHRINK, onClick = onClick)
             .padding(KairosTheme.spacing.betweenCards),
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,

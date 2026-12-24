@@ -53,6 +53,8 @@ import com.luis.kairos.core.designsystem.KairosSearchField
 import com.luis.kairos.core.designsystem.KairosSearchSuggestions
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.SearchSuggestion
+import com.luis.kairos.core.designsystem.toneIndication
+import com.luis.kairos.core.designsystem.Touch
 import com.luis.kairos.core.designsystem.pressable
 import com.luis.kairos.core.designsystem.primaryText
 import com.luis.kairos.core.designsystem.rowMotion
@@ -180,7 +182,7 @@ private fun RecentsHeader(onClear: () -> Unit) {
         Box(
             Modifier
                 .heightIn(min = KairosTheme.spacing.minTouch)
-                .pressable(KairosTheme.shapes.control, Color.Transparent, flat = true) { clearing = true }
+                .pressable(KairosTheme.shapes.control, Color.Transparent, Touch.RIPPLE, flat = true) { clearing = true }
                 .padding(horizontal = 4.dp),
             contentAlignment = Alignment.Center,
         ) {
@@ -210,7 +212,7 @@ private fun Recent(recent: String, onSearch: (String) -> Unit, onForget: (String
             .fillMaxWidth()
             .heightIn(min = 52.dp)
             .clip(KairosTheme.shapes.control)
-            .clickable(role = Role.Button) { onSearch(recent) }
+            .clickable(null, toneIndication(), role = Role.Button) { onSearch(recent) }
             .padding(start = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,

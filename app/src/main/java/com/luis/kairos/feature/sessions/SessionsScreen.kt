@@ -53,6 +53,7 @@ import com.luis.kairos.core.designsystem.KairosSegmented
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.SubjectCard
 import com.luis.kairos.core.designsystem.SubjectCell
+import com.luis.kairos.core.designsystem.Touch
 import com.luis.kairos.core.designsystem.ink
 import com.luis.kairos.core.designsystem.pressable
 import com.luis.kairos.core.designsystem.rememberTimeFormat
@@ -307,6 +308,7 @@ private fun Planned(sessions: List<PlannedSession>, today: LocalDate, onEdit: (L
                         .pressable(
                             KairosTheme.shapes.card,
                             colors.surface,
+                            Touch.TONE,
                             onClickLabel = stringResource(R.string.planned_edit),
                             onClick = { onEdit(session.id) },
                         )

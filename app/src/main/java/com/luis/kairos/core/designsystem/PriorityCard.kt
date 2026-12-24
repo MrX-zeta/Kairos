@@ -64,6 +64,7 @@ fun PriorityCard(
                     PriorityLevel.NORMAL -> colors.surface
                     else -> colors.surfaceContainerHigh
                 },
+                Touch.TONE,
                 onClickLabel = onClickLabel,
                 onClick = onClick,
             )

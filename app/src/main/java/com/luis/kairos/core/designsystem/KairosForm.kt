@@ -1,7 +1,6 @@
 package com.luis.kairos.core.designsystem
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -120,11 +119,11 @@ fun KairosPickerField(
             .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
             .semantics { error?.let { error(it) } },
     ) {
-        // Se toca todo el campo, pero la onda se queda en la entrada.
-        val ripple = Modifier
+        // Se toca todo el campo, pero el tono cambia solo en la entrada.
+        val tone = Modifier
             .clip(KairosTheme.shapes.control)
-            .indication(interaction, LocalIndication.current)
-        FieldFrame(label, error, focused = false, ripple, showError) {
+            .indication(interaction, toneIndication())
+        FieldFrame(label, error, focused = false, tone, showError) {
             if (value.isEmpty()) {
                 Placeholder(placeholder, Modifier.weight(1f))
             } else {
@@ -300,6 +299,7 @@ fun KairosButton(
                     ready -> colors.primary
                     else -> colors.surfaceContainerHigh
                 },
+                Touch.SHRINK,
                 onClick = onClick,
             )
             .semantics { if (working) stateDescription = wait }

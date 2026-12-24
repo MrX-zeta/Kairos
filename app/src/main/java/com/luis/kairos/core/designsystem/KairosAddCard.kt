@@ -23,7 +23,7 @@ fun KairosAddCard(title: String, text: String, onClick: () -> Unit, modifier: Mo
     Row(
         modifier
             .fillMaxWidth()
-            .pressable(KairosTheme.shapes.card, colors.surfaceContainerHigh, onClick = onClick)
+            .pressable(KairosTheme.shapes.card, colors.surfaceContainerHigh, Touch.TONE, onClick = onClick)
             .padding(KairosTheme.spacing.screenMargin),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
