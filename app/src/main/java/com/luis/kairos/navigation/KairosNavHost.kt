@@ -133,9 +133,13 @@ fun KairosNavHost(
     val entry by navController.currentBackStackEntryAsState()
     // En el primer cuadro todavía no hay destino: sin esto, la barra aparecería tarde o, al girar, en otro lugar.
     var route by rememberSaveable { mutableStateOf<String?>(TopDestination.HOME.route) }
-    entry?.let { route = it.destination.route }
     // Con el gesto de volver, el destino se asoma antes de llegar y su barra también.
     val peek = remember { mutableStateOf<TopDestination?>(null) }
+    entry?.destination?.route?.let {
+        // Al salir de un destino, la barra se va en el mismo cuadro.
+        if (it != route) peek.value = null
+        route = it
+    }
     val top = TopDestination.entries.find { it.route == route } ?: peek.value
     // El mapa de calor se enciende cada vez que se entra, no al girar.
     var lit by rememberSaveable { mutableStateOf(false) }
