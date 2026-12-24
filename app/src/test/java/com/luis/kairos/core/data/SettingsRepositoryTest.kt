@@ -32,6 +32,7 @@ class SettingsRepositoryTest {
             examWeekNotice = false,
             examDayNotice = false,
             theme = AppTheme.PALE_GOLD,
+            mode = AppMode.LIGHT,
             onboardingSeen = true,
         )
         repository.update { changed }
@@ -44,6 +45,7 @@ class SettingsRepositoryTest {
         store.edit {
             it[intPreferencesKey("focus_minutes")] = 7
             it[stringPreferencesKey("theme")] = "NEON"
+            it[stringPreferencesKey("mode")] = "SEPIA"
         }
         assertEquals(Settings(), SettingsRepository(store).settings.first())
     }
