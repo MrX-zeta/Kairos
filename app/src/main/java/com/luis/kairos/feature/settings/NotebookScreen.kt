@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -15,6 +16,7 @@ import com.luis.kairos.core.designsystem.KairosSwitchRow
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.google.GoogleState
 import com.luis.kairos.core.google.GoogleStatus
+import com.luis.kairos.core.notebook.NotebookNotice
 import java.time.Instant
 
 @Composable
@@ -27,6 +29,7 @@ fun NotebookScreen(viewModel: NotebookViewModel, onBack: () -> Unit, modifier: M
             onConnect = { connect(it.notebook.account) },
             onDisconnect = viewModel::disconnect,
             onWifiOnly = viewModel::setWifiOnly,
+            onSendPending = viewModel::sendPending,
             onBack = onBack,
             modifier,
         )
@@ -39,6 +42,7 @@ internal fun NotebookScreen(
     onConnect: () -> Unit,
     onDisconnect: () -> Unit,
     onWifiOnly: (Boolean) -> Unit,
+    onSendPending: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -49,7 +53,7 @@ internal fun NotebookScreen(
         KairosSubscreenHeader(stringResource(R.string.notebook), onBack, back = true)
         when (state.notebook.status) {
             GoogleStatus.CONNECTED -> Body(
-                notice,
+                notice ?: state.pending(),
                 content = {
                     Intro(R.drawable.ic_check, R.string.classroom_connected)
                     Card(RowsPadding) {
@@ -63,6 +67,9 @@ internal fun NotebookScreen(
                     Expiry(state.notebook.expiresAt, connect)
                 },
             ) {
+                if (state.waiting + state.failed > 0) {
+                    KairosButton(stringResource(R.string.notebook_send_pending), onSendPending, ready = !state.uploading, working = state.uploading)
+                }
                 SecondButton(R.string.classroom_disconnect, disconnect)
             }
             GoogleStatus.RECONNECT -> Body(
@@ -91,29 +98,26 @@ internal fun NotebookScreen(
     }
 }
 
+/** Lo que falta por subir. Mientras sube, lo dice el botón. */
 @Composable
-private fun NotebookNotice.shown() = Notice(
-    stringResource(
-        when (cause) {
-            NotebookNotice.Cause.OFFLINE -> R.string.classroom_offline
-            NotebookNotice.Cause.NOT_AVAILABLE -> R.string.notebook_not_available
-            NotebookNotice.Cause.INCOMPLETE -> R.string.notebook_incomplete
-            NotebookNotice.Cause.FAILED -> R.string.classroom_failed
-            NotebookNotice.Cause.ACCESS_LEFT -> R.string.classroom_access_left
-            NotebookNotice.Cause.SCHOOL_ACCOUNT -> R.string.notebook_school_account
-            NotebookNotice.Cause.NEVER_OPENED -> R.string.notebook_never_opened
-            NotebookNotice.Cause.API_OFF -> R.string.notebook_api_off
-            NotebookNotice.Cause.REFUSED -> R.string.notebook_refused
-        },
-        code,
-    ),
-)
+private fun NotebookUiState.pending(): Notice? = when {
+    uploading -> null
+    failed > 0 -> Notice(pluralStringResource(R.plurals.notes_upload_failed, failed, failed))
+    waiting > 0 -> Notice(
+        pluralStringResource(if (notebook.wifiOnly) R.plurals.notebook_waiting_wifi else R.plurals.notebook_waiting, waiting, waiting),
+        R.drawable.ic_clock,
+    )
+    else -> null
+}
+
+@Composable
+private fun NotebookNotice.shown() = Notice(stringResource(cause.text, code))
 
 @Composable
 private fun PreviewOf(status: GoogleStatus, notice: NotebookNotice? = null) = KairosTheme {
     NotebookScreen(
-        NotebookUiState(GoogleState(status, authorizedAt = Instant.now()), notice = notice),
-        {}, {}, {}, {},
+        NotebookUiState(GoogleState(status, authorizedAt = Instant.now()), notice = notice, waiting = 3),
+        {}, {}, {}, {}, {},
     )
 }
 

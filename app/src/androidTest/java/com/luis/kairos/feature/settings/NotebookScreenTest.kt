@@ -16,6 +16,7 @@ import com.luis.kairos.R
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.google.GoogleState
 import com.luis.kairos.core.google.GoogleStatus
+import com.luis.kairos.core.notebook.NotebookNotice
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -35,7 +36,7 @@ class NotebookScreenTest {
         rule.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
                 KairosTheme {
-                    NotebookScreen(state, { calls += "conectar" }, { calls += "desconectar" }, { calls += "wifi=$it" }, { calls += "atras" })
+                    NotebookScreen(state, { calls += "conectar" }, { calls += "desconectar" }, { calls += "wifi=$it" }, { calls += "subir" }, { calls += "atras" })
                 }
             }
         }
@@ -50,9 +51,15 @@ class NotebookScreenTest {
         press(R.string.classroom_reconnect)
         press(R.string.classroom_disconnect)
 
+        // Solo si falta algo.
+        rule.onNodeWithText(context.getString(R.string.notebook_send_pending)).assertDoesNotExist()
+        state = state.copy(waiting = 2)
+        rule.onNodeWithText(context.resources.getQuantityString(R.plurals.notebook_waiting, 2, 2)).performScrollTo().assertIsDisplayed()
+        press(R.string.notebook_send_pending)
+
         state = NotebookUiState(GoogleState(GoogleStatus.RECONNECT, "personal"))
         press(R.string.classroom_reconnect)
-        assertEquals(listOf("conectar", "atras", "wifi=true", "conectar", "desconectar", "conectar"), calls)
+        assertEquals(listOf("conectar", "atras", "wifi=true", "conectar", "desconectar", "subir", "conectar"), calls)
     }
 
     private fun press(text: Int) {
