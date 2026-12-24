@@ -1,6 +1,7 @@
 package com.luis.kairos.feature.sessions
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -49,12 +51,15 @@ import com.luis.kairos.core.designsystem.FittedText
 import com.luis.kairos.core.designsystem.KairosAddCard
 import com.luis.kairos.core.designsystem.KairosDayChips
 import com.luis.kairos.core.designsystem.KairosIconButton
+import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosSegmented
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.SubjectCard
 import com.luis.kairos.core.designsystem.SubjectCell
 import com.luis.kairos.core.designsystem.Touch
+import com.luis.kairos.core.designsystem.ViewShift
 import com.luis.kairos.core.designsystem.ink
+import com.luis.kairos.core.designsystem.placementMotion
 import com.luis.kairos.core.designsystem.pressable
 import com.luis.kairos.core.designsystem.rememberTimeFormat
 import java.time.DayOfWeek
@@ -158,17 +163,30 @@ internal fun SessionsScreen(
             onSelect = { onSelectTab(SessionsTab.entries[it]) },
             Modifier.padding(start = margin, top = 4.dp, end = margin),
         )
-        when (tab) {
-            SessionsTab.SCHEDULE -> Page {
-                KairosDayChips(setOf(state.day), onSelectDay, single = true)
-                WithSubjects(state.subjects, onAddSubject) { Schedule(state, onEditSubject) }
-                if (state.planned.isNotEmpty()) Planned(state.planned, state.today, onEditSession)
+        val pages = rememberSaveableStateHolder()
+        val shift = with(LocalDensity.current) { ViewShift.roundToPx() }
+        AnimatedContent(tab, transitionSpec = { KairosMotion.sideways(targetState > initialState, shift) }) { shown ->
+            // Cada pestaña recuerda dónde estaba su desplazamiento.
+            pages.SaveableStateProvider(shown) {
+                when (shown) {
+                    SessionsTab.SCHEDULE -> Page {
+                        KairosDayChips(setOf(state.day), onSelectDay, single = true)
+                        WithSubjects(state.subjects, onAddSubject) {
+                            AnimatedContent(
+                                state,
+                                transitionSpec = { KairosMotion.sideways(targetState.day > initialState.day, shift) },
+                                contentKey = { it.day },
+                            ) { Schedule(it, onEditSubject) }
+                        }
+                        if (state.planned.isNotEmpty()) Planned(state.planned, state.today, onEditSession, Modifier.placementMotion())
+                    }
+                    SessionsTab.SUBJECTS -> {
+                        val page = @Composable { Page { WithSubjects(state.subjects, onAddSubject) { Subjects(it, onEditSubject) } } }
+                        if (onSync != null) PullToSync(syncing, onSync, page) else page()
+                    }
+                    SessionsTab.EXAMS -> exams()
+                }
             }
-            SessionsTab.SUBJECTS -> {
-                val page = @Composable { Page { WithSubjects(state.subjects, onAddSubject) { Subjects(it, onEditSubject) } } }
-                if (onSync != null) PullToSync(syncing, onSync, page) else page()
-            }
-            SessionsTab.EXAMS -> exams()
         }
     }
 }
@@ -286,11 +304,11 @@ private fun freeText(minutes: Int): String {
 
 /** Son pocas y de cualquier día: van juntas bajo el horario. */
 @Composable
-private fun Planned(sessions: List<PlannedSession>, today: LocalDate, onEdit: (Long) -> Unit) {
+private fun Planned(sessions: List<PlannedSession>, today: LocalDate, onEdit: (Long) -> Unit, modifier: Modifier = Modifier) {
     val colors = KairosTheme.colors
     val type = KairosTheme.type
     val time = rememberTimeFormat()
-    Column(verticalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenCards)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenCards)) {
         Text(
             stringResource(R.string.planned_title),
             Modifier

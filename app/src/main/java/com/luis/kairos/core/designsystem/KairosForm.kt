@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
@@ -192,26 +193,39 @@ fun KairosDayChips(
 ) {
     val colors = KairosTheme.colors
     val locale = LocalResources.current.textLocale
+    val days = DayOfWeek.entries.take(5)
+    val gap = KairosTheme.spacing.betweenCards
+    val shape = KairosTheme.shapes.control
+    val position = rememberIndicator(if (single) days.indexOf(selected.single()) else 0)
     Row(
         modifier
             .fillMaxWidth()
-            .then(if (single) Modifier.selectableGroup() else Modifier),
-        horizontalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenCards),
+            .then(
+                if (single) {
+                    Modifier
+                        .indicator(position, days.size, gap, shape, colors.primary, slot = colors.surface)
+                        .selectableGroup()
+                } else {
+                    Modifier
+                },
+            ),
+        horizontalArrangement = Arrangement.spacedBy(gap),
     ) {
-        DayOfWeek.entries.take(5).forEach { day ->
+        days.forEachIndexed { index, day ->
             val chosen = day in selected
             val fullName = day.getDisplayName(TextStyle.FULL_STANDALONE, locale)
             Box(
                 Modifier
                     .weight(1f)
                     .heightIn(min = KairosTheme.spacing.minTouch)
-                    .clip(KairosTheme.shapes.control)
-                    .background(if (chosen) colors.primary else colors.surface)
+                    .clip(shape)
                     .then(
                         if (single) {
                             Modifier.selectable(chosen, role = Role.RadioButton) { onClick(day) }
                         } else {
-                            Modifier.toggleable(chosen, role = Role.Checkbox) { onClick(day) }
+                            Modifier
+                                .background(if (chosen) colors.primary else colors.surface)
+                                .toggleable(chosen, role = Role.Checkbox) { onClick(day) }
                         },
                     )
                     .semantics { contentDescription = fullName }
@@ -221,7 +235,11 @@ fun KairosDayChips(
                 FittedText(
                     day.shortName(locale).replaceFirstChar { it.titlecase(locale) },
                     KairosTheme.type.support.copy(fontWeight = FontWeight.SemiBold),
-                    if (chosen) colors.onPrimary else colors.onSurfaceVariant,
+                    if (single) {
+                        position.tint(index, colors.onPrimary, colors.onSurfaceVariant)
+                    } else {
+                        ColorProducer { if (chosen) colors.onPrimary else colors.onSurfaceVariant }
+                    },
                     Modifier.clearAndSetSemantics {},
                 )
             }
@@ -243,11 +261,13 @@ fun KairosSegmented(
     role: Role = Role.Tab,
 ) {
     val colors = KairosTheme.colors
+    val position = rememberIndicator(selected)
     Row(
         modifier
             .fillMaxWidth()
             .background(colors.surface, KairosTheme.shapes.group)
             .padding(4.dp)
+            .indicator(position, options.size, 4.dp, KairosTheme.shapes.tab, colors.surfaceContainerHigh)
             .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -258,7 +278,6 @@ fun KairosSegmented(
                     .weight(1f)
                     .heightIn(min = 44.dp)
                     .clip(KairosTheme.shapes.tab)
-                    .background(if (chosen) colors.surfaceContainerHigh else Color.Transparent)
                     .selectable(chosen, role = role) { onSelect(index) }
                     .padding(horizontal = 4.dp),
                 contentAlignment = Alignment.Center,
@@ -266,7 +285,7 @@ fun KairosSegmented(
                 FittedText(
                     option,
                     KairosTheme.type.support.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Medium),
-                    if (chosen) colors.onSurface else colors.onSurfaceVariant,
+                    position.tint(index, colors.onSurface, colors.onSurfaceVariant),
                 )
             }
         }

@@ -1,5 +1,7 @@
 package com.luis.kairos.core.designsystem
 
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector2D
 import androidx.compose.animation.core.CubicBezierEasing
@@ -10,6 +12,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.lazy.LazyItemScope
@@ -56,7 +60,10 @@ object KairosSpacing {
 object KairosMotion {
     const val SCREEN_ENTER = 250
     const val SCREEN_EXIT = 180
+    const val VIEW_ENTER = 200
+    const val VIEW_EXIT = 90
     const val PHASE_CHANGE = 400
+    const val HEAT_ENTER = 450
     const val MARK_FADE = 200
     const val ICON_SWAP = 180
     const val SNACKBAR_ENTER = 250
@@ -75,9 +82,25 @@ object KairosMotion {
     val screenEnter = fadeIn(tween(SCREEN_ENTER, easing = easeOut))
     val screenExit = fadeOut(tween(SCREEN_EXIT, easing = easeOut))
 
+    /** De una opción a otra, sin rebote. Si cambia el destino, sigue desde donde va y con la misma velocidad. */
+    val travel = spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow, visibilityThreshold = 0.001f)
+
+    /** Entre vistas del mismo nivel: la nueva entra [shift] píxeles desde el lado hacia el que se avanza y la de antes sale más rápido. */
+    fun sideways(forward: Boolean, shift: Int): ContentTransform {
+        val side = if (forward) shift else -shift
+        return ContentTransform(
+            fadeIn(tween(VIEW_ENTER, easing = easeOut)) + slideInHorizontally(tween(VIEW_ENTER, easing = easeOut)) { side },
+            fadeOut(tween(VIEW_EXIT, easing = easeOut)) + slideOutHorizontally(tween(VIEW_EXIT, easing = easeOut)) { -side },
+            sizeTransform = SizeTransform(clip = false) { _, _ -> snap() },
+        )
+    }
+
     /** Lo nuevo aparece encima y lo de antes espera debajo: lo que coincide no se mueve ni se aclara. Pide un fondo opaco. */
     val dissolve = fadeIn(tween(SCREEN_ENTER, easing = easeOut)) togetherWith fadeOut(snap(SCREEN_ENTER))
 }
+
+/** Lo que se mueve una vista al entrar o salir hacia un lado. */
+internal val ViewShift = 24.dp
 
 /** Al cambiar de lugar dentro de su contenedor, va con resorte desde donde está. */
 @Composable
