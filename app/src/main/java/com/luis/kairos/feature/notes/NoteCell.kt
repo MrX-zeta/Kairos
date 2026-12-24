@@ -29,7 +29,7 @@ import com.luis.kairos.core.designsystem.primaryText
 import com.luis.kairos.core.notes.NoteFiles
 
 /** 121 × 150 dp en Figma. */
-private const val CELL_RATIO = 121f / 150f
+internal const val CELL_RATIO = 121f / 150f
 
 /** Lo que cabe a lo ancho. */
 @Composable

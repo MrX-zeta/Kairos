@@ -141,7 +141,7 @@ class NotesScreensTest {
         val calls = mutableListOf<String>()
         rule.setContent {
             KairosTheme {
-                NotesScreen(NotesUiState(subject, listOf(note), today), null, NoteKind.CLASS, {}, {}, {}, {}, { calls += "abrir" }, { calls += "borrar" }, {})
+                NotesScreen(NotesUiState(subject, listOf(note), today), null, NoteKind.CLASS, {}, {}, {}, {}, { calls += "abrir" }, { calls += "borrar" }, {}, {}, {})
             }
         }
         rule.onNodeWithText("Unidad 2").performClick()

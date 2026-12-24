@@ -7,6 +7,9 @@ import java.time.LocalDateTime
 
 /** Límites de SECURITY.md. Los repositorios los aplican siempre; las pantallas los usan para avisar antes. */
 const val MAX_TEXT_LENGTH = 80
+
+/** Lo que se escribe para repasar o preparar un examen. */
+const val MAX_DRAFT_LENGTH = 4_000
 val SESSION_COUNT_RANGE = 1..12
 const val MAX_CLASSES_PER_DAY = 2
 private val MAX_CLASS_LENGTH = Duration.ofHours(5)

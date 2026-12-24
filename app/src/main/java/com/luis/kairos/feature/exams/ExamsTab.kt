@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
@@ -21,8 +20,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -30,8 +27,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luis.kairos.R
 import com.luis.kairos.core.data.Exam
@@ -40,16 +35,15 @@ import com.luis.kairos.core.data.ExamSuggestion
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.data.UpcomingExam
-import com.luis.kairos.core.data.shortDate
+import com.luis.kairos.core.designsystem.ExamDays
 import com.luis.kairos.core.designsystem.FabClearance
-import com.luis.kairos.core.designsystem.FittedText
 import com.luis.kairos.core.designsystem.KairosAddCard
 import com.luis.kairos.core.designsystem.KairosDialog
 import com.luis.kairos.core.designsystem.KairosSwipeRow
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.Touch
+import com.luis.kairos.core.designsystem.examDate
 import com.luis.kairos.core.designsystem.pressable
-import com.luis.kairos.core.designsystem.rememberTimeFormat
 import com.luis.kairos.core.designsystem.rowMotion
 import com.luis.kairos.core.designsystem.tertiaryText
 import java.time.LocalDate
@@ -196,7 +190,15 @@ private fun ExamRow(
         val exam = upcoming.exam
         val text = if (high) colors.onTertiary else colors.onSurface
         val quiet = if (high) colors.onTertiary else colors.onSurfaceVariant
-        DaysLeft(upcoming)
+        ExamDays(
+            upcoming.daysLeft,
+            when (upcoming.priority) {
+                ExamPriority.HIGH -> colors.onTertiary
+                ExamPriority.MEDIUM -> colors.tertiaryText
+                ExamPriority.NORMAL -> colors.onSurface
+            },
+            quiet,
+        )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
                 exam.subject.name,
@@ -216,44 +218,6 @@ private fun ExamRow(
             )
         }
     }
-}
-
-/** «6 días». El de hoy no lleva número. */
-@Composable
-private fun DaysLeft(upcoming: UpcomingExam) {
-    val colors = KairosTheme.colors
-    val days = upcoming.daysLeft
-    val number = when (upcoming.priority) {
-        ExamPriority.HIGH -> colors.onTertiary
-        ExamPriority.MEDIUM -> colors.tertiaryText
-        ExamPriority.NORMAL -> colors.onSurface
-    }
-    Column(
-        // En sp, para que tres cifras quepan con cualquier letra.
-        Modifier.width(with(LocalDensity.current) { 50.sp.toDp() }),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        FittedText(
-            if (days == 0) stringResource(R.string.exam_today) else "$days",
-            KairosTheme.type.symbol.copy(fontSize = 30.sp, lineHeight = 34.sp, letterSpacing = (-0.03).em),
-            number,
-        )
-        if (days > 0) {
-            FittedText(
-                pluralStringResource(R.plurals.exam_days, days),
-                KairosTheme.type.label,
-                if (upcoming.priority == ExamPriority.HIGH) colors.onTertiary else colors.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-/** «Martes 29 dic, 9:00», o solo el día si no tiene hora. */
-@Composable
-internal fun examDate(exam: Exam): String {
-    val day = LocalResources.current.shortDate(exam.date)
-    val start = exam.start ?: return day
-    return stringResource(R.string.exam_date_time, day, rememberTimeFormat()(start))
 }
 
 @Preview(widthDp = 412, heightDp = 420)

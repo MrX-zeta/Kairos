@@ -46,8 +46,8 @@ interface NotebookClient {
 
 val NOTEBOOK_SCOPES = listOf("https://www.googleapis.com/auth/notebook")
 
-/** Donde se abre un cuaderno en el navegador o en su app. */
-fun notebookUrl(id: String) = "https://notebook.google.com/notebook/${id.removePrefix("notebooks/")}"
+/** Donde se abre un cuaderno en el navegador o en su app. Sin [id], la lista de todos. */
+fun notebookUrl(id: String?) = "https://notebook.google.com/" + id?.let { "notebook/" + it.removePrefix("notebooks/") }.orEmpty()
 
 private const val HOST = "https://notebook.googleapis.com/"
 private const val API = "${HOST}v1/"

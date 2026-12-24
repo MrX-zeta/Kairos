@@ -148,6 +148,8 @@ Borrar un apunte o su materia borra también su archivo. Al abrir la app se limp
 | `date` | INTEGER, opcional | La clase que se repasa |
 | `text` | TEXT | Hasta 4,000 caracteres |
 
+Uno por clase (`date`) y uno por examen (`exam_id`). Sin examen registrado, los dos van vacíos, y al registrarlo pasa a ser suyo. Deshacer ese examen conserva el texto. Vacío, se borra.
+
 ### `search_recents` · búsquedas recientes
 | Columna | Tipo | Notas |
 |---|---|---|

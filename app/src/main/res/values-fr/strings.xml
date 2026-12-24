@@ -149,6 +149,7 @@
     <string name="suggestion_dismiss">Pas maintenant</string>
     <string name="suggestion_edit">corriger la date</string>
     <string name="exam_added">Examen de %1$s ajouté</string>
+    <string name="exam_moved">Date de l’examen de %1$s modifiée</string>
     <string name="classroom_sync">Synchroniser maintenant</string>
     <string name="sync_running">Recherche de changements dans Classroom</string>
     <string name="sync_nothing">Tout est à jour. Aucun nouvel examen.</string>
@@ -432,6 +433,7 @@
     <string name="form_discard_title">Quitter sans enregistrer\u00A0?</string>
     <string name="form_discard_text">Tes modifications seront perdues.</string>
     <string name="form_discard">Quitter</string>
+    <string name="form_text_full">Nombre maximal de caractères : %1$,d. Le reste n’a pas été ajouté.</string>
     <string name="snackbar_undo">Annuler</string>
     <string name="subject_field_hint">Choisis la matière</string>
     <string name="subject_field_missing">Il manque la matière. Choisis-la dans la liste.</string>
@@ -523,4 +525,66 @@
     <string name="notes_upload_unreadable_file">« %1$s » est peut-être protégé par un mot de passe ou illisible. (code %2$s)</string>
     <string name="notes_upload_unreadable_photo">Google n’a pas pu lire la photo. (code %1$s)</string>
     <string name="notes_not_uploaded">Envoi impossible</string>
+
+    <!-- Repasar clase y Preparar examen -->
+    <string name="review_title">Réviser le cours</string>
+    <string name="review_photos_today">Photos du jour</string>
+    <string name="review_photos_of">Photos du %1$s</string>
+    <string name="review_remember">De quoi te souviens-tu ? (facultatif)</string>
+    <string name="review_focus">Commencer une session de concentration</string>
+    <string name="review_copy_notice">Kairos copie ton message. Colle-le dans le chat du carnet pour commencer.</string>
+    <plurals name="review_pending">
+        <item quantity="one">Il reste %d note à envoyer. Tu peux continuer : Gemini l’utilisera à son arrivée.</item>
+        <item quantity="many">Il reste %d de notes à envoyer. Tu peux continuer : Gemini les utilisera à leur arrivée.</item>
+        <item quantity="other">Il reste %d notes à envoyer. Tu peux continuer : Gemini les utilisera à leur arrivée.</item>
+    </plurals>
+    <string name="review_message">Révise avec moi le cours du %1$s en suivant « %2$s ».</string>
+    <string name="review_message_text">Ce dont je me souviens : %1$s</string>
+    <string name="prepare_title">Préparer l’examen</string>
+    <string name="prepare_no_date">Pas encore de date d’examen</string>
+    <string name="prepare_add_date">ajouter la date de l’examen</string>
+    <string name="prepare_question">Où en es-tu pour l’examen ?</string>
+    <string name="prepare_hint">Écris tout ensemble, comme ça vient : ce que tu sais, ce qui t’embrouille et ce que tu n’as pas vu.</string>
+    <string name="prepare_help_empty">Si tu ne sais rien, laisse vide. Gemini tire les thèmes de ton programme et de tes notes.</string>
+    <string name="prepare_help_text">Peu importe l’ordre ou les erreurs : Gemini vérifie avec des questions.</string>
+    <string name="prepare_found">Examen le %1$s ?</string>
+    <string name="prepare_change_question">Passer au %1$s ?</string>
+    <string name="prepare_change">Changer</string>
+    <string name="prepare_sessions">Sessions pour étudier</string>
+    <plurals name="prepare_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="many">Environ %d de minutes</item>
+        <item quantity="other">Environ %d minutes</item>
+    </plurals>
+    <plurals name="prepare_hours" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Une heure</item>
+        <item quantity="many">Environ %d d’heures</item>
+        <item quantity="other">Environ %d heures</item>
+    </plurals>
+    <plurals name="prepare_hours_half" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Une heure et demie</item>
+        <item quantity="many">Environ %d d’heures et demie</item>
+        <item quantity="other">Environ %d heures et demie</item>
+    </plurals>
+    <string name="prepare_in_notebook">Dans ton carnet</string>
+    <string name="prepare_in_notes">Dans tes notes</string>
+    <string name="prepare_nothing">Rien pour l’instant</string>
+    <plurals name="prepare_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="many">%d de photos</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <string name="prepare_photos_files">%1$s et %2$s</string>
+    <string name="prepare_empty_title">Ouvrir le carnet sans rien ?</string>
+    <string name="prepare_empty_text">Il n’a ni programme, ni photos, ni fichiers, et tu n’as rien écrit : Gemini ne saura pas ce qui tombe à l’examen.</string>
+    <string name="prepare_empty_open">Ouvrir quand même</string>
+    <string name="prepare_message">Prépare-moi à l’examen de %1$s en suivant « %2$s ».</string>
+    <string name="prepare_message_date">L’examen est le %1$s.</string>
+    <plurals name="prepare_message_sessions">
+        <item quantity="one">J’ai %1$d session de %2$d minutes pour étudier.</item>
+        <item quantity="many">J’ai %1$d de sessions de %2$d minutes pour étudier.</item>
+        <item quantity="other">J’ai %1$d sessions de %2$d minutes pour étudier.</item>
+    </plurals>
+    <string name="prepare_message_text">Où j’en suis : %1$s</string>
+    <string name="prepare_message_zero">Je pars de zéro.</string>
 </resources>

@@ -32,6 +32,8 @@ class ExamFormViewModel(
     /** El anuncio de Classroom que se corrige antes de agregarlo. */
     suggestionId: String? = null,
     private val suggestions: ExamSuggestionRepository? = null,
+    /** La materia desde donde se abrió. */
+    private val subjectId: Long? = null,
 ) : ViewModel() {
     private val edited = savedState.getMutableStateFlow<ExamForm?>("form", null)
     private val attempted = savedState.getMutableStateFlow("attempted", false)
@@ -54,7 +56,7 @@ class ExamFormViewModel(
         attempted,
         saved,
     ) { original, subjects, edited, attempted, saved ->
-        examFormUiState(edited, original, subjects, LocalDate.now(clock), suggestion)
+        examFormUiState(edited, original, subjects, LocalDate.now(clock), suggestion, subjectId)
             .copy(showErrors = attempted, saved = saved)
     }.combine(settings) { state, settings -> state.copy(settings = settings) }.stateIn(viewModelScope, SharingStarted.Lazily, null)
 

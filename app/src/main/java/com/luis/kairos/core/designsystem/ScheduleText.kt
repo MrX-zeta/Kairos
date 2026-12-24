@@ -1,11 +1,22 @@
 package com.luis.kairos.core.designsystem
 
 import android.icu.text.ListFormatter
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import com.luis.kairos.R
 import com.luis.kairos.core.data.ClassTime
+import com.luis.kairos.core.data.Exam
+import com.luis.kairos.core.data.shortDate
 import com.luis.kairos.core.data.textLocale
 import java.time.LocalDate
 import java.time.LocalTime
@@ -49,4 +60,29 @@ internal fun hoursText(start: LocalTime, end: LocalTime, now: Boolean = false): 
 internal fun weekText(times: List<ClassTime>): String {
     val (start, end) = times.map { it.start to it.end }.distinct().singleOrNull() ?: return daysText(times)
     return stringResource(R.string.sessions_days_hours, daysText(times), hoursText(start, end))
+}
+
+/** «Martes 29 dic, 9:00», o solo el día si no tiene hora. */
+@Composable
+internal fun examDate(exam: Exam): String {
+    val day = LocalResources.current.shortDate(exam.date)
+    val start = exam.start ?: return day
+    return stringResource(R.string.exam_date_time, day, rememberTimeFormat()(start))
+}
+
+/** «6 días» para un examen. El de hoy no lleva número. */
+@Composable
+internal fun ExamDays(days: Int, number: Color, label: Color, modifier: Modifier = Modifier) {
+    Column(
+        // En sp, para que tres cifras quepan con cualquier letra.
+        modifier.width(with(LocalDensity.current) { 50.sp.toDp() }),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        FittedText(
+            if (days == 0) stringResource(R.string.exam_today) else "$days",
+            KairosTheme.type.symbol.copy(fontSize = 30.sp, lineHeight = 34.sp, letterSpacing = (-0.03).em),
+            number,
+        )
+        if (days > 0) FittedText(pluralStringResource(R.plurals.exam_days, days), KairosTheme.type.label, label)
+    }
 }

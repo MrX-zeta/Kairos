@@ -28,7 +28,9 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -48,9 +50,12 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.luis.kairos.R
 import com.luis.kairos.core.data.textLocale
 import java.time.DayOfWeek
@@ -92,6 +97,57 @@ fun KairosTextField(
             }
         },
     )
+}
+
+/**
+ * Campo que crece con lo escrito, sin tope de renglones. Quien se desplaza es la pantalla, y el cursor queda a la vista.
+ * Lo que no cabe en [limit] no borra lo que ya había. Con [heading], la etiqueta es el título de su parte.
+ */
+@Composable
+fun KairosTextArea(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    limit: Int,
+    modifier: Modifier = Modifier,
+    placeholder: String = "",
+    heading: Boolean = false,
+    minHeight: Dp = 130.dp,
+) {
+    val colors = KairosTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    var full by remember { mutableStateOf(false) }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        BasicTextField(
+            value,
+            {
+                full = it.length > limit
+                onValueChange(value.fit(it, limit))
+            },
+            textStyle = KairosTheme.type.body.copy(color = colors.onSurface, lineHeight = 24.sp),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            interactionSource = interaction,
+            cursorBrush = SolidColor(colors.primary),
+            decorationBox = { field ->
+                FieldFrame(label, error = null, focused, minHeight = minHeight, heading = heading) {
+                    Box(Modifier.weight(1f).align(Alignment.Top)) {
+                        if (value.isEmpty()) Placeholder(placeholder)
+                        field()
+                    }
+                }
+            },
+        )
+        if (full) FieldError(stringResource(R.string.form_text_full, limit))
+    }
+}
+
+/** [new] recortado a [limit]: se corta lo que se agregó, también en medio, y no lo que ya estaba. */
+internal fun String.fit(new: String, limit: Int): String {
+    if (new.length <= limit) return new
+    val before = commonPrefixWith(new).length
+    val after = drop(before).commonSuffixWith(new.drop(before)).length
+    return new.dropLast(after).take(limit - after) + new.takeLast(after)
 }
 
 @Composable
@@ -148,6 +204,8 @@ private fun FieldFrame(
     focused: Boolean,
     modifier: Modifier = Modifier,
     showError: Boolean = true,
+    minHeight: Dp = 54.dp,
+    heading: Boolean = false,
     entry: @Composable RowScope.() -> Unit,
 ) {
     val colors = KairosTheme.colors
@@ -158,11 +216,15 @@ private fun FieldFrame(
         else -> Color.Transparent
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(label, color = colors.onSurfaceVariant, style = KairosTheme.type.data)
+        if (heading) {
+            Text(label, color = colors.onSurface, style = KairosTheme.type.body.copy(fontWeight = FontWeight.SemiBold))
+        } else {
+            Text(label, color = colors.onSurfaceVariant, style = KairosTheme.type.data)
+        }
         Row(
             modifier
                 .fillMaxWidth()
-                .heightIn(min = 54.dp)
+                .heightIn(min = minHeight)
                 .background(colors.surface, shape)
                 .border(FocusBorder, border, shape)
                 .padding(16.dp),

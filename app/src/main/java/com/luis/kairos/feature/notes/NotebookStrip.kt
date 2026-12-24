@@ -143,10 +143,10 @@ private fun Note.reason(): String {
     }
 }
 
-private class StripAction(val text: String, val run: () -> Unit, val description: String = text)
+internal class StripAction(val text: String, val run: () -> Unit, val description: String = text)
 
 @Composable
-private fun Strip(
+internal fun Strip(
     @DrawableRes icon: Int,
     text: String,
     action: StripAction?,

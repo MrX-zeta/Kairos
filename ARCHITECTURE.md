@@ -130,6 +130,8 @@ La API está en vista previa: todas sus rutas viven en `NotebookClient`. Una cue
 
 Las celdas usan una versión reducida, con un límite de memoria. La completa solo se lee al abrirla.
 
+**Repasar y preparar examen** no llaman a Google: `StudyMessage` arma el texto, la navegación lo copia y abre la dirección que da `notebookUrl`. `DraftRepository` guarda lo escrito medio segundo después de la última tecla y al salir. La fecha del examen la busca `detectExam`, el mismo de los anuncios de Classroom.
+
 ## Classroom
 
 Opcional y de solo lectura. Un trabajo periódico revisa los anuncios cuando hay internet, busca palabras y fechas, y guarda una **sugerencia**. Nunca crea un examen por su cuenta. Si falla o la escuela lo bloquea, el resto de la app no se entera.

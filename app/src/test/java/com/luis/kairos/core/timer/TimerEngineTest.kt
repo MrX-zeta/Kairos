@@ -184,6 +184,30 @@ class TimerEngineTest {
     }
 
     @Test
+    fun `empezar a repasar arranca la concentracion y no toca lo que ya corre`() = onPhone {
+        engine.startFocus(NETWORKS)
+        assertState(FOCUS, RUNNING, session = 1, left = 25 * MIN)
+        clock.advance(5 * MIN)
+        engine.startFocus(NETWORKS + 1)
+        assertState(FOCUS, RUNNING, session = 1, left = 20 * MIN)
+        engine.pause()
+        engine.startFocus(NETWORKS + 1)
+        assertState(FOCUS, PAUSED, session = 1, left = 20 * MIN)
+        assertEquals(NETWORKS, engine.state.value.subjectId)
+    }
+
+    @Test
+    fun `si esperaba un descanso, empezar a repasar va directo a concentrarse`() = onPhone {
+        settings.update { it.copy(autoStartBreaks = false) }
+        engine.start()
+        ringAlarm()
+        assertState(SHORT_BREAK, IDLE, session = 2, left = 5 * MIN)
+        engine.startFocus(NETWORKS)
+        assertState(FOCUS, RUNNING, session = 2, left = 25 * MIN)
+        assertEquals(NETWORKS, engine.state.value.subjectId)
+    }
+
+    @Test
     fun `si el proceso muere la fase sigue igual`() = onPhone {
         engine.selectSubject(NETWORKS)
         engine.start()

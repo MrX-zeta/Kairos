@@ -141,6 +141,7 @@
     <string name="suggestion_dismiss">以后再说</string>
     <string name="suggestion_edit">更正日期</string>
     <string name="exam_added">已添加%1$s考试</string>
+    <string name="exam_moved">已更改%1$s考试日期</string>
     <string name="classroom_sync">立即同步</string>
     <string name="sync_running">正在检查 Classroom 的更新</string>
     <string name="sync_nothing">已是最新。没有新的考试。</string>
@@ -401,6 +402,7 @@
     <string name="form_discard_title">不保存就离开？</string>
     <string name="form_discard_text">你所做的更改将会丢失。</string>
     <string name="form_discard">离开</string>
+    <string name="form_text_full">字符上限：%1$,d，超出部分未添加。</string>
     <string name="snackbar_undo">撤销</string>
     <string name="subject_field_hint">选择科目</string>
     <string name="subject_field_missing">缺少科目。请从列表中选择。</string>
@@ -486,4 +488,54 @@
     <string name="notes_upload_unreadable_file">“%1$s”可能有密码保护或无法读取。（代码 %2$s）</string>
     <string name="notes_upload_unreadable_photo">Google 无法读取这张照片。（代码 %1$s）</string>
     <string name="notes_not_uploaded">未能上传</string>
+
+    <!-- Repasar clase y Preparar examen -->
+    <string name="review_title">复习课程</string>
+    <string name="review_photos_today">今天的照片</string>
+    <string name="review_photos_of">%1$s的照片</string>
+    <string name="review_remember">你记得什么？（可选）</string>
+    <string name="review_focus">开始专注</string>
+    <string name="review_copy_notice">Kairos 会复制你的消息。把它粘贴到笔记本的聊天中即可开始。</string>
+    <plurals name="review_pending">
+        <item quantity="other">还有 %d 份笔记未上传。你可以继续：上传后 Gemini 就会用到。</item>
+    </plurals>
+    <string name="review_message">请按照“%2$s”和我一起复习%1$s的课。</string>
+    <string name="review_message_text">我记得的内容：%1$s</string>
+    <string name="prepare_title">准备考试</string>
+    <string name="prepare_no_date">还没有考试日期</string>
+    <string name="prepare_add_date">添加考试日期</string>
+    <string name="prepare_question">你准备得怎么样？</string>
+    <string name="prepare_hint">想到什么就写什么：你会的、让你困惑的和没学过的。</string>
+    <string name="prepare_help_empty">如果什么都不会，就留空。Gemini 会从你的教学大纲和笔记中找出主题。</string>
+    <string name="prepare_help_text">顺序和对错都没关系：Gemini 会用问题来检验。</string>
+    <string name="prepare_found">%1$s考试？</string>
+    <string name="prepare_change_question">改为%1$s？</string>
+    <string name="prepare_change">更改</string>
+    <string name="prepare_sessions">学习轮数</string>
+    <plurals name="prepare_minutes">
+        <item quantity="other">约 %d 分钟</item>
+    </plurals>
+    <plurals name="prepare_hours">
+        <item quantity="other">约 %d 小时</item>
+    </plurals>
+    <plurals name="prepare_hours_half">
+        <item quantity="other">约 %d 个半小时</item>
+    </plurals>
+    <string name="prepare_in_notebook">在你的笔记本中</string>
+    <string name="prepare_in_notes">在你的笔记中</string>
+    <string name="prepare_nothing">还没有内容</string>
+    <plurals name="prepare_photos">
+        <item quantity="other">%d 张照片</item>
+    </plurals>
+    <string name="prepare_photos_files">%1$s和%2$s</string>
+    <string name="prepare_empty_title">打开空笔记本？</string>
+    <string name="prepare_empty_text">里面没有教学大纲、照片或文件，你也没有写任何内容：Gemini 不会知道考试考什么。</string>
+    <string name="prepare_empty_open">仍然打开</string>
+    <string name="prepare_message">请按照“%2$s”帮我准备%1$s考试。</string>
+    <string name="prepare_message_date">考试时间是%1$s。</string>
+    <plurals name="prepare_message_sessions">
+        <item quantity="other">我有 %1$d 轮、每轮 %2$d 分钟的学习时间。</item>
+    </plurals>
+    <string name="prepare_message_text">我目前的情况：%1$s</string>
+    <string name="prepare_message_zero">我从零开始。</string>
 </resources>

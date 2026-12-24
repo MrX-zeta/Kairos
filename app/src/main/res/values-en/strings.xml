@@ -145,6 +145,7 @@
     <string name="suggestion_dismiss">Not now</string>
     <string name="suggestion_edit">correct the date</string>
     <string name="exam_added">%1$s exam added</string>
+    <string name="exam_moved">%1$s exam date changed</string>
     <string name="classroom_sync">Sync now</string>
     <string name="sync_running">Checking Classroom for changes</string>
     <string name="sync_nothing">All up to date. No new exams.</string>
@@ -416,6 +417,7 @@
     <string name="form_discard_title">Leave without saving?</string>
     <string name="form_discard_text">Your changes will be lost.</string>
     <string name="form_discard">Leave</string>
+    <string name="form_text_full">Maximum characters: %1$,d. The rest was not added.</string>
     <string name="snackbar_undo">Undo</string>
     <string name="subject_field_hint">Choose the subject</string>
     <string name="subject_field_missing">The subject is missing. Choose it from the list.</string>
@@ -504,4 +506,60 @@
     <string name="notes_upload_unreadable_file">“%1$s” may be password-protected or unreadable. (code %2$s)</string>
     <string name="notes_upload_unreadable_photo">Google couldn’t read the photo. (code %1$s)</string>
     <string name="notes_not_uploaded">Couldn’t be uploaded</string>
+
+    <!-- Repasar clase y Preparar examen -->
+    <string name="review_title">Review class</string>
+    <string name="review_photos_today">Today’s photos</string>
+    <string name="review_photos_of">Photos from %1$s</string>
+    <string name="review_remember">What do you remember? (optional)</string>
+    <string name="review_focus">Start a focus session</string>
+    <string name="review_copy_notice">Kairos copies your message. Paste it into the notebook chat to begin.</string>
+    <plurals name="review_pending">
+        <item quantity="one">%d note is still to be uploaded. You can go on: Gemini will use it when it arrives.</item>
+        <item quantity="other">%d notes are still to be uploaded. You can go on: Gemini will use them when they arrive.</item>
+    </plurals>
+    <string name="review_message">Review the class from %1$s with me, following “%2$s”.</string>
+    <string name="review_message_text">What I remember: %1$s</string>
+    <string name="prepare_title">Prepare for exam</string>
+    <string name="prepare_no_date">No exam date yet</string>
+    <string name="prepare_add_date">add the exam date</string>
+    <string name="prepare_question">How ready are you for the exam?</string>
+    <string name="prepare_hint">Write it all together, however it comes out: what you know, what confuses you and what you haven’t seen.</string>
+    <string name="prepare_help_empty">If you don’t know anything, leave it empty. Gemini takes the topics from your syllabus and your notes.</string>
+    <string name="prepare_help_text">Order and mistakes don’t matter: Gemini checks it with questions.</string>
+    <string name="prepare_found">Exam on %1$s?</string>
+    <string name="prepare_change_question">Change to %1$s?</string>
+    <string name="prepare_change">Change</string>
+    <string name="prepare_sessions">Sessions to study</string>
+    <plurals name="prepare_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">About %d minutes</item>
+    </plurals>
+    <plurals name="prepare_hours">
+        <item quantity="one">An hour</item>
+        <item quantity="other">About %d hours</item>
+    </plurals>
+    <plurals name="prepare_hours_half">
+        <item quantity="one">An hour and a half</item>
+        <item quantity="other">About %d and a half hours</item>
+    </plurals>
+    <string name="prepare_in_notebook">In your notebook</string>
+    <string name="prepare_in_notes">In your notes</string>
+    <string name="prepare_nothing">Nothing yet</string>
+    <plurals name="prepare_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <string name="prepare_photos_files">%1$s and %2$s</string>
+    <string name="prepare_empty_title">Open the notebook with nothing?</string>
+    <string name="prepare_empty_text">It has no syllabus, photos or files, and you didn’t write anything: Gemini won’t know what your exam covers.</string>
+    <string name="prepare_empty_open">Open anyway</string>
+    <string name="prepare_message">Prepare me for the %1$s exam, following “%2$s”.</string>
+    <string name="prepare_message_date">The exam is on %1$s.</string>
+    <plurals name="prepare_message_sessions">
+        <item quantity="one">I have %1$d session of %2$d minutes to study.</item>
+        <item quantity="other">I have %1$d sessions of %2$d minutes to study.</item>
+    </plurals>
+    <string name="prepare_message_text">Where I stand: %1$s</string>
+    <string name="prepare_message_zero">I’m starting from scratch.</string>
 </resources>

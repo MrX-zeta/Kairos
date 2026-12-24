@@ -50,6 +50,14 @@ class TimerEngine(
         if (timer.status == TimerStatus.IDLE) timer.begin(settings, clock.elapsedMs()) else timer
     }
 
+    /** Empieza a concentrarse en una materia. Lo que ya corre o está en pausa no se toca. */
+    suspend fun startFocus(subjectId: Long) = change { timer, settings ->
+        if (timer.status != TimerStatus.IDLE) return@change timer
+        // Un descanso que esperaba no va antes.
+        val focus = if (timer.phase == Phase.FOCUS) timer else timer.following(completed = false)
+        focus.copy(subjectId = subjectId).begin(settings, clock.elapsedMs())
+    }
+
     suspend fun pause() = change { timer, _ ->
         if (timer.status != TimerStatus.RUNNING) return@change timer
         timer.copy(status = TimerStatus.PAUSED, pausedLeftMs = timer.remainingMs(clock.elapsedMs()))
