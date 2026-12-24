@@ -28,6 +28,7 @@ El único inicio de sesión es el de **Google**, es opcional y ocurre en sus pan
 | `VIBRATE` | Vibrar al terminar |
 | `INTERNET` | Solo Classroom y Gemini Notebook; sin conectar una cuenta no se usa |
 | `ACCESS_NETWORK_STATE` y `WAKE_LOCK` | Los agrega WorkManager para trabajar en segundo plano solo con internet y sin que el teléfono se duerma a la mitad. El primero también dice si hay red antes de conectar |
+| `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, propio de Kairos | Lo agrega AndroidX para que ninguna otra app mande avisos a sus receptores |
 
 Las fotos y los archivos entran por la cámara, el selector de fotos y el de documentos del sistema: no hace falta permiso de cámara ni de almacenamiento.
 
