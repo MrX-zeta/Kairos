@@ -1,6 +1,6 @@
 # Diseño de Kairos
 
-Instrumento de precisión sobre fondo oscuro: un cronómetro que se lee de lejos y materias tratadas como elementos de la tabla periódica.
+Instrumento de precisión: un cronómetro que se lee de lejos y materias tratadas como elementos de la tabla periódica.
 
 **Fuente visual:** [Figma](https://www.figma.com/design/iUIvlnRv8V5rITdFsXYpJV). Kit de marca `24:5072`, componentes `15:532`. Si este archivo y Figma no coinciden, manda Figma.
 
@@ -9,7 +9,7 @@ Instrumento de precisión sobre fondo oscuro: un cronómetro que se lee de lejos
 - **El cronómetro es el protagonista.** Nada compite con él en Inicio.
 - **Bento con jerarquía.** El tamaño de cada tarjeta dice su importancia.
 - **Un color, un significado.** Concentración, descanso y examen nunca intercambian colores.
-- **Elevación por luz.** Lo elevado es más claro que el fondo, con un filo superior tenue y una sombra negra. Sin brillos de color.
+- **Elevación por luz.** La luz viene de arriba a la izquierda, en claro y en oscuro. Sin brillos de color.
 
 ## Logotipo
 
@@ -25,6 +25,10 @@ Un disco de reloj donde la K es el hueco que cortan las manecillas. La porción 
 
 El usuario elige un estilo y uno de sus tres colores. El inicial es Kairos, Brasa. Sin color dinámico de Android.
 
+Cada tema tiene su versión oscura y su versión clara. En Apariencia se elige Sistema, Claro u Oscuro; de inicio es Oscuro.
+
+**Oscuro**
+
 | Rol | Material 3 | Brasa | Acero | Hueso | Grupos | Línea azul | Oro pálido |
 |---|---|---|---|---|---|---|---|
 | Estilo | | Kairos | Kairos | Kairos | Cesio | Cesio | Cesio |
@@ -38,22 +42,47 @@ El usuario elige un estilo y uno de sus tres colores. El inicial es Kairos, Bras
 | examen | `tertiary` | `#D88087` | `#F08A7C` | `#E8785A` | `#AE7ED0` | `#FF8F7D` | `#E28672` |
 | sobreAcento | `onPrimary`, `onSecondary`, `onTertiary` | `#14100C` | `#0A1018` | `#15140F` | `#0A0A0A` | `#060911` | `#14120C` |
 
-Todos los pares de texto cumplen 4.5:1 o más.
+En oscuro, los colores de texto y de bloque son los mismos acentos.
+
+**Claro**
+
+El fondo va teñido de la paleta; nunca es blanco puro.
+
+| Rol | En código | Brasa | Acero | Hueso | Grupos | Línea azul | Oro pálido |
+|---|---|---|---|---|---|---|---|
+| fondo | `background` | `#EAEAE0` | `#E3EBF1` | `#EDE9E1` | `#E7EBE7` | `#E5EAF3` | `#EFE9DB` |
+| superficie | `surface` | `#F6F6EF` | `#F1F6FB` | `#F8F5F0` | `#F4F6F4` | `#F2F6FD` | `#F9F6EB` |
+| elevada | `surfaceContainerHigh` | `#DDDDD0` | `#D4DEE6` | `#E1DCD1` | `#D9DED9` | `#D6DCE9` | `#E3DCC9` |
+| texto | `onSurface` | `#1B1B14` | `#161B20` | `#1D1A14` | `#191B19` | `#171B21` | `#1E1A10` |
+| textoSecundario | `onSurfaceVariant` | `#606055` | `#586068` | `#635F55` | `#5D605D` | `#5A5F6A` | `#655F4F` |
+| concentracion | `primary` | `#DE5D04` | `#3A89CE` | `#4B4130` | `#1F9939` | `#3D84EA` | `#A47F21` |
+| descanso | `secondary` | `#748B6E` | `#AC7D1C` | `#3E6474` | `#C47000` | `#9F8216` | `#4E9085` |
+| examen | `tertiary` | `#D35E79` | `#DB5D54` | `#A43F23` | `#A86BD2` | `#DF5A4B` | `#CF654D` |
+| sobreAcento | `onPrimary`, `onSecondary`, `onTertiary` | `#14100C` | `#0A1018` | `#FCFAF6` | `#0A0A0A` | `#060911` | `#14120C` |
+| concentracionTexto | `primaryText` | `#A14302` | `#1D62A0` | `#4B4130` | `#006E25` | `#1D5BC0` | `#795B04` |
+| descansoTexto | `secondaryText` | `#51654C` | `#7E5900` | `#3E6474` | `#8E5000` | `#755C04` | `#266A60` |
+| examenTexto | `tertiaryText` | `#A33B5A` | `#AA3930` | `#A43F23` | `#7F47A4` | `#AE3426` | `#A0422D` |
+| concentracionBloque | `primaryBlock` | `#DE5D04` | `#3A89CE` | `#4B4130` | `#92EA98` | `#95C0FF` | `#E6C77C` |
+| descansoBloque | `secondaryBlock` | `#748B6E` | `#AC7D1C` | `#3E6474` | `#FEBB71` | `#F1D680` | `#93CBC0` |
+
+Todos los pares de texto cumplen 4.5:1 o más, en ambos modos.
+
+**El acento en un texto usa su versión de texto.** El vivo rellena botones, reloj y mapa de calor o dibuja un ícono; el de bloque es el fondo del reloj de Cesio. Sobre un relleno del color del texto va `superficie` en claro y `sobreAcento` en oscuro (`inverseOnSurface`).
 
 ### Materias
 
-Iguales en los seis temas. El fondo llena la tarjeta; la tinta va en símbolo, profesor y horario; el nombre va en blanco.
+Iguales en los seis temas. El fondo llena la tarjeta; la tinta va en símbolo, profesor y horario; el nombre va en blanco sobre oscuro y en `#1B1B18` sobre claro.
 
-| Color | Fondo | Tinta | Palabras que lo sugieren |
-|---|---|---|---|
-| Verde | `#12291D` | `#7FE0A3` | servidores, linux, sistemas |
-| Turquesa | `#0E2C2E` | `#6FD6D0` | redes, seguridad, nube |
-| Azul | `#132540` | `#8FBCFF` | datos, sql, análisis |
-| Violeta | `#271B3D` | `#C9A6F5` | programación, inteligencia artificial, software |
-| Rosa | `#3A1828` | `#F5A0C0` | idiomas, comunicación, diseño |
-| Coral | `#3A1B15` | `#FF9C85` | electrónica, hardware, física |
-| Ámbar | `#33260D` | `#F2C265` | cálculo, estadística, álgebra |
-| Oliva | `#262B10` | `#C5D36B` | gestión, administración, proyectos, ética |
+| Color | Fondo oscuro | Tinta oscuro | Fondo claro | Tinta claro | Palabras que lo sugieren |
+|---|---|---|---|---|---|
+| Verde | `#12291D` | `#7FE0A3` | `#BDE4CA` | `#036639` | servidores, linux, sistemas |
+| Turquesa | `#0E2C2E` | `#6FD6D0` | `#AFE5E4` | `#056363` | redes, seguridad, nube |
+| Azul | `#132540` | `#8FBCFF` | `#C3DBFE` | `#1956AB` | datos, sql, análisis |
+| Violeta | `#271B3D` | `#C9A6F5` | `#E0D1F8` | `#6F3EA4` | programación, inteligencia artificial, software |
+| Rosa | `#3A1828` | `#F5A0C0` | `#F8CBDB` | `#9B2760` | idiomas, comunicación, diseño |
+| Coral | `#3A1B15` | `#FF9C85` | `#FBCDC2` | `#9F301B` | electrónica, hardware, física |
+| Ámbar | `#33260D` | `#F2C265` | `#EFD5B1` | `#795001` | cálculo, estadística, álgebra |
+| Oliva | `#262B10` | `#C5D36B` | `#D5DFB6` | `#535F01` | gestión, administración, proyectos, ética |
 
 Las palabras específicas ganan: «Administración de servidores» es verde por *servidores*, no oliva por *administración*.
 
@@ -83,7 +112,19 @@ Los números que cambian usan cifras tabulares (`tnum`) para que no brinquen.
 
 - **Esquinas:** reloj 30, tarjetas y botones 22, controles chicos 16, pestañas 14.
 - **Espacio:** 8 entre tarjetas, 16 de margen, 24 entre secciones.
+- **Relieve:** lo elevado lleva cuatro capas. Solo es decoración: el contraste y los estados no dependen de él. El bloque del reloj de Cesio va plano.
 - **Área táctil:** 48 dp como mínimo. En una pantalla de 360 dp, las celdas del mapa de calor miden 47 y la separación completa el toque.
+
+### Relieve
+
+| Capa | Posición y radio | Oscuro | Claro |
+|---|---|---|---|
+| Sombra | 5, 8 · 20 | negro 55 % | `#1C1C14` 15 % |
+| Luz | −3, −3 · 10 | blanco 6 % | blanco 85 % |
+| Filo interior | 1, 1 · 1 | blanco 13 %; vivo 35 % | blanco 90 %; vivo 30 % |
+| Sombra interior | −2, −3 · 6 | negro 26 %; vivo 12 % | `#1C1C14` 7 %; vivo 14 % |
+
+«Vivo» es un relleno de acento, de examen o del color del texto.
 
 ## Componentes
 
@@ -103,12 +144,30 @@ Los números que cambian usan cifras tabulares (`tnum`) para que no brinquen.
 | **Diálogo** | Título, texto breve y dos botones sobre fondo oscurecido. Se cierra con Atrás, con Esc y al tocar fuera. |
 | **Deslizar** | A la izquierda aparecen Archivar y Eliminar. Las mismas acciones existen para TalkBack. |
 | **Buscador** | Sugerencias con la coincidencia en negrita y búsquedas recientes. |
+| **Esqueletos** | Solo donde se espera a la red. Aparecen tras 150 ms, duran al menos 300 ms y miden lo mismo que lo que llega. Lo local solo reserva su espacio. TalkBack dice «Cargando» una vez. |
 | **Jalar para actualizar** | Solo en Materias y con Classroom conectado. El indicador es una carátula pequeña. |
+
+### Respuesta al tocar
+
+Cada elemento da **una sola** respuesta. Empieza al bajar el dedo y no se dispara al desplazar una lista. Se elige en el componente, con `Touch`.
+
+| Elemento | Respuesta |
+|---|---|
+| Botón principal, FAB, Pausa y Descanso | Baja a 0.97 y su sombra se acorta |
+| Tarjetas y filas que abren algo o eligen materia | Cambian un poco de tono |
+| Botones de solo ícono o de texto, y días del calendario | Onda recortada a su forma |
+| Pestañas, días del horario y barra inferior | Nada: responde el indicador al moverse |
+| Interruptores y opciones | Solo su propio cambio |
+
+Con teclado, el foco siempre se ve.
 
 ## Movimiento
 
 - Splash: el logo crece de 85 a 100 %. Máximo 1.5 s en total.
-- Pantallas: 250 ms. Las salidas son más cortas que las entradas.
+- Pantallas: 250 ms al entrar y 180 al salir. Las salidas son más cortas que las entradas.
+- Pestañas, días, meses y destinos: 200 ms al entrar y 90 al salir. Lo que se ve muchas veces al día es casi instantáneo.
+- Curvas, tiempos y resortes salen de `KairosMotion`. Se animan posición, escala, giro y opacidad, leídos al dibujar.
+- Resorte sin rebote, rigidez 400. El rebote se reserva para el onboarding.
 - Nada se anima solo por adorno: cada movimiento explica un cambio o confirma una acción.
 - Todo se puede interrumpir y sigue desde donde va.
 
@@ -129,15 +188,20 @@ Al deslizar, la ilustración sigue al dedo, un poco más lenta que el texto. La 
 | Dónde | Movimiento |
 |---|---|
 | Marcas del reloj | Se apagan una por una, con fundido de 200 ms. |
+| Indicador de barra, pestañas, días y modo | Uno solo, que viaja con resorte. El texto y el ícono cambian de color a la par. |
+| Pestañas, días y destinos | El contenido entra 24 dp desde el lado hacia el que se avanza, con fundido. |
+| Detalle, como Ajustes | Entra desde el final y sale por ahí mismo. |
+| Formularios y Buscar | Suben desde abajo y al cerrar bajan. El gesto de volver muestra esa misma salida. |
 | Cambio de fase | El color pasa de concentración a descanso en 400 ms. |
-| Pausa y reanudar | El ícono cambia con fundido y escala desde 0.8 (180 ms). |
+| Cambio de tema o de modo | Todo cambia a la vez, sin animación. |
+| Pausa y reanudar | El ícono cambia con fundido y escala desde 0.8 (180 ms), y el reloj cambia de color a la par. |
 | Botones al tocar | Bajan a 0.97. |
 | FAB | El signo gira a una X y las acciones suben en cascada. |
 | Borrar o archivar | La fila sale y las demás suben con resorte. |
 | Deslizar una fila | Al soltarla, sigue con la velocidad del dedo. |
 | Cambio de materia | La tarjeta elegida va a su lugar con resorte y las demás se recorren. |
 | Cambio de mes | Entra por el lado hacia el que se avanza, en el calendario y en Estadísticas. |
-| Mapa de calor | Las semanas aparecen en orden, solo la primera vez que se abre. |
+| Mapa de calor | Cada vez que se entra, las celdas se encienden en diagonal hasta su nivel, en 450 ms en total. No se repite al elegir un día, cambiar de mes, girar o volver a la app. |
 
 - Con «Quitar animaciones» activo, solo fundidos de hasta 100 ms.
 
@@ -146,7 +210,3 @@ Al deslizar, la ilustración sigue al dedo, un poco más lenta que el texto. La 
 - Español claro, de tú, con mayúscula solo al inicio.
 - Los botones dicen lo que hacen: «Guardar examen», no «Aceptar».
 - Los errores dicen qué pasó y qué hacer.
-
-## Pendiente
-
-El modo claro no está diseñado. Mientras tanto la app es solo oscura y no muestra el interruptor.
