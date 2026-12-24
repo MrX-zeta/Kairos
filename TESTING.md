@@ -59,7 +59,7 @@ adb shell dumpsys battery reset
 
 ## Emulador
 
-Se usa el emulador `Kairos` (Pixel 7, API 36), abierto **dentro de Android Studio**. Desde la terminal se controla con `adb`; no hace falta abrir otro.
+Se usa el emulador `Pixel_7` (API 36), abierto **dentro de Android Studio**. Desde la terminal se controla con `adb`; no hace falta abrir otro.
 
 - La lógica se prueba con unitarias. El emulador es para DAO, migraciones y pantallas, al cerrar cada etapa.
 - Se corre la clase que corresponde, no toda la suite.
