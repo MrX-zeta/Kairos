@@ -71,7 +71,8 @@ fun KairosSnackbar(
         transitionSpec = {
             val enter = tween<Float>(KairosMotion.SNACKBAR_ENTER, easing = KairosMotion.easeOut)
             fadeIn(enter) + slideInVertically(tween(KairosMotion.SNACKBAR_ENTER, easing = KairosMotion.easeOut)) { it } togetherWith
-                fadeOut(tween(KairosMotion.SCREEN_EXIT)) + slideOutVertically(tween(KairosMotion.SCREEN_EXIT)) { it } using
+                fadeOut(tween(KairosMotion.SCREEN_EXIT, easing = KairosMotion.easeOut)) +
+                slideOutVertically(tween(KairosMotion.SCREEN_EXIT, easing = KairosMotion.easeOut)) { it } using
                 SizeTransform(clip = false)
         },
         contentAlignment = Alignment.BottomCenter,

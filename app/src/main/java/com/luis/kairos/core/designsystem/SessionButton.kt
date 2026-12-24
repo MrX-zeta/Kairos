@@ -52,7 +52,8 @@ fun SessionButton(action: SessionAction, onClick: (() -> Unit)?, modifier: Modif
             action.icon,
             transitionSpec = {
                 val spec = tween<Float>(KairosMotion.ICON_SWAP, easing = KairosMotion.easeOut)
-                fadeIn(spec) + scaleIn(spec, ICON_SCALE) togetherWith fadeOut(spec) + scaleOut(spec, ICON_SCALE)
+                val exit = tween<Float>(KairosMotion.VIEW_EXIT, easing = KairosMotion.easeOut)
+                fadeIn(spec) + scaleIn(spec, ICON_SCALE) togetherWith fadeOut(exit) + scaleOut(exit, ICON_SCALE)
             },
         ) {
             Icon(

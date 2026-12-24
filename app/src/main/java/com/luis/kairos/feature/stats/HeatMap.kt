@@ -90,7 +90,7 @@ internal fun HeatMap(
         AnimatedContent(
             state,
             Modifier.padding(horizontal = 16.dp),
-            transitionSpec = { monthTransition(forward = targetState.month > initialState.month) },
+            transitionSpec = monthTransition { from, to -> to.month > from.month },
             contentKey = { it.month },
         ) { Weeks(it, elapsed::value, onDay) }
         Foot(state, Modifier.padding(horizontal = 16.dp))

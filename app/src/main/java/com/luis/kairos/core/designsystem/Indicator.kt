@@ -19,7 +19,7 @@ import kotlin.math.abs
 
 /** Dónde va el indicador, contado en opciones. La primera vez ya está en su lugar. */
 @Composable
-internal fun rememberIndicator(selected: Int): State<Float> = animateFloatAsState(selected.toFloat(), KairosMotion.travel)
+internal fun rememberIndicator(selected: Int): State<Float> = animateFloatAsState(selected.toFloat(), KairosMotion.travel(0.001f))
 
 /** El color de la opción [index] mientras el indicador llega o se va. */
 internal fun State<Float>.tint(index: Int, chosen: Color, other: Color) =
