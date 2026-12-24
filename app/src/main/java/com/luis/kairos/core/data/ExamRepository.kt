@@ -67,6 +67,9 @@ class ExamRepository(private val dao: ExamDao, private val clock: Clock) {
         dao.setArchivedAt(id, if (archived) clock.millis() else null)
 
     suspend fun delete(id: Long) = dao.delete(id)
+
+    /** Quita uno recién agregado sin perder lo que se escribió para prepararlo. */
+    suspend fun undoAdd(id: Long) = dao.undoAdd(id)
 }
 
 internal fun ExamWithSubject.toModel() = Exam(

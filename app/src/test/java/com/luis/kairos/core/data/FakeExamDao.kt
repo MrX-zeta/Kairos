@@ -38,5 +38,7 @@ internal class FakeExamDao : ExamDao {
     override suspend fun setArchivedAt(id: Long, archivedAt: Long?) =
         rows.update { rows -> rows.map { if (it.id == id) it.copy(archivedAt = archivedAt) else it } }
 
+    override suspend fun releaseDrafts(id: Long) = Unit
+
     override suspend fun delete(id: Long) = rows.update { rows -> rows.filter { it.id != id } }
 }

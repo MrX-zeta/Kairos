@@ -14,6 +14,7 @@ import com.luis.kairos.core.classroom.ClassroomConnection
 import com.luis.kairos.core.classroom.ClassroomSync
 import com.luis.kairos.core.classroom.HttpClassroomClient
 import com.luis.kairos.core.data.DeviceClock
+import com.luis.kairos.core.data.DraftRepository
 import com.luis.kairos.core.data.ExamRepository
 import com.luis.kairos.core.data.ExamSuggestionRepository
 import com.luis.kairos.core.data.Phase
@@ -77,6 +78,7 @@ class AppContainer(
     val notes = NoteRepository(database.notes(), database.notebooks(), noteFiles, DeviceClock)
     val subjects = SubjectRepository(database.subjects(), DeviceClock, notes::deleteFilesOf)
     val exams = ExamRepository(database.exams(), DeviceClock)
+    val drafts = DraftRepository(database.drafts())
     val plannedSessions = PlannedSessionRepository(database.plannedSessions(), DeviceClock)
     val sessionLog = SessionLogRepository(database.sessionLog(), DeviceClock)
     val search = SearchRepository(subjects.subjects, exams.upcoming(), database.searchRecents(), DeviceClock) {

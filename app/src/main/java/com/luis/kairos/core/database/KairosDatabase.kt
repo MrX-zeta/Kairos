@@ -30,6 +30,7 @@ abstract class KairosDatabase : RoomDatabase() {
     abstract fun suggestions(): ExamSuggestionDao
     abstract fun notes(): NoteDao
     abstract fun notebooks(): NotebookDao
+    abstract fun drafts(): DraftDao
 
     companion object {
         const val FILE_NAME = "kairos.db"

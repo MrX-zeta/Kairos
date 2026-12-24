@@ -94,6 +94,16 @@ interface ExamDao {
 
     @Query("DELETE FROM exams WHERE id = :id")
     suspend fun delete(id: Long)
+
+    /** Lo escrito para prepararlo queda para el que venga. */
+    @Query("UPDATE drafts SET exam_id = NULL WHERE exam_id = :id")
+    suspend fun releaseDrafts(id: Long)
+
+    @Transaction
+    suspend fun undoAdd(id: Long) {
+        releaseDrafts(id)
+        delete(id)
+    }
 }
 
 @Dao
@@ -316,4 +326,31 @@ interface NotebookDao {
 
     @Query("SELECT id FROM exams WHERE subject_id = :subjectId AND archived_at IS NULL AND date >= :day ORDER BY date LIMIT 1")
     suspend fun nextExam(subjectId: Long, day: Long): Long?
+}
+
+@Dao
+interface DraftDao {
+    /** Con [date], lo de repasar esa clase; sin ella, lo de preparar [examId] o, si aún no hay fecha, el examen que venga. */
+    @Query("SELECT text FROM drafts WHERE subject_id = :subjectId AND exam_id IS :examId AND date IS :date")
+    suspend fun find(subjectId: Long, examId: Long?, date: Long?): String?
+
+    @Query("DELETE FROM drafts WHERE subject_id = :subjectId AND exam_id IS :examId AND date IS :date")
+    suspend fun delete(subjectId: Long, examId: Long?, date: Long?)
+
+    /** Si el examen se acaba de borrar, queda sin él; si se borró la materia, no se guarda. */
+    @Query(
+        """
+        INSERT INTO drafts (subject_id, exam_id, date, text)
+        SELECT id, (SELECT id FROM exams WHERE id = :examId), :date, :text FROM subjects WHERE id = :subjectId
+        """,
+    )
+    suspend fun insert(subjectId: Long, examId: Long?, date: Long?, text: String)
+
+    @Transaction
+    suspend fun replace(subjectId: Long, examId: Long?, date: Long?, text: String) {
+        delete(subjectId, examId, date)
+        // Lo que se escribió antes de saber la fecha ya es de este examen.
+        if (examId != null) delete(subjectId, null, null)
+        if (text.isNotBlank()) insert(subjectId, examId, date, text)
+    }
 }
