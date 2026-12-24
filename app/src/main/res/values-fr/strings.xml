@@ -362,6 +362,10 @@
     <string name="theme_groups">Groupes</string>
     <string name="theme_blue_line">Raie bleue</string>
     <string name="theme_pale_gold">Or pâle</string>
+    <string name="appearance_mode">Mode</string>
+    <string name="mode_system">Système</string>
+    <string name="mode_light">Clair</string>
+    <string name="mode_dark">Sombre</string>
     <string name="sample_subject_data">Données</string>
     <string name="sample_subject_networks">Réseaux</string>
     <string name="sample_subject_calculus">Calcul</string>

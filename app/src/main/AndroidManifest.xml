@@ -26,6 +26,7 @@
         android:usesCleartextTraffic="false">
         <activity
             android:name=".MainActivity"
+            android:configChanges="uiMode"
             android:exported="true"
             android:theme="@style/Theme.Kairos.Starting"
             android:windowSoftInputMode="adjustResize">

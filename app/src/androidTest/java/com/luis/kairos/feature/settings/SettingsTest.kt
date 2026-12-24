@@ -20,6 +20,7 @@ import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
 import com.luis.kairos.R
 import com.luis.kairos.core.classroom.ClassroomStatus
+import com.luis.kairos.core.data.AppMode
 import com.luis.kairos.core.data.AppTheme
 import com.luis.kairos.core.data.SessionLogRepository
 import com.luis.kairos.core.data.SessionRecord
@@ -82,12 +83,12 @@ class SettingsTest {
     }
 
     @Test
-    fun cambiaElEstiloYDespuesSuColor() {
+    fun cambiaElEstiloSuColorYElModo() {
         val viewModel = SettingsViewModel(Settings(), repository, timer)
         rule.setContent {
             val settings by viewModel.uiState.collectAsStateWithLifecycle()
             DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
-                KairosTheme(settings.theme) { AppearanceScreen(viewModel, {}) }
+                KairosTheme(settings.theme, light = settings.mode == AppMode.LIGHT) { AppearanceScreen(viewModel, {}) }
             }
         }
         fun choose(text: Int, theme: AppTheme) {
@@ -101,6 +102,13 @@ class SettingsTest {
         // Tocar el estilo que ya está no regresa a su primer color.
         choose(R.string.style_cesium, AppTheme.PALE_GOLD)
         assertEquals(AppTheme.PALE_GOLD, runBlocking { repository.settings.first() }.theme)
+
+        rule.onNodeWithText(context.getString(R.string.mode_dark)).performScrollTo().assertIsSelected()
+        val light = rule.onNodeWithText(context.getString(R.string.mode_light))
+        light.performClick()
+        rule.waitUntil(WAIT_MS) { viewModel.uiState.value.mode == AppMode.LIGHT }
+        light.assertIsSelected()
+        assertEquals(AppMode.LIGHT, runBlocking { repository.settings.first() }.mode)
     }
 
     private companion object {

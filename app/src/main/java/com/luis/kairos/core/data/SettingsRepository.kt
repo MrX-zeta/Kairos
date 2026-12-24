@@ -23,6 +23,7 @@ data class Settings(
     val examWeekNotice: Boolean = true,
     val examDayNotice: Boolean = true,
     val theme: AppTheme = AppTheme.EMBER,
+    val mode: AppMode = AppMode.DARK,
     val onboardingSeen: Boolean = false,
 ) {
     companion object {
@@ -50,6 +51,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             prefs[EXAM_WEEK_NOTICE] = new.examWeekNotice
             prefs[EXAM_DAY_NOTICE] = new.examDayNotice
             prefs[THEME] = new.theme.name
+            prefs[MODE] = new.mode.name
             prefs[ONBOARDING_SEEN] = new.onboardingSeen
         }
     }
@@ -72,6 +74,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             examWeekNotice = this[EXAM_WEEK_NOTICE] ?: default.examWeekNotice,
             examDayNotice = this[EXAM_DAY_NOTICE] ?: default.examDayNotice,
             theme = AppTheme.entries.find { it.name == this[THEME] } ?: default.theme,
+            mode = AppMode.entries.find { it.name == this[MODE] } ?: default.mode,
             onboardingSeen = this[ONBOARDING_SEEN] ?: default.onboardingSeen,
         )
     }
@@ -91,6 +94,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         private val EXAM_WEEK_NOTICE = booleanPreferencesKey("exam_week_notice")
         private val EXAM_DAY_NOTICE = booleanPreferencesKey("exam_day_notice")
         private val THEME = stringPreferencesKey("theme")
+        private val MODE = stringPreferencesKey("mode")
         private val ONBOARDING_SEEN = booleanPreferencesKey("onboarding_seen")
     }
 }
