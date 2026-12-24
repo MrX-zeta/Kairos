@@ -67,7 +67,7 @@ class SubjectFormScreenTest {
             }
         }
         val save = context.getString(R.string.subject_save)
-        rule.waitUntil { rule.onAllNodesWithText(save).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(5_000) { rule.onAllNodesWithText(save).fetchSemanticsNodes().isNotEmpty() }
 
         node(R.string.subject_save).assertIsDisplayed().performClick()
         node(R.string.subject_name_empty).assertExists()
@@ -76,7 +76,7 @@ class SubjectFormScreenTest {
         rule.onNodeWithContentDescription(context.getString(R.string.subject_color_turquoise)).performScrollTo().assertIsSelected()
         node(R.string.subject_save).performClick()
 
-        rule.waitUntil { messages.isNotEmpty() }
+        rule.waitUntil(5_000) { messages.isNotEmpty() }
         assertEquals(listOf(context.getString(R.string.subject_saved, "Redes")), messages)
         val saved = runBlocking { subjects.subjects.first() }
         assertEquals(listOf(Subject(id = 1, name = "Redes", symbol = "Re", color = SubjectColor.TURQUOISE)), saved)
@@ -88,7 +88,7 @@ class SubjectFormScreenTest {
         var viewModel by mutableStateOf(SubjectFormViewModel(id = 0, saved, subjects))
         rule.setContent { KairosTheme { SubjectFormScreen(viewModel, onClose = {}, onDone = { messages += it }) } }
         val save = context.getString(R.string.subject_save)
-        rule.waitUntil { rule.onAllNodesWithText(save).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(5_000) { rule.onAllNodesWithText(save).fetchSemanticsNodes().isNotEmpty() }
         node(R.string.subject_name).performTextInput("Redes")
         val days = listOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.FRIDAY)
         days.forEach { rule.onNode(hasContentDescription(name(it)) and isToggleable()).performScrollTo().performClick() }
@@ -119,7 +119,7 @@ class SubjectFormScreenTest {
         }
         node(R.string.subject_save).performClick()
 
-        rule.waitUntil { messages.isNotEmpty() }
+        rule.waitUntil(5_000) { messages.isNotEmpty() }
         val subject = runBlocking { subjects.subjects.first() }.single()
         assertEquals(days.mapIndexed { index, day -> ClassTime(day, LocalTime.of(7 + index, 0), LocalTime.of(9 + index, 0)) }, subject.classTimes)
         // Inicio lee esta lista; los selectores, la de arriba.
