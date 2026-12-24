@@ -57,14 +57,14 @@ class NotebookUploader(
 
     // Solo dentro del turno.
     private val failed = mutableListOf<Long>()
-    private val forgotten = mutableSetOf<Long>()
+    private val created = mutableSetOf<Long>()
     private var lastSent = 0L
 
     /** Falso si hace falta otro intento. Con [lastTry], un error de Google que no se quita se da por definitivo. */
     suspend fun run(lastTry: Boolean = false): Boolean = mutex.withLock {
         working.value = true
         failed.clear()
-        forgotten.clear()
+        created.clear()
         try {
             repeat(READS) {
                 while (true) advance(notes.nextToSend() ?: break)
@@ -105,10 +105,10 @@ class NotebookUploader(
         val sources = when (val answer = connection.sources(notebook.remoteId)) {
             is GoogleResult.Success -> answer.value
             is GoogleResult.Failure -> {
-                // Lo borró, o es de otra cuenta. Si el nuevo tampoco está, el problema es otro.
-                if ((answer as? GoogleResult.Unavailable)?.code != 404 || !forgotten.add(note.subjectId)) throw Stopped(answer)
-                notebooks.delete(notebook.id)
-                return notes.update(note.unassigned())
+                // Si el que se acaba de crear tampoco está, el problema es otro.
+                if (!answer.isGone || notebook.id in created) throw Stopped(answer)
+                notes.unassign(notebook.id)
+                return notebooks.delete(notebook.id)
             }
         }
         // Se subió, pero la respuesta no llegó.
@@ -149,7 +149,7 @@ class NotebookUploader(
         }
         // Antes de anotarlo: si se corta aquí, se repite completo. El temario no va en las continuaciones, que se llenarían con él.
         if (part == 1) notes.resendSyllabus(subjectId)
-        notebooks.insert(
+        created += notebooks.insert(
             NotebookEntity(
                 subjectId = subjectId,
                 examId = notebooks.nextExam(subjectId, LocalDate.now(clock).toEpochDay()),
@@ -215,7 +215,7 @@ class NotebookUploader(
     private suspend fun readAgain() = notes.processing().groupBy { it.notebookId }.forEach { (notebookId, group) ->
         val remoteId = notebookId?.let { notebooks.find(it) }?.remoteId
         val answer = remoteId?.let { connection.sources(it) }
-        val sources = if (answer == null || (answer as? GoogleResult.Unavailable)?.code == 404) emptyList() else answer.orStop()
+        val sources = if (answer == null || answer is GoogleResult.Failure && answer.isGone) emptyList() else answer.orStop()
         group.forEach { note ->
             val source = sources.find { it.id == note.sourceId }
             // Si ya no está, lo quitó del cuaderno: no hay nada que esperar.
@@ -236,6 +236,10 @@ private fun <T> GoogleResult<T>.orStop(): T = when (this) {
     is GoogleResult.Success -> value
     is GoogleResult.Failure -> throw Stopped(this)
 }
+
+/** El cuaderno ya no está: lo borró, o es de la cuenta que estaba conectada antes. */
+private val GoogleResult.Failure.isGone
+    get() = this is GoogleResult.Unavailable && code == 404 || this == GoogleResult.Forbidden("PERMISSION_DENIED")
 
 /** Para que vuelva a elegir cuaderno. */
 private fun NoteEntity.unassigned() = copy(upload = UploadState.WAITING, notebookId = null, title = null, uploadLink = null)

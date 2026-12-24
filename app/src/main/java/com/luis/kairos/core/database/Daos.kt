@@ -274,6 +274,15 @@ interface NoteDao {
     )
     suspend fun retry(subjectId: Long?)
 
+    /** Lo que faltaba subir a un cuaderno que ya no está. Sin su enlace, que sigue llevando al viejo. */
+    @Query(
+        """
+        UPDATE notes SET upload = CASE upload WHEN 'SENDING' THEN 'WAITING' ELSE upload END, notebook_id = NULL, title = NULL, upload_link = NULL
+        WHERE notebook_id = :notebookId AND upload IN ('SENDING', 'FAILED')
+        """,
+    )
+    suspend fun unassign(notebookId: Long)
+
     /** Para que el temario vaya también al cuaderno que sigue. */
     @Query(
         """

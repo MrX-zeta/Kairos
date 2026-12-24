@@ -47,9 +47,11 @@ class NotebookUploaderTest {
     private val failures = mutableListOf<Pair<Long, Int>>()
     private val waits = mutableListOf<Long>()
     private var lost = 0
+    private var onWait: (Long) -> Unit = {}
     private val uploader =
         NotebookUploader(connection, notes, database.notebooks(), { File(folder, it) }, Texts, clock, { id, count -> failures += id to count }) {
             waits += it
+            onWait(it)
             clock.now += java.time.Duration.ofMillis(it)
         }
 
@@ -219,6 +221,49 @@ class NotebookUploaderTest {
     }
 
     @Test
+    fun al_conectar_otra_cuenta_lo_nuevo_va_a_un_cuaderno_suyo() = runBlocking {
+        // Dos cuadernos, y dos envíos a medias en el segundo.
+        add(*Array(50) { photo() })
+        uploader.run()
+        google.failSend = GoogleResult.Unavailable(503)
+        repeat(2) {
+            add(photo())
+            uploader.run(lastTry = true)
+        }
+        google.failSend = null
+        failures.clear()
+
+        google.switchAccount()
+        connection.finish(null, "otra")
+        uploader.retry(null)
+        add(photo())
+        assertTrue(uploader.run())
+
+        assertEquals(listOf("Forense · Parcial 1"), google.notebooks.map { it.name })
+        assertEquals(listOf("Forense 14 ene 1", "Forense 14 ene 2", "Forense 14 ene 3"), google.names().filter { it.startsWith("Forense") })
+        assertTrue(states().all { it == UploadState.READY })
+        assertEquals(emptyList<Any>(), failures)
+
+        // También si se cambia mientras Google los lee.
+        add(photo())
+        onWait = { if (it == 5_000L) google.switchAccount() }
+        assertTrue(uploader.run())
+        assertTrue(states().all { it == UploadState.READY })
+        assertEquals(emptyList<Any>(), failures)
+    }
+
+    @Test
+    fun si_ni_el_cuaderno_nuevo_se_puede_leer_no_crea_otro() = runBlocking {
+        add(photo())
+        uploader.run()
+        google.failSources = GoogleResult.Forbidden("PERMISSION_DENIED")
+        add(photo())
+        assertTrue(uploader.run())
+        assertEquals(1, google.notebooks.size)
+        assertEquals("403 PERMISSION_DENIED", notes.all().last().error)
+    }
+
+    @Test
     fun si_google_cierra_la_sesion_espera_sin_dar_nada_por_perdido() = runBlocking {
         add(photo())
         google.failSources = GoogleResult.Unauthorized
@@ -269,6 +314,9 @@ class NotebookUploaderTest {
         val calls = mutableListOf<String>()
         private val sources = mutableMapOf<String, MutableList<Source>>()
 
+        /** Los de la cuenta anterior: siguen en Google, pero esta no los puede ver. */
+        private val foreign = mutableListOf<Notebook>()
+
         /** El paso que sí ocurre, pero cuya respuesta no llega. */
         var lose: String? = null
         var broken = false
@@ -277,6 +325,11 @@ class NotebookUploaderTest {
         var failSources: GoogleResult.Failure? = null
         var failStart: GoogleResult.Failure? = null
         var failSend: GoogleResult.Failure? = null
+
+        fun switchAccount() {
+            foreign += notebooks
+            notebooks.clear()
+        }
 
         fun names(notebook: Int = 0) = sources[notebooks[notebook].id].orEmpty().map { it.name }
 
@@ -288,6 +341,7 @@ class NotebookUploaderTest {
         override suspend fun sources(token: String, notebookId: String): GoogleResult<List<Source>> {
             calls += "sources"
             failSources?.let { return it }
+            if (foreign.any { it.id == notebookId }) return GoogleResult.Forbidden("PERMISSION_DENIED")
             if (notebooks.none { it.id == notebookId }) return GoogleResult.Unavailable(404, "NOT_FOUND")
             val list = sources.getValue(notebookId)
             return GoogleResult.Success(list.toList()).also { list.replaceAll { if (it.state == SourceState.PROCESSING) it.read() else it } }
