@@ -169,7 +169,12 @@ fun CesiumClock(
     val colors = KairosTheme.colors
     val type = KairosTheme.type
     val tone = rememberPhaseTone(phase, paused)
-    val block = tone.color(colors.primaryBlock, colors.secondaryBlock, colors.surfaceContainerHigh)
+    val block = tone.color(
+        colors.primaryBlock,
+        colors.secondaryBlock,
+        colors.paused(colors.primaryBlock),
+        colors.paused(colors.secondaryBlock),
+    )
     val ink = tone.color(colors.onPrimary, colors.onPrimary, colors.onSurface)
     val minutes = totalMinutes(totalMs)
     val done by remember(remainingMs, totalMs) { derivedStateOf { elapsedMinutes(remainingMs(), totalMs) } }
@@ -234,7 +239,9 @@ private fun InkText(text: String, color: ColorProducer, style: TextStyle, modifi
 
 /** Cuánto de descanso y cuánto de pausa lleva el reloj. Son partes y no colores: al cambiar de tema, cambia con todo lo demás. */
 private class PhaseTone(private val rest: State<Float>, private val pause: State<Float>) {
-    fun color(focus: Color, resting: Color, paused: Color) = ColorProducer { lerp(lerp(focus, resting, rest.value), paused, pause.value) }
+    fun color(focus: Color, resting: Color, paused: Color, pausedRest: Color = paused) = ColorProducer {
+        lerp(lerp(focus, resting, rest.value), lerp(paused, pausedRest, rest.value), pause.value)
+    }
 }
 
 /** La fase cambia sola y se toma su tiempo; la pausa responde a un toque y es casi inmediata. */

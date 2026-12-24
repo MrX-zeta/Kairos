@@ -169,7 +169,7 @@ private fun FabAction(
                     .indication(interaction, LocalIndication.current),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(icon), contentDescription = null, Modifier.size(22.dp), tint = colors.primary)
+                Icon(painterResource(icon), contentDescription = null, Modifier.size(22.dp), tint = colors.primaryText)
             }
         }
     }

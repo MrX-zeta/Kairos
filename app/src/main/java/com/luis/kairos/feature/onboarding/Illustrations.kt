@@ -53,6 +53,7 @@ import com.luis.kairos.core.designsystem.MARKS
 import com.luis.kairos.core.designsystem.SubjectCell
 import com.luis.kairos.core.designsystem.drawMarks
 import com.luis.kairos.core.designsystem.drawRay
+import com.luis.kairos.core.designsystem.tertiaryText
 import java.time.LocalDate
 
 // Cada ilustración recibe los milisegundos desde que empezó a entrar, y los lee solo al dibujar.
@@ -183,7 +184,7 @@ internal fun ExamsIllustration(timeMs: () -> Float) = Stage(412f, 530f, Modifier
                             alpha = progress(timeMs(), if (day == Exam.minusWeeks(1)) FIRST_NOTICE_AT else SECOND_NOTICE_AT, NOTICE_MS)
                         }
                         .border(FocusBorder, colors.tertiary, KairosTheme.shapes.group),
-                    iconTint = colors.tertiary,
+                    iconTint = colors.tertiaryText,
                 )
                 Exam -> Day(
                     day, colors.tertiary, colors.onTertiary, KairosTheme.type.symbol.copy(fontSize = 20.sp, lineHeight = 26.sp), R.drawable.ic_calendar,

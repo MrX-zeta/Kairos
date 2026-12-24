@@ -28,7 +28,7 @@ fun KairosAddCard(title: String, text: String, onClick: () -> Unit, modifier: Mo
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(R.drawable.ic_plus), contentDescription = null, Modifier.size(22.dp), tint = colors.primary)
+        Icon(painterResource(R.drawable.ic_plus), contentDescription = null, Modifier.size(22.dp), tint = colors.primaryText)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, color = colors.onSurface, style = KairosTheme.type.title)
             Text(text, color = colors.onSurfaceVariant, style = KairosTheme.type.support)

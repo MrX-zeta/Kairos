@@ -61,8 +61,8 @@ fun SessionButton(action: SessionAction, onClick: (() -> Unit)?, modifier: Modif
                 contentDescription = null,
                 Modifier.size(22.dp),
                 tint = when (action) {
-                    SessionAction.BREAK -> colors.secondary
-                    SessionAction.FOCUS -> colors.primary
+                    SessionAction.BREAK -> colors.secondaryText
+                    SessionAction.FOCUS -> colors.primaryText
                     else -> colors.inverseOnSurface
                 },
             )
