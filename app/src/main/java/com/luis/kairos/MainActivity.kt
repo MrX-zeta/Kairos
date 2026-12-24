@@ -3,6 +3,7 @@ package com.luis.kairos
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -51,7 +52,9 @@ class MainActivity : ComponentActivity() {
     /** El aviso que se tocó, hasta que la navegación lo atiende. */
     private var opened by mutableStateOf<Intent?>(null)
 
-    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.withSavedLanguage())
+    // Desde Android 13, la pantalla ya llega con el idioma de la app.
+    override fun attachBaseContext(newBase: Context) =
+        super.attachBaseContext(if (Build.VERSION.SDK_INT >= 33) newBase else newBase.withSavedLanguage())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()

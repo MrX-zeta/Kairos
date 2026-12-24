@@ -1,6 +1,8 @@
 package com.luis.kairos.feature.settings
 
+import android.app.LocaleManager
 import android.content.res.Configuration
+import android.os.Build
 import android.os.LocaleList
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
@@ -15,10 +17,12 @@ import com.luis.kairos.core.data.localeFrom
 import com.luis.kairos.core.data.shortDate
 import com.luis.kairos.core.data.textLocale
 import com.luis.kairos.core.data.withLocale
+import com.luis.kairos.core.data.withSavedLanguage
 import com.luis.kairos.core.designsystem.KairosTheme
 import java.time.LocalDate
 import java.util.Locale
 import org.junit.Assert.assertEquals
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -63,6 +67,21 @@ class LanguageTest {
         assertEquals("es-MX", AppLanguage.SPANISH.localeFrom(phone).toLanguageTag())
         assertEquals("de", AppLanguage.GERMAN.localeFrom(phone).toLanguageTag())
         assertEquals("zh", AppLanguage.CHINESE.localeFrom(phone).toLanguageTag())
+    }
+
+    @Test
+    fun sinPantallaAbiertaLosTextosSiguenEnElIdiomaDeLaApp() {
+        assumeTrue(Build.VERSION.SDK_INT >= 33)
+        val manager = context.getSystemService(LocaleManager::class.java)
+        val before = manager.applicationLocales
+        try {
+            manager.applicationLocales = LocaleList.forLanguageTags("de")
+            // Así queda el proceso cuando cambia algo del teléfono y no hay ninguna pantalla.
+            val process = context.withLocale(Locale.ENGLISH)
+            assertEquals(AppLanguage.GERMAN, process.withSavedLanguage().resources.language)
+        } finally {
+            manager.applicationLocales = before
+        }
     }
 
     @Test

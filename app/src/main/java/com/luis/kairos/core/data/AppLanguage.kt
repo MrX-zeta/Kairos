@@ -54,11 +54,14 @@ fun Activity.setAppLanguage(language: AppLanguage) {
     }
 }
 
-/** El mismo contexto con el idioma que guardó la app antes de Android 13. */
+/** El mismo contexto con el idioma que se eligió para la app, o igual si sigue al teléfono. */
 fun Context.withSavedLanguage(): Context {
-    if (Build.VERSION.SDK_INT >= 33) return this
-    val tag = getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(TAG, null) ?: return this
-    return withLocale(Locale.forLanguageTag(tag))
+    val locale = if (Build.VERSION.SDK_INT >= 33) {
+        getSystemService(LocaleManager::class.java).applicationLocales[0]
+    } else {
+        getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(TAG, null)?.let(Locale::forLanguageTag)
+    }
+    return locale?.let(::withLocale) ?: this
 }
 
 /** Solo cambia el idioma: el tamaño, la letra y el giro siguen siendo los del teléfono. */
