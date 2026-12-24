@@ -4,9 +4,13 @@ import android.content.Intent
 import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterExitState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -14,7 +18,9 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +38,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NamedNavArgument
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -53,6 +61,7 @@ import com.luis.kairos.core.designsystem.KairosFab
 import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosSnackbar
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.ViewShift
 import com.luis.kairos.core.reminders.ACTION_CLASSROOM
 import com.luis.kairos.core.reminders.ACTION_EXAMS
 import com.luis.kairos.core.reminders.ACTION_SESSION
@@ -96,6 +105,9 @@ private const val COURSES = "settings/classroom/courses"
 private const val SEARCH = "search"
 private const val PREVIOUS_EXAMS = "exams/previous"
 
+/** Las que entran desde el final. Las demás suben. */
+internal val Details = setOf(SETTINGS, APPEARANCE, LANGUAGE, CLASSROOM, PREVIOUS_EXAMS)
+
 /** El mismo formulario crea y edita: sin `id`, lo que se guarda es nuevo. */
 private const val ID = "id"
 private const val SUBJECT_FORM = "subjects/form"
@@ -116,9 +128,16 @@ fun KairosNavHost(
     navController: NavHostController = rememberNavController(),
 ) {
     val entry by navController.currentBackStackEntryAsState()
-    // En el primer cuadro todavía no hay destino: sin esto, la barra aparecería tarde.
-    val route = entry?.destination?.route ?: TopDestination.HOME.route
-    val top = TopDestination.entries.find { it.route == route }
+    // En el primer cuadro todavía no hay destino: sin esto, la barra aparecería tarde o, al girar, en otro lugar.
+    var route by rememberSaveable { mutableStateOf<String?>(TopDestination.HOME.route) }
+    entry?.let { route = it.destination.route }
+    // Con el gesto de volver, el destino se asoma antes de llegar y su barra también.
+    val peek = remember { mutableStateOf<TopDestination?>(null) }
+    val top = TopDestination.entries.find { it.route == route } ?: peek.value
+    // El mapa de calor se enciende cada vez que se entra, no al girar.
+    var lit by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(entry) { if (entry != null && route != TopDestination.STATS.route) lit = false }
+    val shift = with(LocalDensity.current) { ViewShift.roundToPx() }
     val enter = KairosMotion.screenEnter
     val exit = KairosMotion.screenExit
     var notice by rememberSaveable { mutableStateOf<String?>(null) }
@@ -188,15 +207,20 @@ fun KairosNavHost(
             contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
         ) { padding ->
             // Leídos dentro de cada destino: si cambian, el grafo no se vuelve a crear.
-            val barPadding by rememberUpdatedState(padding)
+            // La barra se va, pero su hueco se queda: así nada salta al salir ni al volver.
+            val barPadding by rememberUpdatedState(PaddingValues(top = padding.calculateTopPadding(), bottom = maxOf(barDp, padding.calculateBottomPadding())))
             val currentSettings by rememberUpdatedState(settings)
             NavHost(
                 navController,
                 startDestination = TopDestination.HOME.route,
-                enterTransition = { enter },
-                exitTransition = { exit },
+                enterTransition = { opening(shift) },
+                exitTransition = { covered(shift) },
+                popEnterTransition = { uncovered(shift) },
+                popExitTransition = { closing(shift) },
+                predictivePopEnterTransition = { uncovered(shift) },
+                predictivePopExitTransition = { closing(shift, followsFinger = true) },
             ) {
-                composable(TopDestination.HOME.route) {
+                top(TopDestination.HOME, peek) {
                     HomeScreen(
                         home,
                         onSelectSubject = { clearNotices(); home.selectSubject(it) },
@@ -205,7 +229,7 @@ fun KairosNavHost(
                         Modifier.padding(barPadding),
                     )
                 }
-                composable(TopDestination.SESSIONS.route) {
+                top(TopDestination.SESSIONS, peek) {
                     SessionsScreen(
                         viewModel { SessionsViewModel(container.subjects.subjects, container.plannedSessions, DeviceClock, { container.classroomSync.sync(byHand = true) }) },
                         sessionsTab,
@@ -229,8 +253,13 @@ fun KairosNavHost(
                         Modifier.padding(barPadding),
                     )
                 }
-                composable(TopDestination.STATS.route) {
-                    StatsScreen(viewModel { StatsViewModel(container.sessionLog, DeviceClock) }, Modifier.padding(barPadding))
+                top(TopDestination.STATS, peek) {
+                    StatsScreen(
+                        viewModel { StatsViewModel(container.sessionLog, DeviceClock) },
+                        Modifier.padding(barPadding),
+                        lit,
+                        onLit = { lit = true },
+                    )
                 }
                 form(SUBJECT_FORM, navController) { id, close ->
                     SubjectFormScreen(
@@ -258,7 +287,7 @@ fun KairosNavHost(
                         Modifier.safeDrawingPadding(),
                     )
                 }
-                composable("$SUGGESTION_FORM/{$SUGGESTION}") { entry ->
+                over("$SUGGESTION_FORM/{$SUGGESTION}") { entry ->
                     val close = { navController.popBackStack("$SUGGESTION_FORM/{$SUGGESTION}", inclusive = true) }
                     ExamFormScreen(
                         viewModel {
@@ -297,7 +326,7 @@ fun KairosNavHost(
                         Modifier.safeDrawingPadding(),
                     )
                 }
-                composable(PREVIOUS_EXAMS) {
+                over(PREVIOUS_EXAMS) {
                     PreviousExamsScreen(
                         exams,
                         onBack = { navController.popBackStack(PREVIOUS_EXAMS, inclusive = true) },
@@ -305,7 +334,7 @@ fun KairosNavHost(
                         Modifier.safeDrawingPadding(),
                     )
                 }
-                composable(SEARCH) {
+                over(SEARCH) {
                     SearchScreen(
                         viewModel { SearchViewModel(createSavedStateHandle(), container.search) },
                         onOpenSubject = editSubject,
@@ -314,7 +343,7 @@ fun KairosNavHost(
                         Modifier.safeDrawingPadding(),
                     )
                 }
-                composable(SETTINGS) {
+                over(SETTINGS) {
                     SettingsScreen(
                         viewModel { SettingsViewModel(currentSettings, container.settings, container.timer) },
                         classroom.status,
@@ -325,7 +354,7 @@ fun KairosNavHost(
                         Modifier.safeDrawingPadding(),
                     )
                 }
-                composable(CLASSROOM) {
+                over(CLASSROOM) {
                     ClassroomScreen(
                         viewModel { ClassroomViewModel(container.classroom, container.classroomSync) },
                         onChooseCourses = { navController.open(COURSES) },
@@ -334,7 +363,7 @@ fun KairosNavHost(
                         Modifier.safeDrawingPadding(),
                     )
                 }
-                composable(COURSES) {
+                over(COURSES) {
                     val close = { navController.popBackStack(COURSES, inclusive = true) }
                     CoursesScreen(
                         viewModel {
@@ -351,14 +380,14 @@ fun KairosNavHost(
                         Modifier.safeDrawingPadding(),
                     )
                 }
-                composable(APPEARANCE) {
+                over(APPEARANCE) {
                     AppearanceScreen(
                         viewModel { SettingsViewModel(currentSettings, container.settings, container.timer) },
                         onBack = { navController.popBackStack(APPEARANCE, inclusive = true) },
                         Modifier.safeDrawingPadding(),
                     )
                 }
-                composable(LANGUAGE) {
+                over(LANGUAGE) {
                     LanguageScreen(
                         onBack = { navController.popBackStack(LANGUAGE, inclusive = true) },
                         Modifier.safeDrawingPadding(),
@@ -397,12 +426,37 @@ fun KairosNavHost(
     }
 }
 
+/** Uno de los tres destinos. Avisa en [peek] mientras es la pantalla que se ve o la que se asoma. */
+private fun NavGraphBuilder.top(destination: TopDestination, peek: MutableState<TopDestination?>, content: @Composable () -> Unit) =
+    composable(destination.route) {
+        if (transition.targetState == EnterExitState.Visible) {
+            DisposableEffect(Unit) {
+                peek.value = destination
+                onDispose { if (peek.value == destination) peek.value = null }
+            }
+        }
+        content()
+    }
+
+/** Una pantalla que se abre encima: su fondo tapa la de abajo mientras se mueve. */
+private fun NavGraphBuilder.over(
+    route: String,
+    arguments: List<NamedNavArgument> = emptyList(),
+    content: @Composable (NavBackStackEntry) -> Unit,
+) = composable(route, arguments) { entry ->
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(KairosTheme.colors.background),
+    ) { content(entry) }
+}
+
 /** Un formulario con `id` opcional. */
 private fun NavGraphBuilder.form(
     route: String,
     navController: NavHostController,
     content: @Composable (id: Long, close: () -> Unit) -> Unit,
-) = composable(route + WITH_ID, listOf(navArgument(ID) { type = NavType.LongType; defaultValue = 0L })) { entry ->
+) = over(route + WITH_ID, listOf(navArgument(ID) { type = NavType.LongType; defaultValue = 0L })) { entry ->
     // Por su ruta y no por la de arriba: un segundo toque no cierra también la pantalla de atrás.
     content(entry.arguments?.getLong(ID) ?: 0L) { navController.popBackStack(route + WITH_ID, inclusive = true) }
 }

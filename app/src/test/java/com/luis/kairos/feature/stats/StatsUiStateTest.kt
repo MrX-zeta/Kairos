@@ -2,6 +2,7 @@ package com.luis.kairos.feature.stats
 
 import com.luis.kairos.core.data.DayStats
 import com.luis.kairos.core.data.MonthStats
+import com.luis.kairos.core.designsystem.KairosMotion
 import java.time.LocalDate
 import java.time.YearMonth
 import org.junit.Assert.assertEquals
@@ -64,5 +65,15 @@ class StatsUiStateTest {
         assertEquals(today, state(selected = today).selected)
         assertNull(state(selected = today.plusDays(1)).selected)
         assertNull(state(YearMonth.of(2026, 11), selected = today).selected)
+    }
+
+    @Test
+    fun `el mapa se enciende en diagonal y termina a tiempo`() {
+        val end = KairosMotion.HEAT_ENTER.toFloat()
+        val orders = listOf(0f, 0.5f, 1f)
+        assertEquals(listOf(0f, 0f, 0f), orders.map { heatLight(it, 0f) })
+        assertEquals(listOf(1f, 1f, 1f), orders.map { heatLight(it, end) })
+        val halfway = orders.map { heatLight(it, end / 2) }
+        assertEquals(halfway.sortedDescending().distinct(), halfway)
     }
 }

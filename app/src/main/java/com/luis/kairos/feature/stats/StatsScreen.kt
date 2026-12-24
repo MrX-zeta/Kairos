@@ -49,18 +49,20 @@ import java.time.YearMonth
 import kotlin.math.ceil
 
 @Composable
-fun StatsScreen(viewModel: StatsViewModel, modifier: Modifier = Modifier) {
+fun StatsScreen(viewModel: StatsViewModel, modifier: Modifier = Modifier, lit: Boolean = false, onLit: () -> Unit = {}) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    StatsScreen(state, viewModel::showMonth, viewModel::selectDay, modifier)
+    StatsScreen(state, viewModel::showMonth, viewModel::selectDay, modifier, lit, onLit)
 }
 
-/** [state] es nulo mientras se leen los datos: el título ya está en su lugar. */
+/** [state] es nulo mientras se leen los datos: el título ya está en su lugar. Sin [lit], el mapa se enciende y avisa con [onLit]. */
 @Composable
 internal fun StatsScreen(
     state: StatsUiState?,
     onMonth: (YearMonth) -> Unit,
     onDay: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
+    lit: Boolean = false,
+    onLit: () -> Unit = {},
 ) {
     val margin = KairosTheme.spacing.screenMargin
     Column(modifier.fillMaxSize()) {
@@ -85,7 +87,7 @@ internal fun StatsScreen(
                 .padding(start = margin, end = margin, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenCards),
         ) {
-            HeatMap(state, onMonth, onDay)
+            HeatMap(state, onMonth, onDay, lit, onLit)
             Summary(state.stats)
             BySubject(state.stats.bySubject)
         }

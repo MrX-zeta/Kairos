@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -223,5 +224,25 @@ class ComponentsTest {
         interaction.tryEmit(PressInteraction.Cancel(drag))
         assertTrue((1..8).maxOf { after(16) } <= before + 0.2f)
         assertEquals(0f, after(300))
+    }
+
+    @Test
+    fun elIndicadorApareceEnSuLugarYSeRedirigeDesdeDondeVa() {
+        var selected by mutableIntStateOf(2)
+        lateinit var position: State<Float>
+        rule.mainClock.autoAdvance = false
+        rule.setContent { position = rememberIndicator(selected) }
+        rule.mainClock.advanceTimeBy(100)
+        assertEquals(2f, position.value)
+
+        rule.runOnUiThread { selected = 0 }
+        rule.mainClock.advanceTimeBy(120)
+        val halfway = position.value
+        assertTrue(halfway in 0.1f..1.9f)
+        rule.runOnUiThread { selected = 1 }
+        rule.mainClock.advanceTimeBy(32)
+        assertEquals(halfway, position.value, 0.4f)
+        rule.mainClock.advanceTimeBy(1_000)
+        assertEquals(1f, position.value)
     }
 }

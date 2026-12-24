@@ -23,16 +23,12 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
@@ -69,14 +65,18 @@ private val Gap = 6.dp
 private val LevelAlpha = listOf(0f, 0.3f, 0.55f, 0.78f, 1f)
 
 @Composable
-internal fun HeatMap(state: StatsUiState, onMonth: (YearMonth) -> Unit, onDay: (LocalDate) -> Unit, modifier: Modifier = Modifier) {
-    // Las semanas aparecen en orden solo la primera vez que se abre.
-    var seen by rememberSaveable { mutableStateOf(false) }
-    val clock = remember { Animatable(if (seen) 1f else 0f) }
-    val total = KairosMotion.SCREEN_ENTER + KairosMotion.STAGGER * (state.weeks.size - 1)
+internal fun HeatMap(
+    state: StatsUiState,
+    onMonth: (YearMonth) -> Unit,
+    onDay: (LocalDate) -> Unit,
+    lit: Boolean,
+    onLit: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val elapsed = remember { Animatable(if (lit) KairosMotion.HEAT_ENTER.toFloat() else 0f) }
     LaunchedEffect(Unit) {
-        seen = true
-        clock.animateTo(1f, tween(total, easing = LinearEasing))
+        onLit()
+        elapsed.animateTo(KairosMotion.HEAT_ENTER.toFloat(), tween(KairosMotion.HEAT_ENTER, easing = LinearEasing))
     }
     Column(
         modifier
@@ -92,7 +92,7 @@ internal fun HeatMap(state: StatsUiState, onMonth: (YearMonth) -> Unit, onDay: (
             Modifier.padding(horizontal = 16.dp),
             transitionSpec = { monthTransition(forward = targetState.month > initialState.month) },
             contentKey = { it.month },
-        ) { Weeks(it, { clock.value * total }, onDay) }
+        ) { Weeks(it, elapsed::value, onDay) }
         Foot(state, Modifier.padding(horizontal = 16.dp))
     }
 }
@@ -121,17 +121,17 @@ private fun Weeks(state: StatsUiState, elapsedMs: () -> Float, onDay: (LocalDate
         }
         state.weeks.forEachIndexed { index, week ->
             Column(
-                Modifier
-                    .width(side)
-                    .graphicsLayer {
-                        val start = index * KairosMotion.STAGGER
-                        val progress = ((elapsedMs() - start) / KairosMotion.SCREEN_ENTER).coerceIn(0f, 1f)
-                        alpha = KairosMotion.easeOut.transform(progress)
-                    },
+                Modifier.width(side),
                 verticalArrangement = Arrangement.spacedBy(Gap),
             ) {
-                week.days.forEach { day ->
-                    if (day == null) Spacer(Modifier.size(side)) else Day(day, state, side) { onDay(day.date) }
+                week.days.forEachIndexed { row, day ->
+                    if (day == null) {
+                        Spacer(Modifier.size(side))
+                    } else {
+                        // En diagonal, desde arriba a la izquierda.
+                        val order = (index + row) / (state.weeks.lastIndex + week.days.lastIndex).toFloat()
+                        Day(day, state, side, { heatLight(order, elapsedMs()) }) { onDay(day.date) }
+                    }
                 }
                 Label(
                     if (week.showMonth) withMonth.format(week.monday) else "${week.monday.dayOfMonth}",
@@ -149,7 +149,7 @@ private fun Label(text: String, modifier: Modifier = Modifier) =
     FittedText(text, KairosTheme.type.label.copy(textAlign = TextAlign.Center), KairosTheme.colors.onSurfaceVariant, modifier)
 
 @Composable
-private fun Day(day: HeatDay, state: StatsUiState, side: Dp, onClick: () -> Unit) {
+private fun Day(day: HeatDay, state: StatsUiState, side: Dp, light: () -> Float, onClick: () -> Unit) {
     val colors = KairosTheme.colors
     val shape = KairosTheme.shapes.heatDay
     val size = Modifier.size(side)
@@ -164,10 +164,16 @@ private fun Day(day: HeatDay, state: StatsUiState, side: Dp, onClick: () -> Unit
         DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale).format(day.date),
         dayText(day.stats),
     )
+    val empty = levelColor(0)
+    val full = levelColor(day.level)
     Spacer(
         size
             .clip(shape)
-            .background(levelColor(day.level))
+            .drawBehind {
+                val shown = if (day.level == 0) 0f else light()
+                drawRect(empty, alpha = 1 - shown)
+                drawRect(full, alpha = shown)
+            }
             .then(
                 when {
                     selected -> Modifier.border(3.dp, colors.onSurface, shape)
@@ -178,6 +184,12 @@ private fun Day(day: HeatDay, state: StatsUiState, side: Dp, onClick: () -> Unit
             .selectable(selected, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = spoken },
     )
+}
+
+/** Qué tan encendida va una celda. [order] va de 0, la primera, a 1, la última. */
+internal fun heatLight(order: Float, elapsedMs: Float): Float {
+    val start = order * (KairosMotion.HEAT_ENTER - KairosMotion.MARK_FADE)
+    return KairosMotion.easeOut.transform(((elapsedMs - start) / KairosMotion.MARK_FADE).coerceIn(0f, 1f))
 }
 
 /** Con un día elegido, su detalle ocupa el lugar de la leyenda. */

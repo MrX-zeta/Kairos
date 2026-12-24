@@ -1,11 +1,13 @@
 package com.luis.kairos.core.designsystem
 
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.Text
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
@@ -107,15 +109,20 @@ object KairosType {
 
 /** Una sola línea que se encoge antes que cortarse, con letra grande o pantallas angostas. */
 @Composable
-internal fun FittedText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
-    Text(
+internal fun FittedText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) =
+    FittedText(text, style, { color }, modifier)
+
+/** Con el color leído al dibujar: puede cambiar en cada cuadro sin recomponer. */
+@Composable
+internal fun FittedText(text: String, style: TextStyle, color: ColorProducer, modifier: Modifier = Modifier) {
+    BasicText(
         text,
         modifier,
+        style = LocalTextStyle.current.merge(style),
+        maxLines = 1,
         color = color,
         // El mínimo va en dp: en sp también crecería con la letra y ya no alcanzaría a encogerse.
         autoSize = TextAutoSize.StepBased(minFontSize = with(LocalDensity.current) { 8.dp.toSp() }, maxFontSize = style.fontSize),
-        maxLines = 1,
-        style = style,
     )
 }
 
