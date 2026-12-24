@@ -132,7 +132,7 @@ Crea el release en el navegador:
 ### Notas del release
 
 ```markdown
-Kairos es una app de Android para estudiar con Pomodoro. Funciona sin cuenta y sin internet; los datos se quedan en tu teléfono.
+Kairos es una app de Android para estudiar con Pomodoro. Funciona sin cuenta y sin internet. No tiene servidor: tus datos se quedan en tu teléfono y, si la usas, en la copia de seguridad de Android.
 
 **Qué hace**
 - Cronómetro de concentración y descanso que sigue con la app cerrada.
