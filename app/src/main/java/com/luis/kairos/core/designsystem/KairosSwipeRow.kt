@@ -1,9 +1,6 @@
 package com.luis.kairos.core.designsystem
 
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
@@ -47,8 +44,6 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 private val ActionWidth = 84.dp
-private val SettleSpec = spring<Float>(stiffness = Spring.StiffnessMediumLow)
-
 /**
  * Tarjeta que, al deslizarla a la izquierda, descubre Archivar y Eliminar. TalkBack tiene las
  * mismas dos como acciones de la tarjeta.
@@ -76,10 +71,9 @@ fun KairosSwipeRow(
         )
     }
     val revealed by remember(state) { derivedStateOf { state.requireOffset() != 0f } }
-    val spec = tween<Float>(KairosMotion.SCREEN_ENTER, easing = KairosMotion.easeOut)
     val scope = rememberCoroutineScope()
     val closeThen = { action: () -> Unit ->
-        scope.launch { state.animateTo(false, spec) }
+        scope.launch { state.animateTo(false, KairosMotion.travel()) }
         action()
     }
     val archive = stringResource(R.string.swipe_archive)
@@ -99,7 +93,7 @@ fun KairosSwipeRow(
                     state,
                     Orientation.Horizontal,
                     // Con resorte y no con duración fija: sigue con la velocidad del dedo.
-                    flingBehavior = AnchoredDraggableDefaults.flingBehavior(state, animationSpec = SettleSpec),
+                    flingBehavior = AnchoredDraggableDefaults.flingBehavior(state, animationSpec = KairosMotion.travel()),
                 )
                 .semantics(mergeDescendants = true) {
                     customActions = listOf(

@@ -5,6 +5,7 @@ import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector2D
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.snap
@@ -28,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import kotlinx.coroutines.launch
@@ -82,16 +84,16 @@ object KairosMotion {
     val screenEnter = fadeIn(tween(SCREEN_ENTER, easing = easeOut))
     val screenExit = fadeOut(tween(SCREEN_EXIT, easing = easeOut))
 
-    /** De una opción a otra, sin rebote. Si cambia el destino, sigue desde donde va y con la misma velocidad. */
-    val travel = spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow, visibilityThreshold = 0.001f)
+    /** De un lugar a otro, sin rebote. Si cambia el destino, sigue desde donde va y con la misma velocidad. */
+    fun <T> travel(threshold: T? = null) = spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow, threshold)
 
-    /** Entre vistas del mismo nivel: la nueva entra [shift] píxeles desde el lado hacia el que se avanza y la de antes sale más rápido. */
-    fun sideways(forward: Boolean, shift: Int): ContentTransform {
+    /** Entre vistas del mismo nivel: la nueva entra [shift] píxeles desde el lado hacia el que se avanza y la de antes sale más rápido. [size] mueve el alto. */
+    fun sideways(forward: Boolean, shift: Int, size: FiniteAnimationSpec<IntSize> = snap()): ContentTransform {
         val side = if (forward) shift else -shift
         return ContentTransform(
             fadeIn(tween(VIEW_ENTER, easing = easeOut)) + slideInHorizontally(tween(VIEW_ENTER, easing = easeOut)) { side },
             fadeOut(tween(VIEW_EXIT, easing = easeOut)) + slideOutHorizontally(tween(VIEW_EXIT, easing = easeOut)) { -side },
-            sizeTransform = SizeTransform(clip = false) { _, _ -> snap() },
+            sizeTransform = SizeTransform(clip = false) { _, _ -> size },
         )
     }
 
@@ -111,7 +113,7 @@ internal fun Modifier.placementMotion(): Modifier {
     return onPlaced { target = it.positionInParent().round() }.offset {
         val current = place ?: Animatable(target, IntOffset.VectorConverter).also { place = it }
         if (current.targetValue != target) {
-            scope.launch { current.animateTo(target, spring(stiffness = Spring.StiffnessMediumLow)) }
+            scope.launch { current.animateTo(target, KairosMotion.travel()) }
         }
         current.value - target
     }
@@ -121,7 +123,7 @@ internal fun Modifier.placementMotion(): Modifier {
 fun Modifier.rowMotion(scope: LazyItemScope, moves: Boolean = true): Modifier = with(scope) {
     animateItem(
         fadeInSpec = tween(KairosMotion.SCREEN_ENTER, easing = KairosMotion.easeOut),
-        placementSpec = if (moves) spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow, IntOffset(1, 1)) else null,
+        placementSpec = if (moves) KairosMotion.travel(IntOffset(1, 1)) else null,
         fadeOutSpec = tween(KairosMotion.SCREEN_EXIT, easing = KairosMotion.easeOut),
     )
 }

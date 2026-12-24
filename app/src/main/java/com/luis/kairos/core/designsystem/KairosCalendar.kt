@@ -5,11 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -36,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -48,7 +45,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.luis.kairos.R
 import com.luis.kairos.core.data.textLocale
@@ -94,7 +90,7 @@ fun KairosCalendar(
         }
         AnimatedContent(
             month,
-            transitionSpec = { monthTransition(forward = targetState > initialState) },
+            transitionSpec = monthTransition { from, to -> to > from },
         ) { shown ->
             Column(Modifier.selectableGroup()) {
                 shown.weeks().forEach { week ->
@@ -109,14 +105,13 @@ fun KairosCalendar(
     }
 }
 
-/** El mes entra por el lado hacia el que se avanza. */
-internal fun AnimatedContentTransitionScope<*>.monthTransition(forward: Boolean): ContentTransform {
-    val side = if (forward) 1 else -1
-    val enter = tween<IntOffset>(KairosMotion.SCREEN_ENTER, easing = KairosMotion.easeOut)
-    val exit = tween<IntOffset>(KairosMotion.SCREEN_EXIT, easing = KairosMotion.easeOut)
-    return KairosMotion.screenEnter + slideInHorizontally(enter) { side * it / 6 } togetherWith
-        KairosMotion.screenExit + slideOutHorizontally(exit) { -side * it / 6 } using
-        SizeTransform { _, _ -> tween(KairosMotion.SCREEN_ENTER, easing = KairosMotion.easeOut) }
+/** El mes entra por el lado hacia el que se avanza. Si cambian las semanas, el alto lo sigue. */
+@Composable
+internal fun <T> monthTransition(forward: (from: T, to: T) -> Boolean): AnimatedContentTransitionScope<T>.() -> ContentTransform {
+    val shift = with(LocalDensity.current) { ViewShift.roundToPx() }
+    return {
+        KairosMotion.sideways(forward(initialState, targetState), shift, tween(KairosMotion.VIEW_ENTER, easing = KairosMotion.easeOut))
+    }
 }
 
 /** El mes con sus flechas para cambiarlo dentro de [months]. */

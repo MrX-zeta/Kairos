@@ -1,6 +1,5 @@
 package com.luis.kairos.core.designsystem
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -17,6 +16,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,6 +35,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
@@ -88,22 +90,9 @@ fun KairosClock(
 ) {
     val colors = KairosTheme.colors
     val type = KairosTheme.type
-    val accent = animateColorAsState(
-        when {
-            paused -> colors.onSurfaceVariant
-            phase == Phase.FOCUS -> colors.primary
-            else -> colors.secondary
-        },
-        tween(KairosMotion.PHASE_CHANGE),
-    )
-    val labelColor by animateColorAsState(
-        when {
-            paused -> colors.onSurfaceVariant
-            phase == Phase.FOCUS -> colors.primaryText
-            else -> colors.secondaryText
-        },
-        tween(KairosMotion.PHASE_CHANGE),
-    )
+    val tone = rememberPhaseTone(phase, paused)
+    val accent = tone.color(colors.primary, colors.secondary, colors.onSurfaceVariant)
+    val labelColor = tone.color(colors.primaryText, colors.secondaryText, colors.onSurfaceVariant)
     val elapsed = rememberElapsedMarks(phase, remainingMs, totalMs)
     Column(
         modifier
@@ -127,7 +116,7 @@ fun KairosClock(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 FittedText(label, type.body.copy(fontWeight = FontWeight.Medium), labelColor)
-                ClockTime(remainingMs, type.clockKairos, colors.onSurface)
+                ClockTime(remainingMs, type.clockKairos, { colors.onSurface })
                 Text(
                     detail,
                     color = colors.onSurfaceVariant,
@@ -153,7 +142,7 @@ fun KairosClock(
                     style = type.support,
                 )
             } else {
-                EndButton(colors.onSurface, onEnd)
+                EndButton({ colors.onSurface }, onEnd)
             }
         }
     }
@@ -179,30 +168,21 @@ fun CesiumClock(
 ) {
     val colors = KairosTheme.colors
     val type = KairosTheme.type
-    val block = animateColorAsState(
-        when {
-            paused -> colors.surfaceContainerHigh
-            phase == Phase.FOCUS -> colors.primaryBlock
-            else -> colors.secondaryBlock
-        },
-        tween(KairosMotion.PHASE_CHANGE),
-    )
-    val ink by animateColorAsState(
-        if (paused) colors.onSurface else colors.onPrimary,
-        tween(KairosMotion.PHASE_CHANGE),
-    )
+    val tone = rememberPhaseTone(phase, paused)
+    val block = tone.color(colors.primaryBlock, colors.secondaryBlock, colors.surfaceContainerHigh)
+    val ink = tone.color(colors.onPrimary, colors.onPrimary, colors.onSurface)
     val minutes = totalMinutes(totalMs)
     val done by remember(remainingMs, totalMs) { derivedStateOf { elapsedMinutes(remainingMs(), totalMs) } }
     Column(
         modifier
             .clip(KairosTheme.shapes.card)
-            .drawBehind { drawRect(block.value) }
+            .drawBehind { drawRect(block()) }
             .padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 6.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         FlowRow(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label, color = ink, style = type.clockStatus)
-            Text(shortDetail, color = ink, style = type.clockStatus)
+            InkText(label, ink, type.clockStatus)
+            InkText(shortDetail, ink, type.clockStatus)
         }
         ClockTime(
             remainingMs,
@@ -215,13 +195,13 @@ fun CesiumClock(
         Column {
             MinuteCells(done, minutes, ink)
             if (onEnd == null) {
-                Text(
+                InkText(
                     pluralStringResource(R.plurals.clock_minutes, minutes, done, minutes),
+                    ink,
+                    type.support,
                     Modifier
                         .clearAndSetSemantics {}
                         .padding(vertical = 14.dp),
-                    color = ink,
-                    style = type.support,
                 )
             } else {
                 EndButton(ink, onEnd)
@@ -231,7 +211,7 @@ fun CesiumClock(
 }
 
 @Composable
-private fun EndButton(color: Color, onClick: () -> Unit) {
+private fun EndButton(color: ColorProducer, onClick: () -> Unit) {
     Box(
         Modifier
             .heightIn(min = KairosTheme.spacing.minTouch)
@@ -239,13 +219,30 @@ private fun EndButton(color: Color, onClick: () -> Unit) {
             .padding(vertical = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
+        InkText(
             stringResource(R.string.timer_end),
-            color = color,
-            textAlign = TextAlign.Center,
-            style = KairosTheme.type.support.copy(fontWeight = FontWeight.SemiBold),
+            color,
+            KairosTheme.type.support.copy(fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center),
         )
     }
+}
+
+/** Texto con el color leído al dibujar. */
+@Composable
+private fun InkText(text: String, color: ColorProducer, style: TextStyle, modifier: Modifier = Modifier) =
+    BasicText(text, modifier, style = LocalTextStyle.current.merge(style), color = color)
+
+/** Cuánto de descanso y cuánto de pausa lleva el reloj. Son partes y no colores: al cambiar de tema, cambia con todo lo demás. */
+private class PhaseTone(private val rest: State<Float>, private val pause: State<Float>) {
+    fun color(focus: Color, resting: Color, paused: Color) = ColorProducer { lerp(lerp(focus, resting, rest.value), paused, pause.value) }
+}
+
+/** La fase cambia sola y se toma su tiempo; la pausa responde a un toque y es casi inmediata. */
+@Composable
+private fun rememberPhaseTone(phase: Phase, paused: Boolean): PhaseTone {
+    val rest = animateFloatAsState(if (phase == Phase.FOCUS) 0f else 1f, tween(KairosMotion.PHASE_CHANGE, easing = KairosMotion.easeOut))
+    val pause = animateFloatAsState(if (paused) 1f else 0f, tween(KairosMotion.ICON_SWAP, easing = KairosMotion.easeOut))
+    return remember(rest, pause) { PhaseTone(rest, pause) }
 }
 
 /** Marcas transcurridas. Al cambiar de fase recorre la carátula; después sigue al tiempo tal cual. */
@@ -261,7 +258,7 @@ private fun rememberElapsedMarks(phase: Phase, remainingMs: () -> Long, totalMs:
 }
 
 @Composable
-private fun Dial(elapsed: State<Float>, lit: State<Color>) {
+private fun Dial(elapsed: State<Float>, lit: ColorProducer) {
     val unlit = KairosTheme.colors.surfaceContainerHigh
     val hand = KairosTheme.colors.onSurface
     val off by remember { derivedStateOf { elapsed.value.toInt() } }
@@ -269,7 +266,8 @@ private fun Dial(elapsed: State<Float>, lit: State<Color>) {
     val faded = animateFloatAsState(off.toFloat(), tween(KairosMotion.MARK_FADE, easing = KairosMotion.easeOut))
     Canvas(Modifier.fillMaxSize()) {
         val unit = size.minDimension / FACE
-        drawMarks(center, unit) { lerp(lit.value, unlit, (faded.value - it).coerceIn(0f, 1f)) }
+        val on = lit()
+        drawMarks(center, unit) { lerp(on, unlit, (faded.value - it).coerceIn(0f, 1f)) }
         drawRay(center, unit, elapsed.value, 126f..166f, 6f, hand)
     }
 }
@@ -289,7 +287,7 @@ internal fun DrawScope.drawRay(center: Offset, unit: Float, mark: Float, reach: 
 
 /** Las cuatro sesiones antes del descanso largo. */
 @Composable
-private fun Cycle(phase: Phase, session: Int, elapsed: State<Float>, accent: State<Color>) {
+private fun Cycle(phase: Phase, session: Int, elapsed: State<Float>, accent: ColorProducer) {
     val track = KairosTheme.colors.surfaceContainerHigh
     Canvas(Modifier.size(width = 200.dp, height = 6.dp)) {
         val done = if (phase == Phase.FOCUS) session - 1 + elapsed.value / MARKS else session.toFloat()
@@ -299,13 +297,13 @@ private fun Cycle(phase: Phase, session: Int, elapsed: State<Float>, accent: Sta
             val start = Offset(it * (width + 8.dp.toPx()), 0f)
             drawRoundRect(track, start, Size(width, size.height), radius)
             val part = (done - it).coerceIn(0f, 1f)
-            if (part > 0f) drawRoundRect(accent.value, start, Size(width * part, size.height), radius)
+            if (part > 0f) drawRoundRect(accent(), start, Size(width * part, size.height), radius)
         }
     }
 }
 
 @Composable
-private fun MinuteCells(done: Int, minutes: Int, ink: Color) {
+private fun MinuteCells(done: Int, minutes: Int, ink: ColorProducer) {
     val filled = animateFloatAsState(done.toFloat(), tween(KairosMotion.MARK_FADE, easing = KairosMotion.easeOut))
     Canvas(
         Modifier
@@ -317,7 +315,7 @@ private fun MinuteCells(done: Int, minutes: Int, ink: Color) {
         val cell = Size((size.width - gap * (minutes - 1)) / minutes, size.height)
         repeat(minutes) {
             drawRoundRect(
-                ink,
+                ink(),
                 Offset(it * (cell.width + gap), 0f),
                 cell,
                 CornerRadius(3.dp.toPx()),
@@ -328,7 +326,7 @@ private fun MinuteCells(done: Int, minutes: Int, ink: Color) {
 }
 
 @Composable
-private fun ClockTime(remainingMs: () -> Long, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+private fun ClockTime(remainingMs: () -> Long, style: TextStyle, color: ColorProducer, modifier: Modifier = Modifier) {
     val time by remember(remainingMs) { derivedStateOf { formatClock(remainingMs()) } }
     FittedText(time, style, color, modifier)
 }

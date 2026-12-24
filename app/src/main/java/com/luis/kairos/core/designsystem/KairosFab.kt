@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -40,8 +39,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -96,27 +96,34 @@ fun KairosFab(
             FabAction(open, 2, R.string.fab_session, R.drawable.ic_clock) { open = false; onAddSession() }
             FabAction(open, 1, R.string.fab_exam, R.drawable.ic_calendar) { open = false; onAddExam() }
             FabAction(open, 0, R.string.fab_subject, R.drawable.ic_book) { open = false; onAddSubject() }
-            val swap = tween<Float>(KairosMotion.ICON_SWAP, easing = KairosMotion.easeOut)
-            val tint = tween<Color>(KairosMotion.ICON_SWAP, easing = KairosMotion.easeOut)
-            val turn = animateFloatAsState(if (open) 45f else 0f, swap)
-            val container by animateColorAsState(if (open) colors.surfaceContainerHigh else colors.primary, tint)
-            val content by animateColorAsState(if (open) colors.onSurface else colors.onPrimary, tint)
-            Box(
-                Modifier
-                    .size(56.dp)
-                    .pressable(CircleShape, container, Touch.SHRINK) { open = !open },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_plus),
-                    if (open) close else stringResource(R.string.fab_open),
-                    Modifier
-                        .size(26.dp)
-                        .graphicsLayer { rotationZ = turn.value },
-                    tint = content,
-                )
-            }
+            FabToggle(open) { open = !open }
         }
+    }
+}
+
+/** El signo gira a una X y el color cambia a la par, leídos al dibujar. */
+@Composable
+private fun FabToggle(open: Boolean, onClick: () -> Unit) {
+    val colors = KairosTheme.colors
+    val turn = animateFloatAsState(if (open) 1f else 0f, tween(KairosMotion.ICON_SWAP, easing = KairosMotion.easeOut))
+    Box(
+        Modifier
+            .size(56.dp)
+            .pressable(CircleShape, if (open) colors.surfaceContainerHigh else colors.primary, Touch.SHRINK, onClick = onClick)
+            .drawBehind {
+                // El color de antes se desvanece encima del nuevo.
+                drawRect(if (open) colors.primary else colors.surfaceContainerHigh, alpha = if (open) 1 - turn.value else turn.value)
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_plus),
+            { lerp(colors.onPrimary, colors.onSurface, turn.value) },
+            stringResource(if (open) R.string.fab_close else R.string.fab_open),
+            Modifier
+                .size(26.dp)
+                .graphicsLayer { rotationZ = turn.value * 45 },
+        )
     }
 }
 

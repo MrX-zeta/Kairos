@@ -5,12 +5,14 @@ import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -35,6 +37,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -404,6 +407,8 @@ fun KairosNavHost(
                 bottomPadding = barDp,
             )
         }
+        // Con un aviso a la vista, al cambiar de destino sube o baja sin saltar.
+        val lift = animateDpAsState(if (sessions) FabClearance else KairosTheme.spacing.screenMargin, KairosMotion.travel())
         KairosSnackbar(
             added?.let { stringResource(R.string.exam_added, it.suggestion.subject.name) }
                 ?: removed?.let { stringResource(if (it.archived) R.string.exam_archived else R.string.exam_deleted, it.exam.subject.name) }
@@ -417,7 +422,8 @@ fun KairosNavHost(
                 .align(Alignment.BottomCenter)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                 .padding(horizontal = KairosTheme.spacing.screenMargin)
-                .padding(bottom = barDp + if (sessions) FabClearance else KairosTheme.spacing.screenMargin),
+                .padding(bottom = barDp)
+                .offset { IntOffset(0, -lift.value.roundToPx()) },
             action = (added ?: removed ?: changed)?.let { stringResource(R.string.snackbar_undo) },
             onAction = { if (added != null || removed != null) exams.undo() else home.undo() },
             key = added ?: removed ?: changed ?: notice,
