@@ -494,7 +494,7 @@
     <string name="notes_class_today">Cours d’aujourd’hui</string>
     <string name="notes_syllabus">Programme</string>
     <string name="notes_empty_title">Ajoute tes notes</string>
-    <string name="notes_empty_text">Prends ton cahier en photo ou choisis le PDF du cours. Tu peux aussi le partager depuis une autre appli.</string>
+    <string name="notes_empty_text">Prends ton cahier en photo ou choisis un fichier. En l’enregistrant, tu choisis si c’est pour un cours ou ton programme.</string>
     <string name="notes_take_photo">Prendre une photo</string>
     <string name="notes_choose_file">Choisir un fichier</string>
     <string name="notes_photo">Photo %1$d</string>

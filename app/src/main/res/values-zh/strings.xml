@@ -459,7 +459,7 @@
     <string name="notes_class_today">今天的课</string>
     <string name="notes_syllabus">教学大纲</string>
     <string name="notes_empty_title">添加你的笔记</string>
-    <string name="notes_empty_text">给笔记本拍照，或选择课堂 PDF。也可以从其他应用分享。</string>
+    <string name="notes_empty_text">给笔记本拍照，或选择文件。保存时选择它属于某节课还是教学大纲。</string>
     <string name="notes_take_photo">拍照</string>
     <string name="notes_choose_file">选择文件</string>
     <string name="notes_photo">照片 %1$d</string>

@@ -500,7 +500,7 @@
     <string name="notes_class_today">Clase de hoy</string>
     <string name="notes_syllabus">Temario</string>
     <string name="notes_empty_title">Agrega tus apuntes</string>
-    <string name="notes_empty_text">Toma foto a tu libreta o elige el PDF de la clase. También puedes compartirlo desde otra app.</string>
+    <string name="notes_empty_text">Toma foto a tu libreta o elige un archivo. Al guardar eliges si es de una clase o tu temario.</string>
     <string name="notes_take_photo">Tomar foto</string>
     <string name="notes_choose_file">Elegir archivo</string>
     <string name="notes_photo">Foto %1$d</string>

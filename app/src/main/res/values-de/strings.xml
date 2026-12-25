@@ -476,7 +476,7 @@
     <string name="notes_class_today">Heutige Stunde</string>
     <string name="notes_syllabus">Lehrplan</string>
     <string name="notes_empty_title">Füge deine Notizen hinzu</string>
-    <string name="notes_empty_text">Fotografiere dein Heft oder wähle das PDF der Stunde. Du kannst es auch aus einer anderen App teilen.</string>
+    <string name="notes_empty_text">Fotografiere dein Heft oder wähle eine Datei. Beim Speichern wählst du, ob es zu einer Stunde oder zum Lehrplan gehört.</string>
     <string name="notes_take_photo">Foto aufnehmen</string>
     <string name="notes_choose_file">Datei auswählen</string>
     <string name="notes_photo">Foto %1$d</string>
