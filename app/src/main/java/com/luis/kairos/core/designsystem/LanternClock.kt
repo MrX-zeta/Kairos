@@ -1,7 +1,10 @@
 package com.luis.kairos.core.designsystem
 
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.os.Build
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Canvas as ComposeCanvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,6 +32,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
@@ -132,6 +137,54 @@ internal class LanternCurves {
 
     /** DespuÃ©s de la vuelta completa va el Ã¡ngulo del punto de luz. */
     private fun angle(step: Int) = if (step == CURVE_STEPS) SPOT_ANGLE else step * 2 * PI.toFloat() / CURVE_STEPS
+}
+
+/**
+ * Las curvas como una sola malla de triángulos. Como 25 trazos, Android rellena en cada cuadro una máscara
+ * casi del tamaño de la pantalla por curva, y el reloj gasta más de diez veces lo que el de Kairos.
+ * A lo ancho lleva cuatro puntos: los dos de afuera, transparentes, suavizan el borde en un pixel.
+ */
+internal class CurveMesh {
+    val places = FloatArray(CURVES * CURVE_STEPS * 8)
+    private val inks = IntArray(places.size / 2)
+    private val order = ShortArray(CURVES * CURVE_STEPS * 18)
+    private val paint by lazy { Paint() }
+
+    init {
+        var at = 0
+        repeat(CURVES * CURVE_STEPS) {
+            val here = it * 4
+            val next = (it - it % CURVE_STEPS + (it + 1) % CURVE_STEPS) * 4
+            repeat(3) { band ->
+                for (corner in intArrayOf(here, next, here + 1, here + 1, next, next + 1)) order[at++] = (corner + band).toShort()
+            }
+        }
+    }
+
+    /** Traza la curva [curve], cerrada, por los puntos de [point]. */
+    fun trace(curve: Int, width: Float, color: Color, point: (Int) -> Offset) {
+        val clear = color.copy(alpha = 0f).toArgb()
+        val full = color.toArgb()
+        var before = point(CURVE_STEPS - 1)
+        var here = point(0)
+        repeat(CURVE_STEPS) { step ->
+            val next = point((step + 1) % CURVE_STEPS)
+            val along = next - before
+            val side = Offset(-along.y, along.x) / along.getDistance()
+            repeat(4) { corner ->
+                val reach = (width / 2 + if (corner == 0 || corner == 3) 0.5f else -0.5f) * if (corner < 2) -1 else 1
+                val at = (curve * CURVE_STEPS + step) * 4 + corner
+                places[at * 2] = here.x + side.x * reach
+                places[at * 2 + 1] = here.y + side.y * reach
+                inks[at] = if (corner == 0 || corner == 3) clear else full
+            }
+            before = here
+            here = next
+        }
+    }
+
+    fun draw(canvas: Canvas) =
+        canvas.drawVertices(Canvas.VertexMode.TRIANGLES, places.size, places, 0, null, 0, inks, 0, order, 0, order.size, paint)
 }
 
 private fun easeOut(x: Float): Float = 1 - (1 - x.coerceIn(0f, 1f)).let { it * it * it }
@@ -275,11 +328,12 @@ private fun Curves(
 ) {
     val colors = KairosTheme.colors
     val curves = remember { LanternCurves() }
-    val paths = remember { List(CURVES) { Path() } }
+    val path = remember { Path() }
+    val mesh = remember { CurveMesh() }
     // Mientras el cambio de fase espera su turno, la luz sigue como estaba.
     val shown = remember { floatArrayOf(0f) }
     // Con su propia capa, cada cuadro redibuja solo esto.
-    Canvas(modifier.graphicsLayer { clip = true }) {
+    ComposeCanvas(modifier.graphicsLayer { clip = true }) {
         if (motion.phase == phase) shown[0] = elapsedMarks(remainingMs(), totalMs) / MARKS
         val gone = shown[0] * CURVES
         val unit = size.width / LANTERN_WIDTH
@@ -298,26 +352,33 @@ private fun Curves(
         )
 
         curves.move(seconds, calm = (density / unit).coerceAtMost(1f))
-        paths.forEachIndexed { curve, path ->
+        fun trace(curve: Int) {
             path.rewind()
             repeat(CURVE_STEPS) {
                 val point = middle + curves.point(curve, it) * unit
                 if (it == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
             }
             path.close()
+        }
+        trace(CURVES - 1)
+        drawPath(path, lerp(colors.lit(light), colors.surface, pause * 0.82f))
+        repeat(CURVES) { curve ->
             val off = ((gone - curve) * 5 - 4).coerceIn(0f, 1f)
             val wave = (change * 1.9f - (CURVES - 1f - curve) / CURVES * 0.9f).coerceIn(0f, 1f)
             val bump = if (motion.changing) sin(wave * PI.toFloat()) else 0f
             val strong = curve % 5 == 4
-            if (curve == CURVES - 1) drawPath(path, lerp(colors.lit(light), colors.surface, pause * 0.82f))
             val lit = (if (strong) 1f else 0.55f) * (0.62f + 0.38f * curve / (CURVES - 1))
-            drawPath(
-                path,
-                if (off > 0.5f) colors.onSurfaceVariant else lerp(lerp(before, now, wave), colors.onSurfaceVariant, pause),
-                (easeOut(entry * 2 - curve.toFloat() / CURVES) * (lerp(lit, 0.2f, off) + bump * 0.4f) * (1 - pause * 0.55f)).coerceIn(0f, 1f),
-                Stroke(((if (strong) CURVE_WIDTH else 1.3f) + bump * WAVE_WIDTH) * unit),
-            )
+            val color = (if (off > 0.5f) colors.onSurfaceVariant else lerp(lerp(before, now, wave), colors.onSurfaceVariant, pause))
+                .copy(alpha = (easeOut(entry * 2 - curve.toFloat() / CURVES) * (lerp(lit, 0.2f, off) + bump * 0.4f) * (1 - pause * 0.55f)).coerceIn(0f, 1f))
+            val width = ((if (strong) CURVE_WIDTH else 1.3f) + bump * WAVE_WIDTH) * unit
+            if (meshes) {
+                mesh.trace(curve, width, color) { middle + curves.point(curve, it) * unit }
+            } else {
+                trace(curve)
+                drawPath(path, color, style = Stroke(width))
+            }
         }
+        if (meshes) mesh.draw(drawContext.canvas.nativeCanvas)
 
         val at = gone.coerceIn(0f, CURVES - 1f)
         val from = floor(at).toInt()
@@ -334,6 +395,9 @@ private fun Curves(
     }
 }
 
+/** Android 9 no dibuja mallas en pantalla: ahí las curvas van como trazos. */
+private val meshes = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+
 private fun lerp(a: Offset, b: Offset, part: Float) = a + (b - a) * part
 
 /** Un degradado y no un difuminado: se dibuja en cada cuadro. */
@@ -349,7 +413,7 @@ private const val COLON_SLOT = 0.24f
 @Composable
 private fun Digits(remainingMs: () -> Long, style: TextStyle, color: Color) {
     val measurer = rememberTextMeasurer(cacheSize = 11)
-    Canvas(Modifier.graphicsLayer().clearAndSetSemantics {}) {
+    ComposeCanvas(Modifier.graphicsLayer().clearAndSetSemantics {}) {
         val time = formatClock(remainingMs())
         val face = style.copy(color = color, fontSize = size.height.toSp())
         val slots = time.map { size.height * if (it == ':') COLON_SLOT else DIGIT_SLOT }

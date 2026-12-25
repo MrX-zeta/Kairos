@@ -1,6 +1,8 @@
 package com.luis.kairos.core.designsystem
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -49,6 +51,21 @@ class LanternClockTest {
     fun `en una pantalla ancha se mueven menos`() {
         val still = at(3f, calm = 0f).first()
         assertTrue(farthest(still, at(3f, calm = 0.5f).first()) < farthest(still, at(3f).first()) * 0.6f)
+    }
+
+    @Test
+    fun `la malla lleva el grosor de cada curva, con un pixel de borde suave`() {
+        val mesh = CurveMesh()
+        val curves = LanternCurves().apply { move(3f) }
+        repeat(CURVES) { curve -> mesh.trace(curve, 4f, Color.White) { curves.point(curve, it) } }
+        fun corner(at: Int) = Offset(mesh.places[at * 2], mesh.places[at * 2 + 1])
+        repeat(CURVES * CURVE_STEPS) {
+            val middle = curves.point(it / CURVE_STEPS, it % CURVE_STEPS)
+            listOf(2.5f, 1.5f, 1.5f, 2.5f).forEachIndexed { corner, reach ->
+                assertEquals(reach, (corner(it * 4 + corner) - middle).getDistance(), 0.01f)
+            }
+            assertEquals(5f, (corner(it * 4) - corner(it * 4 + 3)).getDistance(), 0.01f)
+        }
     }
 
     /** Al segmento de [a] a [b]. */
