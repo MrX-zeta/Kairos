@@ -82,7 +82,7 @@ No hay nada que copiar a la app: Google la reconoce por su paquete y su firma. N
 
 ## 8. Antes de subirlo
 
-1. Revisa la lista «Antes de publicar» de [SECURITY.md](../SECURITY.md) y las pruebas en teléfono de [TESTING.md](../TESTING.md).
+1. Revisa la lista «Antes de publicar» de [SECURITY.md](SECURITY.md) y las pruebas en teléfono de [TESTING.md](TESTING.md).
 2. Una app instalada con otra firma, como la de prueba, no se actualiza: hay que desinstalarla, y eso borra sus datos.
 
 ## 9. Publicar
