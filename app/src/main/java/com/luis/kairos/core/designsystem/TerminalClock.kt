@@ -17,15 +17,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.listSaver
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -107,7 +100,7 @@ internal fun TerminalClock(
             },
             {
                 SheetCanvas(
-                    motion, phase, session, remainingMs, totalMs, subject,
+                    motion, phase, remainingMs, totalMs, subject,
                     Modifier.clockSemantics(remainingMs, label, detail, if (onEnd == null) next else ""),
                 )
             },
@@ -165,14 +158,12 @@ internal fun TerminalClock(
 private class Written {
     var digits = SheetDigits(0)
     var done = 0
-    var marks = emptyList<SheetMark>()
 }
 
 @Composable
 private fun SheetCanvas(
     motion: ClockMotion,
     phase: Phase,
-    session: Int,
     remainingMs: () -> Long,
     totalMs: Long,
     subject: String?,
@@ -185,10 +176,6 @@ private fun SheetCanvas(
     val name = remember(subject, regular) {
         subject?.let { name -> sheetName(name, NO_NAME) { regular.getRunAdvance(it, 0, it.length, 0, it.length, false, it.length) } }
     }
-    val done by rememberUpdatedState({ placesWritten(remainingMs(), totalMs) })
-    // Si se cambia de materia a la mitad, lo escrito se conserva.
-    var marks by rememberSaveable(phase, session, stateSaver = MarksSaver) { mutableStateOf(emptyList()) }
-    if (name != null) LaunchedEffect(name, phase, session) { snapshotFlow { done() }.collect { marks = marks.writing(name, it) } }
     val written = remember { Written() }
     val row = remember { SheetRow() }
     Canvas(modifier) {
@@ -196,18 +183,15 @@ private fun SheetCanvas(
         if (written.digits.seconds != seconds) written.digits = SheetDigits(seconds)
         // Mientras el cambio de fase espera su turno, la hoja sigue como estaba.
         val settled = motion.phase == phase
-        if (settled && !motion.changing) {
-            written.done = done()
-            written.marks = marks
-        }
+        val done = if (settled) placesWritten(remainingMs(), totalMs) else written.done
+        if (!motion.changing) written.done = done
         val sheet = Sheet(
             written.digits,
-            if (settled) done() else written.done,
-            if (settled) marks else written.marks,
+            done,
+            name,
             motion.entry.value,
             motion.change.value,
             written.done,
-            written.marks,
         )
         val resting = motion.phase != Phase.FOCUS
         val now = if (resting) colors.secondaryText else colors.primaryText
@@ -302,11 +286,6 @@ internal fun rememberMonoPaint(weight: FontWeight): Paint {
 }
 
 private fun mix(from: Color, to: Color, part: Float) = ColorUtils.blendARGB(from.toArgb(), to.toArgb(), part)
-
-private val MarksSaver = listSaver<List<SheetMark>, Any>(
-    save = { marks -> marks.flatMap { listOf(it.place, it.name) } },
-    restore = { saved -> saved.chunked(2) { (place, name) -> SheetMark(place as Int, name as String) } },
-)
 
 @Preview
 @Composable
