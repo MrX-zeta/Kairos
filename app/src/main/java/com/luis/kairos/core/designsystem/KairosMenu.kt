@@ -1,0 +1,26 @@
+package com.luis.kairos.core.designsystem
+
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+
+/** Opciones que salen de lo que se tocó. */
+@Composable
+fun KairosMenu(open: Boolean, onDismiss: () -> Unit, modifier: Modifier = Modifier, options: @Composable ColumnScope.() -> Unit) = DropdownMenu(
+    open,
+    onDismiss,
+    modifier,
+    shape = KairosTheme.shapes.group,
+    containerColor = KairosTheme.colors.surfaceContainerHigh,
+    content = options,
+)
+
+@Composable
+fun KairosMenuItem(text: String, onClick: () -> Unit, icon: @Composable () -> Unit) = DropdownMenuItem(
+    text = { Text(text, color = KairosTheme.colors.onSurface, style = KairosTheme.type.body) },
+    onClick = onClick,
+    leadingIcon = icon,
+)
