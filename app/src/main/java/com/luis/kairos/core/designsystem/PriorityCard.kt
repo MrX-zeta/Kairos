@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.luis.kairos.R
+import com.luis.kairos.core.data.AppStyle
 
 /** En Inicio el color es prioridad, no materia. */
 enum class PriorityLevel { NOW, HIGH, MEDIUM, NORMAL }
@@ -53,22 +53,29 @@ fun PriorityCard(
     val high = level == PriorityLevel.HIGH
     val text = if (high) colors.onTertiary else colors.onSurface
     val quiet = if (high) colors.onTertiary else colors.onSurfaceVariant
+    val terminal = KairosTheme.style == AppStyle.TERMINAL
+    // En Terminal la cuenta y la marca van sobre el borde, que baja para dejarles su lugar.
+    val top = if (terminal && !KairosTheme.largeFont) 4.dp else 12.dp
+    val color = when {
+        high -> colors.tertiary
+        level == PriorityLevel.NORMAL || terminal -> colors.surface
+        else -> colors.surfaceContainerHigh
+    }
+    val onBorder = Modifier.onBorder(top + 1.dp, color)
     val sessionsText = pluralStringResource(R.plurals.session_count, sessions, sessions)
     Column(
         modifier
             .semantics(mergeDescendants = true) {}
+            .titleRoom(12.dp)
             .pressable(
                 KairosTheme.shapes.card,
-                when (level) {
-                    PriorityLevel.HIGH -> colors.tertiary
-                    PriorityLevel.NORMAL -> colors.surface
-                    else -> colors.surfaceContainerHigh
-                },
+                color,
                 Touch.TONE,
                 onClickLabel = onClickLabel,
+                edge = if (level == PriorityLevel.NOW) colors.primary else colors.outline,
                 onClick = onClick,
             )
-            .padding(start = 14.dp, top = 12.dp, end = 12.dp, bottom = 14.dp),
+            .padding(start = 14.dp, top = top, end = 12.dp, bottom = 14.dp),
     ) {
         Row(
             Modifier
@@ -79,11 +86,13 @@ fun PriorityCard(
         ) {
             Text(
                 "$sessions",
-                Modifier.clearAndSetSemantics { contentDescription = sessionsText },
+                onBorder.clearAndSetSemantics { contentDescription = sessionsText },
                 color = quiet,
-                style = type.data,
+                style = if (terminal) type.data.copy(fontWeight = FontWeight.Bold) else type.data,
             )
-            when (level) {
+            if (terminal) {
+                Mark(level, onBorder)
+            } else when (level) {
                 PriorityLevel.NOW -> NowDot()
                 PriorityLevel.HIGH, PriorityLevel.MEDIUM -> Icon(
                     painterResource(R.drawable.ic_calendar),
@@ -103,6 +112,7 @@ fun PriorityCard(
                 else -> text
             },
             Modifier.clearAndSetSemantics {},
+            asWritten = true,
         )
         Text(
             name,
@@ -118,6 +128,25 @@ fun PriorityCard(
             style = type.label.copy(lineHeight = 19.sp),
         )
     }
+}
+
+/** En Terminal, `*` es la de ahora y `!`, la que tiene examen. */
+@Composable
+private fun Mark(level: PriorityLevel, modifier: Modifier) {
+    if (level == PriorityLevel.NORMAL) return
+    val colors = KairosTheme.colors
+    val now = level == PriorityLevel.NOW
+    val spoken = stringResource(if (now) R.string.priority_card_now else R.string.priority_card_exam)
+    Text(
+        if (now) "*" else "!",
+        modifier.clearAndSetSemantics { contentDescription = spoken },
+        color = when (level) {
+            PriorityLevel.HIGH -> colors.onTertiary
+            PriorityLevel.MEDIUM -> colors.tertiaryText
+            else -> colors.primaryText
+        },
+        style = KairosTheme.type.title.copy(fontWeight = FontWeight.ExtraBold),
+    )
 }
 
 @Composable

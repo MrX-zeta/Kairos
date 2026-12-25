@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,7 +23,6 @@ import com.luis.kairos.core.designsystem.KairosPickerField
 import com.luis.kairos.core.designsystem.KairosSearchField
 import com.luis.kairos.core.designsystem.KairosSearchSuggestions
 import com.luis.kairos.core.designsystem.KairosSwipeRow
-import com.luis.kairos.core.designsystem.KairosSwitch
 import com.luis.kairos.core.designsystem.KairosSwitchRow
 import com.luis.kairos.core.designsystem.KairosTextField
 import com.luis.kairos.core.designsystem.KairosTheme
@@ -36,6 +34,7 @@ import com.luis.kairos.core.designsystem.SessionButton
 import com.luis.kairos.core.designsystem.SessionClock
 import com.luis.kairos.core.designsystem.SubjectCard
 import com.luis.kairos.core.designsystem.SubjectCell
+import com.luis.kairos.core.designsystem.Text
 import java.time.DayOfWeek
 import kotlinx.coroutines.delay
 
@@ -139,7 +138,7 @@ internal fun ControlShowcase(onDialog: () -> Unit, onSnackbar: () -> Unit) {
             KairosPickerField("Termina", "9:00", R.drawable.ic_clock, {}, Modifier.weight(1f))
         }
         KairosSwitchRow("Avisar una semana antes", on, { on = it })
-        KairosSwitch(!on, { on = !it })
+        KairosSwitchRow("Avisar un día antes", !on, { on = !it })
         KairosSearchField(query, { query = it }, {})
         KairosSearchSuggestions(
             query,

@@ -27,9 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -109,7 +107,7 @@ private fun FabToggle(open: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
             .size(56.dp)
-            .pressable(CircleShape, if (open) colors.surfaceContainerHigh else colors.primary, Touch.SHRINK, onClick = onClick)
+            .pressable(KairosTheme.shapes.circle, if (open) colors.surfaceContainerHigh else colors.primary, Touch.SHRINK, onClick = onClick)
             .drawBehind {
                 // El color de antes se desvanece encima del nuevo.
                 drawRect(if (open) colors.primary else colors.surfaceContainerHigh, alpha = if (open) 1 - turn.value else turn.value)
@@ -156,7 +154,7 @@ private fun FabAction(
             Text(
                 stringResource(label),
                 Modifier
-                    .background(colors.surfaceContainerHigh, KairosTheme.shapes.tab)
+                    .panel(KairosTheme.shapes.tab, colors.surfaceContainerHigh)
                     .padding(horizontal = 14.dp, vertical = 11.dp),
                 color = colors.onSurface,
                 style = KairosTheme.type.support.copy(fontWeight = FontWeight.SemiBold),

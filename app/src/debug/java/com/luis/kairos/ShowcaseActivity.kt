@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -40,6 +39,7 @@ import com.luis.kairos.core.designsystem.KairosFab
 import com.luis.kairos.core.designsystem.KairosSegmented
 import com.luis.kairos.core.designsystem.KairosSnackbar
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.Text
 import com.luis.kairos.core.designsystem.archive
 import com.luis.kairos.core.designsystem.container
 import com.luis.kairos.core.designsystem.elevated

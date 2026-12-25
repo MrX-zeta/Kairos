@@ -25,7 +25,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +34,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.SolidColor
@@ -58,6 +60,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.luis.kairos.R
+import com.luis.kairos.core.data.AppStyle
 import com.luis.kairos.core.data.textLocale
 import java.time.DayOfWeek
 import java.time.format.TextStyle
@@ -194,6 +197,7 @@ fun KairosPickerField(
                     value,
                     Modifier.weight(1f),
                     color = colors.onSurface,
+                    asWritten = true,
                     style = KairosTheme.type.body.copy(fontWeight = FontWeight.Medium),
                 )
             }
@@ -219,7 +223,7 @@ private fun FieldFrame(
     val border = when {
         error != null -> colors.error
         focused -> colors.primary
-        else -> Color.Transparent
+        else -> edge
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (heading) {
@@ -292,7 +296,7 @@ fun KairosDayChips(
                             Modifier.selectable(chosen, role = Role.RadioButton) { onClick(day) }
                         } else {
                             Modifier
-                                .background(if (chosen) colors.primary else colors.surface)
+                                .panel(shape, if (chosen) colors.primary else colors.surface)
                                 .toggleable(chosen, role = Role.Checkbox) { onClick(day) }
                         },
                     )
@@ -330,10 +334,11 @@ fun KairosSegmented(
 ) {
     val colors = KairosTheme.colors
     val position = rememberIndicator(selected)
+    val ink = if (KairosTheme.style == AppStyle.TERMINAL) colors.onPrimary else colors.onSurface
     Row(
         modifier
             .fillMaxWidth()
-            .background(colors.surface, KairosTheme.shapes.group)
+            .panel(KairosTheme.shapes.group, colors.surface)
             .padding(4.dp)
             .indicator(position, options.size, 4.dp, KairosTheme.shapes.tab, colors.surfaceContainerHigh)
             .selectableGroup(),
@@ -353,7 +358,7 @@ fun KairosSegmented(
                 FittedText(
                     option,
                     KairosTheme.type.support.copy(fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Medium),
-                    position.tint(index, colors.onSurface, colors.onSurfaceVariant),
+                    position.tint(index, ink, colors.onSurfaceVariant),
                 )
             }
         }
@@ -429,14 +434,27 @@ fun KairosTextButton(
     }
 }
 
-/** El interruptor de Material con los colores de Kairos. Sin [onCheckedChange], lo mueve su fila. */
+/** El interruptor de Material con los colores de Kairos; en Terminal, uno cuadrado que mide lo mismo. Lo mueve su fila. */
 @Composable
-fun KairosSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier) {
+private fun KairosSwitch(checked: Boolean) {
     val colors = KairosTheme.colors
+    if (KairosTheme.style == AppStyle.TERMINAL) {
+        val on = rememberIndicator(if (checked) 1 else 0)
+        Box(
+            Modifier
+                .size(52.dp, 32.dp)
+                .panel(KairosTheme.shapes.circle, if (checked) colors.primary else colors.surface)
+                .drawBehind {
+                    val thumb = Size(24.dp.toPx(), 24.dp.toPx())
+                    val margin = (size.height - thumb.height) / 2
+                    drawRect(if (checked) colors.onPrimary else colors.onSurfaceVariant, Offset(margin + (size.width - 2 * margin - thumb.width) * on.value, margin), thumb)
+                },
+        )
+        return
+    }
     Switch(
         checked,
-        onCheckedChange,
-        modifier,
+        onCheckedChange = null,
         // Con contenido, la perilla mide 24 dp también apagada.
         thumbContent = { Spacer(Modifier.size(SwitchDefaults.IconSize)) },
         colors = SwitchDefaults.colors(
@@ -485,7 +503,7 @@ fun KairosSwitchRow(
             Text(text, color = KairosTheme.colors.onSurface, style = KairosTheme.type.body.copy(fontWeight = FontWeight.Medium))
             if (note != null) Text(note, color = KairosTheme.colors.onSurfaceVariant, style = KairosTheme.type.label)
         }
-        KairosSwitch(checked, onCheckedChange = null)
+        KairosSwitch(checked)
     }
 }
 

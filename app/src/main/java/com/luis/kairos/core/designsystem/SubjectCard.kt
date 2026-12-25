@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
@@ -40,7 +39,7 @@ fun SubjectCard(
             .semantics(mergeDescendants = true) {}
             .heightIn(min = 116.dp)
             .height(IntrinsicSize.Min)
-            .pressable(KairosTheme.shapes.card, subject.color.container, Touch.TONE, onClickLabel = onClickLabel, onClick = onClick)
+            .pressable(KairosTheme.shapes.card, subject.color.container, Touch.TONE, onClickLabel = onClickLabel, edge = ink, onClick = onClick)
             .padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -52,6 +51,7 @@ fun SubjectCard(
                 .clearAndSetSemantics {},
             color = ink,
             softWrap = false,
+            asWritten = true,
             style = type.symbol.copy(lineHeight = 44.sp),
         )
         Column(
@@ -112,7 +112,7 @@ fun SubjectCell(
         modifier
             .semantics(mergeDescendants = true) {}
             .heightIn(min = 158.dp)
-            .pressable(KairosTheme.shapes.card, subject.color.container, Touch.TONE, onClickLabel = onClickLabel, onClick = onClick)
+            .pressable(KairosTheme.shapes.card, subject.color.container, Touch.TONE, onClickLabel = onClickLabel, edge = ink, onClick = onClick)
             .padding(start = 16.dp, top = 14.dp, end = 14.dp, bottom = 14.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -123,6 +123,7 @@ fun SubjectCell(
                 type.symbol.copy(fontSize = 44.sp, lineHeight = 52.sp),
                 ink,
                 Modifier.clearAndSetSemantics {},
+                asWritten = true,
             )
         }
         Column(

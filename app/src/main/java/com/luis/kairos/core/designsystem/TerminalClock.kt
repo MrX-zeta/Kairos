@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.graphics.ColorUtils
 import com.luis.kairos.core.data.AppTheme
 import com.luis.kairos.core.data.Phase
@@ -87,7 +87,7 @@ internal fun TerminalClock(
     onEnd: (() -> Unit)? = null,
 ) {
     val colors = KairosTheme.colors
-    val type = KairosTheme.type.support.copy(fontFamily = JetBrainsMono)
+    val type = KairosTheme.type.title.copy(fontWeight = FontWeight.Medium)
     val motion = rememberClockMotion(phase, idle, paused, remainingMs, totalMs)
     val ink = motion.ink(colors.primaryText, colors.secondaryText, colors.onSurfaceVariant)
     val header = LocalTextStyle.current.merge(type.copy(fontWeight = FontWeight.Bold))
@@ -126,13 +126,13 @@ internal fun TerminalClock(
                     }
                     if (onEnd == null) {
                         Text(
-                            next.lowercase(),
+                            next,
                             Modifier
                                 .clearAndSetSemantics {}
                                 .padding(vertical = 14.dp),
                             color = colors.onSurfaceVariant,
                             textAlign = TextAlign.Center,
-                            style = type.copy(fontSize = KairosTheme.type.data.fontSize, fontWeight = FontWeight.Normal),
+                            style = type.copy(fontSize = 14.sp, fontWeight = FontWeight.Normal),
                         )
                     } else {
                         EndButton({ colors.onSurface }, onEnd)
@@ -290,7 +290,7 @@ internal fun TerminalBar(part: () -> Float, cells: Int, color: ColorProducer, mo
     }
 }
 
-private val BarCell = 9.dp
+internal val BarCell = 9.dp
 
 /** Para dibujar JetBrains Mono en su cuadrícula: con posiciones exactas, sin ajustarlas al pixel. */
 @Composable

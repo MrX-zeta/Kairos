@@ -13,9 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -101,7 +99,7 @@ fun KairosSteps(names: List<String>, current: Int, onSelect: (Int) -> Unit, modi
                     if (index <= current) colors.primary else colors.surfaceContainerHigh,
                     tween(KairosMotion.VIEW_ENTER, easing = KairosMotion.easeOut),
                 )
-                Box(Modifier.size(circle).background(fill, CircleShape), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(circle).background(fill, KairosTheme.shapes.circle), contentAlignment = Alignment.Center) {
                     Crossfade(index < current, animationSpec = tween(KairosMotion.ICON_SWAP)) { checked ->
                         Box(Modifier.size(circle), contentAlignment = Alignment.Center) {
                             if (checked) {

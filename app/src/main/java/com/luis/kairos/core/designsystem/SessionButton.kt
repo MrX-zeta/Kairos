@@ -20,34 +20,67 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.luis.kairos.R
+import com.luis.kairos.core.data.AppStyle
 
-enum class SessionAction(@param:StringRes internal val label: Int, @param:DrawableRes internal val icon: Int) {
-    START(R.string.timer_start, R.drawable.ic_play),
-    PAUSE(R.string.timer_pause, R.drawable.ic_pause),
-    RESUME(R.string.timer_resume, R.drawable.ic_play),
-    BREAK(R.string.timer_rest, R.drawable.ic_skip),
-    FOCUS(R.string.timer_concentrate, R.drawable.ic_skip),
+enum class SessionAction(@param:StringRes internal val label: Int, @param:DrawableRes internal val icon: Int, internal val mark: String) {
+    START(R.string.timer_start, R.drawable.ic_play, ">"),
+    PAUSE(R.string.timer_pause, R.drawable.ic_pause, "||"),
+    RESUME(R.string.timer_resume, R.drawable.ic_play, ">"),
+    BREAK(R.string.timer_rest, R.drawable.ic_skip, ">>"),
+    FOCUS(R.string.timer_concentrate, R.drawable.ic_skip, ">>"),
 }
 
 /**
  * Empezar, Pausa y Reanudar van en `texto`; los que cambian de fase, en `elevada` con el color de esa fase.
- * Sin [onClick] es solo el dibujo.
+ * Sin [onClick] es solo el dibujo. En Terminal, un signo hace de ícono y el borde lleva el color de la fase.
  */
 @Composable
 fun SessionButton(action: SessionAction, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
     val colors = KairosTheme.colors
     val skips = action == SessionAction.BREAK || action == SessionAction.FOCUS
+    val terminal = KairosTheme.style == AppStyle.TERMINAL
+    val ink = when (action) {
+        SessionAction.BREAK -> colors.secondaryText
+        SessionAction.FOCUS -> colors.primaryText
+        else -> colors.inverseOnSurface
+    }
     Row(
         modifier
             .heightIn(min = 76.dp)
-            .pressable(KairosTheme.shapes.card, if (skips) colors.surfaceContainerHigh else colors.onSurface, Touch.SHRINK, onClick = onClick)
+            .pressable(
+                KairosTheme.shapes.card,
+                when {
+                    !skips -> colors.onSurface
+                    terminal -> colors.surface
+                    else -> colors.surfaceContainerHigh
+                },
+                Touch.SHRINK,
+                edge = when (action) {
+                    SessionAction.BREAK -> colors.secondary
+                    SessionAction.FOCUS -> colors.primary
+                    else -> colors.outline
+                },
+                onClick = onClick,
+            )
             .padding(KairosTheme.spacing.betweenCards),
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val label = stringResource(action.label)
+        if (terminal) {
+            FittedText(
+                "${action.mark} $label",
+                KairosTheme.type.title.copy(fontSize = 17.sp, fontWeight = if (skips) FontWeight.Bold else FontWeight.ExtraBold),
+                ink,
+                Modifier.weight(1f, fill = false).spoken(label),
+            )
+            return@Row
+        }
         AnimatedContent(
             action.icon,
             transitionSpec = {
@@ -60,15 +93,11 @@ fun SessionButton(action: SessionAction, onClick: (() -> Unit)?, modifier: Modif
                 painterResource(it),
                 contentDescription = null,
                 Modifier.size(22.dp),
-                tint = when (action) {
-                    SessionAction.BREAK -> colors.secondaryText
-                    SessionAction.FOCUS -> colors.primaryText
-                    else -> colors.inverseOnSurface
-                },
+                tint = ink,
             )
         }
         FittedText(
-            stringResource(action.label),
+            label,
             KairosTheme.type.title,
             if (skips) colors.onSurface else colors.inverseOnSurface,
             Modifier.weight(1f, fill = false),
