@@ -70,6 +70,9 @@ data class Note(
     val problem: UploadProblem? = null,
 )
 
+/** Los apuntes que tiene una materia, y si entre ellos está su temario. */
+data class NoteCount(val subjectId: Long, val total: Int, val hasSyllabus: Boolean)
+
 /** Por qué no se subió. Con [unreadable], Google lo recibió pero no pudo leerlo. */
 data class UploadProblem(val code: String, val unreadable: Boolean)
 

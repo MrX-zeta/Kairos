@@ -7,6 +7,7 @@ import com.luis.kairos.core.data.PlannedSessionRepository
 import com.luis.kairos.core.data.SaveResult
 import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.data.Subject
+import com.luis.kairos.core.data.minutes
 import java.time.Clock
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow

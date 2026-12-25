@@ -10,6 +10,9 @@ import com.luis.kairos.core.data.DraftRepository
 import com.luis.kairos.core.data.Exam
 import com.luis.kairos.core.data.ExamRepository
 import com.luis.kairos.core.data.MAX_DRAFT_LENGTH
+import com.luis.kairos.core.data.NoteCount
+import com.luis.kairos.core.data.NoteKind
+import com.luis.kairos.core.data.NoteType
 import com.luis.kairos.core.data.Phase
 import com.luis.kairos.core.data.PlannedSession
 import com.luis.kairos.core.data.PlannedSessionRepository
@@ -23,6 +26,7 @@ import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.data.SubjectFocus
 import com.luis.kairos.core.data.SubjectOverview
 import com.luis.kairos.core.data.SubjectRepository
+import com.luis.kairos.core.data.UploadState
 import java.time.Clock
 import java.time.DayOfWeek
 import java.time.Instant
@@ -100,6 +104,18 @@ class KairosDatabaseTest {
         assertTrue(planned.observeFrom(today).first().isEmpty())
         assertEquals(0, count("class_times"))
         assertEquals(1, count("session_log WHERE subject_id IS NULL"))
+    }
+
+    @Test
+    fun los_apuntes_se_cuentan_por_materia_y_se_sabe_si_hay_temario() = runBlocking {
+        val (first, second, empty) = List(3) { saveSubject(networks.copy(name = "Redes $it")).id }
+        val kinds = listOf(first to NoteKind.CLASS, first to NoteKind.SYLLABUS, second to NoteKind.CLASS)
+        database.notes().insert(
+            kinds.mapIndexed { index, (id, kind) -> NoteEntity(0, id, kind, today.toEpochDay(), "$index", NoteType.PHOTO, null, UploadState.READY, createdAt = 0) },
+        )
+        val counts = database.notes().observeCounts().first()
+        assertEquals(listOf(NoteCount(first, 2, true), NoteCount(second, 1, false)), counts.sortedBy { it.subjectId })
+        assertTrue(counts.none { it.subjectId == empty })
     }
 
     @Test

@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
+import com.luis.kairos.core.data.NoteCount
 import com.luis.kairos.core.data.UploadState
 import kotlinx.coroutines.flow.Flow
 
@@ -220,6 +221,10 @@ interface SearchRecentDao {
 interface NoteDao {
     @Query("SELECT * FROM notes WHERE subject_id = :subjectId ORDER BY date DESC, id")
     fun observe(subjectId: Long): Flow<List<NoteEntity>>
+
+    /** Las materias sin apuntes no salen. */
+    @Query("SELECT subject_id AS subjectId, COUNT(*) AS total, MAX(kind = 'SYLLABUS') AS hasSyllabus FROM notes GROUP BY subject_id")
+    fun observeCounts(): Flow<List<NoteCount>>
 
     @Query("SELECT * FROM notes WHERE id = :id")
     fun observeOne(id: Long): Flow<NoteEntity?>
