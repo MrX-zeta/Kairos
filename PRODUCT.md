@@ -59,7 +59,7 @@ Estudiantes con clases entre semana y exámenes repartidos en varias materias. L
 
 **Apariencia**
 - Un estilo, uno de sus tres colores y el modo: Sistema, Claro u Oscuro. De inicio: Kairos, Brasa, Oscuro.
-- Hoy hay dos estilos, Kairos y Cesio. Siguen Terminal y Linterna, ya diseñados en [DESIGN.md](DESIGN.md#terminal-y-linterna).
+- Son cuatro estilos y doce colores: Kairos, Cesio, Terminal y Linterna. Qué cambia cada uno está en [DESIGN.md](DESIGN.md#temas).
 - Cambiar de estilo nunca mueve las cosas de lugar ni detiene el cronómetro.
 
 **Classroom** (opcional)
