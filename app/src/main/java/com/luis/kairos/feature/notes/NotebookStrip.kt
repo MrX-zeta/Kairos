@@ -2,13 +2,11 @@ package com.luis.kairos.feature.notes
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,9 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -35,13 +30,13 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.luis.kairos.R
 import com.luis.kairos.core.data.Note
 import com.luis.kairos.core.data.NoteType
 import com.luis.kairos.core.data.SubjectNotebook
 import com.luis.kairos.core.data.UploadState
+import com.luis.kairos.core.designsystem.KairosLine
 import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosOrb
 import com.luis.kairos.core.designsystem.KairosTextButton
@@ -193,7 +188,6 @@ internal fun Note.reason(): String {
 private fun SendingStrip(text: String, sent: () -> Float?, modifier: Modifier = Modifier) {
     val colors = KairosTheme.colors
     val style = KairosTheme.type.support.copy(fontWeight = FontWeight.Medium)
-    val track = colors.onSurfaceVariant.copy(alpha = 0.3f)
     val percent = NumberFormat.getPercentInstance(LocalConfiguration.current.locales[0]).apply { roundingMode = RoundingMode.DOWN }
     var shown by remember { mutableStateOf<Float?>(null) }
     val line = remember { Animatable(0f) }
@@ -219,13 +213,7 @@ private fun SendingStrip(text: String, sent: () -> Float?, modifier: Modifier = 
             Text(text, Modifier.weight(1f), color = colors.onSurface, style = style)
             shown?.let { Text(percent.format(it), color = colors.onSurfaceVariant, style = style) }
         }
-        val fill = colors.primaryText
-        Canvas(Modifier.fillMaxWidth().height(4.dp)) {
-            val radius = CornerRadius(size.height / 2)
-            drawRoundRect(track, cornerRadius = radius)
-            val width = size.width * line.value
-            drawRoundRect(fill, Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f, 0f), Size(width, size.height), radius)
-        }
+        KairosLine({ line.value })
     }
 }
 

@@ -35,12 +35,17 @@ class KairosOrbTest {
     @Test
     fun `la luz del globo se enciende al paso y se apaga despacio, sin destellos`() {
         listOf(0f to 0L, 0.1f to 0L, 1f to 900L, 3f to 1_800L, -2f to 5_000L).zip(listOf(1f, 0.6667f, 0.2847f, 0f, 0.9529f)) { (longitude, time), light ->
-            assertEquals(light, Globe.light(longitude, time), 0.001f)
+            assertEquals(light, sweep(longitude, time), 0.001f)
         }
         // De un cuadro al siguiente, a 60 por segundo, nunca salta.
-        val lights = (0L..7_200L step 21).map { Globe.light(1f, it) }
+        val lights = (0L..7_200L step 21).map { sweep(1f, it) }
         assertEquals(0f, lights.min())
         lights.zipWithNext { a, b -> assertEquals(a, b, 0.1f) }
+    }
+
+    @Test
+    fun `en Terminal la luz se escribe con tres letras`() {
+        assertEquals(listOf("·", "·", "+", "+", "#", "#"), listOf(0f, 0.3f, 0.31f, 0.66f, 0.67f, 1f).map(Letters::letter))
     }
 
     private companion object {

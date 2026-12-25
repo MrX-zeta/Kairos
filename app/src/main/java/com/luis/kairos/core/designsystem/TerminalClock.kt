@@ -294,7 +294,7 @@ internal val BarCell = 9.dp
 
 /** Para dibujar JetBrains Mono en su cuadrícula: con posiciones exactas, sin ajustarlas al pixel. */
 @Composable
-private fun rememberMonoPaint(weight: FontWeight): Paint {
+internal fun rememberMonoPaint(weight: FontWeight): Paint {
     val typeface by LocalFontFamilyResolver.current.resolve(JetBrainsMono, weight)
     return remember(typeface) {
         Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG).also { it.typeface = typeface as Typeface }
