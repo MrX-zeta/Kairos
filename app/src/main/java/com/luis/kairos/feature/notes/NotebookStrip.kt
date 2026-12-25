@@ -45,6 +45,7 @@ import com.luis.kairos.core.data.NoteType
 import com.luis.kairos.core.data.SubjectNotebook
 import com.luis.kairos.core.data.UploadState
 import com.luis.kairos.core.designsystem.KairosMotion
+import com.luis.kairos.core.designsystem.KairosOrb
 import com.luis.kairos.core.designsystem.KairosTextButton
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.primaryText
@@ -230,7 +231,7 @@ private fun SendingStrip(text: String, sent: () -> Float?, modifier: Modifier = 
 
 internal class StripAction(val text: String, val run: () -> Unit, val description: String = text)
 
-/** [below] es otra línea con su propia acción. */
+/** Sin [icon], lleva el orbe: Gemini está leyendo. [below] es otra línea con su propia acción. */
 @Composable
 internal fun Strip(
     @DrawableRes icon: Int?,
@@ -249,7 +250,9 @@ internal fun Strip(
             .padding(start = 16.dp, top = 6.dp, end = if (action == null && below == null) 16.dp else 8.dp, bottom = 6.dp),
     ) {
         StripLine(action) {
-            if (icon != null) {
+            if (icon == null) {
+                KairosOrb()
+            } else {
                 Icon(painterResource(icon), contentDescription = null, Modifier.size(20.dp), tint = if (alert) colors.tertiaryText else colors.primaryText)
             }
             Column(
