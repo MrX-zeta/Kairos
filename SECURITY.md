@@ -12,7 +12,7 @@ El único inicio de sesión es el de **Google**, es opcional y ocurre en sus pan
 |---|---|---|
 | Dueño del teléfono | Todo | |
 | Kairos en Classroom | Leer cursos y anuncios | Publicar, entregar tareas o ver calificaciones |
-| Kairos en Gemini Notebook | Crear y ver los cuadernos de esa cuenta y agregarles apuntes | Ver otra cosa de la cuenta, como Drive o el correo |
+| Kairos en Gemini Notebook | Crear y ver los cuadernos de esa cuenta y agregarles apuntes, la guía y tu plan | Ver otra cosa de la cuenta, como Drive o el correo |
 | Otras apps | Abrir Kairos y mandarle archivos con «Compartir» | Leer sus datos, guardar algo sin que toques «Guardar» o controlar el cronómetro |
 | La cámara y el visor de documentos | Escribir la foto que pediste o leer el archivo que abriste, solo ese | Ver los demás apuntes |
 | Administrador de la escuela | Bloquear la conexión | Ver los datos de Kairos |
@@ -61,6 +61,7 @@ No hay servidor que valide, así que valida la app, en el repositorio y no solo 
 | Respuestas de Classroom | Se tratan como texto no confiable: hasta 2 MB y 15 segundos, sin seguir redirecciones, campos opcionales y fechas de hoy a un año. Nunca crean un examen solas |
 | Respuestas de Gemini Notebook | Los mismos límites. Un archivo solo se manda por `https` a `googleapis.com`, y sin el token. Del error solo se muestran el código y la causa, si es una constante de Google |
 | Fotos y archivos, elegidos o de otra app | Solo direcciones `content://` que no sean de Kairos, hasta 50 a la vez y 200 MB cada uno, contados al copiar. El tipo se mira por dentro: solo fotos, PDF y PPTX. Su nombre solo se muestra, en una línea y hasta 120 caracteres; el archivo recibe uno al azar en la carpeta privada |
+| Lo que escribes al preparar un repaso | Hasta 4,000 caracteres. Se queda en el teléfono hasta «Dejar listo»; entonces va tal cual a tu cuaderno, o a la app que elijas al compartir |
 | Fotos | Se vuelven a escribir a 2048 px como máximo: se pierden la ubicación y los demás datos de la cámara |
 | Intents y enlaces | Los propios y «Compartir»; cualquier dato extra desconocido se ignora |
 

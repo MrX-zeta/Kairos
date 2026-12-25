@@ -144,10 +144,13 @@ Los números que cambian usan cifras tabulares (`tnum`) para que no brinquen.
 | **Elemento** | Tarjeta de Inicio: sesiones, símbolo, nombre y dato. Estados: ahora, alta, media y normal. Tocar la de ahora la quita. |
 | **Materia** | Bloque para el horario y celda para la lista, con su color. |
 | **Apunte** | Celda de 121 × 150 en tres columnas, dos con letra grande. La foto va recortada y sin sombra; el documento, en `elevada`, con su tipo y su nombre. Tocar lo abre y mantener pregunta si se elimina. Si no se pudo subir, lleva el ícono de aviso; si se quitó del cuaderno, una nube tachada: «Solo en tu teléfono». |
-| **Franja del cuaderno** | Bajo las pestañas de Apuntes, en `elevada`: ícono, estado y una acción. Dice qué se guardó, qué espera, qué está listo y qué falló. Mientras sube no lleva ícono ni acción: el porcentaje y una línea de 4 con la pista en `textoSecundario` al 30 %, que avanza con lo ya mandado y nunca retrocede. Lo que se quitó del cuaderno va en una segunda línea, con «Volver a subir». TalkBack anuncia al empezar y al terminar, no cada porcentaje. |
-| **Campo que crece** | «¿Cómo llegas al examen?» y «¿Qué recuerdas?»: sin tope de renglones. La pantalla se desplaza y el cursor queda a la vista sobre el teclado. Al llegar al límite de caracteres, lo dice. |
+| **Franja del cuaderno** | Arriba de los apuntes de una materia, en `elevada`: ícono, estado y una acción. Dice qué espera, qué se subió y qué falló. Mientras Gemini lee, el ícono es el orbe. Mientras sube no lleva ícono ni acción: el porcentaje y una línea de 4 con la pista en `textoSecundario` al 30 %, que avanza con lo ya mandado y nunca retrocede. Lo que se quitó del cuaderno va en una segunda línea, con «Volver a subir». TalkBack anuncia al empezar y al terminar, no cada porcentaje. |
+| **Campo que crece** | «¿Qué sabes y qué te confunde?»: sin tope de renglones. Vacío enseña, en `textoSecundario`, frases que solo guían; TalkBack lee la pregunta y la ayuda, no las frases. La pantalla se desplaza y el cursor queda a la vista sobre el teclado. Al llegar al límite de caracteres, lo dice. |
+| **Pestaña Apuntes** | «Tu última clase», con cámara, archivo y «Preparar repaso»; debajo, todas las materias en las celdas de Sesiones, con sus apuntes y, al pie, lo más útil. Una materia abre una sola lista: la franja, la fila Temario y las clases por fecha, con los mismos tres botones fijos abajo. |
+| **Pasos** | «Preparar repaso»: tres círculos de 28 que crecen con la letra, unidos por una línea de 2. Los hechos llevan palomita y se tocan para volver; el actual va en `concentracion` y su nombre en `texto`. TalkBack dice «Paso 2 de 3, Qué sabes». |
+| **Orbe de lectura** | 32 dp, en la versión de texto del acento, junto a «Gemini los está leyendo». Cada estilo dibuja el suyo: en Kairos, un globo de puntos que recorre una luz; en Cesio, un cubo de Rubik redondo que se revuelve y se resuelve. Es adorno para TalkBack. |
 | **Fecha encontrada** | La franja del cuaderno, bajo el campo: «¿Examen el jueves 4 feb?» y «Agregar», o «Cambiar» si ya había otra. |
-| **Navegación** | Tres destinos con ícono y etiqueta. El activo usa `concentracion` y una píldora superior. |
+| **Navegación** | Cuatro destinos con ícono y etiqueta: Inicio, Sesiones, Apuntes y Estadísticas. Si un nombre no cabe, se encoge; nunca se corta. El activo usa `concentracion` y una píldora superior. |
 | **FAB** | Círculo de 56. Se abre en tres acciones con etiqueta: sesión, examen y materia. |
 | **Snackbar** | Ícono, una línea y acción. Sube en 250 ms y se va a los 4 s. |
 | **Mapa de calor** | Una columna por semana, de lunes a viernes. Celdas cuadradas de hasta 48 dp; el ancho que sobra se reparte entre las columnas. |
@@ -204,6 +207,8 @@ Al deslizar, la ilustración sigue al dedo, un poco más lenta que el texto. La 
 | Pestañas, días y destinos | El contenido entra 24 dp desde el lado hacia el que se avanza, con fundido. |
 | Detalle, como Ajustes | Entra desde el final y sale por ahí mismo. |
 | Formularios y Buscar | Suben desde abajo y al cerrar bajan. El gesto de volver muestra esa misma salida. |
+| Pasos de «Preparar repaso» | El contenido entra 24 dp desde el lado hacia el que se avanza y la línea se llena con resorte. |
+| Orbe de lectura | Una vuelta dura 11 s en Kairos y 12 en Cesio. La luz pasa cada 2.8 s y cada giro del cubo dura 0.65. Sin destellos. Corre solo si se ve; con las animaciones desactivadas queda quieto. |
 | Cambio de fase | El color pasa de concentración a descanso en 400 ms. |
 | Cambio de tema o de modo | Todo cambia a la vez, sin animación. |
 | Pausa y reanudar | El ícono cambia con fundido y escala desde 0.8 (180 ms), y el reloj cambia de color a la par. |

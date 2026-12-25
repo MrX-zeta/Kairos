@@ -24,13 +24,13 @@ Código en `app/src/main/java/com/luis/kairos/`.
 |---|---|
 | `core/designsystem` | Temas, tipografía, formas, movimiento y componentes reutilizables |
 | `core/database` | Room: entidades, DAO y migraciones |
-| `core/data` | Repositorios, ajustes y sugerencia de símbolo y color |
+| `core/data` | Repositorios, ajustes, lo que se guarda de un repaso y sugerencia de símbolo y color |
 | `core/timer` | Motor del cronómetro, servicio y notificación |
 | `core/reminders` | Avisos de exámenes y sesiones programadas |
 | `core/google` | Cuentas de Google: permiso, conexión y lectura por internet |
 | `core/classroom` | Lectura de Classroom y detección de exámenes |
 | `core/notes` | Fotos y archivos de los apuntes: copia, revisión y limpieza |
-| `core/notebook` | Gemini Notebook, donde viven los cuadernos |
+| `core/notebook` | Gemini Notebook, donde viven los cuadernos, y el texto de «Mi plan» |
 | `navigation` | Rutas y barra inferior |
 | `feature/*` | `home`, `sessions`, `notes`, `exams`, `search`, `stats`, `settings` y `onboarding` |
 
@@ -117,22 +117,29 @@ La API está en vista previa: todas sus rutas viven en `NotebookClient`. Una cue
 | `NotebookConnection` | La conexión personal |
 | `NotebookUploader` | Sube lo pendiente, de uno en uno, espera a que Google lo lea y mira qué sigue en el cuaderno |
 | `UploadMeter` | Cuántos bytes van de cada tanda. En memoria, con 5 avisos por segundo como máximo |
-| `NotebookTexts` | Nombres de cuadernos y fuentes, y las dos fuentes de instrucciones |
+| `NotebookTexts` | Nombres de cuadernos y fuentes, la guía «Cómo estudiar» y «Mi plan», en el idioma de la app |
+| `StudyPlan` | Lo que lleva «Mi plan». Lo arma Kairos, sin inteligencia artificial |
 | `NotebookWorker` | Lo llama con internet, o solo con wifi. Sobrevive a cerrar la app y a reiniciar |
 
 - **Nada se sube dos veces.** El nombre de cada apunte se guarda antes de mandarlo. Si se corta sin respuesta, primero se busca ese nombre en el cuaderno; un archivo a medias sigue donde iba.
-- **Un cuaderno por examen.** El siguiente se crea con el primer apunte después del examen, con las instrucciones y el temario. Con 50 fuentes sigue en «Parcial 1 (2)».
+- **Un cuaderno por examen.** El siguiente se crea con el primer apunte después del examen, con la guía y el temario. A un cuaderno de antes se le agrega la guía nueva una sola vez. Con 50 fuentes sigue en «Parcial 1 (2)».
 - Van 3 segundos entre una subida y otra, por el límite de 20 por minuto.
 - Sin internet o con Google caído se reintenta solo, hasta 6 veces. Si Google cerró la conexión, se espera a que vuelvas a entrar. Lo demás queda en «falló» con su código, y se puede reintentar.
-- **Lo que se quita allá se marca aquí.** Al abrir Apuntes o Preparar examen, y al volver a ellos, se leen las fuentes del cuaderno de ahora. Lo que ya no está pasa a `REMOVED`: sigue en el teléfono y solo se vuelve a subir si se pide. Si falta una página, no hay internet o Google da un error, nada cambia; algo recién subido tiene 2 minutos para salir en la lista. Un cuaderno borrado, o que la cuenta conectada no puede ver, se olvida.
+- **Lo que se quita allá se marca aquí.** Al abrir los apuntes de una materia, y al volver a ellos, se leen las fuentes del cuaderno de ahora. Lo que ya no está pasa a `REMOVED`: sigue en el teléfono y solo se vuelve a subir si se pide. Un plan que se quitó no vuelve. Si falta una página, no hay internet o Google da un error, nada cambia; algo recién subido tiene 2 minutos para salir en la lista. Un cuaderno borrado, o que la cuenta conectada no puede ver, se olvida.
 
 ## Apuntes
 
-`NoteFiles` es la única que toca `files/notes`. Todo entra igual, venga de la cámara, de un selector o de otra app: se copia al momento, porque el permiso para leerlo es prestado; se mira por dentro, y las fotos se vuelven a escribir más chicas. `NoteRepository` guarda la fila cuando se toca «Listo» o «Guardar»: antes de eso, un archivo es solo uno sin apunte, y se borra al salir.
+`NoteFiles` es la única que toca `files/notes`. Todo entra igual, venga de la cámara, de un selector o de otra app: se copia al momento, porque el permiso para leerlo es prestado; se mira por dentro, y las fotos se vuelven a escribir más chicas. `NoteRepository` guarda la fila cuando se toca «Guardar y continuar» o «Solo guardar»: antes de eso, un archivo es solo uno sin apunte, y se borra al salir.
 
 Las celdas usan una versión reducida, con un límite de memoria. La completa solo se lee al abrirla.
 
-**Repasar y preparar examen** no mandan nada a Google: `StudyMessage` arma el texto, la navegación lo copia y abre la dirección que da `notebookUrl`. `DraftRepository` guarda lo escrito medio segundo después de la última tecla y al salir. La fecha del examen la busca `detectExam`, el mismo de los anuncios de Classroom.
+**Preparar repaso** es una sola pantalla con tres pasos. El primero usa `NewNotesViewModel`, igual que «Compartir»; los otros dos, `StudyViewModel`. Al dejarlo listo:
+
+1. `NoteRepository.savePlan` escribe «Mi plan» en `files/notes` como un apunte de tipo `PLAN`. Así usa la misma cola, los mismos reintentos y la misma protección contra duplicados. Va al final: después de los apuntes y de la guía.
+2. `StudyRepository` marca el borrador como usado y crea o mueve la sesión programada. `ReminderScheduler` le pregunta cuáles salieron de un repaso, para que su aviso diga «Abre tu cuaderno y escribe «Empecemos»».
+3. «Repaso listo» solo mira cómo va el plan. No manda nada más.
+
+El borrador se guarda medio segundo después de la última tecla y al salir. La fecha del examen la busca `detectExam`, el mismo de los anuncios de Classroom.
 
 ## Classroom
 
@@ -157,6 +164,7 @@ Opcional y de solo lectura. Un trabajo periódico revisa los anuncios cuando hay
 | Ajustes y apariencia | DataStore `kairos_settings` |
 | Cronómetro en curso | DataStore `kairos_timer` |
 | Avisos atendidos | DataStore `kairos_reminders` |
+| Borradores usados y sesiones que salieron de un repaso | DataStore `kairos_study` |
 | Conexión con Classroom | DataStore `kairos_classroom` |
 | Conexión con Gemini Notebook | DataStore `kairos_notebook` |
 | Permiso de Google | Lo administra Google Play Services; Kairos no guarda tokens |
