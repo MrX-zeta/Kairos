@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TerminalSheetTest {
-    private val marks = listOf(SheetMark(0, "redes"))
+    private val name = "redes"
 
     private class Page(val text: String, val inks: List<Int>)
 
@@ -28,7 +28,7 @@ class TerminalSheetTest {
 
     @Test
     fun `lo escrito repite la materia y el cursor va en el lugar que sigue`() {
-        val page = Sheet(SheetDigits(1_104), 396, marks).page()
+        val page = Sheet(SheetDigits(1_104), 396, name).page()
         assertTrue(page.text.startsWith("redes · redes · redes · "))
         assertEquals(396, page.text.indexOf('_'))
         // Después del cursor solo hay puntos, cifras y su espacio.
@@ -38,7 +38,7 @@ class TerminalSheetTest {
     @Test
     fun `las cifras llevan un lugar libre alrededor`() {
         // 18:24, renglón por renglón.
-        val rows = Sheet(SheetDigits(1_104), 0, marks).page().text.chunked(COLUMNS)
+        val rows = Sheet(SheetDigits(1_104), 0, name).page().text.chunked(COLUMNS)
         assertEquals("      ####     ######        ######         ####  ", rows[8].replace('·', ' '))
         assertEquals("      ####   ####  #### ##       ####   ########  ", rows[12].replace('·', ' '))
         assertEquals("    ########   ######      ##########       ####  ", rows[21].replace('·', ' '))
@@ -46,15 +46,13 @@ class TerminalSheetTest {
     }
 
     @Test
-    fun `al cambiar de materia lo escrito se conserva`() {
-        val changed = marks.writing("bases de datos", 13)
-        val text = (0 until 40).map { changed.letterAt(it) }.joinToString("")
-        assertEquals("redes · redes · bases de datos · bases d", text)
-        assertEquals(changed, changed.writing("bases de datos", 300))
-        // Al empezar otra fase no queda nada de la anterior.
-        assertEquals(listOf(SheetMark(0, "bases de datos")), changed.writing("bases de datos", 0))
-        // Sin haber escrito nada, solo cambia el nombre.
-        assertEquals(listOf(SheetMark(0, "ética")), marks.writing("ética", 0))
+    fun `al cambiar de materia todo lo escrito pasa a la nueva`() {
+        val before = Sheet(SheetDigits(1_104), 396, "redes").page()
+        val after = Sheet(SheetDigits(1_104), 396, "bases de datos").page()
+        assertTrue(after.text.startsWith("bases de datos · bases de datos · "))
+        assertTrue("redes" !in after.text)
+        // Ni cuánto va escrito, ni el cursor, ni las cifras.
+        assertEquals(before.inks, after.inks)
     }
 
     @Test
@@ -68,7 +66,7 @@ class TerminalSheetTest {
 
     @Test
     fun `la franja va de la hoja escrita a la hoja limpia`() {
-        fun at(wave: Float) = Sheet(SheetDigits(300), 0, emptyList(), wave = wave, oldDone = 900, oldMarks = marks).page()
+        fun at(wave: Float) = Sheet(SheetDigits(300), 0, name, wave = wave, oldDone = 900).page()
         val before = at(0f)
         assertTrue(before.text.startsWith("redes · redes"))
         assertEquals(0, before.inks.count { it >= SCRAMBLED })
@@ -85,7 +83,7 @@ class TerminalSheetTest {
 
     @Test
     fun `al empezar, las cifras se arman desde los puntos`() {
-        fun lit(entry: Float) = Sheet(SheetDigits(1_500), 0, marks, entry).page().text.count { it == '#' }
+        fun lit(entry: Float) = Sheet(SheetDigits(1_500), 0, name, entry).page().text.count { it == '#' }
         val steps = listOf(0f, 0.2f, 0.4f, 0.7f, 1f).map(::lit)
         assertEquals(0, steps.first())
         assertEquals(steps.sorted(), steps)

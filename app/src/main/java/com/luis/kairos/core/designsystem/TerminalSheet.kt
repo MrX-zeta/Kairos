@@ -83,23 +83,6 @@ internal class SheetDigits(val seconds: Long) {
     }
 }
 
-/** Desde qué lugar se escribe [name]. */
-internal data class SheetMark(val place: Int, val name: String) {
-    /** Un nombre nuevo empieza por el separador: no se pega al de antes. */
-    private val text = if (place == 0) "$name · " else " · $name"
-
-    fun letterAt(place: Int) = text[(place - this.place) % text.length]
-}
-
-/** Lo escrito antes de [done] se conserva; desde ahí sigue [name]. */
-internal fun List<SheetMark>.writing(name: String, done: Int): List<SheetMark> {
-    val kept = takeWhile { it.place < done }
-    return if (kept.lastOrNull()?.name == name) kept else kept + SheetMark(if (kept.isEmpty()) 0 else done, name)
-}
-
-/** «bases de datos · bases de datos · » */
-internal fun List<SheetMark>.letterAt(place: Int): Char = lastOrNull { it.place <= place }?.letterAt(place) ?: ' '
-
 /** En minúsculas, o [other] si sus letras no miden lo mismo que las de la hoja: romperían la cuadrícula. */
 internal fun sheetName(name: String, other: String, width: (String) -> Float): String {
     val text = Normalizer.normalize(name.trim().lowercase(), Normalizer.Form.NFC)
@@ -108,16 +91,19 @@ internal fun sheetName(name: String, other: String, width: (String) -> Float): S
     return if (fits) text else other
 }
 
-/** Un momento de la hoja. [wave] va de 0 a 1 mientras cambia la fase; [oldDone] y [oldMarks] son de la que terminó. */
+/**
+ * Un momento de la hoja. [name] se repite en todo lo escrito; nulo, no se escribe nada. [wave] va de 0 a 1
+ * mientras cambia la fase, y [oldDone] es de la que terminó.
+ */
 internal class Sheet(
     val digits: SheetDigits,
     val done: Int,
-    val marks: List<SheetMark>,
+    name: String?,
     val entry: Float = 1f,
     val wave: Float = 1f,
     val oldDone: Int = 0,
-    val oldMarks: List<SheetMark> = emptyList(),
 ) {
+    private val text = name?.let { "$it · " } ?: " "
     private val tick = (wave * KairosMotion.CLOCK_CHANGE / TICK_MS).toInt()
 
     /** Llena [chars] y [inks] con el renglón [row]. */
@@ -139,8 +125,7 @@ internal class Sheet(
             mess -> MESS[(noise(place, tick) * MESS.length).toInt()]
             ink == DIGIT || ink == OLD_DIGIT -> '#'
             ink == CURSOR -> '_'
-            ink == LETTER -> marks.letterAt(place)
-            ink == OLD_LETTER -> oldMarks.letterAt(place)
+            ink == LETTER || ink == OLD_LETTER -> text[place % text.length]
             ink == DOT -> '·'
             else -> ' '
         }

@@ -55,13 +55,14 @@ fun PriorityCard(
     val quiet = if (high) colors.onTertiary else colors.onSurfaceVariant
     val terminal = KairosTheme.style == AppStyle.TERMINAL
     // En Terminal la cuenta y la marca van sobre el borde, que baja para dejarles su lugar.
-    val top = if (terminal && !KairosTheme.largeFont) 4.dp else 12.dp
+    val small = terminal && !KairosTheme.largeFont
+    val top = if (small) 4.dp else 12.dp
     val color = when {
         high -> colors.tertiary
         level == PriorityLevel.NORMAL || terminal -> colors.surface
         else -> colors.surfaceContainerHigh
     }
-    val onBorder = Modifier.onBorder(top + 1.dp, color)
+    val onBorder = Modifier.onBorder(top, color)
     val sessionsText = pluralStringResource(R.plurals.session_count, sessions, sessions)
     Column(
         modifier
@@ -82,7 +83,8 @@ fun PriorityCard(
                 .fillMaxWidth()
                 .heightIn(min = 18.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            // Sobre el borde, cada uno se centra solo en la línea: el más alto no baja al otro.
+            verticalAlignment = if (small && !high) Alignment.Top else Alignment.CenterVertically,
         ) {
             Text(
                 "$sessions",
