@@ -54,3 +54,6 @@ secrets.properties
 Thumbs.db
 desktop.ini
 ehthumbs.db
+
+# --- Contexto y tareas entre arquitecto y desarrollador ---
+/ai/

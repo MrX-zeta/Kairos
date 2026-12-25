@@ -1,0 +1,640 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Onboarding -->
+    <string name="onboarding_time">Tu étudies. Kairos gère le temps.</string>
+    <string name="onboarding_subjects">Chaque matière est un élément avec sa couleur.</string>
+    <string name="onboarding_exams">Kairos te prévient avant chaque examen.</string>
+    <string name="onboarding_step">Étape %1$d sur %2$d</string>
+    <string name="onboarding_skip">Passer</string>
+    <string name="onboarding_next">Suivant</string>
+    <string name="onboarding_start">Commencer</string>
+    <string name="onboarding_notices">Active les notifications.</string>
+    <string name="onboarding_notices_text">Tu verras le minuteur même si l’appli est fermée, et Kairos te rappellera tes examens et tes sessions.</string>
+    <string name="onboarding_notices_allow">Activer</string>
+    <string name="onboarding_notices_deny">Plus tard</string>
+    <string name="onboarding_no_notices">Kairos continue, mais sans notifications.</string>
+    <string name="onboarding_no_notices_text">Tu ne verras ni le minuteur quand l’appli est fermée, ni les rappels d’examens et de sessions. Le son et la vibration de fin restent actifs. Tu peux activer les notifications dans les Réglages.</string>
+    <string-array name="onboarding_sample_subjects">
+        <item>Intelligence artificielle</item>
+        <item>Bases de données</item>
+        <item>Calcul</item>
+        <item>Administration de serveurs</item>
+        <item>Réseaux</item>
+        <item>Anglais</item>
+        <item>Éthique</item>
+        <item>Électronique</item>
+        <item>Tests logiciels</item>
+        <item>Statistiques</item>
+        <item>Sécurité</item>
+        <item>Systèmes d’exploitation</item>
+    </string-array>
+
+    <!-- Notificaciones del cronómetro -->
+    <string name="timer_channel">Minuteur en cours</string>
+    <string name="timer_phase_channel">Changements de phase</string>
+    <string name="timer_focus">Concentration</string>
+    <string name="timer_short_break">Pause</string>
+    <string name="timer_long_break">Longue pause</string>
+    <string name="timer_session">Session %1$d sur 4</string>
+    <string name="timer_subject_session">%1$s, session %2$d sur 4</string>
+    <string name="timer_next_session">Ensuite, session %1$d sur 4</string>
+    <string name="timer_cycle_done">Tu as terminé les 4 sessions.</string>
+    <string name="timer_running">en cours</string>
+    <string name="timer_paused">suspendu, reste %1$s</string>
+    <string name="timer_start">Commencer</string>
+    <string name="timer_pause">Suspendre</string>
+    <string name="timer_resume">Reprendre</string>
+    <string name="timer_end">Terminer le cycle</string>
+    <string name="timer_rest">Pause</string>
+    <string name="timer_concentrate">Me concentrer</string>
+    <string name="timer_focus_ended">La concentration est terminée</string>
+    <string name="timer_break_ended">La pause est terminée</string>
+    <string name="timer_starts_session">La session %1$d commence.</string>
+    <string name="timer_starts_subject_session">La session %1$d de %2$s commence.</string>
+    <string name="timer_starts_short_break">La pause commence.</string>
+    <string name="timer_starts_long_break">La longue pause commence.</string>
+    <string name="timer_tap_to_continue">Touche pour continuer.</string>
+
+    <!-- Avisos de exámenes y sesiones programadas -->
+    <string name="reminder_exams_channel">Examens</string>
+    <string name="reminder_sessions_channel">Sessions programmées</string>
+    <string name="reminder_exam_week">Examen de %1$s dans une semaine</string>
+    <string name="reminder_exam_tomorrow">Examen de %1$s demain</string>
+    <string name="reminder_date_pattern">EEEE d MMMM</string>
+    <string name="reminder_exam_date">%1$s.</string>
+    <string name="reminder_exam_date_time">%1$s à %2$s.</string>
+    <string name="reminder_session">C’est l’heure d’étudier %1$s</string>
+    <string name="reminder_study">Ouvre ton carnet et écris « %1$s »</string>
+    <plurals name="reminder_session_count">
+        <item quantity="one">Tu as programmé %d session.</item>
+        <item quantity="many">Tu as programmé %d de sessions.</item>
+        <item quantity="other">Tu as programmé %d sessions.</item>
+    </plurals>
+
+    <!-- Inicio -->
+    <string name="home_settings">Réglages</string>
+    <string name="classroom">Classroom</string>
+    <string name="classroom_status_off">Non connecté</string>
+    <string name="classroom_status_on">Connecté</string>
+    <string name="classroom_status_blocked">Non autorisé</string>
+    <string name="classroom_connect_title">Connecte ton compte scolaire</string>
+    <string name="classroom_connect_text">Kairos importe tes matières et consulte le flux pour trouver des examens. L\'app lit seulement, elle ne publie jamais.</string>
+    <string name="classroom_reads_subjects">Voir tes matières</string>
+    <string name="classroom_reads_board">Lire les annonces du flux</string>
+    <string name="classroom_connect">Se connecter avec Google</string>
+    <string name="classroom_skip">Continuer sans Classroom</string>
+    <string name="classroom_wait">Un instant…</string>
+    <string name="classroom_connected">Compte connecté</string>
+    <string name="classroom_detect">Détecter les examens dans les annonces</string>
+    <string name="classroom_expiry">Google demande de se reconnecter tous les 7 jours. Prochaine fois : le %1$s.</string>
+    <string name="classroom_expiry_now">Google demande de se reconnecter tous les 7 jours. C\'est le moment.</string>
+    <string name="classroom_reconnect">Reconnecter</string>
+    <string name="classroom_disconnect">Déconnecter</string>
+    <string name="classroom_again_title">Connecte-toi à nouveau</string>
+    <string name="classroom_again_text">Google a fermé la connexion. Tes matières et tes examens sont toujours là.</string>
+    <string name="classroom_blocked_title">Google n\'a pas permis de lire tes cours</string>
+    <string name="classroom_blocked_text">Ton école doit peut-être autoriser Kairos. Ton emploi du temps et tes examens fonctionnent toujours sans Classroom.</string>
+    <string name="classroom_add_by_hand">Ajouter des examens à la main</string>
+    <string name="classroom_retry">Réessayer</string>
+    <string name="classroom_offline">Pas d\'internet. Rien n\'a changé.</string>
+    <string name="classroom_not_available">Classroom n\'est pas disponible ici : ce téléphone n\'a pas Google Play Services, ou il faut le mettre à jour.</string>
+    <string name="classroom_incomplete">Kairos a besoin des deux autorisations : voir tes matières et lire les annonces.</string>
+    <string name="classroom_failed">Connexion impossible. Réessaie.</string>
+    <string name="classroom_access_left">Déconnecté sur ce téléphone. Il reste à retirer l\'accès de Kairos dans ton compte Google.</string>
+    <string name="classroom_expiry_title">Il faut reconnecter Classroom</string>
+    <string name="classroom_expiry_text">Connecte-toi à nouveau avant le %1$s.</string>
+    <string name="classroom_lost_title">Classroom s\'est déconnecté</string>
+    <string name="classroom_lost_text">Connecte-toi à nouveau pour continuer à détecter les examens.</string>
+    <string name="notebook">Gemini Notebook</string>
+    <string name="notebook_connect_title">Tes notes, prêtes à réviser</string>
+    <string name="notebook_connect_text">Kairos crée un carnet par période d\'examens et y ajoute tes photos. Utilise ton compte personnel : le compte scolaire ne fonctionne pas ici.</string>
+    <string name="notebook_does_notebooks">Créer et voir tes carnets</string>
+    <string name="notebook_does_photos">Ajouter tes photos</string>
+    <string name="notebook_skip">Pas maintenant</string>
+    <string name="notebook_wifi_only">Envoyer seulement en Wi-Fi</string>
+    <string name="notebook_again_text">Google a fermé la connexion. Tes notes sont toujours là.</string>
+    <string name="notebook_not_available">Gemini Notebook n\'est pas disponible ici : ce téléphone n\'a pas Google Play Services, ou il faut le mettre à jour.</string>
+    <string name="notebook_incomplete">Kairos a besoin de l\'autorisation de créer et de voir tes carnets.</string>
+    <string name="notebook_school_account">Google ne permet pas les carnets avec ce compte. Si c\'est le compte scolaire, connecte-toi avec le personnel. (%1$s)</string>
+    <string name="notebook_never_opened">Ouvre Gemini Notebook une fois avec ce compte, puis réessaie. (%1$s)</string>
+    <string name="notebook_api_off">Il faut encore activer l\'API Gemini Notebook dans le projet Google Cloud. (%1$s)</string>
+    <string name="notebook_refused">Google a répondu par une erreur. Réessaie plus tard. (%1$s)</string>
+    <string name="notebook_expiry_title">Il faut reconnecter Gemini Notebook</string>
+    <string name="notebook_lost_title">Gemini Notebook s\'est déconnecté</string>
+    <string name="notebook_lost_text">Connecte-toi à nouveau pour continuer à envoyer tes notes.</string>
+    <string name="notebook_name">%1$s · Examen %2$d</string>
+    <string name="notebook_syllabus">programme</string>
+    <string name="notebook_how_to_study">Comment étudier</string>
+    <string name="notebook_send_pending">Envoyer ce qui reste</string>
+    <plurals name="notebook_waiting">
+        <item quantity="one">%d en attente d’Internet</item>
+        <item quantity="many">%d en attente d’Internet</item>
+        <item quantity="other">%d en attente d’Internet</item>
+    </plurals>
+    <plurals name="notebook_waiting_wifi">
+        <item quantity="one">%d en attente du Wi-Fi</item>
+        <item quantity="many">%d en attente du Wi-Fi</item>
+        <item quantity="other">%d en attente du Wi-Fi</item>
+    </plurals>
+    <string name="suggestion_notice">Examen de %1$s possible</string>
+    <plurals name="suggestion_notices">
+        <item quantity="one">%d examen possible</item>
+        <item quantity="many">%d d\'examens possibles</item>
+        <item quantity="other">%d examens possibles</item>
+    </plurals>
+    <string name="suggestion_notices_text">Touche pour les vérifier.</string>
+    <string name="suggestion_source">Trouvé dans Classroom</string>
+    <string name="suggestion_title">Ajouter l\'examen de %1$s ?</string>
+    <string name="suggestion_quote">Publié le %1$s : «\u00A0%2$s\u00A0»</string>
+    <string name="suggestion_add">Ajouter</string>
+    <string name="suggestion_dismiss">Pas maintenant</string>
+    <string name="suggestion_edit">corriger la date</string>
+    <string name="exam_added">Examen de %1$s ajouté</string>
+    <string name="exam_moved">Date de l’examen de %1$s modifiée</string>
+    <string name="classroom_sync">Synchroniser maintenant</string>
+    <string name="sync_running">Recherche de changements dans Classroom</string>
+    <string name="sync_nothing">Tout est à jour. Aucun nouvel examen.</string>
+    <string name="sync_found">Il y a des examens possibles. Vérifie-les dans Examens.</string>
+    <string name="classroom_courses">Choisir les matières</string>
+    <string name="loading">Chargement</string>
+    <string name="courses_hint">Coche celles que tu suis. Les autres ne sont pas ajoutées.</string>
+    <string name="courses_loading">Recherche de tes cours dans Classroom</string>
+    <string name="courses_empty">Tu n\'as aucun cours actif dans Classroom.</string>
+    <string name="courses_down">Classroom n\'a pas répondu. Réessaie plus tard.</string>
+    <string name="courses_new_subject">Nouvelle matière</string>
+    <string name="courses_name_taken">Tu as déjà cette matière. Choisis-la dans la liste ci-dessous.</string>
+    <string name="courses_name_letters">Écris un nom avec des lettres.</string>
+    <string name="courses_save">Enregistrer les matières</string>
+    <string name="courses_saved">Matières enregistrées</string>
+    <string name="home_paused">Suspendu</string>
+    <string name="home_session_short">%1$d sur 4</string>
+    <string name="home_session_done">Tu as terminé la session %1$d</string>
+    <string name="home_break_short">%1$d min</string>
+    <plurals name="home_next_break">
+        <item quantity="one">Ensuite, pause de %d minute</item>
+        <item quantity="many">Ensuite, pause de %d de minutes</item>
+        <item quantity="other">Ensuite, pause de %d minutes</item>
+    </plurals>
+    <plurals name="home_next_long_break">
+        <item quantity="one">Ensuite, longue pause de %d minute</item>
+        <item quantity="many">Ensuite, longue pause de %d de minutes</item>
+        <item quantity="other">Ensuite, longue pause de %d minutes</item>
+    </plurals>
+    <string name="home_hours">%1$.1f h</string>
+    <string name="home_exam_today">Aujourd’hui</string>
+    <string name="home_exam_tomorrow">Demain</string>
+    <plurals name="home_exam_in_days">
+        <item quantity="one">Dans %d jour</item>
+        <item quantity="many">Dans %d de jours</item>
+        <item quantity="other">Dans %d jours</item>
+    </plurals>
+    <string name="home_select_subject">étudier cette matière</string>
+    <string name="home_clear_subject">étudier sans matière</string>
+    <string name="home_subject_changed">Tu étudies maintenant %1$s</string>
+    <string name="home_subject_cleared">Tu étudies sans matière</string>
+    <string name="home_end_title">Terminer le cycle ?</string>
+    <string name="home_end_text">Le temps déjà passé est enregistré.</string>
+    <string name="home_end_cancel">Continuer</string>
+    <string name="home_end_confirm">Terminer</string>
+    <string name="home_empty_title">Ajoute ta première matière</string>
+    <string name="home_empty_text">Tu verras ici ses sessions et ses examens.</string>
+
+    <!-- Sesiones -->
+    <string name="sessions_schedule">Horaire</string>
+    <string name="sessions_subjects">Matières</string>
+    <string name="sessions_no_times">Sans horaire</string>
+    <string name="sessions_exams">Examens</string>
+    <string name="sessions_empty_text">Tu verras ici ton horaire et tes matières.</string>
+    <string name="sessions_hours">%1$s à %2$s</string>
+    <string name="sessions_hours_now">%1$s à %2$s, en ce moment</string>
+    <string name="sessions_edit_subject">modifier la matière</string>
+    <string name="sessions_days_hours">%1$s, %2$s</string>
+    <string name="sessions_free_day">Pas de cours le %1$s. Tu peux programmer une session d’étude.</string>
+    <plurals name="sessions_free_hours">
+        <item quantity="one">%d heure libre</item>
+        <item quantity="many">%d d’heures libres</item>
+        <item quantity="other">%d heures libres</item>
+    </plurals>
+    <plurals name="sessions_free_minutes">
+        <item quantity="one">%d minute libre</item>
+        <item quantity="many">%d de minutes libres</item>
+        <item quantity="other">%d minutes libres</item>
+    </plurals>
+    <string name="sessions_free_hours_minutes">%1$d h %2$d min libres</string>
+
+    <!-- Formulario de materia -->
+    <string name="subject_new_title">Nouvelle matière</string>
+    <string name="subject_edit_title">Modifier la matière</string>
+    <string name="subject_preview_empty">Écris le nom pour voir une couleur suggérée</string>
+    <string name="subject_name">Nom</string>
+    <string name="subject_name_hint">Ex. Administration de serveurs</string>
+    <string name="subject_name_empty">Il manque le nom. Écris-le pour enregistrer la matière.</string>
+    <string name="subject_name_taken">Tu as déjà cette matière. Ouvre-la pour ajouter des jours.</string>
+    <string name="subject_text_too_long">C’est trop long. Raccourcis-le\u00A0: %1$d caractères au maximum.</string>
+    <string name="subject_teacher">Professeur</string>
+    <string name="subject_teacher_hint">Facultatif</string>
+    <string name="subject_symbol">Symbole</string>
+    <string name="subject_symbol_hint">Une ou deux lettres</string>
+    <string name="subject_symbol_invalid">Le symbole a une ou deux lettres, sans chiffres ni signes.</string>
+    <string name="subject_color">Couleur</string>
+    <string name="subject_color_suggested">Suggérée par «\u00A0%1$s\u00A0»</string>
+    <string name="subject_color_green">Vert</string>
+    <string name="subject_color_turquoise">Turquoise</string>
+    <string name="subject_color_blue">Bleu</string>
+    <string name="subject_color_violet">Violet</string>
+    <string name="subject_color_pink">Rose</string>
+    <string name="subject_color_coral">Corail</string>
+    <string name="subject_color_amber">Ambre</string>
+    <string name="subject_color_olive">Olive</string>
+    <string name="subject_days">Jours de cours</string>
+    <string name="subject_start">Début</string>
+    <string name="subject_end">Fin</string>
+    <string name="subject_hour_hint">Heure</string>
+    <string name="form_hour_missing">Il manque l’heure. Touche pour la choisir.</string>
+    <string name="subject_hour_order">La fin est avant le début. Change une des deux heures.</string>
+    <string name="subject_hour_too_long">Un cours dure 5 heures au maximum. Vérifie l’heure.</string>
+    <string name="subject_hour_overlap">Elle chevauche l’autre heure de ce jour.</string>
+    <string name="subject_hour_add">Ajouter une autre heure</string>
+    <string name="subject_hour_remove">Retirer cette heure</string>
+    <string name="subject_save">Enregistrer la matière</string>
+    <string name="subject_saved">%1$s\u00A0: enregistré</string>
+    <string name="subject_delete">Supprimer la matière</string>
+    <string name="subject_delete_title">Supprimer %1$s\u00A0?</string>
+    <string name="subject_delete_text">Ses examens, ses sessions programmées et ses notes sont aussi supprimés. Ton historique d’étude est conservé.</string>
+    <string name="subject_deleted">%1$s\u00A0: supprimé</string>
+
+    <!-- Exámenes -->
+    <string name="exams_empty_title">Aucun examen à venir</string>
+    <string name="exams_empty_text">Ajoutes-en un et Kairos te préviendra une semaine et un jour avant.</string>
+    <string name="exams_previous">Examens précédents</string>
+    <!-- El número va aparte, y nunca se pide con 0 avisos -->
+    <plurals name="exam_days" tools:ignore="ImpliedQuantity">
+        <item quantity="one">jour</item>
+        <item quantity="many">jours</item>
+        <item quantity="other">jours</item>
+    </plurals>
+    <string name="exam_today">Ce jour</string>
+    <string name="exam_date_time">%1$s à %2$s</string>
+    <string name="exam_with_reminders">Avec rappels</string>
+    <string name="exam_edit">modifier l’examen</string>
+    <string name="exam_delete_title">Supprimer l’examen de %1$s\u00A0?</string>
+    <plurals name="exam_delete_text" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Son rappel est aussi supprimé.</item>
+        <item quantity="many">Ses deux rappels sont aussi supprimés.</item>
+        <item quantity="other">Ses deux rappels sont aussi supprimés.</item>
+    </plurals>
+    <string name="exam_delete_text_silent">Il n’a aucun rappel actif.</string>
+    <string name="exam_deleted">Examen de %1$s supprimé</string>
+    <string name="exam_archived">Examen de %1$s archivé</string>
+    <string name="exam_recover">Restaurer</string>
+    <string name="exam_recovered">Examen de %1$s restauré</string>
+
+    <!-- Formulario de examen -->
+    <string name="exam_new_title">Nouvel examen</string>
+    <string name="exam_edit_title">Modifier l’examen</string>
+    <string name="exam_needs_subject">L’examen a besoin d’une matière.</string>
+    <string name="exam_date_missing">Il manque le jour. Touche-le dans le calendrier.</string>
+    <string name="exam_date_past">Ce jour est déjà passé. Choisis-en un autre dans le calendrier.</string>
+    <string name="exam_hour">Heure</string>
+    <string name="exam_hour_hint">Facultatif</string>
+    <string name="exam_remind_week">Rappel une semaine avant</string>
+    <string name="exam_remind_day">Rappel un jour avant</string>
+    <string name="exam_remind_off">Désactivé dans les réglages</string>
+    <string name="exam_save">Enregistrer l’examen</string>
+    <string name="exam_saved">Examen de %1$s enregistré</string>
+
+    <!-- Sesiones programadas -->
+    <string name="planned_title">Sessions programmées</string>
+    <string name="planned_detail">%1$s, %2$s\u00A0· %3$s</string>
+    <plurals name="session_count">
+        <item quantity="one">%d session</item>
+        <item quantity="many">%d de sessions</item>
+        <item quantity="other">%d sessions</item>
+    </plurals>
+    <string name="planned_edit">modifier la session</string>
+
+    <!-- Formulario de sesión programada -->
+    <string name="session_new_title">Programmer une session</string>
+    <string name="session_edit_title">Modifier la session</string>
+    <string name="session_needs_subject">La session a besoin d’une matière.</string>
+    <string name="session_subject_missing">Il manque la matière. Touches-en une.</string>
+    <string name="session_day">Jour</string>
+    <string name="session_today">Aujourd’hui, %1$s</string>
+    <string name="session_tomorrow">Demain, %1$s</string>
+    <string name="session_past">Cette heure est déjà passée. Choisis-en une autre.</string>
+    <string name="session_length">Sessions de %1$d min</string>
+    <string name="session_ends">Se termine à %1$s</string>
+    <string name="session_ends_unknown">Choisis l’heure pour voir quand elle se termine</string>
+    <string name="session_fewer">Une session de moins</string>
+    <string name="session_more">Une session de plus</string>
+    <string name="session_notify">Me prévenir au début</string>
+    <string name="session_save">Programmer</string>
+    <string name="session_saved">Session de %1$s programmée</string>
+    <string name="session_delete">Supprimer la session</string>
+    <string name="session_delete_title">Supprimer la session de %1$s\u00A0?</string>
+    <string name="session_delete_text">Son rappel est aussi supprimé.</string>
+    <string name="session_deleted">Session de %1$s supprimée</string>
+
+    <!-- Estadísticas -->
+    <string name="stats_hint">Touche un jour</string>
+    <string name="stats_less">Moins</string>
+    <string name="stats_more">Plus</string>
+    <string name="stats_day_empty">Aucune session</string>
+    <string name="stats_day_detail">%1$s, %2$s</string>
+    <string name="stats_focus">Concentration</string>
+    <string name="stats_rest">Pause</string>
+    <string name="stats_sessions">Sessions</string>
+    <string name="stats_active_days">Jours actifs</string>
+    <string name="stats_active_days_value">%1$d sur %2$d</string>
+    <string name="stats_by_subject">Concentration par matière</string>
+    <string name="stats_by_subject_empty">Tu verras ici les heures de chaque matière quand tu étudieras.</string>
+    <string name="stats_no_subject">Sans matière</string>
+    <string name="stats_no_subject_note">«\u00A0—\u00A0» est le temps sans matière.</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_hours">%1$d h</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="stats_day_pattern">EEEE d</string>
+    <string name="stats_week_pattern">d MMM</string>
+
+    <!-- Ajustes -->
+    <string name="settings_theme">%1$s, %2$s</string>
+    <string name="settings_times">Durées, en minutes</string>
+    <plurals name="settings_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="many">%d de minutes</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string name="settings_session">Pendant la session</string>
+    <string name="settings_auto_breaks">Lancer les pauses automatiquement</string>
+    <string name="settings_screen_on">Garder l’écran allumé</string>
+    <string name="settings_notices">Notifications</string>
+    <string name="settings_notices_off">Les notifications sont désactivées dans Android</string>
+    <string name="settings_notices_allow">Activer</string>
+    <string name="settings_timer_notification">Minuteur dans la notification</string>
+    <string name="settings_phase_notice">Prévenir au changement de phase</string>
+    <string name="settings_sound">Son à la fin</string>
+    <string name="settings_vibrate">Vibrer à la fin</string>
+
+    <!-- Idioma -->
+    <string name="language">Langue</string>
+    <string name="language_tag">fr</string>
+    <string name="language_spanish">Espagnol</string>
+    <string name="language_english">Anglais</string>
+    <string name="language_french">Français</string>
+    <string name="language_german">Allemand</string>
+    <string name="language_chinese">Chinois</string>
+
+    <!-- Apariencia -->
+    <string name="appearance">Apparence</string>
+    <string name="appearance_style">Style</string>
+    <string name="appearance_color">Couleur de %1$s</string>
+    <string name="style_kairos_detail">Cadran d’horloge</string>
+    <string name="style_cesium">Césium</string>
+    <string name="style_cesium_detail">Bloc de couleur</string>
+    <string name="style_terminal">Terminal</string>
+    <string name="style_terminal_detail">Feuille de texte</string>
+    <string name="style_lantern">Lanterne</string>
+    <string name="style_lantern_detail">Ondes de lumière</string>
+    <string name="theme_ember">Braise</string>
+    <string name="theme_steel">Acier</string>
+    <string name="theme_bone">Os</string>
+    <string name="theme_groups">Groupes</string>
+    <string name="theme_blue_line">Raie bleue</string>
+    <string name="theme_pale_gold">Or pâle</string>
+    <string name="theme_amber">Ambre</string>
+    <string name="theme_magenta">Magenta</string>
+    <string name="theme_mint">Menthe</string>
+    <string name="theme_will">Volonté</string>
+    <string name="theme_fear">Peur</string>
+    <string name="theme_hope">Espoir</string>
+    <string name="appearance_mode">Mode</string>
+    <string name="mode_system">Système</string>
+    <string name="mode_light">Clair</string>
+    <string name="mode_dark">Sombre</string>
+    <string name="sample_subject_data">Données</string>
+
+    <!-- Barra inferior y componentes -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_sessions">Sessions</string>
+    <string name="nav_stats">Statistiques</string>
+
+    <plurals name="clock_minutes">
+        <item quantity="one">%1$d sur %2$d minute</item>
+        <item quantity="many">%1$d sur %2$d de minutes</item>
+        <item quantity="other">%1$d sur %2$d minutes</item>
+    </plurals>
+    <plurals name="clock_remaining">
+        <item quantity="one">Il reste %d minute</item>
+        <item quantity="many">Il reste %d de minutes</item>
+        <item quantity="other">Il reste %d minutes</item>
+    </plurals>
+
+    <string name="priority_card_now">En cours</string>
+    <string name="priority_card_exam">Examen</string>
+
+    <string name="fab_open">Ajouter</string>
+    <string name="fab_close">Fermer</string>
+    <string name="fab_session">Session d’étude</string>
+    <string name="fab_exam">Examen</string>
+    <string name="fab_subject">Matière</string>
+
+    <string name="dialog_cancel">Annuler</string>
+    <string name="form_discard_title">Quitter sans enregistrer\u00A0?</string>
+    <string name="form_discard_text">Tes modifications seront perdues.</string>
+    <string name="form_discard">Quitter</string>
+    <string name="form_text_full">Nombre maximal de caractères : %1$,d. Le reste n’a pas été ajouté.</string>
+    <string name="snackbar_undo">Annuler</string>
+    <string name="subject_field_hint">Choisis la matière</string>
+    <string name="subject_field_missing">Il manque la matière. Choisis-la dans la liste.</string>
+    <string name="date_pattern_day">EEE d</string>
+    <string name="date_pattern_day_month">EEE d MMM</string>
+    <string name="calendar_month_pattern">LLLL yyyy</string>
+    <string name="date_pattern_short">EEEE d MMM</string>
+    <string name="date_pattern_short_year">EEEE d MMM yyyy</string>
+    <string name="date_pattern_long">d MMMM</string>
+    <string name="date_pattern_published">d MMM</string>
+    <string name="calendar_previous">Mois précédent</string>
+    <string name="calendar_next">Mois suivant</string>
+    <string name="time_confirm">Choisir l’heure</string>
+
+    <string name="swipe_archive">Archiver</string>
+    <string name="swipe_delete">Supprimer</string>
+
+    <string name="search_hint">Rechercher</string>
+    <string name="search_back">Retour</string>
+    <string name="search_clear">Effacer la recherche</string>
+    <string name="search_exam">Examen de %1$s</string>
+    <string name="search_subject">Matière</string>
+    <string name="search_empty">Rien pour «\u00A0%1$s\u00A0». Cherche une matière, un professeur ou un examen.</string>
+    <string name="search_recents">Recherches récentes</string>
+    <string name="search_recents_clear">Effacer</string>
+    <string name="search_recents_clear_title">Effacer les recherches récentes\u00A0?</string>
+    <string name="search_recents_clear_text">Tes matières et tes examens ne changent pas.</string>
+    <string name="search_recent_forget">Retirer «\u00A0%1$s\u00A0»</string>
+    <!-- Apuntes -->
+    <string name="notes_title">Notes</string>
+    <string name="notes_open_subject">ouvrir ses notes</string>
+    <string name="notes_last_class">Ton dernier cours</string>
+    <string name="notes_class_now">Ton cours en ce moment</string>
+    <string name="notes_all_subjects">Toutes tes matières</string>
+    <string name="notes_first_subject">Crée ta première matière</string>
+    <plurals name="notes_count">
+        <item quantity="one">%d note</item>
+        <item quantity="many">%d de notes</item>
+        <item quantity="other">%d notes</item>
+    </plurals>
+    <string name="notes_none">Aucune note</string>
+    <string name="notes_exam_today">Examen aujourd’hui</string>
+    <string name="notes_exam_tomorrow">Examen demain</string>
+    <plurals name="notes_exam_in_days">
+        <item quantity="one">Examen dans %d jour</item>
+        <item quantity="many">Examen dans %d de jours</item>
+        <item quantity="other">Examen dans %d jours</item>
+    </plurals>
+    <string name="notes_no_syllabus">Pas de programme</string>
+    <string name="notes_class_today">Cours d’aujourd’hui</string>
+    <string name="notes_syllabus">Programme</string>
+    <string name="notes_empty_title">Ajoute tes notes</string>
+    <string name="notes_empty_text">Prends ton cahier en photo ou choisis un fichier. En l’enregistrant, tu choisis si c’est pour un cours ou ton programme.</string>
+    <string name="notes_take_photo">Prendre une photo</string>
+    <string name="notes_choose_file">Choisir un fichier</string>
+    <string name="notes_photo">Photo %1$d</string>
+    <string name="notes_photo_of">Photo : %1$s</string>
+    <string name="notes_unnamed">Fichier sans nom</string>
+    <string name="notes_delete_title">Supprimer cette note ?</string>
+    <string name="notes_delete_text">Elle est supprimée du téléphone. Si elle est déjà dans ton carnet, elle y reste.</string>
+    <string name="notes_no_app">Aucune application du téléphone ne peut le faire.</string>
+    <string name="notes_photo_another">Encore une</string>
+    <string name="notes_photo_gallery">Choisir des photos</string>
+    <string name="notes_photo_failed">Impossible de lire la photo. Reprends-la.</string>
+    <string name="notes_remove">Retirer</string>
+    <string name="notes_remove_named">Retirer « %1$s »</string>
+    <string name="notes_discard_text">Tu perdras les photos et les fichiers ajoutés.</string>
+    <string name="notes_add_title">Ajouter des notes</string>
+    <string name="notes_save_continue">Enregistrer et continuer</string>
+    <string name="notes_save_only">Enregistrer seulement</string>
+    <string name="notes_save_in">Enregistrer dans</string>
+    <string name="notes_other_date">Autre date</string>
+    <string name="notes_saved_in">Enregistré dans %1$s</string>
+    <string name="notes_class_of">Cours du %1$s</string>
+    <string name="notes_needs_subject">Tes fichiers y seront enregistrés. Ils ne sont pas perdus.</string>
+    <plurals name="notes_files">
+        <item quantity="one">%d fichier</item>
+        <item quantity="many">%d de fichiers</item>
+        <item quantity="other">%d fichiers</item>
+    </plurals>
+    <string name="notes_too_big">« %1$s » pèse plus de 200 Mo.</string>
+    <string name="notes_not_supported">« %1$s » n’est ni une photo, ni un PDF, ni un PPTX.</string>
+    <string name="notes_unreadable">Impossible de copier « %1$s ». Télécharge-le sur le téléphone et vérifie l’espace libre.</string>
+    <string name="notes_too_many">Tu peux en ajouter %1$d à la fois. Les autres n’ont pas été ajoutés.</string>
+    <string name="notes_open">Ouvrir</string>
+    <string name="notes_open_notebook">Ouvrir le carnet</string>
+    <string name="notes_share">Partager</string>
+    <string name="notes_retry">Réessayer</string>
+    <string name="notes_upload_unconnected">Enregistrées sur ton téléphone</string>
+    <string name="notes_upload_reconnect">Reconnecte ton compte</string>
+    <string name="notes_upload_sending">Envoi %1$d sur %2$d</string>
+    <plurals name="notes_upload_reading" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Gemini la lit</item>
+        <item quantity="many">Gemini les lit</item>
+        <item quantity="other">Gemini les lit</item>
+    </plurals>
+    <plurals name="notes_upload_ready">
+        <item quantity="one">%1$d sur %2$d envoyée</item>
+        <item quantity="many">%1$d sur %2$d envoyées</item>
+        <item quantity="other">%1$d sur %2$d envoyées</item>
+    </plurals>
+    <plurals name="notes_upload_removed">
+        <item quantity="one">%d retirée dans Gemini</item>
+        <item quantity="many">%d retirées dans Gemini</item>
+        <item quantity="other">%d retirées dans Gemini</item>
+    </plurals>
+    <string name="notes_upload_again">Renvoyer</string>
+    <string name="notes_only_phone">Seulement sur ton téléphone</string>
+    <plurals name="notes_upload_left">
+        <item quantity="one">Il reste %d place. Une fois plein, Kairos crée un autre carnet.</item>
+        <item quantity="many">Il reste %d de places. Une fois plein, Kairos crée un autre carnet.</item>
+        <item quantity="other">Il reste %d places. Une fois plein, Kairos crée un autre carnet.</item>
+    </plurals>
+    <plurals name="notes_upload_failed">
+        <item quantity="one">%d note n’a pas pu être envoyée</item>
+        <item quantity="many">%d de notes n’ont pas pu être envoyées</item>
+        <item quantity="other">%d notes n’ont pas pu être envoyées</item>
+    </plurals>
+    <string name="notes_upload_failed_notice">Touche pour voir pourquoi et réessayer.</string>
+    <string name="notes_plan_failed">Ton plan n’a pas pu être envoyé</string>
+    <string name="notes_upload_unreadable_file">« %1$s » est peut-être protégé par un mot de passe ou illisible. (code %2$s)</string>
+    <string name="notes_upload_unreadable_photo">Google n’a pas pu lire la photo. (code %1$s)</string>
+    <string name="notes_not_uploaded">Envoi impossible</string>
+
+    <!-- Preparar repaso, «Repaso listo» y «Mi plan» -->
+    <string name="study_title">Préparer la révision</string>
+    <string name="study_step_spoken">Étape %1$d sur %2$d, %3$s</string>
+    <string name="study_step_know">Ce que tu sais</string>
+    <string name="study_step_when">Quand</string>
+    <string name="study_continue">Continuer</string>
+    <string name="study_scope">Que veux-tu réviser ?</string>
+    <string name="study_scope_class">Dernier cours</string>
+    <string name="study_scope_all">Toute la période</string>
+    <string name="study_question">Que sais-tu et qu’est-ce qui t’embrouille ?</string>
+    <string-array name="study_hints">
+        <item>Je comprends déjà…</item>
+        <item>Je m’embrouille avec…</item>
+        <item>Je n’ai pas vu ou j’ai manqué…</item>
+        <item>Mon professeur évalue… (si tu le sais déjà)</item>
+        <item>Au dernier examen, il y avait… (si tu l’as)</item>
+    </string-array>
+    <string name="study_help">Écris seulement ce qui s’applique, dans n’importe quel ordre. Si c’est ta première fois avec ce professeur, laisse-le de côté.</string>
+    <string name="study_exam_date">Date de l’examen</string>
+    <string name="study_remind">Me rappeler d’étudier</string>
+    <string name="study_done">Tout préparer</string>
+    <string name="study_word">Commençons</string>
+    <string name="ready_title">Révision prête</string>
+    <string name="ready_write">Écris « %1$s »</string>
+    <string name="ready_text">Sur ton ordinateur, ouvre le carnet sur notebook.google.com. Tes notes et ton plan y sont.</string>
+    <string name="ready_uploading">Envoi de ton plan</string>
+    <string name="ready_offline">L’envoi se fera tout seul dès qu’il y aura internet</string>
+    <string name="ready_offline_wifi">L’envoi se fera tout seul dès qu’il y aura du Wi-Fi</string>
+    <string name="ready_offline_text">Tu peux fermer.</string>
+    <string name="ready_saved">Ton plan est sur ton téléphone</string>
+    <string name="ready_saved_text">Connecte Gemini Notebook pour l’envoyer avec tes notes, ou partage-les avec une autre app.</string>
+    <string name="ready_connect">Connecter Gemini Notebook</string>
+    <string name="ready_notebook">Carnet</string>
+    <string name="ready_reminder">Rappel</string>
+    <string name="ready_start">Étudier maintenant</string>
+    <string name="prepare_found">Examen le %1$s ?</string>
+    <string name="prepare_change_question">Passer au %1$s ?</string>
+    <string name="prepare_change">Changer</string>
+    <string name="prepare_sessions">Sessions pour étudier</string>
+    <plurals name="prepare_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="many">Environ %d de minutes</item>
+        <item quantity="other">Environ %d minutes</item>
+    </plurals>
+    <plurals name="prepare_hours" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Une heure</item>
+        <item quantity="many">Environ %d d’heures</item>
+        <item quantity="other">Environ %d heures</item>
+    </plurals>
+    <plurals name="prepare_hours_half" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Une heure et demie</item>
+        <item quantity="many">Environ %d d’heures et demie</item>
+        <item quantity="other">Environ %d heures et demie</item>
+    </plurals>
+    <plurals name="plan_sessions">
+        <item quantity="one">%1$d session de %2$d minutes</item>
+        <item quantity="many">%1$d de sessions de %2$d minutes</item>
+        <item quantity="other">%1$d sessions de %2$d minutes</item>
+    </plurals>
+    <string name="plan_name">Mon plan · %1$s</string>
+    <!-- Patrones de DateTimeFormatter: «24 de diciembre de 2026, 18:05» y «jueves 7 de enero de 2027» -->
+    <string name="plan_name_pattern">d MMMM yyyy, HH:mm</string>
+    <string name="plan_date_pattern">EEEE d MMMM yyyy</string>
+    <string name="plan_subject">Matière :</string>
+    <string name="plan_scope">Je veux voir :</string>
+    <string name="plan_scope_class">le cours du %1$s</string>
+    <string name="plan_scope_all">toute la période d’examen</string>
+    <string name="plan_exam">Examen :</string>
+    <string name="plan_time">Temps :</string>
+    <string name="plan_heading">Ce que je sais, ce qui m’embrouille et ce qui me manque</string>
+    <string name="plan_empty">Je pars de zéro.</string>
+</resources>

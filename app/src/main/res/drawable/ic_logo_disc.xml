@@ -1,0 +1,16 @@
+<!-- El logo va en dos tintas del tema: aquí el disco y en ic_logo_session la porción. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="30dp"
+    android:height="30dp"
+    android:viewportWidth="30"
+    android:viewportHeight="30">
+    <path
+        android:pathData="M9.21879 3.21564C7.01482 4.29641 5.15809 5.9736 3.85952 8.05669C2.56094 10.1398 1.87256 12.5453 1.87256 15C1.87256 17.4547 2.56094 19.8602 3.85952 21.9433C5.15809 24.0264 7.01482 25.7036 9.21879 26.7844V3.21564Z"
+        android:fillColor="@android:color/white" />
+    <path
+        android:pathData="M12.0312 2.21562C14.8859 1.55248 17.8803 1.86381 20.5375 3.1L12.0312 11.6062V2.21562Z"
+        android:fillColor="@android:color/white" />
+    <path
+        android:pathData="M12.0312 27.7844C14.8859 28.4475 17.8803 28.1362 20.5375 26.9L12.0312 18.3937V27.7844Z"
+        android:fillColor="@android:color/white" />
+</vector>

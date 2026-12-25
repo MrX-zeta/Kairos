@@ -1,0 +1,585 @@
+<resources>
+    <!-- Onboarding -->
+    <string name="onboarding_time">你专心学习，Kairos 来计时。</string>
+    <string name="onboarding_subjects">每门科目都是一个有自己颜色的元素。</string>
+    <string name="onboarding_exams">每次考试前，Kairos 都会提醒你。</string>
+    <string name="onboarding_step">第 %1$d 步，共 %2$d 步</string>
+    <string name="onboarding_skip">跳过</string>
+    <string name="onboarding_next">下一步</string>
+    <string name="onboarding_start">开始</string>
+    <string name="onboarding_notices">开启通知。</string>
+    <string name="onboarding_notices_text">关闭应用后仍能看到计时器，Kairos 还会提醒你考试和学习计划。</string>
+    <string name="onboarding_notices_allow">开启通知</string>
+    <string name="onboarding_notices_deny">以后再说</string>
+    <string name="onboarding_no_notices">Kairos 照常运行，但没有通知。</string>
+    <string name="onboarding_no_notices_text">关闭应用后看不到计时器，也收不到考试和学习计划的提醒。结束时的声音和振动不受影响。你可以在设置中开启通知。</string>
+    <string-array name="onboarding_sample_subjects">
+        <item>人工智能</item>
+        <item>数据库</item>
+        <item>微积分</item>
+        <item>服务器管理</item>
+        <item>网络</item>
+        <item>英语</item>
+        <item>伦理学</item>
+        <item>电子学</item>
+        <item>软件测试</item>
+        <item>统计学</item>
+        <item>信息安全</item>
+        <item>操作系统</item>
+    </string-array>
+
+    <!-- Notificaciones del cronómetro -->
+    <string name="timer_channel">正在计时</string>
+    <string name="timer_phase_channel">阶段切换</string>
+    <string name="timer_focus">专注</string>
+    <string name="timer_short_break">休息</string>
+    <string name="timer_long_break">长休息</string>
+    <string name="timer_session">第 %1$d 轮，共 4 轮</string>
+    <string name="timer_subject_session">%1$s，第 %2$d 轮，共 4 轮</string>
+    <string name="timer_next_session">接下来：第 %1$d 轮，共 4 轮</string>
+    <string name="timer_cycle_done">你完成了全部 4 轮。</string>
+    <string name="timer_running">进行中</string>
+    <string name="timer_paused">已暂停，剩余 %1$s</string>
+    <string name="timer_start">开始</string>
+    <string name="timer_pause">暂停</string>
+    <string name="timer_resume">继续</string>
+    <string name="timer_end">结束本组</string>
+    <string name="timer_rest">休息</string>
+    <string name="timer_concentrate">专注</string>
+    <string name="timer_focus_ended">专注结束</string>
+    <string name="timer_break_ended">休息结束</string>
+    <string name="timer_starts_session">第 %1$d 轮开始。</string>
+    <string name="timer_starts_subject_session">%2$s第 %1$d 轮开始。</string>
+    <string name="timer_starts_short_break">休息开始。</string>
+    <string name="timer_starts_long_break">长休息开始。</string>
+    <string name="timer_tap_to_continue">点按以继续。</string>
+
+    <!-- Avisos de exámenes y sesiones programadas -->
+    <string name="reminder_exams_channel">考试</string>
+    <string name="reminder_sessions_channel">学习计划</string>
+    <string name="reminder_exam_week">%1$s考试还有一周</string>
+    <string name="reminder_exam_tomorrow">明天考%1$s</string>
+    <string name="reminder_date_pattern">M月d日EEEE</string>
+    <string name="reminder_exam_date">%1$s。</string>
+    <string name="reminder_exam_date_time">%1$s %2$s。</string>
+    <string name="reminder_session">该学习%1$s了</string>
+    <string name="reminder_study">打开你的笔记本，写下“%1$s”</string>
+    <plurals name="reminder_session_count">
+        <item quantity="other">你计划了 %d 轮。</item>
+    </plurals>
+
+    <!-- Inicio -->
+    <string name="home_settings">设置</string>
+    <string name="classroom">Classroom</string>
+    <string name="classroom_status_off">未连接</string>
+    <string name="classroom_status_on">已连接</string>
+    <string name="classroom_status_blocked">不允许</string>
+    <string name="classroom_connect_title">连接你的学校账号</string>
+    <string name="classroom_connect_text">Kairos 会导入你的科目，并查看信息流以找出考试。它只读取，绝不发布。</string>
+    <string name="classroom_reads_subjects">查看你的科目</string>
+    <string name="classroom_reads_board">读取信息流中的公告</string>
+    <string name="classroom_connect">使用 Google 连接</string>
+    <string name="classroom_skip">不使用 Classroom</string>
+    <string name="classroom_wait">请稍候…</string>
+    <string name="classroom_connected">账号已连接</string>
+    <string name="classroom_detect">从公告中识别考试</string>
+    <string name="classroom_expiry">Google 要求每 7 天重新登录一次。下次是 %1$s。</string>
+    <string name="classroom_expiry_now">Google 要求每 7 天重新登录一次。现在该登录了。</string>
+    <string name="classroom_reconnect">重新连接</string>
+    <string name="classroom_disconnect">断开连接</string>
+    <string name="classroom_again_title">请重新登录</string>
+    <string name="classroom_again_text">Google 已关闭连接。你的科目和考试都还在。</string>
+    <string name="classroom_blocked_title">Google 不允许读取你的课程</string>
+    <string name="classroom_blocked_text">可能需要你的学校授权 Kairos。没有 Classroom，你的课表和考试仍可正常使用。</string>
+    <string name="classroom_add_by_hand">手动添加考试</string>
+    <string name="classroom_retry">重试</string>
+    <string name="classroom_offline">没有网络。未做任何更改。</string>
+    <string name="classroom_not_available">此手机无法使用 Classroom：没有 Google Play 服务，或需要更新。</string>
+    <string name="classroom_incomplete">Kairos 需要两项权限：查看科目和读取公告。</string>
+    <string name="classroom_failed">无法连接。请重试。</string>
+    <string name="classroom_access_left">已在此手机上断开。还需要在你的 Google 账号中移除 Kairos 的访问权限。</string>
+    <string name="classroom_expiry_title">该重新连接 Classroom 了</string>
+    <string name="classroom_expiry_text">请在 %1$s 之前重新登录。</string>
+    <string name="classroom_lost_title">Classroom 已断开</string>
+    <string name="classroom_lost_text">请重新登录，以继续识别考试。</string>
+    <string name="notebook">Gemini Notebook</string>
+    <string name="notebook_connect_title">你的笔记，随时可以复习</string>
+    <string name="notebook_connect_text">Kairos 会为每个考试阶段创建一个笔记本，并上传你的照片。请使用个人账号：学校账号在这里无法使用。</string>
+    <string name="notebook_does_notebooks">创建和查看你的笔记本</string>
+    <string name="notebook_does_photos">添加你的照片</string>
+    <string name="notebook_skip">暂时不用</string>
+    <string name="notebook_wifi_only">仅通过 Wi-Fi 上传</string>
+    <string name="notebook_again_text">Google 已关闭连接。你的笔记都还在。</string>
+    <string name="notebook_not_available">此手机无法使用 Gemini Notebook：没有 Google Play 服务，或需要更新。</string>
+    <string name="notebook_incomplete">Kairos 需要创建和查看笔记本的权限。</string>
+    <string name="notebook_school_account">Google 不允许此账号使用笔记本。如果是学校账号，请改用个人账号登录。（%1$s）</string>
+    <string name="notebook_never_opened">请先用此账号打开一次 Gemini Notebook，然后重试。（%1$s）</string>
+    <string name="notebook_api_off">还需要在 Google Cloud 项目中启用 Gemini Notebook API。（%1$s）</string>
+    <string name="notebook_refused">Google 返回了错误。请稍后再试。（%1$s）</string>
+    <string name="notebook_expiry_title">该重新连接 Gemini Notebook 了</string>
+    <string name="notebook_lost_title">Gemini Notebook 已断开</string>
+    <string name="notebook_lost_text">请重新登录，以继续上传笔记。</string>
+    <string name="notebook_name">%1$s · 考试 %2$d</string>
+    <string name="notebook_syllabus">教学大纲</string>
+    <string name="notebook_how_to_study">如何学习</string>
+    <string name="notebook_send_pending">上传待处理的笔记</string>
+    <plurals name="notebook_waiting">
+        <item quantity="other">%d 份等待网络</item>
+    </plurals>
+    <plurals name="notebook_waiting_wifi">
+        <item quantity="other">%d 份等待 Wi-Fi</item>
+    </plurals>
+    <string name="suggestion_notice">可能有%1$s考试</string>
+    <plurals name="suggestion_notices">
+        <item quantity="other">%d 场可能的考试</item>
+    </plurals>
+    <string name="suggestion_notices_text">点按即可查看。</string>
+    <string name="suggestion_source">在 Classroom 中发现</string>
+    <string name="suggestion_title">添加%1$s考试？</string>
+    <string name="suggestion_quote">发布于%1$s：“%2$s”</string>
+    <string name="suggestion_add">添加</string>
+    <string name="suggestion_dismiss">以后再说</string>
+    <string name="suggestion_edit">更正日期</string>
+    <string name="exam_added">已添加%1$s考试</string>
+    <string name="exam_moved">已更改%1$s考试日期</string>
+    <string name="classroom_sync">立即同步</string>
+    <string name="sync_running">正在检查 Classroom 的更新</string>
+    <string name="sync_nothing">已是最新。没有新的考试。</string>
+    <string name="sync_found">发现可能的考试。请在“考试”中查看。</string>
+    <string name="classroom_courses">选择科目</string>
+    <string name="loading">正在加载</string>
+    <string name="courses_hint">勾选你在上的课程。其他课程不会添加。</string>
+    <string name="courses_loading">正在 Classroom 中查找你的课程</string>
+    <string name="courses_empty">你在 Classroom 中没有进行中的课程。</string>
+    <string name="courses_down">Classroom 没有响应。请稍后再试。</string>
+    <string name="courses_new_subject">新科目</string>
+    <string name="courses_name_taken">你已有这个科目。请在下面的列表中选择。</string>
+    <string name="courses_name_letters">请输入包含文字的名称。</string>
+    <string name="courses_save">保存科目</string>
+    <string name="courses_saved">科目已保存</string>
+    <string name="home_paused">已暂停</string>
+    <string name="home_session_short">%1$d/4</string>
+    <string name="home_session_done">你完成了第 %1$d 轮</string>
+    <string name="home_break_short">%1$d 分钟</string>
+    <plurals name="home_next_break">
+        <item quantity="other">接下来：休息 %d 分钟</item>
+    </plurals>
+    <plurals name="home_next_long_break">
+        <item quantity="other">接下来：长休息 %d 分钟</item>
+    </plurals>
+    <string name="home_hours">%1$.1f 小时</string>
+    <string name="home_exam_today">今天</string>
+    <string name="home_exam_tomorrow">明天</string>
+    <plurals name="home_exam_in_days">
+        <item quantity="other">%d 天后</item>
+    </plurals>
+    <string name="home_select_subject">学习这门科目</string>
+    <string name="home_clear_subject">不选科目学习</string>
+    <string name="home_subject_changed">正在学习%1$s</string>
+    <string name="home_subject_cleared">正在学习，未选科目</string>
+    <string name="home_end_title">结束本组？</string>
+    <string name="home_end_text">已学习的时间会保存。</string>
+    <string name="home_end_cancel">继续</string>
+    <string name="home_end_confirm">结束</string>
+    <string name="home_empty_title">添加你的第一门科目</string>
+    <string name="home_empty_text">这里会显示它的学习轮次和考试。</string>
+
+    <!-- Sesiones -->
+    <string name="sessions_schedule">课程表</string>
+    <string name="sessions_subjects">科目</string>
+    <string name="sessions_no_times">没有课表</string>
+    <string name="sessions_exams">考试</string>
+    <string name="sessions_empty_text">这里会显示你的课程表和科目。</string>
+    <string name="sessions_hours">%1$s 至 %2$s</string>
+    <string name="sessions_hours_now">%1$s 至 %2$s，正在上课</string>
+    <string name="sessions_edit_subject">编辑科目</string>
+    <string name="sessions_days_hours">%1$s，%2$s</string>
+    <string name="sessions_free_day">%1$s没有课。你可以安排一次学习计划。</string>
+    <plurals name="sessions_free_hours">
+        <item quantity="other">空闲 %d 小时</item>
+    </plurals>
+    <plurals name="sessions_free_minutes">
+        <item quantity="other">空闲 %d 分钟</item>
+    </plurals>
+    <string name="sessions_free_hours_minutes">空闲 %1$d 小时 %2$d 分钟</string>
+
+    <!-- Formulario de materia -->
+    <string name="subject_new_title">新科目</string>
+    <string name="subject_edit_title">编辑科目</string>
+    <string name="subject_preview_empty">输入名称，即可看到建议的颜色</string>
+    <string name="subject_name">名称</string>
+    <string name="subject_name_hint">例如：服务器管理</string>
+    <string name="subject_name_empty">缺少名称。输入后才能保存科目。</string>
+    <string name="subject_name_taken">你已经有这个科目了。打开它即可添加更多上课日。</string>
+    <string name="subject_text_too_long">太长了，请缩短：最多 %1$d 个字符。</string>
+    <string name="subject_teacher">老师</string>
+    <string name="subject_teacher_hint">选填</string>
+    <string name="subject_symbol">符号</string>
+    <string name="subject_symbol_hint">一到两个字</string>
+    <string name="subject_symbol_invalid">符号为一到两个字，不能有数字或标点。</string>
+    <string name="subject_color">颜色</string>
+    <string name="subject_color_suggested">根据“%1$s”建议</string>
+    <string name="subject_color_green">绿色</string>
+    <string name="subject_color_turquoise">青绿色</string>
+    <string name="subject_color_blue">蓝色</string>
+    <string name="subject_color_violet">紫色</string>
+    <string name="subject_color_pink">粉色</string>
+    <string name="subject_color_coral">珊瑚色</string>
+    <string name="subject_color_amber">琥珀色</string>
+    <string name="subject_color_olive">橄榄色</string>
+    <string name="subject_days">上课日</string>
+    <string name="subject_start">开始</string>
+    <string name="subject_end">结束</string>
+    <string name="subject_hour_hint">时间</string>
+    <string name="form_hour_missing">缺少时间。点按以选择。</string>
+    <string name="subject_hour_order">结束时间早于开始时间。请修改其中一个。</string>
+    <string name="subject_hour_too_long">一节课最长 5 小时。请检查时间。</string>
+    <string name="subject_hour_overlap">与当天的另一个时间重叠。</string>
+    <string name="subject_hour_add">再添加一个时间</string>
+    <string name="subject_hour_remove">移除这个时间</string>
+    <string name="subject_save">保存科目</string>
+    <string name="subject_saved">已保存%1$s</string>
+    <string name="subject_delete">删除科目</string>
+    <string name="subject_delete_title">删除%1$s？</string>
+    <string name="subject_delete_text">它的考试、学习计划和笔记也会删除。你的学习记录会保留。</string>
+    <string name="subject_deleted">已删除%1$s</string>
+
+    <!-- Exámenes -->
+    <string name="exams_empty_title">近期没有考试</string>
+    <string name="exams_empty_text">添加一场考试，Kairos 会提前一周和一天提醒你。</string>
+    <string name="exams_previous">以往考试</string>
+    <plurals name="exam_days">
+        <item quantity="other">天</item>
+    </plurals>
+    <string name="exam_today">今天</string>
+    <string name="exam_date_time">%1$s %2$s</string>
+    <string name="exam_with_reminders">有提醒</string>
+    <string name="exam_edit">编辑考试</string>
+    <string name="exam_delete_title">删除%1$s考试？</string>
+    <plurals name="exam_delete_text">
+        <item quantity="other">它的提醒也会删除。</item>
+    </plurals>
+    <string name="exam_delete_text_silent">它没有开启提醒。</string>
+    <string name="exam_deleted">已删除%1$s考试</string>
+    <string name="exam_archived">已归档%1$s考试</string>
+    <string name="exam_recover">恢复</string>
+    <string name="exam_recovered">已恢复%1$s考试</string>
+
+    <!-- Formulario de examen -->
+    <string name="exam_new_title">新考试</string>
+    <string name="exam_edit_title">编辑考试</string>
+    <string name="exam_needs_subject">考试需要一门科目。</string>
+    <string name="exam_date_missing">缺少日期。请在日历中点选。</string>
+    <string name="exam_date_past">这一天已经过去。请在日历中另选一天。</string>
+    <string name="exam_hour">时间</string>
+    <string name="exam_hour_hint">选填</string>
+    <string name="exam_remind_week">提前一周提醒</string>
+    <string name="exam_remind_day">提前一天提醒</string>
+    <string name="exam_remind_off">已在设置中关闭</string>
+    <string name="exam_save">保存考试</string>
+    <string name="exam_saved">已保存%1$s考试</string>
+
+    <!-- Sesiones programadas -->
+    <string name="planned_title">学习计划</string>
+    <string name="planned_detail">%1$s，%2$s\u00A0· %3$s</string>
+    <plurals name="session_count">
+        <item quantity="other">%d 轮</item>
+    </plurals>
+    <string name="planned_edit">编辑学习计划</string>
+
+    <!-- Formulario de sesión programada -->
+    <string name="session_new_title">安排学习</string>
+    <string name="session_edit_title">编辑学习计划</string>
+    <string name="session_needs_subject">学习计划需要一门科目。</string>
+    <string name="session_subject_missing">缺少科目。请点选一门。</string>
+    <string name="session_day">日期</string>
+    <string name="session_today">今天，%1$s</string>
+    <string name="session_tomorrow">明天，%1$s</string>
+    <string name="session_past">这个时间已经过去。请另选一个。</string>
+    <string name="session_length">每轮 %1$d 分钟</string>
+    <string name="session_ends">%1$s 结束</string>
+    <string name="session_ends_unknown">选择时间后即可看到何时结束</string>
+    <string name="session_fewer">减少一轮</string>
+    <string name="session_more">增加一轮</string>
+    <string name="session_notify">开始时提醒</string>
+    <string name="session_save">安排</string>
+    <string name="session_saved">已安排%1$s学习计划</string>
+    <string name="session_delete">删除学习计划</string>
+    <string name="session_delete_title">删除%1$s学习计划？</string>
+    <string name="session_delete_text">它的提醒也会删除。</string>
+    <string name="session_deleted">已删除%1$s学习计划</string>
+
+    <!-- Estadísticas -->
+    <string name="stats_hint">点按某一天</string>
+    <string name="stats_less">少</string>
+    <string name="stats_more">多</string>
+    <string name="stats_day_empty">没有学习记录</string>
+    <string name="stats_day_detail">%1$s，%2$s</string>
+    <string name="stats_focus">专注</string>
+    <string name="stats_rest">休息</string>
+    <string name="stats_sessions">轮数</string>
+    <string name="stats_active_days">学习天数</string>
+    <string name="stats_active_days_value">%1$d/%2$d</string>
+    <string name="stats_by_subject">各科专注时间</string>
+    <string name="stats_by_subject_empty">开始学习后，这里会显示每门科目的时长。</string>
+    <string name="stats_no_subject">无科目</string>
+    <string name="stats_no_subject_note">“—”是没有选择科目的时间。</string>
+    <string name="duration_hours_minutes">%1$d 小时 %2$d 分钟</string>
+    <string name="duration_hours">%1$d 小时</string>
+    <string name="duration_minutes">%1$d 分钟</string>
+    <string name="stats_day_pattern">d日EEEE</string>
+    <string name="stats_week_pattern">M月d日</string>
+
+    <!-- Ajustes -->
+    <string name="settings_theme">%1$s，%2$s</string>
+    <string name="settings_times">时长（分钟）</string>
+    <plurals name="settings_minutes">
+        <item quantity="other">%d 分钟</item>
+    </plurals>
+    <string name="settings_session">学习期间</string>
+    <string name="settings_auto_breaks">自动开始休息</string>
+    <string name="settings_screen_on">保持屏幕常亮</string>
+    <string name="settings_notices">通知</string>
+    <string name="settings_notices_off">Android 已关闭通知</string>
+    <string name="settings_notices_allow">开启</string>
+    <string name="settings_timer_notification">在通知中显示计时器</string>
+    <string name="settings_phase_notice">阶段切换时通知</string>
+    <string name="settings_sound">结束时播放声音</string>
+    <string name="settings_vibrate">结束时振动</string>
+
+    <!-- Idioma -->
+    <string name="language">语言</string>
+    <string name="language_tag">zh</string>
+    <string name="language_spanish">西班牙语</string>
+    <string name="language_english">英语</string>
+    <string name="language_french">法语</string>
+    <string name="language_german">德语</string>
+    <string name="language_chinese">简体中文</string>
+
+    <!-- Apariencia -->
+    <string name="appearance">外观</string>
+    <string name="appearance_style">风格</string>
+    <string name="appearance_color">%1$s的颜色</string>
+    <string name="style_kairos_detail">表盘</string>
+    <string name="style_cesium">铯</string>
+    <string name="style_cesium_detail">色块</string>
+    <string name="style_terminal">终端</string>
+    <string name="style_terminal_detail">文字纸页</string>
+    <string name="style_lantern">提灯</string>
+    <string name="style_lantern_detail">光波</string>
+    <string name="theme_ember">余烬</string>
+    <string name="theme_steel">钢</string>
+    <string name="theme_bone">骨白</string>
+    <string name="theme_groups">族</string>
+    <string name="theme_blue_line">蓝线</string>
+    <string name="theme_pale_gold">淡金</string>
+    <string name="theme_amber">琥珀</string>
+    <string name="theme_magenta">品红</string>
+    <string name="theme_mint">薄荷</string>
+    <string name="theme_will">意志</string>
+    <string name="theme_fear">恐惧</string>
+    <string name="theme_hope">希望</string>
+    <string name="appearance_mode">模式</string>
+    <string name="mode_system">跟随系统</string>
+    <string name="mode_light">浅色</string>
+    <string name="mode_dark">深色</string>
+    <string name="sample_subject_data">数据</string>
+
+    <!-- Barra inferior y componentes -->
+    <string name="nav_home">首页</string>
+    <string name="nav_sessions">学习</string>
+    <string name="nav_stats">统计</string>
+
+    <plurals name="clock_minutes">
+        <item quantity="other">%1$d/%2$d 分钟</item>
+    </plurals>
+    <plurals name="clock_remaining">
+        <item quantity="other">剩余 %d 分钟</item>
+    </plurals>
+
+    <string name="priority_card_now">进行中</string>
+    <string name="priority_card_exam">考试</string>
+
+    <string name="fab_open">添加</string>
+    <string name="fab_close">关闭</string>
+    <string name="fab_session">学习计划</string>
+    <string name="fab_exam">考试</string>
+    <string name="fab_subject">科目</string>
+
+    <string name="dialog_cancel">取消</string>
+    <string name="form_discard_title">不保存就离开？</string>
+    <string name="form_discard_text">你所做的更改将会丢失。</string>
+    <string name="form_discard">离开</string>
+    <string name="form_text_full">字符上限：%1$,d，超出部分未添加。</string>
+    <string name="snackbar_undo">撤销</string>
+    <string name="subject_field_hint">选择科目</string>
+    <string name="subject_field_missing">缺少科目。请从列表中选择。</string>
+    <string name="date_pattern_day">d日EEE</string>
+    <string name="date_pattern_day_month">M月d日EEE</string>
+    <string name="calendar_month_pattern">yyyy年M月</string>
+    <string name="date_pattern_short">M月d日EEEE</string>
+    <string name="date_pattern_short_year">yyyy年M月d日EEEE</string>
+    <string name="date_pattern_long">M月d日</string>
+    <string name="date_pattern_published">M月d日</string>
+    <string name="calendar_previous">上个月</string>
+    <string name="calendar_next">下个月</string>
+    <string name="time_confirm">选择时间</string>
+
+    <string name="swipe_archive">归档</string>
+    <string name="swipe_delete">删除</string>
+
+    <string name="search_hint">搜索</string>
+    <string name="search_back">返回</string>
+    <string name="search_clear">清除搜索内容</string>
+    <string name="search_exam">%1$s考试</string>
+    <string name="search_subject">科目</string>
+    <string name="search_empty">没有找到“%1$s”。可以搜索科目、老师或考试。</string>
+    <string name="search_recents">最近搜索</string>
+    <string name="search_recents_clear">清除</string>
+    <string name="search_recents_clear_title">清除最近搜索？</string>
+    <string name="search_recents_clear_text">你的科目和考试不会改变。</string>
+    <string name="search_recent_forget">移除“%1$s”</string>
+    <!-- Apuntes -->
+    <string name="notes_title">笔记</string>
+    <string name="notes_open_subject">打开笔记</string>
+    <string name="notes_last_class">你的上一节课</string>
+    <string name="notes_class_now">你正在上的课</string>
+    <string name="notes_all_subjects">你的所有科目</string>
+    <string name="notes_first_subject">创建你的第一门科目</string>
+    <plurals name="notes_count">
+        <item quantity="other">%d 份笔记</item>
+    </plurals>
+    <string name="notes_none">没有笔记</string>
+    <string name="notes_exam_today">今天考试</string>
+    <string name="notes_exam_tomorrow">明天考试</string>
+    <plurals name="notes_exam_in_days">
+        <item quantity="other">%d 天后考试</item>
+    </plurals>
+    <string name="notes_no_syllabus">没有教学大纲</string>
+    <string name="notes_class_today">今天的课</string>
+    <string name="notes_syllabus">教学大纲</string>
+    <string name="notes_empty_title">添加你的笔记</string>
+    <string name="notes_empty_text">给笔记本拍照，或选择文件。保存时选择它属于某节课还是教学大纲。</string>
+    <string name="notes_take_photo">拍照</string>
+    <string name="notes_choose_file">选择文件</string>
+    <string name="notes_photo">照片 %1$d</string>
+    <string name="notes_photo_of">照片：%1$s</string>
+    <string name="notes_unnamed">未命名文件</string>
+    <string name="notes_delete_title">删除这条笔记？</string>
+    <string name="notes_delete_text">将从手机中删除。如果已在你的笔记本中，它会留在那里。</string>
+    <string name="notes_no_app">手机上没有可以执行此操作的应用。</string>
+    <string name="notes_photo_another">再拍一张</string>
+    <string name="notes_photo_gallery">选择照片</string>
+    <string name="notes_photo_failed">无法读取照片。请重新拍摄。</string>
+    <string name="notes_remove">移除</string>
+    <string name="notes_remove_named">移除“%1$s”</string>
+    <string name="notes_discard_text">你添加的照片和文件将会丢失。</string>
+    <string name="notes_add_title">添加笔记</string>
+    <string name="notes_save_continue">保存并继续</string>
+    <string name="notes_save_only">仅保存</string>
+    <string name="notes_save_in">保存到</string>
+    <string name="notes_other_date">其他日期</string>
+    <string name="notes_saved_in">已保存到%1$s</string>
+    <string name="notes_class_of">%1$s的课</string>
+    <string name="notes_needs_subject">你的文件会保存在其中，不会丢失。</string>
+    <plurals name="notes_files">
+        <item quantity="other">%d 个文件</item>
+    </plurals>
+    <string name="notes_too_big">“%1$s”超过 200 MB。</string>
+    <string name="notes_not_supported">“%1$s”不是照片、PDF 或 PPTX。</string>
+    <string name="notes_unreadable">无法复制“%1$s”。请先下载到手机，并检查剩余空间。</string>
+    <string name="notes_too_many">一次最多添加 %1$d 个。其余的没有添加。</string>
+    <string name="notes_open">打开</string>
+    <string name="notes_open_notebook">打开笔记本</string>
+    <string name="notes_share">分享</string>
+    <string name="notes_retry">重试</string>
+    <string name="notes_upload_unconnected">已保存在手机上</string>
+    <string name="notes_upload_reconnect">需要重新连接账号</string>
+    <string name="notes_upload_sending">正在上传第 %1$d 份，共 %2$d 份</string>
+    <plurals name="notes_upload_reading">
+        <item quantity="other">Gemini 正在阅读</item>
+    </plurals>
+    <plurals name="notes_upload_ready">
+        <item quantity="other">已上传 %1$d/%2$d</item>
+    </plurals>
+    <plurals name="notes_upload_removed">
+        <item quantity="other">你在 Gemini 中移除了 %d 份</item>
+    </plurals>
+    <string name="notes_upload_again">重新上传</string>
+    <string name="notes_only_phone">仅在手机上</string>
+    <plurals name="notes_upload_left">
+        <item quantity="other">还剩 %d 个位置。满了之后，Kairos 会新建一个笔记本。</item>
+    </plurals>
+    <plurals name="notes_upload_failed">
+        <item quantity="other">%d 份笔记未能上传</item>
+    </plurals>
+    <string name="notes_upload_failed_notice">点按查看原因并重试。</string>
+    <string name="notes_plan_failed">你的计划未能上传</string>
+    <string name="notes_upload_unreadable_file">“%1$s”可能有密码保护或无法读取。（代码 %2$s）</string>
+    <string name="notes_upload_unreadable_photo">Google 无法读取这张照片。（代码 %1$s）</string>
+    <string name="notes_not_uploaded">未能上传</string>
+
+    <!-- Preparar repaso, «Repaso listo» y «Mi plan» -->
+    <string name="study_title">准备复习</string>
+    <string name="study_step_spoken">第 %1$d 步，共 %2$d 步，%3$s</string>
+    <string name="study_step_know">你会什么</string>
+    <string name="study_step_when">时间</string>
+    <string name="study_continue">继续</string>
+    <string name="study_scope">你想复习什么？</string>
+    <string name="study_scope_class">上一节课</string>
+    <string name="study_scope_all">整个考试阶段</string>
+    <string name="study_question">你会什么，什么让你困惑？</string>
+    <string-array name="study_hints">
+        <item>我已经明白…</item>
+        <item>让我困惑的是…</item>
+        <item>我没学过或缺了…</item>
+        <item>老师的评分方式是…（如果你知道）</item>
+        <item>上次考试有…（如果你有）</item>
+    </string-array>
+    <string name="study_help">只写适用的，顺序不限。如果是第一次上这位老师的课，就不用写那一项。</string>
+    <string name="study_exam_date">考试日期</string>
+    <string name="study_remind">提醒我学习</string>
+    <string name="study_done">准备好</string>
+    <string name="study_word">开始吧</string>
+    <string name="ready_title">复习已就绪</string>
+    <string name="ready_write">写下“%1$s”</string>
+    <string name="ready_text">在电脑上打开 notebook.google.com 的笔记本。你的笔记和计划都在里面。</string>
+    <string name="ready_uploading">正在上传你的计划</string>
+    <string name="ready_offline">联网后会自动上传</string>
+    <string name="ready_offline_wifi">连接 Wi-Fi 后会自动上传</string>
+    <string name="ready_offline_text">现在可以关闭。</string>
+    <string name="ready_saved">你的计划在手机里</string>
+    <string name="ready_saved_text">连接 Gemini Notebook，把计划和笔记一起上传，或分享到其他应用。</string>
+    <string name="ready_connect">连接 Gemini Notebook</string>
+    <string name="ready_notebook">笔记本</string>
+    <string name="ready_reminder">提醒</string>
+    <string name="ready_start">现在学习</string>
+    <string name="prepare_found">%1$s考试？</string>
+    <string name="prepare_change_question">改为%1$s？</string>
+    <string name="prepare_change">更改</string>
+    <string name="prepare_sessions">学习轮数</string>
+    <plurals name="prepare_minutes">
+        <item quantity="other">约 %d 分钟</item>
+    </plurals>
+    <plurals name="prepare_hours">
+        <item quantity="other">约 %d 小时</item>
+    </plurals>
+    <plurals name="prepare_hours_half">
+        <item quantity="other">约 %d 个半小时</item>
+    </plurals>
+    <plurals name="plan_sessions">
+        <item quantity="other">%1$d 轮，每轮 %2$d 分钟</item>
+    </plurals>
+    <string name="plan_name">我的计划 · %1$s</string>
+    <!-- Patrones de DateTimeFormatter: «24 de diciembre de 2026, 18:05» y «jueves 7 de enero de 2027» -->
+    <string name="plan_name_pattern">yyyy年M月d日 HH:mm</string>
+    <string name="plan_date_pattern">yyyy年M月d日EEEE</string>
+    <string name="plan_subject">科目：</string>
+    <string name="plan_scope">我想看：</string>
+    <string name="plan_scope_class">%1$s的课</string>
+    <string name="plan_scope_all">整个考试阶段</string>
+    <string name="plan_exam">考试：</string>
+    <string name="plan_time">时间：</string>
+    <string name="plan_heading">我会的、让我困惑的和我缺的</string>
+    <string name="plan_empty">我从零开始。</string>
+</resources>
