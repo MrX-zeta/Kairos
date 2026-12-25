@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -41,6 +42,7 @@ import com.luis.kairos.core.designsystem.FittedText
 import com.luis.kairos.core.designsystem.FocusBorder
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.WordBar
+import com.luis.kairos.core.designsystem.drawGlow
 import com.luis.kairos.core.designsystem.primaryText
 import com.luis.kairos.core.designsystem.rememberIndicator
 import com.luis.kairos.core.designsystem.tint
@@ -71,6 +73,7 @@ fun KairosBottomBar(current: TopDestination?, onSelect: (TopDestination) -> Unit
         return
     }
     val position = rememberIndicator(last)
+    val glows = KairosTheme.style == AppStyle.LANTERN
     Row(
         bar
             .padding(horizontal = margin)
@@ -79,6 +82,7 @@ fun KairosBottomBar(current: TopDestination?, onSelect: (TopDestination) -> Unit
                 val center = (position.value + 0.5f) * cell
                 val x = if (layoutDirection == LayoutDirection.Ltr) center else size.width - center
                 val mark = Size(28.dp.toPx(), 4.dp.toPx())
+                if (glows) scale(1f, 0.55f, Offset(x, mark.height / 2)) { drawGlow(colors.primary, Offset(x, mark.height / 2), mark.width, 0.4f) }
                 drawRoundRect(colors.primary, Offset(x - mark.width / 2, 0f), mark, CornerRadius(mark.height / 2))
             }
             .selectableGroup(),
