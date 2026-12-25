@@ -7,6 +7,7 @@ import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
 import com.luis.kairos.core.data.AppStyle
@@ -14,18 +15,24 @@ import com.luis.kairos.core.data.AppTheme
 
 private val LocalStyle = staticCompositionLocalOf { AppStyle.KAIROS }
 
-private val MaterialShapes = Shapes(
-    small = KairosShapes.tab,
-    medium = KairosShapes.control,
-    large = KairosShapes.card,
-    extraLarge = KairosShapes.clock,
-)
+private val RoundShapes = KairosShapes()
+private val SquareShapes = KairosShapes(square = true)
+
+private val AppStyle.type: KairosType get() = if (this == AppStyle.TERMINAL) TerminalType else InterType
+private val AppStyle.shapes: KairosShapes get() = if (this == AppStyle.TERMINAL) SquareShapes else RoundShapes
+
+private fun KairosShapes.material() = Shapes(small = tab, medium = control, large = card, extraLarge = clock)
 
 /** Sin color dinámico: cada tema trae sus dos modos. */
 @Composable
 fun KairosTheme(theme: AppTheme = AppTheme.EMBER, light: Boolean = false, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalStyle provides theme.style) {
-        MaterialTheme(theme.colorScheme(light), shapes = MaterialShapes, typography = MaterialTypography) {
+        val style = theme.style
+        MaterialTheme(
+            theme.colorScheme(light),
+            shapes = remember(style) { style.shapes.material() },
+            typography = remember(style) { style.type.material() },
+        ) {
             // Lo que no pide otra respuesta solo enseña el foco.
             CompositionLocalProvider(LocalIndication provides focusIndication(), content = content)
         }
@@ -35,8 +42,8 @@ fun KairosTheme(theme: AppTheme = AppTheme.EMBER, light: Boolean = false, conten
 object KairosTheme {
     val style: AppStyle @Composable @ReadOnlyComposable get() = LocalStyle.current
     val colors: ColorScheme @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme
-    val type = KairosType
-    val shapes = KairosShapes
+    val type: KairosType @Composable @ReadOnlyComposable get() = LocalStyle.current.type
+    val shapes: KairosShapes @Composable @ReadOnlyComposable get() = LocalStyle.current.shapes
     val spacing = KairosSpacing
     val motion = KairosMotion
 

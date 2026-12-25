@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,7 +55,7 @@ fun KairosSubjectField(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 60.dp)
-                    .pressable(KairosTheme.shapes.group, selected?.color?.container ?: colors.surface, Touch.TONE, flat = true, onClickLabel = label) { open = true }
+                    .pressable(KairosTheme.shapes.group, selected?.color?.container ?: colors.surface, Touch.TONE, flat = true, onClickLabel = label, edge = selected?.color?.ink ?: colors.outline) { open = true }
                     .then(if (error != null) Modifier.border(FocusBorder, colors.error, KairosTheme.shapes.group) else Modifier)
                     .semantics { error?.let { error(it) } }
                     .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -78,6 +77,7 @@ fun KairosSubjectField(
                         color = colors.onSubject,
                         overflow = TextOverflow.Ellipsis,
                         maxLines = if (KairosTheme.largeFont) 3 else 1,
+                        asWritten = true,
                         style = KairosTheme.type.body.copy(fontWeight = FontWeight.SemiBold),
                     )
                 }
@@ -117,6 +117,7 @@ private fun Symbol(subject: Subject) = FittedText(
     KairosTheme.type.symbol.copy(fontSize = 26.sp, lineHeight = 32.sp),
     subject.color.ink,
     Modifier.clearAndSetSemantics {},
+    asWritten = true,
 )
 
 @Preview(widthDp = 380)

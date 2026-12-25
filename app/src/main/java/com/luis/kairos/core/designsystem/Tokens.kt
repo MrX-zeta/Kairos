@@ -18,6 +18,8 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,24 +30,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import kotlinx.coroutines.launch
 
-object KairosShapes {
-    val clock = RoundedCornerShape(30.dp)
-    val dialog = RoundedCornerShape(28.dp)
-    val heatMap = RoundedCornerShape(26.dp)
-    val heatDay = RoundedCornerShape(9.dp)
-    val heatLegend = RoundedCornerShape(4.dp)
-    val card = RoundedCornerShape(22.dp)
+/** Con [square], todo lleva esquinas rectas, también lo que sería un círculo. */
+class KairosShapes internal constructor(private val square: Boolean = false) {
+    val clock = corner(30.dp)
+    val dialog = corner(28.dp)
+    val heatMap = corner(26.dp)
+    val heatDay = corner(9.dp)
+    val heatLegend = corner(4.dp)
+    val card = corner(22.dp)
 
     /** Botones de diálogo y contenedor de pestañas. */
-    val group = RoundedCornerShape(18.dp)
-    val control = RoundedCornerShape(16.dp)
-    val tab = RoundedCornerShape(14.dp)
+    val group = corner(18.dp)
+    val control = corner(16.dp)
+    val tab = corner(14.dp)
+    val circle: CornerBasedShape = if (square) corner(0.dp) else CircleShape
+
+    private fun corner(size: Dp) = RoundedCornerShape(if (square) 0.dp else size)
 }
 
 object KairosSpacing {
@@ -77,6 +84,14 @@ object KairosMotion {
     const val SKELETON_VISIBLE = 300L
     const val SKELETON_PULSE = 1_000
     const val PRESSED_SCALE = 0.97f
+
+    /** En Terminal: lo que tarda una pieza en llegar a su sombra. */
+    const val SINK = 90
+
+    /** En Terminal: cada letra del título de una pantalla, el máximo de todas y cada parpadeo del cursor. */
+    const val TITLE_LETTER = 45
+    const val TITLE_MAX = 420
+    const val CURSOR_BLINK = 450
 
     /** Los relojes de Terminal y Linterna. */
     const val CLOCK_ENTER = 900

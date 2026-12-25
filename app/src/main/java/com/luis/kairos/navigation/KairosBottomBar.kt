@@ -36,8 +36,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.luis.kairos.R
+import com.luis.kairos.core.data.AppStyle
 import com.luis.kairos.core.designsystem.FittedText
+import com.luis.kairos.core.designsystem.FocusBorder
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.WordBar
 import com.luis.kairos.core.designsystem.primaryText
 import com.luis.kairos.core.designsystem.rememberIndicator
 import com.luis.kairos.core.designsystem.tint
@@ -57,20 +60,26 @@ fun KairosBottomBar(current: TopDestination?, onSelect: (TopDestination) -> Unit
     // Al salir de los cuatro destinos, el indicador se queda donde estaba mientras la barra se va.
     var last by remember { mutableIntStateOf(0) }
     if (current != null) last = current.ordinal
+    val bar = modifier
+        .fillMaxWidth()
+        .background(colors.surface)
+        // Los 16 dp de Figma, o lo que ocupe la barra del sistema si es más.
+        .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets(bottom = margin)))
+    if (KairosTheme.style == AppStyle.TERMINAL) {
+        val words = TopDestination.entries.map { stringResource(it.label) }
+        WordBar(words, last, current?.ordinal, { onSelect(TopDestination.entries[it]) }, bar.drawBehind { drawRect(colors.outline, size = size.copy(height = FocusBorder.toPx())) })
+        return
+    }
     val position = rememberIndicator(last)
     Row(
-        modifier
-            .fillMaxWidth()
-            .background(colors.surface)
-            // Los 16 dp de Figma, o lo que ocupe la barra del sistema si es más.
-            .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets(bottom = margin)))
+        bar
             .padding(horizontal = margin)
             .drawBehind {
                 val cell = size.width / TopDestination.entries.size
                 val center = (position.value + 0.5f) * cell
                 val x = if (layoutDirection == LayoutDirection.Ltr) center else size.width - center
-                val bar = Size(28.dp.toPx(), 4.dp.toPx())
-                drawRoundRect(colors.primary, Offset(x - bar.width / 2, 0f), bar, CornerRadius(bar.height / 2))
+                val mark = Size(28.dp.toPx(), 4.dp.toPx())
+                drawRoundRect(colors.primary, Offset(x - mark.width / 2, 0f), mark, CornerRadius(mark.height / 2))
             }
             .selectableGroup(),
     ) {

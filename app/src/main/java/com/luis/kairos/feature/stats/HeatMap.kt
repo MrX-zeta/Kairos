@@ -5,7 +5,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,15 +19,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
@@ -40,20 +36,27 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.luis.kairos.R
 import com.luis.kairos.core.data.DayStats
 import com.luis.kairos.core.data.textLocale
 import com.luis.kairos.core.designsystem.FittedText
-import com.luis.kairos.core.designsystem.FocusBorder
+import com.luis.kairos.core.designsystem.HeatLevels
 import com.luis.kairos.core.designsystem.KairosMonthHeader
 import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.Text
+import com.luis.kairos.core.designsystem.daySelector
 import com.luis.kairos.core.designsystem.elevated
+import com.luis.kairos.core.designsystem.heatColor
+import com.luis.kairos.core.designsystem.heatDay
+import com.luis.kairos.core.designsystem.heatFuture
 import com.luis.kairos.core.designsystem.monthTransition
 import com.luis.kairos.core.designsystem.primaryText
 import com.luis.kairos.core.designsystem.shortName
+import com.luis.kairos.core.designsystem.titleRoom
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -62,7 +65,6 @@ import java.time.format.FormatStyle
 
 private val MaxDay = 48.dp
 private val Gap = 6.dp
-private val LevelAlpha = listOf(0f, 0.3f, 0.55f, 0.78f, 1f)
 
 @Composable
 internal fun HeatMap(
@@ -81,12 +83,13 @@ internal fun HeatMap(
     Column(
         modifier
             .fillMaxWidth()
+            .titleRoom()
             .elevated(KairosTheme.shapes.heatMap, KairosTheme.colors.surface)
             .padding(top = 4.dp, bottom = 14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // Las flechas miden 48 para tocarlas; su ícono queda alineado con lo demás.
-        KairosMonthHeader(state.month, state.months, onMonth, Modifier.padding(horizontal = 2.dp))
+        KairosMonthHeader(state.month, state.months, onMonth, Modifier.padding(horizontal = 2.dp), onBorder = 4.dp)
         AnimatedContent(
             state,
             Modifier.padding(horizontal = 16.dp),
@@ -105,7 +108,13 @@ private fun Weeks(state: StatsUiState, elapsedMs: () -> Float, onDay: (LocalDate
     // Mide 30 y crece igual que su letra de 13 sp.
     val names = with(LocalDensity.current) { 13.sp.toDp() } * (30 / 13f)
     val side = minOf(MaxDay, (maxWidth - names - Gap * state.weeks.size) / state.weeks.size)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+    // Las columnas se reparten el ancho que sobra.
+    val step = side + (maxWidth - names - side * state.weeks.size) / state.weeks.size
+    val chosen = state.weeks.indices.firstNotNullOfOrNull { week ->
+        val row = state.weeks[week].days.indexOfFirst { it != null && it.date == state.selected }
+        if (row < 0) null else DpOffset(names + step * (week + 1) - side, (side + Gap) * row)
+    }
+    Row(Modifier.fillMaxWidth().daySelector(chosen, side), horizontalArrangement = Arrangement.SpaceBetween) {
         Column(
             // Cada celda ya se anuncia con su fecha.
             Modifier
@@ -150,11 +159,9 @@ private fun Label(text: String, modifier: Modifier = Modifier) =
 
 @Composable
 private fun Day(day: HeatDay, state: StatsUiState, side: Dp, light: () -> Float, onClick: () -> Unit) {
-    val colors = KairosTheme.colors
-    val shape = KairosTheme.shapes.heatDay
     val size = Modifier.size(side)
     if (day.date > state.today) {
-        Spacer(size.border(1.dp, colors.surfaceContainerHigh, shape))
+        Spacer(size.heatFuture())
         return
     }
     val selected = day.date == state.selected
@@ -164,23 +171,9 @@ private fun Day(day: HeatDay, state: StatsUiState, side: Dp, light: () -> Float,
         DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale).format(day.date),
         dayText(day.stats),
     )
-    val empty = levelColor(0)
-    val full = levelColor(day.level)
     Spacer(
         size
-            .clip(shape)
-            .drawBehind {
-                val shown = if (day.level == 0) 0f else light()
-                drawRect(empty, alpha = 1 - shown)
-                drawRect(full, alpha = shown)
-            }
-            .then(
-                when {
-                    selected -> Modifier.border(3.dp, colors.onSurface, shape)
-                    day.date == state.today -> Modifier.border(FocusBorder, colors.primary, shape)
-                    else -> Modifier
-                },
-            )
+            .heatDay(day.level, day.date.dayOfYear, light, selected, day.date == state.today)
             .selectable(selected, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = spoken },
     )
@@ -231,21 +224,16 @@ private fun Legend() {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(stringResource(R.string.stats_less), color = colors.onSurfaceVariant, style = style)
-        LevelAlpha.indices.forEach { level ->
+        HeatLevels.forEach { level ->
             Spacer(
                 Modifier
                     .size(12.dp)
                     .clip(KairosTheme.shapes.heatLegend)
-                    .background(levelColor(level)),
+                    .background(heatColor(level)),
             )
         }
         Text(stringResource(R.string.stats_more), color = colors.onSurfaceVariant, style = style)
     }
-}
-
-@Composable
-private fun levelColor(level: Int): Color = with(KairosTheme.colors) {
-    if (level == 0) surfaceContainerHigh else primary.copy(alpha = LevelAlpha[level])
 }
 
 /** «8 sesiones, 3 h 20 min» */

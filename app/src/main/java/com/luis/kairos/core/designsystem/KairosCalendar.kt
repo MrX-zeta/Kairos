@@ -19,9 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,8 +43,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.luis.kairos.R
+import com.luis.kairos.core.data.AppStyle
 import com.luis.kairos.core.data.textLocale
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -114,28 +114,36 @@ internal fun <T> monthTransition(forward: (from: T, to: T) -> Boolean): Animated
     }
 }
 
-/** El mes con sus flechas para cambiarlo dentro de [months]. */
+/**
+ * El mes con sus flechas para cambiarlo dentro de [months]. Si encabeza una tarjeta, [onBorder] es lo que hay hasta
+ * su borde: en Terminal, el mes va sobre él.
+ */
 @Composable
 fun KairosMonthHeader(
     month: YearMonth,
     months: ClosedRange<YearMonth>,
     onChange: (YearMonth) -> Unit,
     modifier: Modifier = Modifier,
+    onBorder: Dp? = null,
 ) {
+    val colors = KairosTheme.colors
     val locale = LocalResources.current.textLocale
-    val title = DateTimeFormatter.ofPattern(stringResource(R.string.calendar_month_pattern), locale)
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Arrow(R.drawable.ic_left, R.string.calendar_previous, enabled = month > months.start) { onChange(month.minusMonths(1)) }
-        Text(
-            title.format(month).replaceFirstChar { it.titlecase(locale) },
-            Modifier
-                .weight(1f)
-                .semantics { liveRegion = LiveRegionMode.Polite },
-            color = KairosTheme.colors.onSurface,
-            textAlign = TextAlign.Center,
-            style = KairosTheme.type.body.copy(fontWeight = FontWeight.SemiBold),
-        )
-        Arrow(R.drawable.ic_right, R.string.calendar_next, enabled = month < months.endInclusive) { onChange(month.plusMonths(1)) }
+    val pattern = DateTimeFormatter.ofPattern(stringResource(R.string.calendar_month_pattern), locale)
+    val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+    val name = pattern.format(month).replaceFirstChar { it.titlecase(locale) }
+    val style = KairosTheme.type.body.copy(fontWeight = FontWeight.SemiBold)
+    val above = onBorder != null && KairosTheme.style == AppStyle.TERMINAL && !KairosTheme.largeFont
+    Box(modifier) {
+        if (above) Text(name, live.padding(start = 12.dp).onBorder(onBorder, colors.surface), color = colors.onSurfaceVariant, style = style)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Arrow(R.drawable.ic_left, R.string.calendar_previous, enabled = month > months.start) { onChange(month.minusMonths(1)) }
+            if (above) {
+                Spacer(Modifier.weight(1f))
+            } else {
+                Text(name, live.weight(1f), color = colors.onSurface, textAlign = TextAlign.Center, style = style)
+            }
+            Arrow(R.drawable.ic_right, R.string.calendar_next, enabled = month < months.endInclusive) { onChange(month.plusMonths(1)) }
+        }
     }
 }
 
@@ -152,7 +160,7 @@ private fun Arrow(@DrawableRes icon: Int, @StringRes description: Int, enabled: 
     Box(
         Modifier
             .size(KairosTheme.spacing.minTouch)
-            .clip(CircleShape)
+            .clip(KairosTheme.shapes.circle)
             .clickable(null, ripple(color = colors.onSurface), enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -182,7 +190,7 @@ private fun RowScope.Day(day: LocalDate, selected: Boolean, enabled: Boolean, on
         Box(
             Modifier
                 .size(40.dp)
-                .background(if (selected) colors.primary else Color.Transparent, KairosTheme.shapes.tab)
+                .panel(KairosTheme.shapes.tab, if (selected) colors.primary else Color.Transparent)
                 .padding(2.dp),
             contentAlignment = Alignment.Center,
         ) {

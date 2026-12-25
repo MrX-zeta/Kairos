@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -32,7 +31,9 @@ import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.designsystem.CellGrid
 import com.luis.kairos.core.designsystem.KairosButton
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.KairosTitle
 import com.luis.kairos.core.designsystem.SubjectCell
+import com.luis.kairos.core.designsystem.Text
 import com.luis.kairos.core.designsystem.dayText
 import com.luis.kairos.core.designsystem.hoursText
 import java.time.DayOfWeek
@@ -73,12 +74,7 @@ internal fun AllNotesScreen(
     val open = stringResource(R.string.notes_open_subject)
     Column(modifier.fillMaxSize()) {
         Box(Modifier.heightIn(min = 56.dp).padding(horizontal = margin), contentAlignment = Alignment.CenterStart) {
-            Text(
-                stringResource(R.string.notes_title),
-                Modifier.semantics { heading() },
-                color = KairosTheme.colors.onSurface,
-                style = KairosTheme.type.screenTitle,
-            )
+            KairosTitle(stringResource(R.string.notes_title), KairosTheme.type.screenTitle, prompt = true)
         }
         Column(
             Modifier

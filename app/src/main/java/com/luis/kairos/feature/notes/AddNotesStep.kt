@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -50,6 +49,7 @@ import com.luis.kairos.core.designsystem.KairosSubjectField
 import com.luis.kairos.core.designsystem.KairosTextButton
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.SubjectMenu
+import com.luis.kairos.core.designsystem.Text
 import com.luis.kairos.core.designsystem.Touch
 import com.luis.kairos.core.designsystem.dateText
 import com.luis.kairos.core.designsystem.elevated

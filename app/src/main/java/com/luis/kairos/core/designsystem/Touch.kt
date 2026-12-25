@@ -4,8 +4,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.IndicationNodeFactory
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.FocusInteraction
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -32,6 +32,7 @@ import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.luis.kairos.core.data.AppStyle
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.launch
@@ -48,7 +49,10 @@ internal enum class Touch {
     RIPPLE,
 }
 
-/** Superficie que se toca. Sin [onClick] es solo la superficie; con [flat], sin relieve. [ink] tiñe la respuesta y el foco. */
+/**
+ * Superficie que se toca. Sin [onClick] es solo la superficie; con [flat], sin relieve. [ink] tiñe la respuesta y el foco.
+ * En Terminal, los botones y las tarjetas responden todos igual: se hunden sobre su sombra, del color [edge]. Un campo ([flat] y [Touch.TONE]) y lo que no tiene fondo, no.
+ */
 @Composable
 internal fun Modifier.pressable(
     shape: Shape,
@@ -59,10 +63,25 @@ internal fun Modifier.pressable(
     ink: Color = if (color == KairosTheme.colors.onSurface) KairosTheme.colors.inverseOnSurface else KairosTheme.colors.onSurface,
     onLongClickLabel: String? = null,
     onLongClick: (() -> Unit)? = null,
+    edge: Color = KairosTheme.colors.outline,
     onClick: (() -> Unit)?,
 ): Modifier {
-    if (onClick == null) return elevated(shape, color)
+    if (onClick == null) return elevated(shape, color, edge = edge)
     val interaction = remember { MutableInteractionSource() }
+    if (KairosTheme.style == AppStyle.TERMINAL && color != Color.Transparent && !(flat && touch == Touch.TONE)) {
+        // Se toca su lugar y no la pieza, que se mueve: en la orilla, el dedo se quedaría fuera al hundirla.
+        return combinedClickable(
+            interaction,
+            null,
+            onClickLabel = onClickLabel,
+            role = Role.Button,
+            onLongClickLabel = onLongClickLabel,
+            onLongClick = onLongClick,
+            onClick = onClick,
+        )
+            .elevated(shape, color, rememberPress(interaction), edge)
+            .indication(interaction, focusIndication(ink))
+    }
     val press = if (touch == Touch.SHRINK) rememberPress(interaction) else null
     val indication = when (touch) {
         Touch.SHRINK -> focusIndication(ink)
@@ -70,7 +89,7 @@ internal fun Modifier.pressable(
         Touch.RIPPLE -> ripple(color = ink)
     }
     return then(if (press != null) Modifier.shrink(press) else Modifier)
-        .then(if (flat) Modifier.background(color, shape) else Modifier.elevated(shape, color, press))
+        .then(if (flat) Modifier.panel(shape, color, edge) else Modifier.elevated(shape, color, press))
         .clip(shape)
         .combinedClickable(
             interaction,
@@ -87,19 +106,26 @@ internal fun Modifier.pressable(
 @Composable
 internal fun rememberPress(interaction: InteractionSource): State<Float> {
     val press = remember { Animatable(0f) }
-    LaunchedEffect(interaction) { press.follow(interaction) }
+    val duration = if (KairosTheme.style == AppStyle.TERMINAL) KairosMotion.SINK else KairosMotion.PRESS
+    LaunchedEffect(interaction, duration) { press.follow(interaction, duration) }
     return press.asState()
 }
 
-internal fun Modifier.shrink(press: State<Float>) = graphicsLayer {
-    val scale = 1 - (1 - KairosMotion.PRESSED_SCALE) * press.value
-    scaleX = scale
-    scaleY = scale
+/** En Terminal, lo que se toca se hunde y no se encoge. */
+@Composable
+internal fun Modifier.shrink(press: State<Float>): Modifier = if (KairosTheme.style == AppStyle.TERMINAL) {
+    this
+} else {
+    graphicsLayer {
+        val scale = 1 - (1 - KairosMotion.PRESSED_SCALE) * press.value
+        scaleX = scale
+        scaleY = scale
+    }
 }
 
 /** Un toque breve también se ve: al soltar termina de bajar y luego sube. Si se arrastra, vuelve de inmediato. */
-private suspend fun Animatable<Float, AnimationVector1D>.follow(interaction: InteractionSource) {
-    val spec = tween<Float>(KairosMotion.PRESS, easing = KairosMotion.easeOut)
+private suspend fun Animatable<Float, AnimationVector1D>.follow(interaction: InteractionSource, duration: Int = KairosMotion.PRESS) {
+    val spec = tween<Float>(duration, easing = KairosMotion.easeOut)
     interaction.interactions.filterIsInstance<PressInteraction>().collectLatest {
         if (it !is PressInteraction.Cancel) animateTo(1f, spec)
         if (it !is PressInteraction.Press) animateTo(0f, spec)
@@ -113,9 +139,9 @@ internal fun focusIndication(ink: Color = KairosTheme.colors.onSurface): Indicat
 /** Aclara en oscuro y oscurece en claro. Con [bleed] sale de los lados, para una fila dentro de una tarjeta. */
 @Composable
 internal fun toneIndication(ink: Color = KairosTheme.colors.onSurface, bleed: Dp = 0.dp): IndicationNodeFactory =
-    Tint(ink, press = true, bleed)
+    Tint(ink, press = true, bleed, if (bleed > 0.dp && KairosTheme.style != AppStyle.TERMINAL) 14.dp else 0.dp)
 
-private data class Tint(val ink: Color, val press: Boolean, val bleed: Dp = 0.dp) : IndicationNodeFactory {
+private data class Tint(val ink: Color, val press: Boolean, val bleed: Dp = 0.dp, val corner: Dp = 0.dp) : IndicationNodeFactory {
     override fun create(interactionSource: InteractionSource): DelegatableNode = TintNode(interactionSource, this)
 }
 
@@ -139,7 +165,7 @@ private class TintNode(private val interaction: InteractionSource, private val t
                 tint.ink.copy(alpha = alpha),
                 Offset(-bleed, 0f),
                 Size(size.width + 2 * bleed, size.height),
-                CornerRadius(if (bleed > 0) 14.dp.toPx() else 0f),
+                CornerRadius(tint.corner.toPx()),
             )
         }
         drawContent()

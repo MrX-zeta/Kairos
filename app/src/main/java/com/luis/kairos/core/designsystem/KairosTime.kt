@@ -1,9 +1,9 @@
 package com.luis.kairos.core.designsystem
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
@@ -42,7 +42,7 @@ fun KairosTimeDialog(
     TimePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton({ onConfirm(LocalTime.of(state.hour, state.minute)) }) { Text(stringResource(R.string.time_confirm), color = colors.primaryText) }
+            TextButton({ onConfirm(LocalTime.of(state.hour, state.minute)) }, shape = KairosTheme.shapes.circle) { Text(stringResource(R.string.time_confirm), color = colors.primaryText) }
         },
         title = {
             Text(
@@ -54,17 +54,17 @@ fun KairosTimeDialog(
                 style = KairosTheme.type.dialogTitle,
             )
         },
-        modifier = modifier,
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.dialog_cancel), color = colors.primaryText) } },
+        modifier = modifier.border(FocusBorder, edge, KairosTheme.shapes.dialog),
+        dismissButton = { TextButton(onDismiss, shape = KairosTheme.shapes.circle) { Text(stringResource(R.string.dialog_cancel), color = colors.primaryText) } },
         shape = KairosTheme.shapes.dialog,
         // Más oscuro que los demás diálogos para que la carátula, en `elevada`, se distinga.
         containerColor = colors.surface,
     ) {
         // Los de Material marcan lo elegido con `elevada`, igual que lo demás.
         val pickerColors = TimePickerDefaults.colors(
-            timeSelectorSelectedContainerColor = colors.primary,
+            timeSelectorSelectedContainerColor = colors.primaryBlock,
             timeSelectorSelectedContentColor = colors.onPrimary,
-            periodSelectorSelectedContainerColor = colors.primary,
+            periodSelectorSelectedContainerColor = colors.primaryBlock,
             periodSelectorSelectedContentColor = colors.onPrimary,
         )
         // Donde la carátula no cabe, la hora se escribe.

@@ -16,7 +16,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import androidx.compose.material3.Text as MaterialText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -130,8 +130,9 @@ fun KairosSearchSuggestions(
             ) {
                 Icon(painterResource(suggestion.icon), contentDescription = null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        highlight(suggestion.title, query),
+                    MaterialText(
+                        highlight(shown(suggestion.title), query),
+                        Modifier.spoken(suggestion.title),
                         color = colors.onSurface,
                         style = type.body.copy(lineHeight = 22.sp),
                     )

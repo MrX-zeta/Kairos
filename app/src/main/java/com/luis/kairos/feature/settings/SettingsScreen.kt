@@ -4,7 +4,6 @@ import android.content.Intent
 import android.provider.Settings as AndroidSettings
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,7 +23,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,7 +53,9 @@ import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.designsystem.KairosSubscreenHeader
 import com.luis.kairos.core.designsystem.KairosSwitchRow
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.Text
 import com.luis.kairos.core.designsystem.elevated
+import com.luis.kairos.core.designsystem.panel
 import com.luis.kairos.core.designsystem.toneIndication
 import com.luis.kairos.core.google.GoogleStatus
 
@@ -287,7 +287,7 @@ private fun Minutes(label: Int, options: List<Int>, selected: Int, accent: Color
                         .weight(1f)
                         .heightIn(min = KairosTheme.spacing.minTouch)
                         .clip(KairosTheme.shapes.control)
-                        .background(if (chosen) accent else colors.surfaceContainerHigh)
+                        .panel(KairosTheme.shapes.control, if (chosen) accent else colors.surfaceContainerHigh)
                         .selectable(chosen, role = Role.RadioButton) { onSelect(minutes) },
                     contentAlignment = Alignment.Center,
                 ) {

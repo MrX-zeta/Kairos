@@ -23,7 +23,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -56,9 +55,11 @@ import com.luis.kairos.core.designsystem.PriorityLevel
 import com.luis.kairos.core.designsystem.SessionAction
 import com.luis.kairos.core.designsystem.SessionButton
 import com.luis.kairos.core.designsystem.SessionClock
+import com.luis.kairos.core.designsystem.Text
 import com.luis.kairos.core.designsystem.colorScheme
 import com.luis.kairos.core.designsystem.elevated
 import com.luis.kairos.core.designsystem.isLight
+import com.luis.kairos.core.designsystem.panel
 import com.luis.kairos.core.timer.SESSIONS_PER_CYCLE
 
 @Composable
@@ -166,7 +167,7 @@ private fun StyleOption(theme: AppTheme, selected: Boolean) {
 internal fun ChosenMark() = Box(
     Modifier
         .size(24.dp)
-        .background(KairosTheme.colors.primary, CircleShape),
+        .panel(KairosTheme.shapes.circle, KairosTheme.colors.primary),
     contentAlignment = Alignment.Center,
 ) {
     Icon(painterResource(R.drawable.ic_check), contentDescription = null, Modifier.size(15.dp), tint = KairosTheme.colors.onPrimary)
@@ -188,7 +189,7 @@ private fun ColorOption(theme: AppTheme, selected: Boolean) {
                 Spacer(
                     Modifier
                         .size(22.dp)
-                        .background(it, CircleShape),
+                        .background(it, KairosTheme.shapes.circle),
                 )
             }
         }

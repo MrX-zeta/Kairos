@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +30,7 @@ import com.luis.kairos.R
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.designsystem.KairosButton
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.Text
 import com.luis.kairos.core.designsystem.Touch
 import com.luis.kairos.core.designsystem.container
 import com.luis.kairos.core.designsystem.elevated
@@ -63,13 +63,13 @@ internal fun SubjectBar(subject: Subject, detail: String?, onClickLabel: String?
         Modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) {}
-            .pressable(KairosTheme.shapes.card, subject.color.container, Touch.TONE, onClickLabel = onClickLabel, onClick = onClick)
+            .pressable(KairosTheme.shapes.card, subject.color.container, Touch.TONE, onClickLabel = onClickLabel, edge = ink, onClick = onClick)
             .padding(KairosTheme.spacing.screenMargin),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // El símbolo repite el nombre: TalkBack no lo lee.
-        Text(subject.symbol, Modifier.clearAndSetSemantics {}, color = ink, softWrap = false, style = type.symbol)
+        Text(subject.symbol, Modifier.clearAndSetSemantics {}, color = ink, softWrap = false, asWritten = true, style = type.symbol)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(subject.name, color = KairosTheme.colors.onSubject, style = type.title)
             if (detail != null) Text(detail, color = ink, style = type.data)

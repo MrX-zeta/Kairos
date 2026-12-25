@@ -3,7 +3,6 @@ package com.luis.kairos.feature.notes
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,6 +46,8 @@ import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosOrb
 import com.luis.kairos.core.designsystem.KairosTextButton
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.Text
+import com.luis.kairos.core.designsystem.panel
 import com.luis.kairos.core.designsystem.primaryText
 import com.luis.kairos.core.designsystem.tertiaryText
 import com.luis.kairos.core.google.GoogleState
@@ -211,7 +211,7 @@ private fun SendingStrip(text: String, sent: () -> Float?, modifier: Modifier = 
         modifier
             .fillMaxWidth()
             .semantics { paneTitle = start }
-            .background(colors.surfaceContainerHigh, KairosTheme.shapes.group)
+            .panel(KairosTheme.shapes.group, colors.surfaceContainerHigh)
             .padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -246,7 +246,7 @@ internal fun Strip(
     Column(
         modifier
             .fillMaxWidth()
-            .background(colors.surfaceContainerHigh, KairosTheme.shapes.group)
+            .panel(KairosTheme.shapes.group, colors.surfaceContainerHigh)
             .padding(start = 16.dp, top = 6.dp, end = if (action == null && below == null) 16.dp else 8.dp, bottom = 6.dp),
     ) {
         StripLine(action) {

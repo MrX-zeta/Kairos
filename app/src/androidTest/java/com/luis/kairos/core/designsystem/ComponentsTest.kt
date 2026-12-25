@@ -1,11 +1,12 @@
 package com.luis.kairos.core.designsystem
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -243,6 +244,41 @@ class ComponentsTest {
             rule.onNodeWithText(text(R.string.timer_end), ignoreCase = true).performClick()
         }
         assertEquals(AppStyle.entries.map { "terminar" }, events)
+    }
+
+    @Test
+    fun enTerminalSeVeEnMinusculasPeroSeLeeComoSeEscribio() {
+        val shown = mutableListOf<String>()
+        var arrival by mutableIntStateOf(0)
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            KairosTheme(AppTheme.AMBER) {
+                CompositionLocalProvider(LocalArrival provides arrival) {
+                    KairosTitle("Estadísticas", KairosTheme.type.screenTitle, Modifier.background(KairosTheme.colors.background), prompt = true)
+                }
+                Text("Redes", onTextLayout = { shown += it.layoutInput.text.text })
+                Text("Bd", asWritten = true, onTextLayout = { shown += it.layoutInput.text.text })
+            }
+        }
+        // Desde el primer cuadro, aunque todavía se esté escribiendo.
+        rule.onNodeWithText("Estadísticas").assertIsDisplayed()
+        rule.onNodeWithText("Redes").assertIsDisplayed()
+        assertEquals(listOf("redes", "Bd"), shown.distinct())
+
+        // Se escribe al entrar, y al volver a entrar; su lugar no cambia.
+        fun ink() = rule.onNodeWithText("Estadísticas").captureToImage().toPixelMap().let { map ->
+            (0 until map.width).count { x -> (0 until map.height).any { y -> map[x, y].luminance() > 0.5f } }
+        }
+        val size = rule.onNodeWithText("Estadísticas").fetchSemanticsNode().size
+        rule.mainClock.advanceTimeBy(100)
+        val typing = ink()
+        rule.mainClock.advanceTimeBy(3_000)
+        val typed = ink()
+        assertTrue("$typing de $typed", typing < typed / 2)
+        rule.runOnUiThread { arrival = 1 }
+        rule.mainClock.advanceTimeBy(150)
+        assertTrue(ink() < typed / 2)
+        assertEquals(size, rule.onNodeWithText("Estadísticas").fetchSemanticsNode().size)
     }
 
     @Test

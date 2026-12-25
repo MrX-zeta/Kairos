@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,8 +49,10 @@ import com.luis.kairos.core.designsystem.KairosIconButton
 import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosSegmented
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.KairosTitle
 import com.luis.kairos.core.designsystem.SubjectCard
 import com.luis.kairos.core.designsystem.SubjectCell
+import com.luis.kairos.core.designsystem.Text
 import com.luis.kairos.core.designsystem.Touch
 import com.luis.kairos.core.designsystem.ViewShift
 import com.luis.kairos.core.designsystem.dayText
@@ -144,14 +145,7 @@ internal fun SessionsScreen(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                stringResource(R.string.nav_sessions),
-                Modifier
-                    .weight(1f)
-                    .semantics { heading() },
-                color = KairosTheme.colors.onSurface,
-                style = KairosTheme.type.screenTitle,
-            )
+            KairosTitle(stringResource(R.string.nav_sessions), KairosTheme.type.screenTitle, Modifier.weight(1f), prompt = true)
             KairosIconButton(R.drawable.ic_search, stringResource(R.string.search_hint), onSearch, filled = true)
             if (onClassroom != null) {
                 KairosIconButton(R.drawable.ic_cap, stringResource(R.string.classroom), onClassroom, filled = true)
@@ -342,6 +336,7 @@ private fun Planned(sessions: List<PlannedSession>, today: LocalDate, onEdit: (L
                         Modifier
                             .width(with(LocalDensity.current) { 42.sp.toDp() })
                             .clearAndSetSemantics {},
+                        asWritten = true,
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(session.subject.name, color = colors.onSurface, style = type.body.copy(fontWeight = FontWeight.SemiBold))
