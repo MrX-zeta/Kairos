@@ -219,7 +219,7 @@ fun KairosNavHost(
     val openStudy = { subjectId: Long, kind: NoteKind, start: StudyStart ->
         navController.open(STUDY.replace("{$ID}", "$subjectId").replace("{$KIND}", kind.name).replace("{$START}", start.name))
     }
-    val takePhotos = { subjectId: Long, kind: NoteKind -> openStudy(subjectId, kind, StudyStart.CAMERA) }
+    val takePhotos = { subjectId: Long -> openStudy(subjectId, NoteKind.CLASS, StudyStart.CAMERA) }
     val prepare = { subjectId: Long -> openStudy(subjectId, NoteKind.CLASS, StudyStart.PREPARE) }
     // Los archivos que se van a revisar: la pantalla los copia en cuanto se abre.
     var shared by remember { mutableStateOf(emptyList<Uri>()) }
@@ -391,7 +391,7 @@ fun KairosNavHost(
                         viewModel { AllNotesViewModel(container.subjects.subjects, container.exams.upcoming(), container.notes.counts(), DeviceClock) },
                         addSubject,
                         openNotes,
-                        onCamera = { takePhotos(it, NoteKind.CLASS) },
+                        onCamera = takePhotos,
                         onFiles = { files, id -> saveNotes(files, id, NoteKind.CLASS) },
                         prepare,
                         onNotice = showFailed,
@@ -508,7 +508,7 @@ fun KairosNavHost(
                             )
                         },
                         container.noteFiles,
-                        onCamera = { takePhotos(id, it) },
+                        onCamera = { takePhotos(id) },
                         onFiles = { files, kind -> saveNotes(files, id, kind) },
                         onOpen = openNote,
                         onOpenNotebook = openNotebook,

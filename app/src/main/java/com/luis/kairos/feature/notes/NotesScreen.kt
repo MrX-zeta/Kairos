@@ -52,8 +52,6 @@ import com.luis.kairos.core.data.SubjectNotebook
 import com.luis.kairos.core.data.UploadState
 import com.luis.kairos.core.designsystem.KairosButton
 import com.luis.kairos.core.designsystem.KairosDialog
-import com.luis.kairos.core.designsystem.KairosMenu
-import com.luis.kairos.core.designsystem.KairosMenuItem
 import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosRow
 import com.luis.kairos.core.designsystem.KairosSubscreenHeader
@@ -73,7 +71,7 @@ import java.time.LocalTime
 fun NotesScreen(
     viewModel: NotesViewModel,
     files: NoteFiles,
-    onCamera: (NoteKind) -> Unit,
+    onCamera: () -> Unit,
     onFiles: (List<Uri>, NoteKind) -> Unit,
     onOpen: (Note) -> Unit,
     onOpenNotebook: (SubjectNotebook) -> Unit,
@@ -124,7 +122,7 @@ fun NotesScreen(
 internal fun NotesScreen(
     state: NotesUiState,
     files: NoteFiles?,
-    onCamera: (NoteKind) -> Unit,
+    onCamera: () -> Unit,
     onChooseFile: (NoteKind) -> Unit,
     onOpen: (Note) -> Unit,
     onDelete: (Note) -> Unit,
@@ -159,7 +157,6 @@ internal fun NotesScreen(
                     state.syllabus,
                     listed,
                     onList = { listed = !listed },
-                    onCamera = { onCamera(NoteKind.SYLLABUS) },
                     onChooseFile = { onChooseFile(NoteKind.SYLLABUS) },
                     onOpen,
                     onDelete = { deleting = it.id },
@@ -187,12 +184,12 @@ internal fun NotesScreen(
         }
         Column(Modifier.padding(start = margin, end = margin, bottom = gap), verticalArrangement = Arrangement.spacedBy(gap)) {
             if (state.classes.isEmpty()) {
-                KairosButton(stringResource(R.string.notes_take_photo), { onCamera(NoteKind.CLASS) })
+                KairosButton(stringResource(R.string.notes_take_photo), onCamera)
                 KairosButton(stringResource(R.string.notes_choose_file), { onChooseFile(NoteKind.CLASS) }, secondary = true)
                 // Sin apuntes también se repasa: con lo que se recuerda.
                 KairosTextButton(stringResource(R.string.study_title), onPrepare, Modifier.fillMaxWidth())
             } else {
-                NotesActions({ onCamera(NoteKind.CLASS) }, { onChooseFile(NoteKind.CLASS) }, onPrepare)
+                NotesActions(onCamera, { onChooseFile(NoteKind.CLASS) }, onPrepare)
             }
         }
     }
@@ -232,7 +229,6 @@ private fun SyllabusRow(
     notes: List<Note>,
     listed: Boolean,
     onList: () -> Unit,
-    onCamera: () -> Unit,
     onChooseFile: () -> Unit,
     onOpen: (Note) -> Unit,
     onDelete: (Note) -> Unit,
@@ -240,13 +236,7 @@ private fun SyllabusRow(
     val label = stringResource(R.string.notes_syllabus)
     val only = notes.singleOrNull()
     if (notes.isEmpty()) {
-        var choosing by rememberSaveable { mutableStateOf(false) }
-        val icon = @Composable { id: Int -> Icon(painterResource(id), contentDescription = null, Modifier.size(20.dp), tint = KairosTheme.colors.onSurface) }
-        KairosRow(label, stringResource(R.string.suggestion_add)) { choosing = true }
-        KairosMenu(choosing, { choosing = false }) {
-            KairosMenuItem(stringResource(R.string.notes_take_photo), { choosing = false; onCamera() }) { icon(R.drawable.ic_camera) }
-            KairosMenuItem(stringResource(R.string.notes_choose_file), { choosing = false; onChooseFile() }) { icon(R.drawable.ic_file) }
-        }
+        KairosRow(label, stringResource(R.string.suggestion_add)) { onChooseFile() }
     } else if (only != null) {
         KairosRow(
             label,

@@ -6,10 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasStateDescription
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
@@ -86,16 +83,14 @@ class NotesScreensTest {
         var state by mutableStateOf(NotesUiState(subject, emptyList(), today))
         val calls = mutableListOf<String>()
         rule.setContent {
-            KairosTheme { NotesScreen(state, null, { calls += "foto $it" }, { calls += "archivo $it" }, { calls += "abrir ${it.id}" }, {}, {}, {}) }
+            KairosTheme { NotesScreen(state, null, { calls += "foto" }, { calls += "archivo $it" }, { calls += "abrir ${it.id}" }, {}, {}, {}) }
         }
         val row = rule.onNodeWithText(context.getString(R.string.notes_syllabus))
-        // Los botones de abajo dicen lo mismo, pero son para una clase.
-        listOf(R.string.notes_take_photo, R.string.notes_choose_file).forEach { option ->
-            row.performClick()
-            rule.onNode(hasText(context.getString(option)) and hasAnyAncestor(isPopup())).performClick()
-            press(option)
-        }
-        assertEquals(listOf("foto SYLLABUS", "foto CLASS", "archivo SYLLABUS", "archivo CLASS"), calls)
+        // La fila elige un archivo para el temario; los botones de abajo son para una clase.
+        row.performClick()
+        press(R.string.notes_take_photo)
+        press(R.string.notes_choose_file)
+        assertEquals(listOf("archivo SYLLABUS", "foto", "archivo CLASS"), calls)
         calls.clear()
 
         val notes = (1L..2L).map { Note(it, 1, NoteKind.SYLLABUS, today, "$it.pdf", NoteType.PDF, "Unidad $it", UploadState.READY) }
