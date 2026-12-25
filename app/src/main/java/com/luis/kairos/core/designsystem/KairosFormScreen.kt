@@ -26,7 +26,7 @@ import com.luis.kairos.R
 /** Con menos alto que esto, como con el teclado en horizontal, el botón de guardar se desplaza con lo demás. */
 private val MinFixedButtonHeight = 240.dp
 
-/** Pantalla para crear o editar. Con [changed], salir sin guardar pide confirmación. */
+/** Pantalla para crear o editar. Con [changed], salir sin guardar pide confirmación. Si va por pasos, [onBack] es el anterior. */
 @Composable
 fun KairosFormScreen(
     title: String,
@@ -39,13 +39,22 @@ fun KairosFormScreen(
     scroll: ScrollState = rememberScrollState(),
     working: Boolean = false,
     discard: String = stringResource(R.string.form_discard_text),
+    onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
+    /** La acción secundaria, bajo el botón. */
+    below: (@Composable () -> Unit)? = null,
     fields: @Composable ColumnScope.() -> Unit,
 ) {
     val margin = KairosTheme.spacing.screenMargin
     var leaving by rememberSaveable { mutableStateOf(false) }
+    BackHandler(onBack != null) { onBack?.invoke() }
     BackHandler(changed) { leaving = true }
-    val button = @Composable { if (save != null) KairosButton(save, onSave, ready = ready, working = working) }
+    val button = @Composable {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (save != null) KairosButton(save, onSave, ready = ready, working = working)
+            below?.invoke()
+        }
+    }
     Column(modifier.fillMaxSize()) {
         KairosSubscreenHeader(title, onClose = { if (changed) leaving = true else onClose() }, actions = actions)
         BoxWithConstraints {
