@@ -42,10 +42,11 @@ import com.luis.kairos.core.designsystem.primaryText
 import com.luis.kairos.core.designsystem.rememberIndicator
 import com.luis.kairos.core.designsystem.tint
 
-/** Los tres destinos de la barra inferior. */
+/** Los cuatro destinos de la barra inferior. */
 enum class TopDestination(val route: String, @param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
     HOME("home", R.string.nav_home, R.drawable.ic_home),
     SESSIONS("sessions", R.string.nav_sessions, R.drawable.ic_calendar),
+    NOTES("notes", R.string.notes_title, R.drawable.ic_book),
     STATS("stats", R.string.nav_stats, R.drawable.ic_stats),
 }
 
@@ -53,7 +54,7 @@ enum class TopDestination(val route: String, @param:StringRes val label: Int, @p
 fun KairosBottomBar(current: TopDestination?, onSelect: (TopDestination) -> Unit, modifier: Modifier = Modifier) {
     val colors = KairosTheme.colors
     val margin = KairosTheme.spacing.screenMargin
-    // Al salir de los tres destinos, el indicador se queda donde estaba mientras la barra se va.
+    // Al salir de los cuatro destinos, el indicador se queda donde estaba mientras la barra se va.
     var last by remember { mutableIntStateOf(0) }
     if (current != null) last = current.ordinal
     val position = rememberIndicator(last)

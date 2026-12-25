@@ -93,6 +93,8 @@ import com.luis.kairos.feature.exams.ExamsViewModel
 import com.luis.kairos.feature.exams.PreviousExamsScreen
 import com.luis.kairos.feature.home.HomeScreen
 import com.luis.kairos.feature.home.HomeViewModel
+import com.luis.kairos.feature.notes.AllNotesScreen
+import com.luis.kairos.feature.notes.AllNotesViewModel
 import com.luis.kairos.feature.notes.NewNotesForm
 import com.luis.kairos.feature.notes.NewNotesViewModel
 import com.luis.kairos.feature.notes.NewPhotosScreen
@@ -102,8 +104,6 @@ import com.luis.kairos.feature.notes.PhotoScreen
 import com.luis.kairos.feature.notes.PhotoViewModel
 import com.luis.kairos.feature.notes.PrepareExamScreen
 import com.luis.kairos.feature.notes.PrepareExamViewModel
-import com.luis.kairos.feature.notes.ReviewScreen
-import com.luis.kairos.feature.notes.ReviewViewModel
 import com.luis.kairos.feature.notes.SaveNotesScreen
 import com.luis.kairos.feature.search.SearchScreen
 import com.luis.kairos.feature.search.SearchViewModel
@@ -126,7 +126,6 @@ import com.luis.kairos.feature.settings.SettingsScreen
 import com.luis.kairos.feature.settings.SettingsViewModel
 import com.luis.kairos.feature.stats.StatsScreen
 import com.luis.kairos.feature.stats.StatsViewModel
-import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -153,19 +152,17 @@ private const val SESSION_FORM = "planned-sessions/form"
 private const val WITH_ID = "?$ID={$ID}"
 
 /** Con el `id` de la materia, y el de la foto en la segunda. */
-private const val NOTES = "notes"
+private const val SUBJECT_NOTES = "notes/subject"
 private const val PHOTO = "notes/photo"
-private const val REVIEW = "notes/review"
 private const val PREPARE = "notes/prepare"
 
-/** Lo que se va a guardar: en qué materia, 0 si llega de otra app, y si es de Clases o de Temario. */
+/** Lo que se va a guardar: en qué materia, 0 si llega de otra app, y si es de una clase o el temario. */
 private const val KIND = "kind"
-private const val DATE = "date"
-private const val NEW_PHOTOS = "notes/photos/{$ID}/{$KIND}/{$DATE}"
+private const val NEW_PHOTOS = "notes/photos/{$ID}/{$KIND}"
 private const val SAVE_NOTES = "notes/save/{$ID}/{$KIND}"
 
 /** Las que entran desde el final. Las demás suben. */
-internal val Details = setOf(SETTINGS, APPEARANCE, LANGUAGE, CLASSROOM, NOTEBOOK, PREVIOUS_EXAMS, NOTES + WITH_ID)
+internal val Details = setOf(SETTINGS, APPEARANCE, LANGUAGE, CLASSROOM, NOTEBOOK, PREVIOUS_EXAMS, SUBJECT_NOTES + WITH_ID)
 
 /** Las pantallas, la barra inferior y lo que va encima: el botón de agregar y los avisos. */
 @Composable
@@ -203,26 +200,22 @@ fun KairosNavHost(
     val editSubject = { id: Long -> navController.open("$SUBJECT_FORM?$ID=$id") }
     val editExam = { id: Long -> navController.open("$EXAM_FORM?$ID=$id") }
     var sessionsTab by rememberSaveable { mutableStateOf(SessionsTab.SCHEDULE) }
-    var notesKind by rememberSaveable { mutableStateOf(NoteKind.CLASS) }
-    val openNotes = { subjectId: Long, kind: NoteKind ->
-        notesKind = kind
-        navController.open("$NOTES?$ID=$subjectId")
-    }
+    val openNotes = { subjectId: Long -> navController.open("$SUBJECT_NOTES?$ID=$subjectId") }
+    val takePhotos = { subjectId: Long, kind: NoteKind -> navController.open(NEW_PHOTOS.with(subjectId, kind)) }
+    val prepare = { subjectId: Long -> navController.open("$PREPARE?$ID=$subjectId") }
     // Los archivos que se van a revisar: la pantalla los copia en cuanto se abre.
     var shared by remember { mutableStateOf(emptyList<Uri>()) }
     val saveNotes = { files: List<Uri>, subjectId: Long, kind: NoteKind ->
         shared = files
         navController.open(SAVE_NOTES.with(subjectId, kind))
     }
-    val showSaved = saved@{ route: String, subjectId: Long, kind: NoteKind ->
+    val showSaved = { route: String, subjectId: Long ->
         navController.popBackStack(route, inclusive = true)
-        // Una foto para repasar vuelve a su repaso.
-        if (navController.currentBackStackEntry?.destination?.route == REVIEW + WITH_ID) return@saved
         // Si se cambió de materia, sus apuntes toman el lugar de los que estaban abiertos.
         if (navController.currentBackStackEntry?.arguments?.getLong(ID) != subjectId) {
-            navController.popBackStack(NOTES + WITH_ID, inclusive = true)
+            navController.popBackStack(SUBJECT_NOTES + WITH_ID, inclusive = true)
         }
-        openNotes(subjectId, kind)
+        openNotes(subjectId)
     }
     val context = LocalContext.current
     val activity = LocalActivity.current
@@ -276,7 +269,7 @@ fun KairosNavHost(
                 val id = opened.getLongExtra(EXTRA_SUBJECT_ID, 0)
                 navController.currentBackStackEntryFlow.first()
                 // Una materia que no existe se cierra sola.
-                openNotes(id, NoteKind.CLASS)
+                openNotes(id)
             }
             Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE -> null.also {
                 val files = opened.sharedFiles()
@@ -347,7 +340,7 @@ fun KairosNavHost(
                         onSelectTab = { sessionsTab = it },
                         onSearch = { navController.open(SEARCH) },
                         onAddSubject = addSubject,
-                        onOpenSubject = { openNotes(it, NoteKind.CLASS) },
+                        onEditSubject = editSubject,
                         onEditSession = { navController.open("$SESSION_FORM?$ID=$it") },
                         exams = {
                             ExamsTab(
@@ -361,6 +354,18 @@ fun KairosNavHost(
                         onClassroom = if (connected) ({ navController.open(CLASSROOM) }) else null,
                         canSync = connected && classroom.detectExams,
                         onSynced = showSynced,
+                        Modifier.padding(barPadding),
+                    )
+                }
+                top(TopDestination.NOTES, peek) {
+                    AllNotesScreen(
+                        viewModel { AllNotesViewModel(container.subjects.subjects, container.exams.upcoming(), container.notes.counts(), DeviceClock) },
+                        addSubject,
+                        openNotes,
+                        onCamera = { takePhotos(it, NoteKind.CLASS) },
+                        onFiles = { files, id -> saveNotes(files, id, NoteKind.CLASS) },
+                        prepare,
+                        onNotice = showFailed,
                         Modifier.padding(barPadding),
                     )
                 }
@@ -457,7 +462,7 @@ fun KairosNavHost(
                         Modifier.safeDrawingPadding(),
                     )
                 }
-                form(NOTES, navController) { id, close ->
+                form(SUBJECT_NOTES, navController) { id, close ->
                     NotesScreen(
                         viewModel {
                             NotesViewModel(
@@ -474,17 +479,13 @@ fun KairosNavHost(
                             )
                         },
                         container.noteFiles,
-                        notesKind,
-                        onSelectKind = { notesKind = it },
-                        onEdit = { editSubject(id) },
-                        onCamera = { navController.open(NEW_PHOTOS.with(id, notesKind, LocalDate.now(DeviceClock))) },
-                        onFiles = { saveNotes(it, id, notesKind) },
+                        onCamera = { takePhotos(id, it) },
+                        onFiles = { files, kind -> saveNotes(files, id, kind) },
                         onOpen = openNote,
                         onOpenNotebook = { openOutside(Intent(Intent.ACTION_VIEW, notebookUrl(it.remoteId).toUri())) },
                         onShare = shareNotes,
                         onReconnect = { navController.open(NOTEBOOK) },
-                        onReview = { navController.open("$REVIEW?$ID=$id") },
-                        onPrepare = { navController.open("$PREPARE?$ID=$id") },
+                        onPrepare = { prepare(id) },
                         onNotice = showFailed,
                         onBack = close,
                         Modifier.safeDrawingPadding(),
@@ -495,28 +496,6 @@ fun KairosNavHost(
                         viewModel { PhotoViewModel(id, container.notes) },
                         container.noteFiles,
                         onBack = close,
-                        Modifier.safeDrawingPadding(),
-                    )
-                }
-                form(REVIEW, navController) { id, close ->
-                    ReviewScreen(
-                        viewModel {
-                            ReviewViewModel(
-                                id,
-                                container.subjects.subjects,
-                                container.notes,
-                                container.drafts,
-                                container.timer,
-                                container.notebook.state,
-                                DeviceClock,
-                                container.scope,
-                            )
-                        },
-                        container.noteFiles,
-                        onCamera = { navController.open(NEW_PHOTOS.with(id, NoteKind.CLASS, it)) },
-                        onPhoto = openNote,
-                        onOpen = { message, notebook -> openNotebook(message, resources.getString(R.string.notebook_how_to_review), notebook) },
-                        onClose = close,
                         Modifier.safeDrawingPadding(),
                     )
                 }
@@ -549,12 +528,12 @@ fun KairosNavHost(
                 over(NEW_PHOTOS) { entry ->
                     NewPhotosScreen(
                         viewModel {
-                            val form = NewNotesForm(entry.subjectId, LocalDate.parse(entry.arguments?.getString(DATE)), entry.kind)
+                            val form = NewNotesForm(entry.subjectId, kind = entry.kind)
                             NewNotesViewModel(createSavedStateHandle(), container.noteFiles, container.notes, container.subjects.subjects, DeviceClock, form)
                         },
                         container.noteFiles,
                         onNotice = showFailed,
-                        onSaved = { id, kind -> showSaved(NEW_PHOTOS, id, kind) },
+                        onSaved = { id -> showSaved(NEW_PHOTOS, id) },
                         onClose = { navController.popBackStack(NEW_PHOTOS, inclusive = true) },
                         Modifier.safeDrawingPadding(),
                     )
@@ -566,7 +545,7 @@ fun KairosNavHost(
                             NewNotesViewModel(createSavedStateHandle(), container.noteFiles, container.notes, container.subjects.subjects, DeviceClock, form, shared)
                         },
                         addSubject,
-                        onSaved = { id, kind -> showSaved(SAVE_NOTES, id, kind) },
+                        onSaved = { id -> showSaved(SAVE_NOTES, id) },
                         // Lo que llegó de otra app vuelve a ella.
                         onClose = { if (entry.subjectId == null) activity?.finish() else navController.popBackStack(SAVE_NOTES, inclusive = true) },
                         Modifier.safeDrawingPadding(),
@@ -684,7 +663,7 @@ fun KairosNavHost(
     }
 }
 
-/** Uno de los tres destinos. Avisa en [peek] mientras es la pantalla que se ve o la que se asoma. */
+/** Uno de los cuatro destinos. Avisa en [peek] mientras es la pantalla que se ve o la que se asoma. */
 private fun NavGraphBuilder.top(destination: TopDestination, peek: MutableState<TopDestination?>, content: @Composable () -> Unit) =
     composable(destination.route) {
         if (transition.targetState == EnterExitState.Visible) {
@@ -724,8 +703,7 @@ private val NavBackStackEntry.subjectId: Long? get() = arguments?.getString(ID)?
 
 private val NavBackStackEntry.kind: NoteKind get() = NoteKind.entries.find { it.name == arguments?.getString(KIND) } ?: NoteKind.CLASS
 
-private fun String.with(subjectId: Long, kind: NoteKind, date: LocalDate? = null) =
-    replace("{$ID}", "$subjectId").replace("{$KIND}", kind.name).replace("{$DATE}", "$date")
+private fun String.with(subjectId: Long, kind: NoteKind) = replace("{$ID}", "$subjectId").replace("{$KIND}", kind.name)
 
 /** Lo que manda «Compartir». */
 private fun Intent.sharedFiles(): List<Uri> =

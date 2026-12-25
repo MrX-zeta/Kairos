@@ -42,13 +42,12 @@ import com.luis.kairos.core.designsystem.KairosAddCard
 import com.luis.kairos.core.designsystem.KairosCalendar
 import com.luis.kairos.core.designsystem.KairosFormScreen
 import com.luis.kairos.core.designsystem.KairosIconButton
+import com.luis.kairos.core.designsystem.KairosRow
 import com.luis.kairos.core.designsystem.KairosSegmented
 import com.luis.kairos.core.designsystem.KairosSubjectField
 import com.luis.kairos.core.designsystem.KairosTheme
-import com.luis.kairos.core.designsystem.Touch
 import com.luis.kairos.core.designsystem.dayText
 import com.luis.kairos.core.designsystem.elevated
-import com.luis.kairos.core.designsystem.pressable
 import com.luis.kairos.core.designsystem.primaryText
 import com.luis.kairos.core.notes.MAX_FILES
 import com.luis.kairos.core.notes.NewNote
@@ -61,13 +60,13 @@ import java.time.LocalDate
 fun SaveNotesScreen(
     viewModel: NewNotesViewModel,
     onAddSubject: () -> Unit,
-    onSaved: (subjectId: Long, kind: NoteKind) -> Unit,
+    onSaved: (subjectId: Long) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val current by viewModel.uiState.collectAsStateWithLifecycle()
     val state = current ?: return
-    state.savedTo?.let { LaunchedEffect(it) { onSaved(it, state.kind) } }
+    state.savedTo?.let { LaunchedEffect(it) { onSaved(it) } }
     SaveNotesScreen(
         state,
         viewModel::change,
@@ -136,9 +135,7 @@ internal fun SaveNotesScreen(
 @Composable
 private fun FileRow(note: NewNote, onRemove: () -> Unit) {
     val colors = KairosTheme.colors
-    val name = (note.name ?: stringResource(R.string.notes_unnamed)).let {
-        if (note.type == NoteType.PHOTO) it else "$it.${note.type.name.lowercase()}"
-    }
+    val name = fileName(note.name, note.type)
     Row(
         Modifier
             .fillMaxWidth()
@@ -169,22 +166,9 @@ private fun FileRow(note: NewNote, onRemove: () -> Unit) {
 
 @Composable
 private fun ClassRow(state: NewNotesUiState, onSelect: (LocalDate) -> Unit) {
-    val colors = KairosTheme.colors
     val label = stringResource(R.string.notes_class)
     var picking by rememberSaveable { mutableStateOf(false) }
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 64.dp)
-            .pressable(KairosTheme.shapes.card, colors.surface, Touch.TONE) { picking = true }
-            .padding(horizontal = 18.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(label, Modifier.weight(1f), color = colors.onSurface, style = KairosTheme.type.body.copy(fontWeight = FontWeight.Medium))
-        Text(dayText(state.date, state.today), color = colors.onSurfaceVariant, style = KairosTheme.type.support.copy(fontWeight = FontWeight.Normal))
-        Icon(painterResource(R.drawable.ic_right), contentDescription = null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
-    }
+    KairosRow(label, dayText(state.date, state.today)) { picking = true }
     if (picking) {
         Dialog({ picking = false }) {
             KairosCalendar(

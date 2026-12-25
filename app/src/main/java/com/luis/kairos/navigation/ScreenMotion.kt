@@ -22,7 +22,7 @@ internal enum class Origin(val enter: SlideDirection, val exit: SlideDirection) 
     BELOW(SlideDirection.Up, SlideDirection.Down),
 }
 
-/** Nulo en los tres destinos. */
+/** Nulo en los cuatro destinos. */
 internal fun originOf(route: String?): Origin? = when {
     TopDestination.entries.any { it.route == route } -> null
     route in Details -> Origin.END

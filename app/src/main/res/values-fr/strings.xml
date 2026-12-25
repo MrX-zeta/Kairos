@@ -204,9 +204,9 @@
     <string name="sessions_no_times">Sans horaire</string>
     <string name="sessions_exams">Examens</string>
     <string name="sessions_empty_text">Tu verras ici ton horaire et tes matières.</string>
-    <string name="sessions_open_subject">ouvrir ses notes</string>
     <string name="sessions_hours">%1$s à %2$s</string>
     <string name="sessions_hours_now">%1$s à %2$s, en ce moment</string>
+    <string name="sessions_edit_subject">modifier la matière</string>
     <string name="sessions_days_hours">%1$s, %2$s</string>
     <string name="sessions_free_day">Pas de cours le %1$s. Tu peux programmer une session d’étude.</string>
     <plurals name="sessions_free_hours">
@@ -464,12 +464,29 @@
     <string name="search_recent_forget">Retirer «\u00A0%1$s\u00A0»</string>
     <!-- Apuntes -->
     <string name="notes_title">Notes</string>
+    <string name="notes_open_subject">ouvrir ses notes</string>
+    <string name="notes_last_class">Ton dernier cours</string>
+    <string name="notes_class_now">Ton cours en ce moment</string>
+    <string name="notes_all_subjects">Toutes tes matières</string>
+    <string name="notes_first_subject">Crée ta première matière</string>
+    <plurals name="notes_count">
+        <item quantity="one">%d note</item>
+        <item quantity="many">%d de notes</item>
+        <item quantity="other">%d notes</item>
+    </plurals>
+    <string name="notes_none">Aucune note</string>
+    <string name="notes_exam_today">Examen aujourd’hui</string>
+    <string name="notes_exam_tomorrow">Examen demain</string>
+    <plurals name="notes_exam_in_days">
+        <item quantity="one">Examen dans %d jour</item>
+        <item quantity="many">Examen dans %d de jours</item>
+        <item quantity="other">Examen dans %d jours</item>
+    </plurals>
+    <string name="notes_no_syllabus">Pas de programme</string>
     <string name="notes_classes">Cours</string>
     <string name="notes_syllabus">Programme</string>
-    <string name="notes_empty_classes_title">Ajoute tes notes</string>
-    <string name="notes_empty_classes_text">Prends ton cahier en photo ou choisis les diapositives du cours.</string>
-    <string name="notes_empty_syllabus_title">Ajoute ton programme</string>
-    <string name="notes_empty_syllabus_text">Il est souvent distribué le premier jour. Prends une photo ou choisis le PDF.</string>
+    <string name="notes_empty_title">Ajoute tes notes</string>
+    <string name="notes_empty_text">Prends ton cahier en photo ou choisis le PDF du cours. Tu peux aussi le partager depuis une autre appli.</string>
     <string name="notes_take_photo">Prendre une photo</string>
     <string name="notes_choose_file">Choisir un fichier</string>
     <string name="notes_photo">Photo %1$d</string>
@@ -515,11 +532,15 @@
         <item quantity="many">Gemini les lit</item>
         <item quantity="other">Gemini les lit</item>
     </plurals>
-    <string name="notes_upload_ready">%1$d sur %2$d dans ton carnet</string>
+    <plurals name="notes_upload_ready">
+        <item quantity="one">%1$d sur %2$d envoyée</item>
+        <item quantity="many">%1$d sur %2$d envoyées</item>
+        <item quantity="other">%1$d sur %2$d envoyées</item>
+    </plurals>
     <plurals name="notes_upload_removed">
-        <item quantity="one">%d n’y est plus</item>
-        <item quantity="many">%d n’y sont plus</item>
-        <item quantity="other">%d n’y sont plus</item>
+        <item quantity="one">%d retirée dans Gemini</item>
+        <item quantity="many">%d retirées dans Gemini</item>
+        <item quantity="other">%d retirées dans Gemini</item>
     </plurals>
     <string name="notes_upload_again">Renvoyer</string>
     <string name="notes_only_phone">Seulement sur ton téléphone</string>
@@ -539,19 +560,12 @@
     <string name="notes_not_uploaded">Envoi impossible</string>
 
     <!-- Repasar clase y Preparar examen -->
-    <string name="review_title">Réviser le cours</string>
-    <string name="review_photos_today">Photos du jour</string>
-    <string name="review_photos_of">Photos du %1$s</string>
-    <string name="review_remember">De quoi te souviens-tu ? (facultatif)</string>
-    <string name="review_focus">Commencer une session de concentration</string>
-    <string name="review_copy_notice">Kairos copie ton message. Colle-le dans le chat du carnet pour commencer.</string>
     <plurals name="review_pending">
         <item quantity="one">Il reste %d note à envoyer. Tu peux continuer : Gemini l’utilisera à son arrivée.</item>
         <item quantity="many">Il reste %d de notes à envoyer. Tu peux continuer : Gemini les utilisera à leur arrivée.</item>
         <item quantity="other">Il reste %d notes à envoyer. Tu peux continuer : Gemini les utilisera à leur arrivée.</item>
     </plurals>
-    <string name="review_message">Révise avec moi le cours du %1$s en suivant « %2$s ».</string>
-    <string name="review_message_text">Ce dont je me souviens : %1$s</string>
+    <string name="study_title">Préparer la révision</string>
     <string name="prepare_title">Préparer l’examen</string>
     <string name="prepare_no_date">Pas encore de date d’examen</string>
     <string name="prepare_add_date">ajouter la date de l’examen</string>

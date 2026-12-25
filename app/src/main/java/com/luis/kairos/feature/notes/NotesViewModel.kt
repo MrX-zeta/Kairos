@@ -32,8 +32,6 @@ data class NotesUiState(
     /** Por día, del más nuevo al más viejo. */
     val classes: Map<LocalDate, List<Note>> = notes.filter { it.kind == NoteKind.CLASS }.groupBy { it.date }
     val syllabus: List<Note> = notes.filter { it.kind == NoteKind.SYLLABUS }
-
-    fun shown(kind: NoteKind): List<Note> = if (kind == NoteKind.CLASS) classes.values.flatten() else syllabus
 }
 
 class NotesViewModel(

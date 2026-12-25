@@ -16,11 +16,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.luis.kairos.R
 import com.luis.kairos.core.data.NoteType
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.Touch
@@ -97,3 +99,8 @@ internal fun FileCell(
         Text(name, color = colors.onSurface, overflow = TextOverflow.Ellipsis, maxLines = 3, style = KairosTheme.type.data.copy(lineHeight = 18.sp))
     }
 }
+
+/** «Unidad 2.pdf». Una foto que llegó con nombre ya trae su tipo. */
+@Composable
+internal fun fileName(name: String?, type: NoteType): String =
+    (name ?: stringResource(R.string.notes_unnamed)).let { if (type == NoteType.PHOTO) it else "$it.${type.name.lowercase()}" }

@@ -1,19 +1,15 @@
 package com.luis.kairos.feature.notes
 
-import android.content.ActivityNotFoundException
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -33,16 +29,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -58,24 +54,17 @@ import com.luis.kairos.core.data.SubjectNotebook
 import com.luis.kairos.core.data.UploadState
 import com.luis.kairos.core.designsystem.KairosButton
 import com.luis.kairos.core.designsystem.KairosDialog
-import com.luis.kairos.core.designsystem.KairosIconButton
+import com.luis.kairos.core.designsystem.KairosMenu
+import com.luis.kairos.core.designsystem.KairosMenuItem
 import com.luis.kairos.core.designsystem.KairosMotion
-import com.luis.kairos.core.designsystem.KairosSegmented
+import com.luis.kairos.core.designsystem.KairosRow
 import com.luis.kairos.core.designsystem.KairosSubscreenHeader
 import com.luis.kairos.core.designsystem.KairosTextButton
 import com.luis.kairos.core.designsystem.KairosTheme
-import com.luis.kairos.core.designsystem.Touch
-import com.luis.kairos.core.designsystem.container
 import com.luis.kairos.core.designsystem.dayText
-import com.luis.kairos.core.designsystem.elevated
-import com.luis.kairos.core.designsystem.ink
-import com.luis.kairos.core.designsystem.onSubject
-import com.luis.kairos.core.designsystem.pressable
-import com.luis.kairos.core.designsystem.primaryText
 import com.luis.kairos.core.designsystem.tertiaryText
 import com.luis.kairos.core.designsystem.weekText
 import com.luis.kairos.core.notes.NoteFiles
-import com.luis.kairos.core.notes.PICKER_TYPES
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -85,16 +74,12 @@ import java.time.LocalTime
 fun NotesScreen(
     viewModel: NotesViewModel,
     files: NoteFiles,
-    kind: NoteKind,
-    onSelectKind: (NoteKind) -> Unit,
-    onEdit: () -> Unit,
-    onCamera: () -> Unit,
-    onFiles: (List<Uri>) -> Unit,
+    onCamera: (NoteKind) -> Unit,
+    onFiles: (List<Uri>, NoteKind) -> Unit,
     onOpen: (Note) -> Unit,
     onOpenNotebook: (SubjectNotebook) -> Unit,
     onShare: (Subject, List<Note>) -> Unit,
     onReconnect: () -> Unit,
-    onReview: () -> Unit,
     onPrepare: () -> Unit,
     onNotice: (String) -> Unit,
     onBack: () -> Unit,
@@ -106,29 +91,19 @@ fun NotesScreen(
         onPauseOrDispose {}
     }
     val current by viewModel.uiState.collectAsStateWithLifecycle()
+    // Android puede cerrar Kairos con el selector abierto: al volver, ya no se sabría para qué era.
+    var kind by rememberSaveable { mutableStateOf(NoteKind.CLASS) }
+    val chooseFiles = rememberFilePicker({ onFiles(it, kind) }, onNotice)
     val state = current ?: return
-    // Se borró desde el lápiz.
     val gone = state.subject == null
     LaunchedEffect(gone) { if (gone) onBack() }
-    val resources = LocalResources.current
-    val picker = rememberLauncherForActivityResult(OpenMultipleDocuments()) { if (it.isNotEmpty()) onFiles(it) }
     NotesScreen(
         state,
         files,
-        kind,
-        onSelectKind,
-        onEdit,
         onCamera,
-        onChooseFile = {
-            try {
-                picker.launch(PICKER_TYPES)
-            } catch (_: ActivityNotFoundException) {
-                onNotice(resources.getString(R.string.notes_no_app))
-            }
-        },
+        onChooseFile = { kind = it; chooseFiles() },
         onOpen,
         viewModel::delete,
-        onReview,
         onPrepare,
         onBack,
         modifier,
@@ -138,7 +113,7 @@ fun NotesScreen(
             strip,
             sent::value,
             onOpen = state.notebook?.let { { onOpenNotebook(it) } },
-            onShare = { state.subject?.let { onShare(it, state.shown(kind)) } },
+            onShare = { state.subject?.let { onShare(it, state.syllabus + state.classes.values.flatten()) } },
             onReconnect,
             onRetry = viewModel::retry,
             onUploadAgain = viewModel::uploadAgain,
@@ -150,14 +125,10 @@ fun NotesScreen(
 internal fun NotesScreen(
     state: NotesUiState,
     files: NoteFiles?,
-    kind: NoteKind,
-    onSelectKind: (NoteKind) -> Unit,
-    onEdit: () -> Unit,
-    onCamera: () -> Unit,
-    onChooseFile: () -> Unit,
+    onCamera: (NoteKind) -> Unit,
+    onChooseFile: (NoteKind) -> Unit,
     onOpen: (Note) -> Unit,
     onDelete: (Note) -> Unit,
-    onReview: () -> Unit,
     onPrepare: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -166,12 +137,10 @@ internal fun NotesScreen(
     val subject = state.subject ?: return
     val margin = KairosTheme.spacing.screenMargin
     val gap = KairosTheme.spacing.betweenCards
-    val empty = state.shown(kind).isEmpty()
     var deleting by rememberSaveable { mutableStateOf<Long?>(null) }
+    var listed by rememberSaveable { mutableStateOf(false) }
     Column(modifier.fillMaxSize()) {
-        KairosSubscreenHeader(stringResource(R.string.notes_title), onBack, back = true) {
-            KairosIconButton(R.drawable.ic_edit, stringResource(R.string.subject_edit_title), onEdit, size = 22.dp)
-        }
+        KairosSubscreenHeader(stringResource(R.string.notes_title), onBack, back = true)
         LazyVerticalGrid(
             GridCells.Fixed(noteColumns()),
             Modifier.weight(1f),
@@ -179,62 +148,52 @@ internal fun NotesScreen(
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
-            wide("subject") { SubjectBar(subject) }
-            wide("kinds") {
-                KairosSegmented(
-                    listOf(stringResource(R.string.notes_classes), stringResource(R.string.notes_syllabus)),
-                    kind.ordinal,
-                    onSelect = { onSelectKind(NoteKind.entries[it]) },
-                    Modifier.padding(vertical = gap),
-                )
-            }
-            // Sin conectar se comparte lo que se ve: en una pestaña vacía no hay nada.
-            state.strip?.takeUnless { empty && it == NotebookStrip.Unconnected }?.let { wide("notebook") { Box(Modifier.cellMotion(this).padding(bottom = if (kind == NoteKind.SYLLABUS) gap else 0.dp)) { strip(it) } } }
-            val cells: LazyGridScope.(List<Note>) -> Unit = { notes ->
+            val cells = { notes: List<Note> ->
                 itemsIndexed(notes, key = { _, note -> note.id }, contentType = { _, note -> note.type == NoteType.PHOTO }) { index, note ->
                     NoteCell(note, index + 1, files, { onOpen(note) }, { deleting = note.id }, Modifier.cellMotion(this))
                 }
             }
-            when {
-                empty -> wide("empty $kind") { EmptyNotes(kind, Modifier.cellMotion(this)) }
-                kind == NoteKind.SYLLABUS -> cells(state.syllabus)
-                else -> state.classes.forEach { (date, notes) ->
-                    wide(date.toEpochDay().toString()) {
-                        Text(
-                            dayText(date, state.today),
-                            Modifier
-                                .cellMotion(this)
-                                .padding(top = gap)
-                                .semantics { heading() },
-                            color = KairosTheme.colors.onSurface,
-                            style = KairosTheme.type.body.copy(fontWeight = FontWeight.SemiBold),
-                        )
-                    }
-                    cells(notes)
+            wide("subject") { SubjectBar(subject, subject.classTimes.takeIf { it.isNotEmpty() }?.let { weekText(it) }) }
+            state.strip?.let { wide("notebook") { strip(it) } }
+            wide("syllabus") {
+                SyllabusRow(
+                    state.syllabus,
+                    listed,
+                    onList = { listed = !listed },
+                    onCamera = { onCamera(NoteKind.SYLLABUS) },
+                    onChooseFile = { onChooseFile(NoteKind.SYLLABUS) },
+                    onOpen,
+                    onDelete = { deleting = it.id },
+                )
+            }
+            if (listed && state.syllabus.size > 1) cells(state.syllabus)
+            if (state.classes.isEmpty()) {
+                wide("empty") {
+                    Invitation(R.drawable.ic_camera, stringResource(R.string.notes_empty_title), stringResource(R.string.notes_empty_text))
                 }
+            }
+            state.classes.forEach { (date, notes) ->
+                wide(date.toEpochDay().toString()) {
+                    Text(
+                        dayText(date, state.today),
+                        Modifier
+                            .padding(top = 4.dp)
+                            .semantics { heading() },
+                        color = KairosTheme.colors.onSurface,
+                        style = KairosTheme.type.body.copy(fontWeight = FontWeight.SemiBold),
+                    )
+                }
+                cells(notes)
             }
         }
         Column(Modifier.padding(start = margin, end = margin, bottom = gap), verticalArrangement = Arrangement.spacedBy(gap)) {
-            val review = stringResource(R.string.review_title)
-            val prepare = stringResource(R.string.prepare_title)
-            if (empty) {
-                KairosButton(stringResource(R.string.notes_take_photo), onCamera)
-                KairosButton(stringResource(R.string.notes_choose_file), onChooseFile, secondary = true)
+            if (state.classes.isEmpty()) {
+                KairosButton(stringResource(R.string.notes_take_photo), { onCamera(NoteKind.CLASS) })
+                KairosButton(stringResource(R.string.notes_choose_file), { onChooseFile(NoteKind.CLASS) }, secondary = true)
                 // Sin apuntes también se repasa: con lo que se recuerda.
-                Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    KairosTextButton(review, onReview, Modifier.weight(1f))
-                    KairosTextButton(prepare, onPrepare, Modifier.weight(1f))
-                }
+                KairosTextButton(stringResource(R.string.study_title), onPrepare, Modifier.fillMaxWidth())
             } else {
-                // Con letra grande no cabe al lado: partía las palabras.
-                val below = KairosTheme.largeFont
-                Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    AddButton(R.drawable.ic_camera, stringResource(R.string.notes_take_photo), onCamera)
-                    AddButton(R.drawable.ic_file, stringResource(R.string.notes_choose_file), onChooseFile)
-                    if (!below) KairosButton(review, onReview, Modifier.weight(1f))
-                }
-                if (below) KairosButton(review, onReview)
-                KairosTextButton(prepare, onPrepare, Modifier.fillMaxWidth())
+                NotesActions({ onCamera(NoteKind.CLASS) }, { onChooseFile(NoteKind.CLASS) }, onPrepare)
             }
         }
     }
@@ -252,10 +211,13 @@ internal fun DeleteDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) = Kairos
     onDismiss,
 )
 
+/** A todo lo ancho, con 12 dp hasta lo que sigue: entre celdas hay 8. */
 private fun LazyGridScope.wide(key: String, content: @Composable LazyGridItemScope.() -> Unit) =
-    item(key, span = { GridItemSpan(maxLineSpan) }, contentType = "wide", content = content)
+    item(key, span = { GridItemSpan(maxLineSpan) }, contentType = "wide") {
+        Box(Modifier.cellMotion(this).padding(bottom = 4.dp)) { content() }
+    }
 
-/** Al cambiar de pestaña o borrar, igual que las filas de una lista. */
+/** Al agregar o borrar, igual que las filas de una lista. */
 @Composable
 private fun Modifier.cellMotion(scope: LazyGridItemScope): Modifier = with(scope) {
     animateItem(
@@ -265,38 +227,71 @@ private fun Modifier.cellMotion(scope: LazyGridItemScope): Modifier = with(scope
     )
 }
 
+/** Vacío ofrece agregarlo; con uno, lo abre; con varios, los muestra debajo. */
 @Composable
-private fun SubjectBar(subject: Subject) {
-    val ink = subject.color.ink
-    val type = KairosTheme.type
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .elevated(KairosTheme.shapes.card, subject.color.container)
-            .padding(KairosTheme.spacing.screenMargin),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // El símbolo repite el nombre: TalkBack no lo lee.
-        Text(subject.symbol, Modifier.clearAndSetSemantics {}, color = ink, softWrap = false, style = type.symbol)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(subject.name, color = KairosTheme.colors.onSubject, style = type.title)
-            if (subject.classTimes.isNotEmpty()) Text(weekText(subject.classTimes), color = ink, style = type.data)
+private fun SyllabusRow(
+    notes: List<Note>,
+    listed: Boolean,
+    onList: () -> Unit,
+    onCamera: () -> Unit,
+    onChooseFile: () -> Unit,
+    onOpen: (Note) -> Unit,
+    onDelete: (Note) -> Unit,
+) {
+    val label = stringResource(R.string.notes_syllabus)
+    val only = notes.singleOrNull()
+    if (notes.isEmpty()) {
+        var choosing by rememberSaveable { mutableStateOf(false) }
+        val icon = @Composable { id: Int -> Icon(painterResource(id), contentDescription = null, Modifier.size(20.dp), tint = KairosTheme.colors.onSurface) }
+        KairosRow(label, stringResource(R.string.suggestion_add)) { choosing = true }
+        KairosMenu(choosing, { choosing = false }) {
+            KairosMenuItem(stringResource(R.string.notes_take_photo), { choosing = false; onCamera() }) { icon(R.drawable.ic_camera) }
+            KairosMenuItem(stringResource(R.string.notes_choose_file), { choosing = false; onChooseFile() }) { icon(R.drawable.ic_file) }
         }
+    } else if (only != null) {
+        KairosRow(
+            label,
+            if (only.type == NoteType.PHOTO) stringResource(R.string.notes_photo, 1) else fileName(only.name, only.type),
+            Modifier.describe(only.mark),
+            only.mark?.icon ?: R.drawable.ic_right,
+            onLongClickLabel = stringResource(R.string.swipe_delete),
+            onLongClick = { onDelete(only) },
+        ) { onOpen(only) }
+    } else {
+        KairosRow(
+            label,
+            pluralStringResource(R.plurals.notes_files, notes.size, notes.size),
+            Modifier.semantics { if (listed) collapse { onList(); true } else expand { onList(); true } },
+            if (listed) R.drawable.ic_down else R.drawable.ic_right,
+        ) { onList() }
     }
+}
+
+/** Lo que hay que saber de un apunte que no está en el cuaderno. */
+private enum class Mark(@param:StringRes val text: Int, @param:DrawableRes val icon: Int) {
+    FAILED(R.string.notes_not_uploaded, R.drawable.ic_alert),
+    REMOVED(R.string.notes_only_phone, R.drawable.ic_cloud_off),
+}
+
+private val Note.mark: Mark?
+    get() = when (upload) {
+        UploadState.FAILED -> Mark.FAILED
+        UploadState.REMOVED -> Mark.REMOVED
+        else -> null
+    }
+
+@Composable
+private fun Modifier.describe(mark: Mark?): Modifier {
+    val text = stringResource(mark?.text ?: return this)
+    return semantics { stateDescription = text }
 }
 
 @Composable
 private fun NoteCell(note: Note, number: Int, files: NoteFiles?, onOpen: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
     val delete = stringResource(R.string.swipe_delete)
-    val failed = note.upload == UploadState.FAILED
-    val mark = when (note.upload) {
-        UploadState.FAILED -> R.string.notes_not_uploaded
-        UploadState.REMOVED -> R.string.notes_only_phone
-        else -> null
-    }?.let { stringResource(it) }
+    val mark = note.mark
     Box(modifier) {
-        val cell = if (mark != null) Modifier.semantics { stateDescription = mark } else Modifier
+        val cell = Modifier.describe(mark)
         if (note.type == NoteType.PHOTO) {
             PhotoCell(note.file, files, stringResource(R.string.notes_photo, number), cell, delete, onDelete, onOpen)
         } else {
@@ -312,87 +307,36 @@ private fun NoteCell(note: Note, number: Int, files: NoteFiles?, onOpen: () -> U
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    painterResource(if (failed) R.drawable.ic_alert else R.drawable.ic_cloud_off),
+                    painterResource(mark.icon),
                     contentDescription = null,
                     Modifier.size(18.dp),
-                    tint = if (failed) KairosTheme.colors.tertiaryText else KairosTheme.colors.onSurface,
+                    tint = if (mark == Mark.FAILED) KairosTheme.colors.tertiaryText else KairosTheme.colors.onSurface,
                 )
             }
         }
     }
 }
 
-/** Invita a agregar los primeros. */
-@Composable
-private fun EmptyNotes(kind: NoteKind, modifier: Modifier = Modifier) {
-    val colors = KairosTheme.colors
-    val classes = kind == NoteKind.CLASS
-    Column(
-        modifier
-            .fillMaxWidth()
-            .elevated(KairosTheme.shapes.card, colors.surface)
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            Modifier
-                .size(56.dp)
-                .background(colors.surfaceContainerHigh, KairosTheme.shapes.group),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(painterResource(R.drawable.ic_camera), contentDescription = null, Modifier.size(24.dp), tint = colors.primaryText)
-        }
-        Text(
-            stringResource(if (classes) R.string.notes_empty_classes_title else R.string.notes_empty_syllabus_title),
-            Modifier.semantics { heading() },
-            color = colors.onSurface,
-            textAlign = TextAlign.Center,
-            style = KairosTheme.type.dialogTitle,
-        )
-        Text(
-            stringResource(if (classes) R.string.notes_empty_classes_text else R.string.notes_empty_syllabus_text),
-            color = colors.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            style = KairosTheme.type.body,
-        )
-    }
-}
-
-@Composable
-private fun AddButton(@DrawableRes icon: Int, description: String, onClick: () -> Unit) {
-    val colors = KairosTheme.colors
-    Box(
-        Modifier
-            .size(64.dp)
-            .pressable(KairosTheme.shapes.card, colors.surfaceContainerHigh, Touch.SHRINK, onClick = onClick)
-            .semantics { contentDescription = description },
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(painterResource(icon), contentDescription = null, Modifier.size(22.dp), tint = colors.onSurface)
-    }
-}
-
 @Preview(widthDp = 412, heightDp = 917)
 @Composable
-private fun NotesScreenPreview() = KairosTheme {
-    NotesScreen(previewNotes, null, NoteKind.CLASS, {}, {}, {}, {}, {}, {}, {}, {}, {})
-}
+private fun NotesScreenPreview() = KairosTheme { NotesScreen(previewNotes, null, {}, {}, {}, {}, {}, {}) }
 
 @Preview(widthDp = 360, heightDp = 800, fontScale = 2f)
 @Composable
 private fun NotesScreenLargeFontPreview() = KairosTheme(light = true) {
-    NotesScreen(previewNotes, null, NoteKind.SYLLABUS, {}, {}, {}, {}, {}, {}, {}, {}, {})
+    NotesScreen(NotesUiState(previewNotes.subject, emptyList(), previewNotes.today), null, {}, {}, {}, {}, {}, {})
 }
 
 private val previewNotes: NotesUiState = LocalDate.of(2027, 1, 14).let { today ->
     val times = listOf(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY).map { ClassTime(it, LocalTime.of(10, 0), LocalTime.of(12, 0)) }
     val types = listOf(NoteType.PDF, NoteType.PHOTO, NoteType.PHOTO, NoteType.PHOTO)
+    val syllabus = Note(9, 1, NoteKind.SYLLABUS, today, "", NoteType.PDF, "Unidades 1 a 4", UploadState.READY)
     NotesUiState(
         Subject(1, "Informática forense", "If", SubjectColor.TURQUOISE, classTimes = times),
         types.mapIndexed { index, type ->
-            Note(index.toLong(), 1, NoteKind.CLASS, today.minusDays(index / 3 * 2L), "", type, "Unidad 2, evidencia digital", UploadState.WAITING)
-        },
+            Note(index.toLong(), 1, NoteKind.CLASS, today.minusDays(index / 3 * 2L), "", type, "Unidad 2, evidencia digital", UploadState.READY)
+        } + syllabus,
         today,
+        strip = NotebookStrip.Ready(5, null),
     )
 }

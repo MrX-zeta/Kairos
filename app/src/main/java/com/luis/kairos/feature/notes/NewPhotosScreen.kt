@@ -52,7 +52,7 @@ fun NewPhotosScreen(
     viewModel: NewNotesViewModel,
     files: NoteFiles,
     onNotice: (String) -> Unit,
-    onSaved: (subjectId: Long, kind: NoteKind) -> Unit,
+    onSaved: (subjectId: Long) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -76,7 +76,7 @@ fun NewPhotosScreen(
         }
     }
     val state = current ?: return
-    state.savedTo?.let { LaunchedEffect(it) { onSaved(it, state.kind) } }
+    state.savedTo?.let { LaunchedEffect(it) { onSaved(it) } }
     NewPhotosScreen(
         state,
         files,
