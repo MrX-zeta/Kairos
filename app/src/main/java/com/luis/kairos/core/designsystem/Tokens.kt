@@ -78,6 +78,11 @@ object KairosMotion {
     const val SKELETON_PULSE = 1_000
     const val PRESSED_SCALE = 0.97f
 
+    /** Los relojes de Terminal y Linterna. */
+    const val CLOCK_ENTER = 900
+    const val CLOCK_CHANGE = 1_100
+    const val CLOCK_PAUSE = 220
+
     /** Arranca rápido y frena: la respuesta se nota desde el primer cuadro. */
     val easeOut = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
 
