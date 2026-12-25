@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -50,12 +49,10 @@ import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.data.SubjectNotebook
 import com.luis.kairos.core.data.UploadState
-import com.luis.kairos.core.designsystem.KairosButton
 import com.luis.kairos.core.designsystem.KairosDialog
 import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosRow
 import com.luis.kairos.core.designsystem.KairosSubscreenHeader
-import com.luis.kairos.core.designsystem.KairosTextButton
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.Text
 import com.luis.kairos.core.designsystem.dayText
@@ -72,7 +69,7 @@ fun NotesScreen(
     viewModel: NotesViewModel,
     files: NoteFiles,
     onCamera: () -> Unit,
-    onFiles: (List<Uri>, NoteKind) -> Unit,
+    onFiles: (List<Uri>) -> Unit,
     onOpen: (Note) -> Unit,
     onOpenNotebook: (SubjectNotebook) -> Unit,
     onShare: (Subject, List<Note>) -> Unit,
@@ -88,9 +85,7 @@ fun NotesScreen(
         onPauseOrDispose {}
     }
     val current by viewModel.uiState.collectAsStateWithLifecycle()
-    // Android puede cerrar Kairos con el selector abierto: al volver, ya no se sabría para qué era.
-    var kind by rememberSaveable { mutableStateOf(NoteKind.CLASS) }
-    val chooseFiles = rememberFilePicker({ onFiles(it, kind) }, onNotice)
+    val chooseFiles = rememberFilePicker(onFiles, onNotice)
     val state = current ?: return
     val gone = state.subject == null
     LaunchedEffect(gone) { if (gone) onBack() }
@@ -98,7 +93,7 @@ fun NotesScreen(
         state,
         files,
         onCamera,
-        onChooseFile = { kind = it; chooseFiles() },
+        chooseFiles,
         onOpen,
         viewModel::delete,
         onPrepare,
@@ -123,7 +118,7 @@ internal fun NotesScreen(
     state: NotesUiState,
     files: NoteFiles?,
     onCamera: () -> Unit,
-    onChooseFile: (NoteKind) -> Unit,
+    onChooseFile: () -> Unit,
     onOpen: (Note) -> Unit,
     onDelete: (Note) -> Unit,
     onPrepare: () -> Unit,
@@ -152,15 +147,10 @@ internal fun NotesScreen(
             }
             wide("subject") { SubjectBar(subject, subject.classTimes.takeIf { it.isNotEmpty() }?.let { weekText(it) }) }
             state.strip?.let { wide("notebook") { strip(it) } }
-            wide("syllabus") {
-                SyllabusRow(
-                    state.syllabus,
-                    listed,
-                    onList = { listed = !listed },
-                    onChooseFile = { onChooseFile(NoteKind.SYLLABUS) },
-                    onOpen,
-                    onDelete = { deleting = it.id },
-                )
+            if (state.syllabus.isNotEmpty()) {
+                wide("syllabus") {
+                    SyllabusRow(state.syllabus, listed, onList = { listed = !listed }, onOpen, onDelete = { deleting = it.id })
+                }
             }
             if (listed && state.syllabus.size > 1) cells(state.syllabus)
             if (state.classes.isEmpty()) {
@@ -182,16 +172,8 @@ internal fun NotesScreen(
                 cells(notes)
             }
         }
-        Column(Modifier.padding(start = margin, end = margin, bottom = gap), verticalArrangement = Arrangement.spacedBy(gap)) {
-            if (state.classes.isEmpty()) {
-                KairosButton(stringResource(R.string.notes_take_photo), onCamera)
-                KairosButton(stringResource(R.string.notes_choose_file), { onChooseFile(NoteKind.CLASS) }, secondary = true)
-                // Sin apuntes también se repasa: con lo que se recuerda.
-                KairosTextButton(stringResource(R.string.study_title), onPrepare, Modifier.fillMaxWidth())
-            } else {
-                NotesActions(onCamera, { onChooseFile(NoteKind.CLASS) }, onPrepare)
-            }
-        }
+        // Sin apuntes también se repasa: con lo que se recuerda.
+        NotesActions(onCamera, onChooseFile, onPrepare, Modifier.padding(start = margin, end = margin, bottom = gap))
     }
     state.notes.find { it.id == deleting }?.let { note ->
         DeleteDialog(onConfirm = { deleting = null; onDelete(note) }, onDismiss = { deleting = null })
@@ -223,21 +205,18 @@ private fun Modifier.cellMotion(scope: LazyGridItemScope): Modifier = with(scope
     )
 }
 
-/** Vacío ofrece agregarlo; con uno, lo abre; con varios, los muestra debajo. */
+/** Con uno, lo abre; con varios, los muestra debajo. */
 @Composable
 private fun SyllabusRow(
     notes: List<Note>,
     listed: Boolean,
     onList: () -> Unit,
-    onChooseFile: () -> Unit,
     onOpen: (Note) -> Unit,
     onDelete: (Note) -> Unit,
 ) {
     val label = stringResource(R.string.notes_syllabus)
     val only = notes.singleOrNull()
-    if (notes.isEmpty()) {
-        KairosRow(label, stringResource(R.string.suggestion_add)) { onChooseFile() }
-    } else if (only != null) {
+    if (only != null) {
         KairosRow(
             label,
             if (only.type == NoteType.PHOTO) stringResource(R.string.notes_photo, 1) else fileName(only.name, only.type),

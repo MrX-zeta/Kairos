@@ -66,7 +66,6 @@ import com.luis.kairos.AppContainer
 import com.luis.kairos.R
 import com.luis.kairos.core.data.DeviceClock
 import com.luis.kairos.core.data.Note
-import com.luis.kairos.core.data.NoteKind
 import com.luis.kairos.core.data.NoteType
 import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.data.Subject
@@ -162,10 +161,9 @@ private const val SUBJECT_NOTES = "notes/subject"
 private const val PHOTO = "notes/photo"
 private const val READY = "notes/ready"
 
-/** «Preparar repaso»: de qué materia, 0 si llega de otra app; si lo que se agrega es de una clase o el temario, y cómo empieza. */
-private const val KIND = "kind"
+/** «Preparar repaso»: de qué materia, 0 si llega de otra app, y cómo empieza. */
 private const val START = "start"
-private const val STUDY = "notes/study/{$ID}/{$KIND}/{$START}"
+private const val STUDY = "notes/study/{$ID}/{$START}"
 
 /** Las que entran desde el final. Las demás suben. */
 internal val Details = setOf(SETTINGS, APPEARANCE, LANGUAGE, CLASSROOM, NOTEBOOK, PREVIOUS_EXAMS, SUBJECT_NOTES + WITH_ID)
@@ -216,16 +214,16 @@ fun KairosNavHost(
     var sessionsTab by rememberSaveable { mutableStateOf(SessionsTab.SCHEDULE) }
     val openNotes = { subjectId: Long -> navController.open("$SUBJECT_NOTES?$ID=$subjectId") }
     val openReady = { subjectId: Long -> navController.open("$READY?$ID=$subjectId") }
-    val openStudy = { subjectId: Long, kind: NoteKind, start: StudyStart ->
-        navController.open(STUDY.replace("{$ID}", "$subjectId").replace("{$KIND}", kind.name).replace("{$START}", start.name))
+    val openStudy = { subjectId: Long, start: StudyStart ->
+        navController.open(STUDY.replace("{$ID}", "$subjectId").replace("{$START}", start.name))
     }
-    val takePhotos = { subjectId: Long -> openStudy(subjectId, NoteKind.CLASS, StudyStart.CAMERA) }
-    val prepare = { subjectId: Long -> openStudy(subjectId, NoteKind.CLASS, StudyStart.PREPARE) }
+    val takePhotos = { subjectId: Long -> openStudy(subjectId, StudyStart.CAMERA) }
+    val prepare = { subjectId: Long -> openStudy(subjectId, StudyStart.PREPARE) }
     // Los archivos que se van a revisar: la pantalla los copia en cuanto se abre.
     var shared by remember { mutableStateOf(emptyList<Uri>()) }
-    val saveNotes = { files: List<Uri>, subjectId: Long, kind: NoteKind ->
+    val saveNotes = { files: List<Uri>, subjectId: Long ->
         shared = files
-        openStudy(subjectId, kind, StudyStart.FILES)
+        openStudy(subjectId, StudyStart.FILES)
     }
     // Lo que se cierra da lugar a los apuntes de su materia.
     val showNotes = { route: String, subjectId: Long ->
@@ -303,7 +301,7 @@ fun KairosNavHost(
             Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE -> null.also {
                 val files = opened.sharedFiles()
                 navController.currentBackStackEntryFlow.first()
-                if (files.isNotEmpty()) saveNotes(files, 0, NoteKind.CLASS)
+                if (files.isNotEmpty()) saveNotes(files, 0)
             }
             ACTION_SESSION -> {
                 // La actividad es pública: otra app también puede mandar esto, así que la materia debe existir.
@@ -392,7 +390,7 @@ fun KairosNavHost(
                         addSubject,
                         openNotes,
                         onCamera = takePhotos,
-                        onFiles = { files, id -> saveNotes(files, id, NoteKind.CLASS) },
+                        onFiles = saveNotes,
                         prepare,
                         onNotice = showFailed,
                         Modifier.padding(barPadding),
@@ -509,7 +507,7 @@ fun KairosNavHost(
                         },
                         container.noteFiles,
                         onCamera = { takePhotos(id) },
-                        onFiles = { files, kind -> saveNotes(files, id, kind) },
+                        onFiles = { saveNotes(it, id) },
                         onOpen = openNote,
                         onOpenNotebook = openNotebook,
                         onShare = shareNotes,
@@ -538,7 +536,7 @@ fun KairosNavHost(
                                 container.notes,
                                 container.subjects.subjects,
                                 DeviceClock,
-                                NewNotesForm(entry.subjectId, kind = entry.kind),
+                                NewNotesForm(entry.subjectId),
                                 step = if (start == StudyStart.PREPARE) 1 else 0,
                                 if (start == StudyStart.FILES) shared else emptyList(),
                             )
@@ -749,7 +747,6 @@ private fun NavGraphBuilder.form(
 /** La materia desde donde se abrió. Nula si llega de otra app. */
 private val NavBackStackEntry.subjectId: Long? get() = arguments?.getString(ID)?.toLongOrNull()?.takeIf { it > 0 }
 
-private val NavBackStackEntry.kind: NoteKind get() = NoteKind.entries.find { it.name == arguments?.getString(KIND) } ?: NoteKind.CLASS
 
 /** Lo que manda «Compartir». */
 private fun Intent.sharedFiles(): List<Uri> =

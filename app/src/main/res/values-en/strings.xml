@@ -476,7 +476,7 @@
     <string name="notes_class_today">Today’s class</string>
     <string name="notes_syllabus">Syllabus</string>
     <string name="notes_empty_title">Add your notes</string>
-    <string name="notes_empty_text">Take a photo of your notebook or choose the class PDF. You can also share it from another app.</string>
+    <string name="notes_empty_text">Take a photo of your notebook or choose a file. When you save, choose whether it’s from a class or your syllabus.</string>
     <string name="notes_take_photo">Take photo</string>
     <string name="notes_choose_file">Choose file</string>
     <string name="notes_photo">Photo %1$d</string>

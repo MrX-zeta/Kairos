@@ -79,18 +79,20 @@ class NotesScreensTest {
     }
 
     @Test
-    fun el_temario_se_agrega_se_abre_o_se_lista_segun_cuantos_haya() {
+    fun el_temario_solo_sale_si_hay_y_se_abre_o_se_lista_segun_cuantos() {
         var state by mutableStateOf(NotesUiState(subject, emptyList(), today))
         val calls = mutableListOf<String>()
         rule.setContent {
-            KairosTheme { NotesScreen(state, null, { calls += "foto" }, { calls += "archivo $it" }, { calls += "abrir ${it.id}" }, {}, {}, {}) }
+            KairosTheme { NotesScreen(state, null, { calls += "foto" }, { calls += "archivo" }, { calls += "abrir ${it.id}" }, {}, { calls += "repasar" }, {}) }
         }
         val row = rule.onNodeWithText(context.getString(R.string.notes_syllabus))
-        // La fila elige un archivo para el temario; los botones de abajo son para una clase.
-        row.performClick()
-        press(R.string.notes_take_photo)
-        press(R.string.notes_choose_file)
-        assertEquals(listOf("archivo SYLLABUS", "foto", "archivo CLASS"), calls)
+        // Sin nada, se agrega solo desde los tres botones de siempre.
+        row.assertDoesNotExist()
+        listOf(R.string.notes_take_photo, R.string.notes_choose_file).forEach {
+            rule.onNodeWithContentDescription(context.getString(it)).performClick()
+        }
+        press(R.string.study_title)
+        assertEquals(listOf("foto", "archivo", "repasar"), calls)
         calls.clear()
 
         val notes = (1L..2L).map { Note(it, 1, NoteKind.SYLLABUS, today, "$it.pdf", NoteType.PDF, "Unidad $it", UploadState.READY) }
