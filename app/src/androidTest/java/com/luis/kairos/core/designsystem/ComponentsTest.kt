@@ -182,9 +182,11 @@ class ComponentsTest {
     @Test
     fun unaPalabraQueNoCabeSeParteEntreSilabas() {
         val word = "Konzentrationssitzung"
+        // Las sílabas salen del idioma del texto; sin esto, del que tenga el teléfono.
+        val german = LocaleList("de")
         rule.setContent {
-            DeviceConfigurationOverride(DeviceConfigurationOverride.Locales(LocaleList("de")) then DeviceConfigurationOverride.FontScale(1f)) {
-                KairosTheme { Box(Modifier.width(130.dp)) { Text(word, style = KairosTheme.type.body) } }
+            DeviceConfigurationOverride(DeviceConfigurationOverride.Locales(german) then DeviceConfigurationOverride.FontScale(1f)) {
+                KairosTheme { Box(Modifier.width(130.dp)) { Text(word, style = KairosTheme.type.body.copy(localeList = german)) } }
             }
         }
         val layouts = mutableListOf<TextLayoutResult>()
