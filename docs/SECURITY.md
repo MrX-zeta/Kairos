@@ -82,13 +82,15 @@ Correos, tokens, nombres de profesores, texto de anuncios, nombres de materias, 
 
 ## Antes de publicar
 
-- [ ] `git log` y `git ls-files` sin llaves, `.env` ni `client_secret*.json`.
-- [ ] APK de *release*, firmado con la llave propia y sin `debuggable`.
-- [ ] El manifiesto final solo tiene los permisos de esta tabla.
-- [ ] Solo están exportados `MainActivity` y `SystemJobService`.
-- [ ] Logcat limpio durante un ciclo completo y una sincronización.
-- [ ] Dependencias sin vulnerabilidades conocidas.
-- [ ] El release incluye el SHA-256 del APK.
+Se repasa en cada versión.
+
+- `git log` y `git ls-files` sin llaves, `.env` ni `client_secret*.json`.
+- APK de *release*, firmado con la llave propia y sin `debuggable`.
+- El manifiesto final solo tiene los permisos de esta tabla.
+- Solo están exportados `MainActivity` y `SystemJobService`.
+- Logcat limpio durante un ciclo completo y una sincronización.
+- Dependencias sin vulnerabilidades conocidas.
+- El release incluye el SHA-256 del APK.
 
 ## Reportar un problema
 
