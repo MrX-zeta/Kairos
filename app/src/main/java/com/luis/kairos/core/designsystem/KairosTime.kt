@@ -62,9 +62,9 @@ fun KairosTimeDialog(
     ) {
         // Los de Material marcan lo elegido con `elevada`, igual que lo demás.
         val pickerColors = TimePickerDefaults.colors(
-            timeSelectorSelectedContainerColor = colors.primary,
+            timeSelectorSelectedContainerColor = colors.primaryBlock,
             timeSelectorSelectedContentColor = colors.onPrimary,
-            periodSelectorSelectedContainerColor = colors.primary,
+            periodSelectorSelectedContainerColor = colors.primaryBlock,
             periodSelectorSelectedContentColor = colors.onPrimary,
         )
         // Donde la carátula no cabe, la hora se escribe.
