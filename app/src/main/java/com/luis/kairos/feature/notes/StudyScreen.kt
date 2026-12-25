@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -65,10 +68,12 @@ import com.luis.kairos.core.designsystem.KairosTextArea
 import com.luis.kairos.core.designsystem.KairosTextButton
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.KairosTimeDialog
+import com.luis.kairos.core.designsystem.Touch
 import com.luis.kairos.core.designsystem.ViewShift
 import com.luis.kairos.core.designsystem.dateText
 import com.luis.kairos.core.designsystem.elevated
 import com.luis.kairos.core.designsystem.examDate
+import com.luis.kairos.core.designsystem.pressable
 import com.luis.kairos.core.designsystem.rememberTimeFormat
 import com.luis.kairos.core.notes.NoteFiles
 import java.time.LocalDate
@@ -91,6 +96,7 @@ fun StudyScreen(
     study: @Composable (subjectId: Long) -> StudyViewModel,
     onAddSubject: () -> Unit,
     onAddExam: (subjectId: Long) -> Unit,
+    onEditExam: (examId: Long) -> Unit,
     onSchedule: (subject: Subject, date: LocalDate, previous: Exam?) -> Unit,
     onNotice: (String) -> Unit,
     onSaved: (subjectId: Long) -> Unit,
@@ -175,6 +181,7 @@ fun StudyScreen(
             else -> WhenStep(
                 planned,
                 onAddExam = { onAddExam(planned.subject.id) },
+                onEditExam,
                 onSessions = { count -> plan.change { it.copy(sessions = count) } },
                 onReminder = plan::setReminder,
                 onRemindAt = { at -> plan.change { it.copy(remindAt = at) } },
@@ -285,6 +292,7 @@ private fun ColumnScope.FoundDate(state: StudyUiState, onSchedule: (LocalDate) -
 internal fun WhenStep(
     state: StudyUiState,
     onAddExam: () -> Unit,
+    onEditExam: (examId: Long) -> Unit,
     onSessions: (Int) -> Unit,
     onReminder: (Boolean) -> Unit,
     onRemindAt: (LocalDateTime) -> Unit,
@@ -292,7 +300,7 @@ internal fun WhenStep(
     if (state.exam == null) {
         KairosRow(stringResource(R.string.study_exam_date), stringResource(R.string.suggestion_add), onClick = onAddExam)
     } else {
-        ExamCard(state.exam)
+        ExamCard(state.exam) { onEditExam(state.exam.exam.id) }
         KairosSessionCount(
             stringResource(R.string.prepare_sessions),
             roughTime(state.sessions * state.focusMinutes),
@@ -313,13 +321,12 @@ internal fun WhenStep(
 }
 
 @Composable
-private fun ExamCard(exam: UpcomingExam) {
+private fun ExamCard(exam: UpcomingExam, onClick: () -> Unit) {
     val ink = KairosTheme.colors.onTertiary
     Row(
         Modifier
             .fillMaxWidth()
-            .elevated(KairosTheme.shapes.card, KairosTheme.colors.tertiary)
-            .semantics(mergeDescendants = true) {}
+            .pressable(KairosTheme.shapes.card, KairosTheme.colors.tertiary, Touch.TONE, onClickLabel = stringResource(R.string.exam_edit), onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(18.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -329,6 +336,7 @@ private fun ExamCard(exam: UpcomingExam) {
             Text(exam.exam.subject.name, color = ink, style = KairosTheme.type.body.copy(fontWeight = FontWeight.SemiBold))
             Text(examDate(exam.exam), color = ink, style = KairosTheme.type.data.copy(fontWeight = FontWeight.Normal))
         }
+        Icon(painterResource(R.drawable.ic_right), contentDescription = null, Modifier.size(20.dp), tint = ink)
     }
 }
 
@@ -414,7 +422,7 @@ private fun KnowPreview(state: StudyUiState, text: String) =
 
 @Composable
 private fun WhenPreview(state: StudyUiState) =
-    StudySteps(WHEN, {}, stringResource(R.string.study_done), {}, {}) { WhenStep(state, {}, {}, {}, {}) }
+    StudySteps(WHEN, {}, stringResource(R.string.study_done), {}, {}) { WhenStep(state, {}, {}, {}, {}, {}) }
 
 private val previewStudy = Subject(1, "Informática forense", "If", SubjectColor.TURQUOISE).let { subject ->
     StudyUiState(
