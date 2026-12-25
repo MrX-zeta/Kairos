@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -78,11 +79,17 @@ fun KairosSteps(names: List<String>, current: Int, onSelect: (Int) -> Unit, modi
                     .heightIn(min = 52.dp)
                     .semantics(mergeDescendants = true) {
                         contentDescription = spoken[index]
-                        selected = index == current
+                        if (index == current) selected = true
                     }
                     .then(
                         if (index < current) {
-                            Modifier.pressable(KairosTheme.shapes.control, Color.Transparent, Touch.RIPPLE, flat = true) { onSelect(index) }
+                            // Con letra grande el nombre llega a las orillas, y unas esquinas redondas lo recortarían.
+                            Modifier.pressable(
+                                if (KairosTheme.largeFont) RectangleShape else KairosTheme.shapes.control,
+                                Color.Transparent,
+                                Touch.RIPPLE,
+                                flat = true,
+                            ) { onSelect(index) }
                         } else {
                             Modifier
                         },
