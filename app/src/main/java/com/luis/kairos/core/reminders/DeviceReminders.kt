@@ -37,6 +37,9 @@ const val ACTION_NOTEBOOK = "notebook"
 /** Apuntes que no se pudieron subir. Lleva [EXTRA_SUBJECT_ID] y usa el canal de Gemini Notebook. */
 const val ACTION_NOTES = "notes"
 
+/** Lo mismo cuando solo falló el plan: abre «Repaso listo». */
+const val ACTION_PLAN = "plan"
+
 /** Id de la materia, en el `Intent` del aviso de una sesión programada y en el de sus apuntes. */
 const val EXTRA_SUBJECT_ID = "com.luis.kairos.SUBJECT_ID"
 
@@ -85,11 +88,11 @@ class DeviceReminderEffects(private val context: Context) : ReminderEffects {
         openApp(),
     )
 
-    /** Un solo aviso, que abre los apuntes de una materia. El motivo se lee ahí. */
+    /** Un solo aviso, que abre donde se lee el motivo: los apuntes de una materia o, con [count] en 0, su plan. */
     fun showUploadFailed(subjectId: Long, count: Int) = notify(
-        ACTION_NOTES,
+        if (count == 0) ACTION_PLAN else ACTION_NOTES,
         0,
-        context.resources.getQuantityString(R.plurals.notes_upload_failed, count, count),
+        if (count == 0) context.getString(R.string.notes_plan_failed) else context.resources.getQuantityString(R.plurals.notes_upload_failed, count, count),
         context.getString(R.string.notes_upload_failed_notice),
         openApp().putExtra(EXTRA_SUBJECT_ID, subjectId),
         channel = ACTION_NOTEBOOK,
@@ -133,7 +136,11 @@ class DeviceReminderEffects(private val context: Context) : ReminderEffects {
                     ACTION_SESSION,
                     session.id,
                     context.getString(R.string.reminder_session, session.subject.name),
-                    context.resources.getQuantityString(R.plurals.reminder_session_count, session.count, session.count),
+                    if (reminder.study) {
+                        context.getString(R.string.reminder_study, context.getString(R.string.study_word))
+                    } else {
+                        context.resources.getQuantityString(R.plurals.reminder_session_count, session.count, session.count)
+                    },
                     open.putExtra(EXTRA_SUBJECT_ID, session.subject.id),
                 )
             }

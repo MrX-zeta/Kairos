@@ -63,6 +63,7 @@
     <string name="reminder_exam_date">%1$s.</string>
     <string name="reminder_exam_date_time">%1$s, %2$s.</string>
     <string name="reminder_session">Zeit, %1$s zu lernen</string>
+    <string name="reminder_study">Öffne dein Notizbuch und schreib „%1$s“</string>
     <plurals name="reminder_session_count">
         <item quantity="one">Du hast %d Sitzung geplant.</item>
         <item quantity="other">Du hast %d Sitzungen geplant.</item>
@@ -121,8 +122,7 @@
     <string name="notebook_lost_text">Melde dich erneut an, um weiter Notizen hochzuladen.</string>
     <string name="notebook_name">%1$s · Prüfung %2$d</string>
     <string name="notebook_syllabus">Lehrplan</string>
-    <string name="notebook_how_to_review">So wiederhole ich</string>
-    <string name="notebook_how_to_prepare">So bereite ich eine Prüfung vor</string>
+    <string name="notebook_how_to_study">So lerne ich</string>
     <string name="notebook_send_pending">Ausstehende hochladen</string>
     <plurals name="notebook_waiting">
         <item quantity="one">%d wartet auf Internet</item>
@@ -465,7 +465,7 @@
         <item quantity="other">Prüfung in %d Tagen</item>
     </plurals>
     <string name="notes_no_syllabus">Kein Lehrplan</string>
-    <string name="notes_classes">Stunden</string>
+    <string name="notes_class_today">Heutige Stunde</string>
     <string name="notes_syllabus">Lehrplan</string>
     <string name="notes_empty_title">Füge deine Notizen hinzu</string>
     <string name="notes_empty_text">Fotografiere dein Heft oder wähle das PDF der Stunde. Du kannst es auch aus einer anderen App teilen.</string>
@@ -477,21 +477,19 @@
     <string name="notes_delete_title">Diese Notiz löschen?</string>
     <string name="notes_delete_text">Sie wird vom Telefon gelöscht. Wenn sie schon in deinem Notizbuch ist, bleibt sie dort.</string>
     <string name="notes_no_app">Auf dem Telefon gibt es dafür keine App.</string>
-    <string name="notes_photos_title">Neue Fotos</string>
-    <string name="notes_photos_day">%1$s, %2$s</string>
-    <string name="notes_photos_syllabus">%1$s, Lehrplan</string>
     <string name="notes_photo_another">Noch eins</string>
     <string name="notes_photo_gallery">Fotos auswählen</string>
-    <string name="notes_photos_done">Fertig</string>
-    <string name="notes_photos_notice">Prüfe, ob sie lesbar sind. Nach „Fertig“ kann Kairos sie nicht mehr aus dem Notizbuch entfernen.</string>
     <string name="notes_photo_failed">Das Foto konnte nicht gelesen werden. Nimm es noch einmal auf.</string>
     <string name="notes_remove">Entfernen</string>
     <string name="notes_remove_named">„%1$s“ entfernen</string>
     <string name="notes_discard_text">Die hinzugefügten Fotos und Dateien gehen verloren.</string>
-    <string name="notes_save_title">In Notizen speichern</string>
-    <string name="notes_save">Speichern</string>
-    <string name="notes_save_notice">Prüfe Fach und Datum. Nach „Speichern“ kann Kairos sie nicht mehr aus dem Notizbuch entfernen.</string>
-    <string name="notes_class">Stunde</string>
+    <string name="notes_add_title">Notizen hinzufügen</string>
+    <string name="notes_save_continue">Speichern und weiter</string>
+    <string name="notes_save_only">Nur speichern</string>
+    <string name="notes_save_in">Speichern in</string>
+    <string name="notes_other_date">Anderes Datum</string>
+    <string name="notes_saved_in">Gespeichert in %1$s</string>
+    <string name="notes_class_of">Stunde vom %1$s</string>
     <string name="notes_needs_subject">Darin werden deine Dateien gespeichert. Sie gehen nicht verloren.</string>
     <plurals name="notes_files">
         <item quantity="one">%d Datei</item>
@@ -531,23 +529,46 @@
         <item quantity="other">%d Notizen konnten nicht hochgeladen werden</item>
     </plurals>
     <string name="notes_upload_failed_notice">Tippe, um den Grund zu sehen und es erneut zu versuchen.</string>
+    <string name="notes_plan_failed">Dein Plan konnte nicht hochgeladen werden</string>
     <string name="notes_upload_unreadable_file">„%1$s“ ist vielleicht passwortgeschützt oder nicht lesbar. (Code %2$s)</string>
     <string name="notes_upload_unreadable_photo">Google konnte das Foto nicht lesen. (Code %1$s)</string>
     <string name="notes_not_uploaded">Nicht hochgeladen</string>
 
-    <!-- Repasar clase y Preparar examen -->
-    <plurals name="review_pending">
-        <item quantity="one">%d Notiz wird noch hochgeladen. Du kannst weitermachen: Gemini nutzt sie, sobald sie da ist.</item>
-        <item quantity="other">%d Notizen werden noch hochgeladen. Du kannst weitermachen: Gemini nutzt sie, sobald sie da sind.</item>
-    </plurals>
+    <!-- Preparar repaso, «Repaso listo» y «Mi plan» -->
     <string name="study_title">Wiederholung planen</string>
-    <string name="prepare_title">Prüfung vorbereiten</string>
-    <string name="prepare_no_date">Noch kein Prüfungsdatum</string>
-    <string name="prepare_add_date">Prüfungsdatum hinzufügen</string>
-    <string name="prepare_question">Wie weit bist du für die Prüfung?</string>
-    <string name="prepare_hint">Schreib alles durcheinander, wie es kommt: was du weißt, was dich verwirrt und was du nicht gesehen hast.</string>
-    <string name="prepare_help_empty">Wenn du nichts weißt, lass es leer. Gemini nimmt die Themen aus deinem Lehrplan und deinen Notizen.</string>
-    <string name="prepare_help_text">Reihenfolge und Fehler sind egal: Gemini prüft es mit Fragen.</string>
+    <string name="study_step_spoken">Schritt %1$d von %2$d, %3$s</string>
+    <string name="study_step_know">Was du weißt</string>
+    <string name="study_step_when">Wann</string>
+    <string name="study_continue">Weiter</string>
+    <string name="study_scope">Was willst du wiederholen?</string>
+    <string name="study_scope_class">Letzte Stunde</string>
+    <string name="study_scope_all">Ganzer Abschnitt</string>
+    <string name="study_question">Was weißt du und was verwirrt dich?</string>
+    <string-array name="study_hints">
+        <item>Ich verstehe schon…</item>
+        <item>Mich verwirrt…</item>
+        <item>Nicht gesehen oder verpasst habe ich…</item>
+        <item>Meine Lehrkraft bewertet… (falls du es schon weißt)</item>
+        <item>In der letzten Prüfung kam… (falls du sie hast)</item>
+    </string-array>
+    <string name="study_help">Schreib nur, was zutrifft, in beliebiger Reihenfolge. Wenn du diese Lehrkraft zum ersten Mal hast, lass es weg.</string>
+    <string name="study_exam_date">Prüfungsdatum</string>
+    <string name="study_remind">Ans Lernen erinnern</string>
+    <string name="study_done">Bereitmachen</string>
+    <string name="study_word">Los geht’s</string>
+    <string name="ready_title">Wiederholung bereit</string>
+    <string name="ready_write">Schreib „%1$s“</string>
+    <string name="ready_text">Öffne das Notizbuch am Computer auf notebook.google.com. Dort sind deine Notizen und dein Plan.</string>
+    <string name="ready_uploading">Dein Plan wird hochgeladen</string>
+    <string name="ready_offline">Wird automatisch hochgeladen, sobald du online bist</string>
+    <string name="ready_offline_wifi">Wird automatisch hochgeladen, sobald WLAN da ist</string>
+    <string name="ready_offline_text">Du kannst jetzt schließen.</string>
+    <string name="ready_saved">Dein Plan ist auf deinem Handy</string>
+    <string name="ready_saved_text">Verbinde Gemini Notebook, um ihn mit deinen Notizen hochzuladen, oder teile alles mit einer anderen App.</string>
+    <string name="ready_connect">Gemini Notebook verbinden</string>
+    <string name="ready_notebook">Notizbuch</string>
+    <string name="ready_reminder">Erinnerung</string>
+    <string name="ready_start">Jetzt lernen</string>
     <string name="prepare_found">Prüfung am %1$s?</string>
     <string name="prepare_change_question">Auf %1$s ändern?</string>
     <string name="prepare_change">Ändern</string>
@@ -564,23 +585,20 @@
         <item quantity="one">Eineinhalb Stunden</item>
         <item quantity="other">Etwa %d,5 Stunden</item>
     </plurals>
-    <string name="prepare_in_notebook">In deinem Notizbuch</string>
-    <string name="prepare_in_notes">In deinen Notizen</string>
-    <string name="prepare_nothing">Noch nichts</string>
-    <plurals name="prepare_photos">
-        <item quantity="one">%d Foto</item>
-        <item quantity="other">%d Fotos</item>
+    <plurals name="plan_sessions">
+        <item quantity="one">%1$d Sitzung zu %2$d Minuten</item>
+        <item quantity="other">%1$d Sitzungen zu je %2$d Minuten</item>
     </plurals>
-    <string name="prepare_photos_files">%1$s und %2$s</string>
-    <string name="prepare_empty_title">Notizbuch ohne Inhalt öffnen?</string>
-    <string name="prepare_empty_text">Es hat keinen Lehrplan, keine Fotos und keine Dateien, und du hast nichts geschrieben: Gemini weiß nicht, was in der Prüfung drankommt.</string>
-    <string name="prepare_empty_open">Trotzdem öffnen</string>
-    <string name="prepare_message">Bereite mich auf die Prüfung in %1$s vor, nach „%2$s“.</string>
-    <string name="prepare_message_date">Die Prüfung ist am %1$s.</string>
-    <plurals name="prepare_message_sessions">
-        <item quantity="one">Ich habe %1$d Sitzung zu %2$d Minuten zum Lernen.</item>
-        <item quantity="other">Ich habe %1$d Sitzungen zu je %2$d Minuten zum Lernen.</item>
-    </plurals>
-    <string name="prepare_message_text">So weit bin ich: %1$s</string>
-    <string name="prepare_message_zero">Ich fange bei null an.</string>
+    <string name="plan_name">Mein Plan · %1$s</string>
+    <!-- Patrones de DateTimeFormatter: «24 de diciembre de 2026, 18:05» y «jueves 7 de enero de 2027» -->
+    <string name="plan_name_pattern">d. MMMM yyyy, HH:mm</string>
+    <string name="plan_date_pattern">EEEE, d. MMMM yyyy</string>
+    <string name="plan_subject">Fach:</string>
+    <string name="plan_scope">Ich will durchgehen:</string>
+    <string name="plan_scope_class">die Stunde vom %1$s</string>
+    <string name="plan_scope_all">den ganzen Prüfungsabschnitt</string>
+    <string name="plan_exam">Prüfung:</string>
+    <string name="plan_time">Zeit:</string>
+    <string name="plan_heading">Was ich weiß, was mich verwirrt und was mir fehlt</string>
+    <string name="plan_empty">Ich fange bei null an.</string>
 </resources>

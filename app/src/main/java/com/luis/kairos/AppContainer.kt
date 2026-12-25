@@ -14,7 +14,6 @@ import com.luis.kairos.core.classroom.ClassroomConnection
 import com.luis.kairos.core.classroom.ClassroomSync
 import com.luis.kairos.core.classroom.HttpClassroomClient
 import com.luis.kairos.core.data.DeviceClock
-import com.luis.kairos.core.data.DraftRepository
 import com.luis.kairos.core.data.ExamRepository
 import com.luis.kairos.core.data.ExamSuggestionRepository
 import com.luis.kairos.core.data.Phase
@@ -23,6 +22,7 @@ import com.luis.kairos.core.data.SearchRepository
 import com.luis.kairos.core.data.SessionLogRepository
 import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.data.SettingsRepository
+import com.luis.kairos.core.data.StudyRepository
 import com.luis.kairos.core.data.SubjectRepository
 import com.luis.kairos.core.database.KairosDatabase
 import com.luis.kairos.core.database.MIGRATION_1_2
@@ -78,8 +78,8 @@ class AppContainer(
     val notes = NoteRepository(database.notes(), database.notebooks(), noteFiles, DeviceClock)
     val subjects = SubjectRepository(database.subjects(), DeviceClock, notes::deleteFilesOf)
     val exams = ExamRepository(database.exams(), DeviceClock)
-    val drafts = DraftRepository(database.drafts())
     val plannedSessions = PlannedSessionRepository(database.plannedSessions(), DeviceClock)
+    val study = StudyRepository(database.drafts(), plannedSessions, preferences(context, StudyRepository.FILE_NAME), DeviceClock)
     val sessionLog = SessionLogRepository(database.sessionLog(), DeviceClock)
     val search = SearchRepository(subjects.subjects, exams.upcoming(), database.searchRecents(), DeviceClock) {
         context.getString(R.string.search_exam, it)
@@ -153,6 +153,7 @@ class AppContainer(
                 .mapNotNull { (use, state) -> state.expiresAt?.takeIf { state.status == GoogleStatus.CONNECTED }?.let { use to it } }
                 .toMap()
         },
+        study.sessions,
     )
 
     private fun preferences(context: Context, name: String) =

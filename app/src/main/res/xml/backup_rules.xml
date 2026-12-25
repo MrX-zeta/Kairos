@@ -4,4 +4,5 @@
     <include domain="database" path="kairos.db" />
     <include domain="database" path="kairos.db-wal" />
     <include domain="file" path="datastore/kairos_settings.preferences_pb" />
+    <include domain="file" path="datastore/kairos_study.preferences_pb" />
 </full-backup-content>

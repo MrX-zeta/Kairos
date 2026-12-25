@@ -219,12 +219,22 @@ interface SearchRecentDao {
 
 @Dao
 interface NoteDao {
-    @Query("SELECT * FROM notes WHERE subject_id = :subjectId ORDER BY date DESC, id")
+    /** Sin los planes, igual que las cuentas de abajo. */
+    @Query("SELECT * FROM notes WHERE subject_id = :subjectId AND kind != 'PLAN' ORDER BY date DESC, id")
     fun observe(subjectId: Long): Flow<List<NoteEntity>>
 
     /** Las materias sin apuntes no salen. */
-    @Query("SELECT subject_id AS subjectId, COUNT(*) AS total, MAX(kind = 'SYLLABUS') AS hasSyllabus FROM notes GROUP BY subject_id")
+    @Query(
+        """
+        SELECT subject_id AS subjectId, COUNT(*) AS total, MAX(kind = 'SYLLABUS') AS hasSyllabus FROM notes
+        WHERE kind != 'PLAN' GROUP BY subject_id
+        """,
+    )
     fun observeCounts(): Flow<List<NoteCount>>
+
+    /** El plan más reciente. */
+    @Query("SELECT * FROM notes WHERE subject_id = :subjectId AND kind = 'PLAN' ORDER BY id DESC LIMIT 1")
+    fun observePlan(subjectId: Long): Flow<NoteEntity?>
 
     @Query("SELECT * FROM notes WHERE id = :id")
     fun observeOne(id: Long): Flow<NoteEntity?>
@@ -232,16 +242,13 @@ interface NoteDao {
     @Query("SELECT * FROM notes")
     suspend fun all(): List<NoteEntity>
 
-    /** Lo que falta subir: antes lo que se cortó, luego el temario y luego por orden. */
+    /** Lo que falta subir: antes lo que se cortó, luego el temario, luego por orden y al final los planes, que hablan de lo demás. */
     @Query(
         """
         SELECT * FROM notes WHERE upload IN ('SENDING', 'WAITING')
-        ORDER BY upload = 'SENDING' DESC, kind = 'SYLLABUS' DESC, id LIMIT 1
+        ORDER BY upload = 'SENDING' DESC, kind = 'SYLLABUS' DESC, kind = 'PLAN', id
         """,
     )
-    suspend fun nextToSend(): NoteEntity?
-
-    @Query("SELECT * FROM notes WHERE upload IN ('SENDING', 'WAITING')")
     suspend fun unsent(): List<NoteEntity>
 
     /** Google ya los tiene, pero aún los está leyendo. */
@@ -252,7 +259,7 @@ interface NoteDao {
     @Query("SELECT (SELECT MAX(id) FROM notes) FROM notes WHERE upload IN ('WAITING', 'SENDING', 'PROCESSING') LIMIT 1")
     fun observeUnfinished(): Flow<Long?>
 
-    @Query("SELECT upload FROM notes WHERE upload IN ('WAITING', 'SENDING', 'FAILED')")
+    @Query("SELECT upload FROM notes WHERE upload IN ('WAITING', 'SENDING', 'FAILED') AND kind != 'PLAN'")
     fun observeUnsent(): Flow<List<UploadState>>
 
     /** Los nombres ya elegidos en un cuaderno. */
@@ -275,11 +282,11 @@ interface NoteDao {
     )
     suspend fun sentTo(subjectId: Long, notebookId: Long): List<NoteEntity>
 
-    /** Lo que quitó en Gemini Notebook, menos lo de parciales pasados. Conserva su fuente, por si ya la devolvió. */
+    /** Lo que quitó en Gemini Notebook, menos lo de parciales pasados y los planes viejos. Conserva su fuente, por si ya la devolvió. */
     @Query(
         """
         UPDATE notes SET upload = 'WAITING', notebook_id = NULL, title = NULL
-        WHERE subject_id = :subjectId AND upload = 'REMOVED' AND (
+        WHERE subject_id = :subjectId AND upload = 'REMOVED' AND kind != 'PLAN' AND (
             notebook_id IS NULL
             OR notebook_id = (SELECT id FROM notebooks WHERE subject_id = :subjectId ORDER BY number DESC, part DESC LIMIT 1)
         )
@@ -288,7 +295,7 @@ interface NoteDao {
     suspend fun uploadAgain(subjectId: Long)
 
     @Query("UPDATE notes SET upload = 'FAILED', error = :error, source_id = NULL WHERE upload IN ('WAITING', 'SENDING')")
-    suspend fun failUnsent(error: String): Int
+    suspend fun failUnsent(error: String)
 
     /**
      * De una materia o, sin ella, de todas. Si Google no llegó a contestar, conserva su nombre para buscarlo antes de
@@ -376,27 +383,21 @@ interface NotebookDao {
 
 @Dao
 interface DraftDao {
-    /** Con [date], lo de repasar esa clase; sin ella, lo de preparar [examId] o, si aún no hay fecha, el examen que venga. */
-    @Query("SELECT text FROM drafts WHERE subject_id = :subjectId AND exam_id IS :examId AND date IS :date")
-    suspend fun find(subjectId: Long, examId: Long?, date: Long?): String?
+    /** El último que se escribió: cada vez que se guarda, su fila es nueva. */
+    @Query("SELECT text FROM drafts WHERE subject_id = :subjectId ORDER BY id DESC LIMIT 1")
+    suspend fun find(subjectId: Long): String?
 
-    @Query("DELETE FROM drafts WHERE subject_id = :subjectId AND exam_id IS :examId AND date IS :date")
-    suspend fun delete(subjectId: Long, examId: Long?, date: Long?)
+    @Query("DELETE FROM drafts WHERE subject_id = :subjectId")
+    suspend fun delete(subjectId: Long)
 
-    /** Si el examen se acaba de borrar, queda sin él; si se borró la materia, no se guarda. */
-    @Query(
-        """
-        INSERT INTO drafts (subject_id, exam_id, date, text)
-        SELECT id, (SELECT id FROM exams WHERE id = :examId), :date, :text FROM subjects WHERE id = :subjectId
-        """,
-    )
-    suspend fun insert(subjectId: Long, examId: Long?, date: Long?, text: String)
+    /** Si se borró la materia, no se guarda. */
+    @Query("INSERT INTO drafts (subject_id, text) SELECT id, :text FROM subjects WHERE id = :subjectId")
+    suspend fun insert(subjectId: Long, text: String)
 
+    /** Queda uno por materia, también si antes tenía de varias clases y exámenes. */
     @Transaction
-    suspend fun replace(subjectId: Long, examId: Long?, date: Long?, text: String) {
-        delete(subjectId, examId, date)
-        // Lo que se escribió antes de saber la fecha ya es de este examen.
-        if (examId != null) delete(subjectId, null, null)
-        if (text.isNotBlank()) insert(subjectId, examId, date, text)
+    suspend fun replace(subjectId: Long, text: String) {
+        delete(subjectId)
+        if (text.isNotBlank()) insert(subjectId, text)
     }
 }

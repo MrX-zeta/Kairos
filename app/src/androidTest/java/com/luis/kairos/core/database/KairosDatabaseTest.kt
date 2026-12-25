@@ -6,10 +6,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.luis.kairos.core.data.ClassTime
 import com.luis.kairos.core.data.DayStats
-import com.luis.kairos.core.data.DraftRepository
 import com.luis.kairos.core.data.Exam
 import com.luis.kairos.core.data.ExamRepository
-import com.luis.kairos.core.data.MAX_DRAFT_LENGTH
 import com.luis.kairos.core.data.NoteCount
 import com.luis.kairos.core.data.NoteKind
 import com.luis.kairos.core.data.NoteType
@@ -109,7 +107,7 @@ class KairosDatabaseTest {
     @Test
     fun los_apuntes_se_cuentan_por_materia_y_se_sabe_si_hay_temario() = runBlocking {
         val (first, second, empty) = List(3) { saveSubject(networks.copy(name = "Redes $it")).id }
-        val kinds = listOf(first to NoteKind.CLASS, first to NoteKind.SYLLABUS, second to NoteKind.CLASS)
+        val kinds = listOf(first to NoteKind.CLASS, first to NoteKind.SYLLABUS, second to NoteKind.CLASS, second to NoteKind.PLAN, empty to NoteKind.PLAN)
         database.notes().insert(
             kinds.mapIndexed { index, (id, kind) -> NoteEntity(0, id, kind, today.toEpochDay(), "$index", NoteType.PHOTO, null, UploadState.READY, createdAt = 0) },
         )
@@ -328,46 +326,6 @@ class KairosDatabaseTest {
         assertFalse(subjects.importCourses(listOf("c1", "c2"), mapOf("c1" to saved, "c2" to saved)))
         assertEquals(listOf(saved), subjects.subjects.first())
         assertEquals(emptyMap<String, Long>(), subjects.courseLinks.first())
-    }
-
-    @Test
-    fun lo_escrito_se_guarda_por_clase_y_por_examen_y_vacio_se_borra() = runBlocking {
-        val subject = saveSubject()
-        val drafts = DraftRepository(database.drafts())
-        drafts.saveOfClass(subject.id, today, "a")
-        drafts.saveOfClass(subject.id, today, "ab")
-        drafts.saveOfClass(subject.id, today.plusDays(1), "otra clase")
-        drafts.saveOfExam(subject.id, null, "antes de la fecha")
-        assertEquals("ab", drafts.ofClass(subject.id, today))
-        assertEquals(3, count("drafts"))
-
-        // Al registrar el examen, lo que se había escrito es suyo.
-        val exam = (exams.save(Exam(subject = subject, date = today.plusDays(9))) as SaveResult.Saved).id
-        assertEquals("antes de la fecha", drafts.ofExam(subject.id, exam))
-        drafts.saveOfExam(subject.id, exam, "x".repeat(MAX_DRAFT_LENGTH + 5))
-        assertEquals("", drafts.ofExam(subject.id, null))
-        assertEquals(MAX_DRAFT_LENGTH, drafts.ofExam(subject.id, exam).length)
-
-        // Borrar un examen se lleva lo suyo; vaciar, también.
-        exams.delete(exam)
-        drafts.saveOfClass(subject.id, today, " ")
-        assertEquals(1, count("drafts"))
-    }
-
-    @Test
-    fun deshacer_un_examen_no_pierde_lo_escrito() = runBlocking {
-        val subject = saveSubject()
-        val drafts = DraftRepository(database.drafts())
-        val exam = (exams.save(Exam(subject = subject, date = today.plusDays(9))) as SaveResult.Saved).id
-        drafts.saveOfExam(subject.id, exam, "memoria RAM ni idea")
-        exams.undoAdd(exam)
-        assertEquals("memoria RAM ni idea", drafts.ofExam(subject.id, null))
-        // Se deshizo mientras se guardaba, y la materia se borró.
-        drafts.saveOfExam(subject.id, exam, "algo más")
-        assertEquals("algo más", drafts.ofExam(subject.id, null))
-        subjects.delete(subject.id)
-        drafts.saveOfExam(subject.id, null, "nada")
-        assertEquals(0, count("drafts"))
     }
 
     private fun record(subjectId: Long?) = SessionRecord(

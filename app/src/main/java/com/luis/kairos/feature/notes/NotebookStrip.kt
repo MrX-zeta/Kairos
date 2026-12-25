@@ -178,7 +178,7 @@ internal fun NotebookStripRow(
 
 /** La causa y el código, sin datos de la cuenta. */
 @Composable
-private fun Note.reason(): String {
+internal fun Note.reason(): String {
     val problem = problem ?: return ""
     return when {
         !problem.unreadable -> refusal(problem.code).let { stringResource(it.cause.text, it.code) }

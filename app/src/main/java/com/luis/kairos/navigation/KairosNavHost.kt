@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -83,6 +84,7 @@ import com.luis.kairos.core.reminders.ACTION_CLASSROOM
 import com.luis.kairos.core.reminders.ACTION_EXAMS
 import com.luis.kairos.core.reminders.ACTION_NOTEBOOK
 import com.luis.kairos.core.reminders.ACTION_NOTES
+import com.luis.kairos.core.reminders.ACTION_PLAN
 import com.luis.kairos.core.reminders.ACTION_SESSION
 import com.luis.kairos.core.reminders.EXTRA_SUBJECT_ID
 import com.luis.kairos.core.timer.TimerStatus
@@ -97,14 +99,15 @@ import com.luis.kairos.feature.notes.AllNotesScreen
 import com.luis.kairos.feature.notes.AllNotesViewModel
 import com.luis.kairos.feature.notes.NewNotesForm
 import com.luis.kairos.feature.notes.NewNotesViewModel
-import com.luis.kairos.feature.notes.NewPhotosScreen
 import com.luis.kairos.feature.notes.NotesScreen
 import com.luis.kairos.feature.notes.NotesViewModel
 import com.luis.kairos.feature.notes.PhotoScreen
 import com.luis.kairos.feature.notes.PhotoViewModel
-import com.luis.kairos.feature.notes.PrepareExamScreen
-import com.luis.kairos.feature.notes.PrepareExamViewModel
-import com.luis.kairos.feature.notes.SaveNotesScreen
+import com.luis.kairos.feature.notes.ReadyScreen
+import com.luis.kairos.feature.notes.ReadyViewModel
+import com.luis.kairos.feature.notes.StudyScreen
+import com.luis.kairos.feature.notes.StudyStart
+import com.luis.kairos.feature.notes.StudyViewModel
 import com.luis.kairos.feature.search.SearchScreen
 import com.luis.kairos.feature.search.SearchViewModel
 import com.luis.kairos.feature.sessions.SessionFormScreen
@@ -154,12 +157,12 @@ private const val WITH_ID = "?$ID={$ID}"
 /** Con el `id` de la materia, y el de la foto en la segunda. */
 private const val SUBJECT_NOTES = "notes/subject"
 private const val PHOTO = "notes/photo"
-private const val PREPARE = "notes/prepare"
+private const val READY = "notes/ready"
 
-/** Lo que se va a guardar: en qué materia, 0 si llega de otra app, y si es de una clase o el temario. */
+/** «Preparar repaso»: de qué materia, 0 si llega de otra app; si lo que se agrega es de una clase o el temario, y cómo empieza. */
 private const val KIND = "kind"
-private const val NEW_PHOTOS = "notes/photos/{$ID}/{$KIND}"
-private const val SAVE_NOTES = "notes/save/{$ID}/{$KIND}"
+private const val START = "start"
+private const val STUDY = "notes/study/{$ID}/{$KIND}/{$START}"
 
 /** Las que entran desde el final. Las demás suben. */
 internal val Details = setOf(SETTINGS, APPEARANCE, LANGUAGE, CLASSROOM, NOTEBOOK, PREVIOUS_EXAMS, SUBJECT_NOTES + WITH_ID)
@@ -201,15 +204,20 @@ fun KairosNavHost(
     val editExam = { id: Long -> navController.open("$EXAM_FORM?$ID=$id") }
     var sessionsTab by rememberSaveable { mutableStateOf(SessionsTab.SCHEDULE) }
     val openNotes = { subjectId: Long -> navController.open("$SUBJECT_NOTES?$ID=$subjectId") }
-    val takePhotos = { subjectId: Long, kind: NoteKind -> navController.open(NEW_PHOTOS.with(subjectId, kind)) }
-    val prepare = { subjectId: Long -> navController.open("$PREPARE?$ID=$subjectId") }
+    val openReady = { subjectId: Long -> navController.open("$READY?$ID=$subjectId") }
+    val openStudy = { subjectId: Long, kind: NoteKind, start: StudyStart ->
+        navController.open(STUDY.replace("{$ID}", "$subjectId").replace("{$KIND}", kind.name).replace("{$START}", start.name))
+    }
+    val takePhotos = { subjectId: Long, kind: NoteKind -> openStudy(subjectId, kind, StudyStart.CAMERA) }
+    val prepare = { subjectId: Long -> openStudy(subjectId, NoteKind.CLASS, StudyStart.PREPARE) }
     // Los archivos que se van a revisar: la pantalla los copia en cuanto se abre.
     var shared by remember { mutableStateOf(emptyList<Uri>()) }
     val saveNotes = { files: List<Uri>, subjectId: Long, kind: NoteKind ->
         shared = files
-        navController.open(SAVE_NOTES.with(subjectId, kind))
+        openStudy(subjectId, kind, StudyStart.FILES)
     }
-    val showSaved = { route: String, subjectId: Long ->
+    // Lo que se cierra da lugar a los apuntes de su materia.
+    val showNotes = { route: String, subjectId: Long ->
         navController.popBackStack(route, inclusive = true)
         // Si se cambió de materia, sus apuntes toman el lugar de los que estaban abiertos.
         if (navController.currentBackStackEntry?.arguments?.getLong(ID) != subjectId) {
@@ -245,11 +253,21 @@ fun KairosNavHost(
         notes.forEach { titles += container.notebookTexts.freeSource(subject.name, it.kind, it.date, it.name, titles) }
         openOutside(container.noteFiles.share(notes, titles))
     }
-    // El mensaje nombra una fuente que solo está en los cuadernos de Kairos: sin uno, va completa.
-    val openNotebook = { message: String, source: String, notebook: SubjectNotebook? ->
-        val text = if (notebook == null) "$message\n\n${container.notebookTexts.instructions[source].orEmpty()}" else message
-        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(source, text))
-        openOutside(Intent(Intent.ACTION_VIEW, notebookUrl(notebook?.remoteId).toUri()))
+    val openNotebook = { notebook: SubjectNotebook -> openOutside(Intent(Intent.ACTION_VIEW, notebookUrl(notebook.remoteId).toUri())) }
+    val shareStudy = { subject: Subject, plan: Note, notes: List<Note> ->
+        val (name, text) = container.notebookTexts.instructions.entries.single()
+        shareNotes(subject, listOf(plan.copy(file = container.noteFiles.write(text), name = name), plan) + notes)
+    }
+    val scope = rememberCoroutineScope()
+    val studyNow = { subjectId: Long, notebook: SubjectNotebook ->
+        scope.launch {
+            // Antes de salir de Kairos: después, Android puede no dejar que empiece.
+            container.timer.startFocus(subjectId)
+            val word = resources.getString(R.string.study_word)
+            context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(word, word))
+            openNotebook(notebook)
+        }
+        Unit
     }
     val showSynced: (GoogleResult<Int>) -> Unit = { result ->
         syncNotice(result)?.let {
@@ -265,11 +283,11 @@ fun KairosNavHost(
                 navController.currentBackStackEntryFlow.first()
                 navController.open(if (opened.action == ACTION_NOTEBOOK) NOTEBOOK else CLASSROOM)
             }
-            ACTION_NOTES -> null.also {
+            ACTION_NOTES, ACTION_PLAN -> null.also {
                 val id = opened.getLongExtra(EXTRA_SUBJECT_ID, 0)
                 navController.currentBackStackEntryFlow.first()
                 // Una materia que no existe se cierra sola.
-                openNotes(id)
+                if (opened.action == ACTION_PLAN) openReady(id) else openNotes(id)
             }
             Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE -> null.also {
                 val files = opened.sharedFiles()
@@ -482,7 +500,7 @@ fun KairosNavHost(
                         onCamera = { takePhotos(id, it) },
                         onFiles = { files, kind -> saveNotes(files, id, kind) },
                         onOpen = openNote,
-                        onOpenNotebook = { openOutside(Intent(Intent.ACTION_VIEW, notebookUrl(it.remoteId).toUri())) },
+                        onOpenNotebook = openNotebook,
                         onShare = shareNotes,
                         onReconnect = { navController.open(NOTEBOOK) },
                         onPrepare = { prepare(id) },
@@ -499,55 +517,73 @@ fun KairosNavHost(
                         Modifier.safeDrawingPadding(),
                     )
                 }
-                form(PREPARE, navController) { id, close ->
-                    PrepareExamScreen(
+                over(STUDY) { entry ->
+                    val start = StudyStart.entries.find { it.name == entry.arguments?.getString(START) } ?: StudyStart.PREPARE
+                    StudyScreen(
                         viewModel {
-                            PrepareExamViewModel(
-                                id,
+                            NewNotesViewModel(
                                 createSavedStateHandle(),
-                                container.subjects.subjects,
-                                container.exams,
+                                container.noteFiles,
                                 container.notes,
-                                container.drafts,
-                                container.settings.settings,
-                                container.notebook.state,
+                                container.subjects.subjects,
                                 DeviceClock,
-                                container.scope,
-                                container.uploader::check,
+                                NewNotesForm(entry.subjectId, kind = entry.kind),
+                                step = if (start == StudyStart.PREPARE) 1 else 0,
+                                if (start == StudyStart.FILES) shared else emptyList(),
                             )
                         },
-                        onAddExam = { navController.open(SUBJECT_EXAM_FORM.replace("{$ID}", "$id")) },
-                        onSchedule = exams::schedule,
-                        // Se abre desde ellos.
-                        onNotes = close,
-                        onOpen = { message, notebook -> openNotebook(message, resources.getString(R.string.notebook_how_to_prepare), notebook) },
-                        onClose = close,
-                        Modifier.safeDrawingPadding(),
-                    )
-                }
-                over(NEW_PHOTOS) { entry ->
-                    NewPhotosScreen(
-                        viewModel {
-                            val form = NewNotesForm(entry.subjectId, kind = entry.kind)
-                            NewNotesViewModel(createSavedStateHandle(), container.noteFiles, container.notes, container.subjects.subjects, DeviceClock, form)
-                        },
+                        start,
                         container.noteFiles,
-                        onNotice = showFailed,
-                        onSaved = { id -> showSaved(NEW_PHOTOS, id) },
-                        onClose = { navController.popBackStack(NEW_PHOTOS, inclusive = true) },
-                        Modifier.safeDrawingPadding(),
-                    )
-                }
-                over(SAVE_NOTES) { entry ->
-                    SaveNotesScreen(
-                        viewModel {
-                            val form = NewNotesForm(entry.subjectId, kind = entry.kind)
-                            NewNotesViewModel(createSavedStateHandle(), container.noteFiles, container.notes, container.subjects.subjects, DeviceClock, form, shared)
+                        study = { id ->
+                            viewModel(key = "study-$id") {
+                                StudyViewModel(
+                                    id,
+                                    createSavedStateHandle(),
+                                    container.subjects.subjects,
+                                    container.exams,
+                                    container.notes,
+                                    container.study,
+                                    container.settings.settings,
+                                    DeviceClock,
+                                    container.scope,
+                                    container.notebookTexts::plan,
+                                )
+                            }
                         },
                         addSubject,
-                        onSaved = { id -> showSaved(SAVE_NOTES, id) },
+                        onAddExam = { id -> navController.open(SUBJECT_EXAM_FORM.replace("{$ID}", "$id")) },
+                        onSchedule = exams::schedule,
+                        onNotice = showFailed,
+                        onSaved = { id -> showNotes(STUDY, id) },
+                        onReady = { id ->
+                            navController.popBackStack(STUDY, inclusive = true)
+                            openReady(id)
+                        },
                         // Lo que llegó de otra app vuelve a ella.
-                        onClose = { if (entry.subjectId == null) activity?.finish() else navController.popBackStack(SAVE_NOTES, inclusive = true) },
+                        onClose = { if (entry.subjectId == null) activity?.finish() else navController.popBackStack(STUDY, inclusive = true) },
+                        Modifier.safeDrawingPadding(),
+                    )
+                }
+                form(READY, navController) { id, _ ->
+                    ReadyScreen(
+                        viewModel {
+                            ReadyViewModel(
+                                id,
+                                container.subjects.subjects,
+                                container.notes,
+                                container.notebook.state,
+                                container.uploader.active,
+                                container.study.session(id),
+                                DeviceClock,
+                                container.uploads::retry,
+                            )
+                        },
+                        onStudy = studyNow,
+                        onOpenNotebook = openNotebook,
+                        onOpenReminder = { navController.open("$SESSION_FORM?$ID=$it") },
+                        onConnect = { navController.open(NOTEBOOK) },
+                        onShare = shareStudy,
+                        onClose = { showNotes(READY + WITH_ID, id) },
                         Modifier.safeDrawingPadding(),
                     )
                 }
@@ -702,8 +738,6 @@ private fun NavGraphBuilder.form(
 private val NavBackStackEntry.subjectId: Long? get() = arguments?.getString(ID)?.toLongOrNull()?.takeIf { it > 0 }
 
 private val NavBackStackEntry.kind: NoteKind get() = NoteKind.entries.find { it.name == arguments?.getString(KIND) } ?: NoteKind.CLASS
-
-private fun String.with(subjectId: Long, kind: NoteKind) = replace("{$ID}", "$subjectId").replace("{$KIND}", kind.name)
 
 /** Lo que manda «Compartir». */
 private fun Intent.sharedFiles(): List<Uri> =

@@ -1,11 +1,10 @@
 package com.luis.kairos.core.notebook
 
 import android.content.Intent
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.emptyPreferences
 import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
+import com.luis.kairos.MemoryPreferences
+import com.luis.kairos.MovableClock
 import com.luis.kairos.core.data.NoteKind
 import com.luis.kairos.core.data.NoteType
 import com.luis.kairos.core.data.SubjectColor
@@ -20,13 +19,8 @@ import com.luis.kairos.core.google.GoogleResult
 import com.luis.kairos.core.google.GoogleStatus
 import com.luis.kairos.core.google.GoogleStore
 import java.io.File
-import java.time.Clock
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
-import java.time.ZoneOffset
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -78,8 +72,7 @@ class NotebookUploaderTest {
 
         assertEquals(listOf("Forense · Parcial 1"), google.notebooks.map { it.name })
         val names = listOf(
-            "Cómo repasar",
-            "Cómo preparar un examen",
+            "Cómo estudiar",
             "Forense temario 1",
             "Forense 14 ene 1",
             "Forense 14 ene 2",
@@ -88,7 +81,7 @@ class NotebookUploaderTest {
         )
         assertEquals(names, google.names())
         assertTrue(states().all { it == UploadState.READY })
-        assertEquals(7, database.notebooks().latest(1)?.sources)
+        assertEquals(6, database.notebooks().latest(1)?.sources)
         assertEquals(emptyList<Any>(), failures)
 
         // Sin nada pendiente no habla con Google.
@@ -110,7 +103,7 @@ class NotebookUploaderTest {
         assertTrue(uploader.run())
 
         assertEquals(1, google.notebooks.size)
-        assertEquals(listOf("Cómo repasar", "Cómo preparar un examen", "Forense 14 ene 1", "Forense 14 ene · Unidad 2"), google.names())
+        assertEquals(listOf("Cómo estudiar", "Forense 14 ene 1", "Forense 14 ene · Unidad 2"), google.names())
         assertTrue(states().all { it == UploadState.READY })
     }
 
@@ -156,7 +149,7 @@ class NotebookUploaderTest {
         add(photo())
         assertTrue(uploader.run())
         assertEquals(listOf("Forense · Parcial 1", "Forense · Parcial 2"), google.notebooks.map { it.name })
-        assertEquals(listOf("Cómo repasar", "Cómo preparar un examen", "Forense temario 1", "Forense 21 ene 1"), google.names(1))
+        assertEquals(listOf("Cómo estudiar", "Forense temario 1", "Forense 21 ene 1"), google.names(1))
     }
 
     @Test
@@ -164,7 +157,7 @@ class NotebookUploaderTest {
         add(*Array(60) { photo() })
         assertTrue(uploader.run())
         assertEquals(listOf("Forense · Parcial 1", "Forense · Parcial 1 (2)"), google.notebooks.map { it.name })
-        assertEquals(listOf(50, 14), listOf(0, 1).map { google.names(it).size })
+        assertEquals(listOf(50, 12), listOf(0, 1).map { google.names(it).size })
         assertEquals(60, (google.names(0) + google.names(1)).count { it.startsWith("Forense") })
         // 20 por minuto: tres segundos entre una y otra.
         assertTrue(waits.filter { it != 5_000L }.sum() >= 60 * 3_000L)
@@ -241,7 +234,7 @@ class NotebookUploaderTest {
         clock.now += TWO_MINUTES
         uploader.check(1)
         assertEquals(listOf(UploadState.READY, UploadState.REMOVED, UploadState.READY), states())
-        assertEquals(4, database.notebooks().latest(1)?.sources)
+        assertEquals(3, database.notebooks().latest(1)?.sources)
         assertTrue(File(folder, notes.all()[1].file).exists())
 
         add(photo())
@@ -428,6 +421,58 @@ class NotebookUploaderTest {
         assertEquals(emptyList<Any>(), failures)
     }
 
+    @Test
+    fun el_plan_va_al_final_despues_de_su_guia_y_nunca_dos_veces() = runBlocking {
+        // Un cuaderno de antes, sin la guía nueva.
+        add(photo())
+        uploader.run()
+        google.remove("Cómo estudiar")
+
+        add(plan("Mi plan · 1"), photo())
+        listOf("text", "text").forEach { step ->
+            google.lose = step
+            assertFalse(uploader.run())
+        }
+        google.lose = null
+        assertTrue(uploader.run())
+        assertEquals(listOf("Forense 14 ene 1", "Cómo estudiar", "Forense 14 ene 2", "Mi plan · 1"), google.names())
+        assertTrue(states().all { it == UploadState.READY })
+    }
+
+    @Test
+    fun el_plan_no_se_cuenta_entre_los_apuntes() = runBlocking {
+        val seen = mutableListOf<UploadProgress?>()
+        google.onSend = { seen += uploader.progress.value[1]?.copy(sent = null) }
+        add(plan("Mi plan · 1"), photo())
+        assertTrue(uploader.run())
+        assertEquals(setOf<UploadProgress?>(UploadProgress(1, 1, null)), seen.toSet())
+
+        // Si falla con otros, se avisa de los otros; si falla solo, se sabe que fue él.
+        google.failSources = GoogleResult.Forbidden("SERVICE_DISABLED")
+        add(plan("Mi plan · 2"), photo())
+        assertTrue(uploader.run())
+        google.failSources = null
+        uploader.retry(null)
+        assertTrue(uploader.run())
+        google.failSources = GoogleResult.Forbidden("SERVICE_DISABLED")
+        add(plan("Mi plan · 3"))
+        assertTrue(uploader.run())
+        assertEquals(listOf(1L to 1, 1L to 0), failures)
+
+        // Lo quitado se vuelve a subir, pero no los planes viejos.
+        google.failSources = null
+        uploader.retry(null)
+        uploader.run()
+        clock.now += TWO_MINUTES
+        google.remove(*google.names().toTypedArray())
+        uploader.check(1)
+        uploader.uploadAgain(1)
+        assertTrue(uploader.run())
+        assertEquals(listOf("Cómo estudiar", "Forense 14 ene 1", "Forense 14 ene 2"), google.names())
+    }
+
+    private fun plan(name: String) = note(NoteType.TEXT, name, NoteKind.PLAN)
+
     private fun photo(kind: NoteKind = NoteKind.CLASS) = note(NoteType.PHOTO, null, kind)
 
     private fun document(name: String) = note(NoteType.PDF, name, NoteKind.CLASS)
@@ -457,9 +502,10 @@ class NotebookUploaderTest {
     }
 
     private object Texts : NotebookTexts {
-        override val instructions = mapOf("Cómo repasar" to "# Cómo repasar", "Cómo preparar un examen" to "# Cómo preparar un examen")
+        override val instructions = mapOf("Cómo estudiar" to "# Cómo estudiar")
         override fun notebook(subject: String, number: Int, part: Int) = "$subject · Parcial $number" + if (part > 1) " ($part)" else ""
         override fun source(subject: String, kind: NoteKind, date: LocalDate, name: String?, count: Int): String {
+            if (kind == NoteKind.PLAN) return "$name" + if (count > 1) " ($count)" else ""
             val from = if (kind == NoteKind.SYLLABUS) "temario" else "${date.dayOfMonth} ene"
             return if (name == null) "$subject $from $count" else "$subject $from · $name" + if (count > 1) " ($count)" else ""
         }
@@ -550,22 +596,5 @@ class NotebookUploaderTest {
         override suspend fun authorize(account: String?) = AuthResult.Granted("t")
         override fun resultFrom(data: Intent?) = AuthResult.Granted("t")
         override suspend fun forget(token: String) = Unit
-    }
-
-    private class MemoryPreferences : DataStore<Preferences> {
-        override val data = MutableStateFlow(emptyPreferences())
-        override suspend fun updateData(transform: suspend (Preferences) -> Preferences) = transform(data.value).also { data.value = it }
-    }
-
-    private class MovableClock(day: LocalDate) : Clock() {
-        var now: Instant = day.atTime(9, 0).toInstant(ZoneOffset.UTC)
-
-        fun set(day: LocalDate) {
-            now = day.atTime(9, 0).toInstant(ZoneOffset.UTC)
-        }
-
-        override fun instant() = now
-        override fun getZone(): ZoneId = ZoneOffset.UTC
-        override fun withZone(zone: ZoneId) = this
     }
 }

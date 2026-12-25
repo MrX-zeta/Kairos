@@ -63,6 +63,7 @@
     <string name="reminder_exam_date">%1$s.</string>
     <string name="reminder_exam_date_time">%1$s at %2$s.</string>
     <string name="reminder_session">Time to study %1$s</string>
+    <string name="reminder_study">Open your notebook and write “%1$s”</string>
     <plurals name="reminder_session_count">
         <item quantity="one">You scheduled %d session.</item>
         <item quantity="other">You scheduled %d sessions.</item>
@@ -121,8 +122,7 @@
     <string name="notebook_lost_text">Sign in again to keep uploading your notes.</string>
     <string name="notebook_name">%1$s · Exam %2$d</string>
     <string name="notebook_syllabus">syllabus</string>
-    <string name="notebook_how_to_review">How to review</string>
-    <string name="notebook_how_to_prepare">How to prepare for an exam</string>
+    <string name="notebook_how_to_study">How to study</string>
     <string name="notebook_send_pending">Upload pending</string>
     <plurals name="notebook_waiting">
         <item quantity="one">%d waiting for internet</item>
@@ -465,7 +465,7 @@
         <item quantity="other">Exam in %d days</item>
     </plurals>
     <string name="notes_no_syllabus">No syllabus</string>
-    <string name="notes_classes">Classes</string>
+    <string name="notes_class_today">Today’s class</string>
     <string name="notes_syllabus">Syllabus</string>
     <string name="notes_empty_title">Add your notes</string>
     <string name="notes_empty_text">Take a photo of your notebook or choose the class PDF. You can also share it from another app.</string>
@@ -477,21 +477,19 @@
     <string name="notes_delete_title">Delete this note?</string>
     <string name="notes_delete_text">It is deleted from your phone. If it is already in your notebook, it stays there.</string>
     <string name="notes_no_app">There is no app on this phone to do that.</string>
-    <string name="notes_photos_title">New photos</string>
-    <string name="notes_photos_day">%1$s, %2$s</string>
-    <string name="notes_photos_syllabus">%1$s, syllabus</string>
     <string name="notes_photo_another">Take another</string>
     <string name="notes_photo_gallery">Choose photos</string>
-    <string name="notes_photos_done">Done</string>
-    <string name="notes_photos_notice">Check that they are readable. After “Done”, Kairos can no longer remove them from the notebook.</string>
     <string name="notes_photo_failed">The photo could not be read. Take it again.</string>
     <string name="notes_remove">Remove</string>
     <string name="notes_remove_named">Remove “%1$s”</string>
     <string name="notes_discard_text">You will lose the photos and files you added.</string>
-    <string name="notes_save_title">Save to Notes</string>
-    <string name="notes_save">Save</string>
-    <string name="notes_save_notice">Check the subject and the date. After “Save”, Kairos can no longer remove them from the notebook.</string>
-    <string name="notes_class">Class</string>
+    <string name="notes_add_title">Add notes</string>
+    <string name="notes_save_continue">Save and continue</string>
+    <string name="notes_save_only">Just save</string>
+    <string name="notes_save_in">Save to</string>
+    <string name="notes_other_date">Another date</string>
+    <string name="notes_saved_in">Saved to %1$s</string>
+    <string name="notes_class_of">Class on %1$s</string>
     <string name="notes_needs_subject">Your files will be saved in it. They are not lost.</string>
     <plurals name="notes_files">
         <item quantity="one">%d file</item>
@@ -531,23 +529,46 @@
         <item quantity="other">%d notes couldn’t be uploaded</item>
     </plurals>
     <string name="notes_upload_failed_notice">Tap to see why and try again.</string>
+    <string name="notes_plan_failed">Your plan couldn’t be uploaded</string>
     <string name="notes_upload_unreadable_file">“%1$s” may be password-protected or unreadable. (code %2$s)</string>
     <string name="notes_upload_unreadable_photo">Google couldn’t read the photo. (code %1$s)</string>
     <string name="notes_not_uploaded">Couldn’t be uploaded</string>
 
-    <!-- Repasar clase y Preparar examen -->
-    <plurals name="review_pending">
-        <item quantity="one">%d note is still to be uploaded. You can go on: Gemini will use it when it arrives.</item>
-        <item quantity="other">%d notes are still to be uploaded. You can go on: Gemini will use them when they arrive.</item>
-    </plurals>
+    <!-- Preparar repaso, «Repaso listo» y «Mi plan» -->
     <string name="study_title">Prepare review</string>
-    <string name="prepare_title">Prepare for exam</string>
-    <string name="prepare_no_date">No exam date yet</string>
-    <string name="prepare_add_date">add the exam date</string>
-    <string name="prepare_question">How ready are you for the exam?</string>
-    <string name="prepare_hint">Write it all together, however it comes out: what you know, what confuses you and what you haven’t seen.</string>
-    <string name="prepare_help_empty">If you don’t know anything, leave it empty. Gemini takes the topics from your syllabus and your notes.</string>
-    <string name="prepare_help_text">Order and mistakes don’t matter: Gemini checks it with questions.</string>
+    <string name="study_step_spoken">Step %1$d of %2$d, %3$s</string>
+    <string name="study_step_know">What you know</string>
+    <string name="study_step_when">When</string>
+    <string name="study_continue">Continue</string>
+    <string name="study_scope">What do you want to review?</string>
+    <string name="study_scope_class">Last class</string>
+    <string name="study_scope_all">Whole exam period</string>
+    <string name="study_question">What do you know and what confuses you?</string>
+    <string-array name="study_hints">
+        <item>I already understand…</item>
+        <item>I’m confused by…</item>
+        <item>I didn’t see or missed…</item>
+        <item>My teacher grades… (if you already know)</item>
+        <item>The last exam had… (if you have it)</item>
+    </string-array>
+    <string name="study_help">Write only what applies, in any order. If it’s your first time with this teacher, leave that out.</string>
+    <string name="study_exam_date">Exam date</string>
+    <string name="study_remind">Remind me to study</string>
+    <string name="study_done">Get it ready</string>
+    <string name="study_word">Let’s start</string>
+    <string name="ready_title">Review ready</string>
+    <string name="ready_write">Write “%1$s”</string>
+    <string name="ready_text">On your computer, open the notebook at notebook.google.com. Your notes and your plan are there.</string>
+    <string name="ready_uploading">Uploading your plan</string>
+    <string name="ready_offline">It will upload on its own once you’re online</string>
+    <string name="ready_offline_wifi">It will upload on its own once there’s Wi-Fi</string>
+    <string name="ready_offline_text">You can close this now.</string>
+    <string name="ready_saved">Your plan is on your phone</string>
+    <string name="ready_saved_text">Connect Gemini Notebook to upload it with your notes, or share them with another app.</string>
+    <string name="ready_connect">Connect Gemini Notebook</string>
+    <string name="ready_notebook">Notebook</string>
+    <string name="ready_reminder">Reminder</string>
+    <string name="ready_start">Study now</string>
     <string name="prepare_found">Exam on %1$s?</string>
     <string name="prepare_change_question">Change to %1$s?</string>
     <string name="prepare_change">Change</string>
@@ -564,23 +585,20 @@
         <item quantity="one">An hour and a half</item>
         <item quantity="other">About %d and a half hours</item>
     </plurals>
-    <string name="prepare_in_notebook">In your notebook</string>
-    <string name="prepare_in_notes">In your notes</string>
-    <string name="prepare_nothing">Nothing yet</string>
-    <plurals name="prepare_photos">
-        <item quantity="one">%d photo</item>
-        <item quantity="other">%d photos</item>
+    <plurals name="plan_sessions">
+        <item quantity="one">%1$d session of %2$d minutes</item>
+        <item quantity="other">%1$d sessions of %2$d minutes</item>
     </plurals>
-    <string name="prepare_photos_files">%1$s and %2$s</string>
-    <string name="prepare_empty_title">Open the notebook with nothing?</string>
-    <string name="prepare_empty_text">It has no syllabus, photos or files, and you didn’t write anything: Gemini won’t know what your exam covers.</string>
-    <string name="prepare_empty_open">Open anyway</string>
-    <string name="prepare_message">Prepare me for the %1$s exam, following “%2$s”.</string>
-    <string name="prepare_message_date">The exam is on %1$s.</string>
-    <plurals name="prepare_message_sessions">
-        <item quantity="one">I have %1$d session of %2$d minutes to study.</item>
-        <item quantity="other">I have %1$d sessions of %2$d minutes to study.</item>
-    </plurals>
-    <string name="prepare_message_text">Where I stand: %1$s</string>
-    <string name="prepare_message_zero">I’m starting from scratch.</string>
+    <string name="plan_name">My plan · %1$s</string>
+    <!-- Patrones de DateTimeFormatter: «24 de diciembre de 2026, 18:05» y «jueves 7 de enero de 2027» -->
+    <string name="plan_name_pattern">MMMM d, yyyy, HH:mm</string>
+    <string name="plan_date_pattern">EEEE, MMMM d, yyyy</string>
+    <string name="plan_subject">Subject:</string>
+    <string name="plan_scope">I want to cover:</string>
+    <string name="plan_scope_class">the class on %1$s</string>
+    <string name="plan_scope_all">the whole exam period</string>
+    <string name="plan_exam">Exam:</string>
+    <string name="plan_time">Time:</string>
+    <string name="plan_heading">What I know, what confuses me and what I’m missing</string>
+    <string name="plan_empty">I’m starting from scratch.</string>
 </resources>

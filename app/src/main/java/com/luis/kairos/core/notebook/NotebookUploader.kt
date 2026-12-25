@@ -1,5 +1,6 @@
 package com.luis.kairos.core.notebook
 
+import com.luis.kairos.core.data.NoteKind
 import com.luis.kairos.core.data.UploadState
 import com.luis.kairos.core.database.NoteDao
 import com.luis.kairos.core.database.NoteEntity
@@ -33,7 +34,7 @@ private const val READS = 12
 private const val SETTLES_MS = 120_000L
 
 /**
- * Sube los apuntes, de uno en uno. Cada paso queda anotado antes de darlo, así que se puede cortar en cualquier
+ * Sube los apuntes y los planes, de uno en uno. Cada paso queda anotado antes de darlo, así que se puede cortar en cualquier
  * momento: el siguiente intento mira qué hay en el cuaderno y sigue desde ahí, sin repetir nada.
  */
 class NotebookUploader(
@@ -43,7 +44,7 @@ class NotebookUploader(
     private val file: (String) -> File,
     private val texts: NotebookTexts,
     private val clock: Clock,
-    /** Avisa cuántos no se pudieron subir y de qué materia es el primero. */
+    /** Avisa cuántos apuntes no se pudieron subir y de qué materia es el primero. Con 0, fue solo el plan. */
     private val onFailed: (subjectId: Long, count: Int) -> Unit,
     private val wait: suspend (Long) -> Unit = { delay(it) },
 ) {
@@ -64,7 +65,7 @@ class NotebookUploader(
     val unsent: Flow<List<UploadState>> = notes.observeUnsent()
 
     // Solo dentro del turno.
-    private val failed = mutableListOf<Long>()
+    private val failed = mutableListOf<NoteEntity>()
     private val created = mutableSetOf<Long>()
     private var lastSent = 0L
 
@@ -85,15 +86,17 @@ class NotebookUploader(
         } finally {
             working.value = false
             meter.stop(finished)
-            if (failed.isNotEmpty()) onFailed(failed.first(), failed.size)
+            val (plans, others) = failed.partition { it.kind == NoteKind.PLAN }
+            (others + plans).firstOrNull()?.let { onFailed(it.subjectId, others.size) }
         }
     }
 
     private suspend fun sendAll(lastTry: Boolean): Boolean = try {
         repeat(READS) {
             while (true) {
-                val next = notes.nextToSend() ?: break
-                meter.update(notes.unsent(), next)
+                val unsent = notes.unsent()
+                val next = unsent.firstOrNull() ?: break
+                meter.update(unsent.filter { it.kind != NoteKind.PLAN }, next)
                 advance(next)
             }
             if (notes.processing().isEmpty()) return true
@@ -156,9 +159,8 @@ class NotebookUploader(
             failure == GoogleResult.Unauthorized -> true
             failure == GoogleResult.Offline || temporary && !lastTry -> false
             else -> {
-                val first = notes.nextToSend()
-                val count = notes.failUnsent(failure.code())
-                if (first != null) repeat(count) { failed += first.subjectId }
+                failed += notes.unsent()
+                notes.failUnsent(failure.code())
                 true
             }
         }
@@ -252,6 +254,10 @@ class NotebookUploader(
 
     private suspend fun send(note: NoteEntity, notebook: NotebookEntity, title: String): GoogleResult<Source> {
         val file = file(note.file)
+        if (note.kind == NoteKind.PLAN) {
+            pace()
+            return connection.addText(notebook.remoteId, title, file.readText())
+        }
         note.uploadLink?.let { link ->
             when (val received = connection.received(link)) {
                 is GoogleResult.Success -> {
@@ -284,7 +290,7 @@ class NotebookUploader(
 
     private suspend fun fail(note: NoteEntity) {
         notes.update(note.copy(upload = UploadState.FAILED))
-        failed += note.subjectId
+        failed += note
     }
 
     private suspend fun readAgain() = notes.processing().groupBy { it.notebookId }.forEach { (notebookId, group) ->

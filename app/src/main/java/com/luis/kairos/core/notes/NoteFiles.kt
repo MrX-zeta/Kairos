@@ -36,6 +36,7 @@ val NoteType.mimeType: String
         NoteType.PHOTO -> "image/jpeg"
         NoteType.PDF -> "application/pdf"
         NoteType.PPTX -> "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        NoteType.TEXT -> "text/markdown"
     }
 
 /** Lo que se ofrece en el selector de documentos. Es solo un filtro: al copiarlo se revisa por dentro. */
@@ -136,6 +137,12 @@ class NoteFiles(private val context: Context) {
         } finally {
             delete(copy)
         }
+    }
+
+    /** Guarda un texto de Kairos y dice con qué nombre quedó. */
+    fun write(text: String): String = newName("md").also {
+        folder.mkdirs()
+        file(it).writeText(text)
     }
 
     fun delete(name: String) {
