@@ -295,7 +295,7 @@ private fun Minutes(label: Int, options: List<Int>, selected: Int, accent: Color
                         "$minutes",
                         Modifier.clearAndSetSemantics { contentDescription = spoken },
                         color = if (chosen) colors.onPrimary else colors.onSurface,
-                        style = type.symbol.copy(fontSize = 18.sp, lineHeight = 23.sp),
+                        style = type.symbol(18.sp, 23.sp),
                     )
                 }
             }

@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -70,7 +71,8 @@ private const val CELL_OFF = 0.2f
 /**
  * El cronómetro, como lo dibuja cada estilo. [remainingMs] se lee al dibujar. [session] es la que
  * corre o, en un descanso, la que acaba de terminar, de [sessions]. [subject] es la materia elegida:
- * nulo mientras se lee, y vacío si no hay. Con [onEnd], el botón de terminar ocupa el lugar de [next].
+ * nulo mientras se lee, y vacío si no hay. Con [still] no se mueve solo. Con [onEnd], el botón de
+ * terminar ocupa el lugar de [next].
  */
 @Composable
 fun SessionClock(
@@ -88,10 +90,12 @@ fun SessionClock(
     next: String,
     modifier: Modifier = Modifier,
     onEnd: (() -> Unit)? = null,
+    still: Boolean = false,
 ) = when (KairosTheme.style) {
     AppStyle.KAIROS -> KairosClock(phase, paused, remainingMs, totalMs, session, label, detail, next, modifier, sessions, onEnd)
     AppStyle.CESIUM -> CesiumClock(phase, paused, remainingMs, totalMs, label, shortDetail, detail, next, modifier, onEnd)
     AppStyle.TERMINAL -> TerminalClock(phase, idle, paused, remainingMs, totalMs, session, sessions, subject, label, detail, next, modifier, onEnd)
+    AppStyle.LANTERN -> LanternClock(phase, idle, paused, remainingMs, totalMs, session, sessions, label, detail, next, modifier, onEnd, still)
 }
 
 /**
@@ -278,7 +282,7 @@ private fun rememberPhaseTone(phase: Phase, paused: Boolean): PhaseTone {
 
 /** Marcas transcurridas. Al cambiar de fase recorre la carátula; después sigue al tiempo tal cual. */
 @Composable
-private fun rememberElapsedMarks(phase: Phase, remainingMs: () -> Long, totalMs: Long): State<Float> {
+internal fun rememberElapsedMarks(phase: Phase, remainingMs: () -> Long, totalMs: Long): State<Float> {
     val current by rememberUpdatedState({ elapsedMarks(remainingMs(), totalMs) })
     val marks = remember { Animatable(current()) }
     LaunchedEffect(phase) {
@@ -320,11 +324,18 @@ internal fun DrawScope.drawRay(center: Offset, unit: Float, mark: Float, reach: 
 internal fun cycleDone(phase: Phase, session: Int, marks: Float): Float =
     if (phase == Phase.FOCUS) session - 1 + marks / MARKS else session.toFloat()
 
-/** Las sesiones antes del descanso largo, un tramo por cada una. */
+/** Las sesiones antes del descanso largo, un tramo por cada una. [point] dibuja algo en la punta del que va a la mitad. */
 @Composable
-private fun Cycle(phase: Phase, session: Int, sessions: Int, elapsed: State<Float>, accent: ColorProducer) {
-    val track = KairosTheme.colors.surfaceContainerHigh
-    Canvas(Modifier.size(width = 52.dp * sessions - 8.dp, height = 6.dp)) {
+internal fun Cycle(
+    phase: Phase,
+    session: Int,
+    sessions: Int,
+    elapsed: State<Float>,
+    accent: ColorProducer,
+    track: Color = KairosTheme.colors.surfaceContainerHigh,
+    point: DrawScope.(Offset) -> Unit = {},
+) {
+    Canvas(Modifier.graphicsLayer().size(width = 52.dp * sessions - 8.dp, height = 6.dp)) {
         val done = cycleDone(phase, session, elapsed.value)
         val width = 44.dp.toPx()
         val radius = CornerRadius(size.height / 2)
@@ -333,6 +344,7 @@ private fun Cycle(phase: Phase, session: Int, sessions: Int, elapsed: State<Floa
             drawRoundRect(track, start, Size(width, size.height), radius)
             val part = (done - it).coerceIn(0f, 1f)
             if (part > 0f) drawRoundRect(accent(), start, Size(width * part, size.height), radius)
+            if (part > 0f && part < 1f) point(start + Offset(width * part, size.height / 2))
         }
     }
 }

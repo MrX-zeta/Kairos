@@ -11,7 +11,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.luis.kairos.R
 import com.luis.kairos.core.data.ClassTime
@@ -80,7 +79,7 @@ internal fun ExamDays(days: Int, number: Color, label: Color, modifier: Modifier
     ) {
         FittedText(
             if (days == 0) stringResource(R.string.exam_today) else "$days",
-            KairosTheme.type.symbol.copy(fontSize = 30.sp, lineHeight = 34.sp, letterSpacing = (-0.03).em),
+            KairosTheme.type.symbol(30.sp, 34.sp),
             number,
         )
         if (days > 0) FittedText(pluralStringResource(R.plurals.exam_days, days), KairosTheme.type.label, label)

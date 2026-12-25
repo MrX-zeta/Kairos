@@ -363,6 +363,90 @@ private val MintLight = scheme(
     border = Color(0xFF121C19),
 )
 
+private val Will = scheme(
+    background = Color(0xFF08120F),
+    surface = Color(0xFF10201B),
+    elevated = Color(0xFF1B312A),
+    text = Color(0xFFF0F7F2),
+    textSecondary = Color(0xFF9CB3A9),
+    focus = Color(0xFF5FE0B0),
+    rest = Color(0xFFE6C079),
+    exam = Color(0xFFFF8A66),
+    onAccent = Color(0xFF06120D),
+)
+
+private val WillLight = scheme(
+    background = Color(0xFFE1EDE7),
+    surface = Color(0xFFF1F8F4),
+    elevated = Color(0xFFD1E0D9),
+    text = Color(0xFF131C18),
+    textSecondary = Color(0xFF526059),
+    focus = Color(0xFF04976E),
+    rest = Color(0xFFA48038),
+    exam = Color(0xFFD46340),
+    onAccent = Color(0xFF06120D),
+    focusText = Color(0xFF036D4F),
+    restText = Color(0xFF7C5901),
+    examText = Color(0xFFA73A14),
+    onText = Color(0xFFF1F8F4),
+)
+
+private val Fear = scheme(
+    background = Color(0xFF0E1013),
+    surface = Color(0xFF191C20),
+    elevated = Color(0xFF272C32),
+    text = Color(0xFFF5F6F7),
+    textSecondary = Color(0xFFA6ACB3),
+    focus = Color(0xFFEBDC55),
+    rest = Color(0xFF8FB3C9),
+    exam = Color(0xFFF58A7A),
+    onAccent = Color(0xFF13120A),
+)
+
+private val FearLight = scheme(
+    background = Color(0xFFEBEAE0),
+    surface = Color(0xFFF7F6F0),
+    elevated = Color(0xFFDEDCCE),
+    text = Color(0xFF1B1A12),
+    textSecondary = Color(0xFF5E5D50),
+    focus = Color(0xFFA67E04),
+    rest = Color(0xFF3D8CB6),
+    exam = Color(0xFFCC6657),
+    onAccent = Color(0xFF13120A),
+    focusText = Color(0xFF785A00),
+    restText = Color(0xFF06658E),
+    examText = Color(0xFFA13F33),
+    onText = Color(0xFFF7F6F0),
+)
+
+private val Hope = scheme(
+    background = Color(0xFF081019),
+    surface = Color(0xFF101C29),
+    elevated = Color(0xFF1B2B3C),
+    text = Color(0xFFEFF6FC),
+    textSecondary = Color(0xFF9AAEC0),
+    focus = Color(0xFF5CBDFF),
+    rest = Color(0xFFF0C489),
+    exam = Color(0xFFFF8F86),
+    onAccent = Color(0xFF04101B),
+)
+
+private val HopeLight = scheme(
+    background = Color(0xFFE2EBF2),
+    surface = Color(0xFFF1F7FB),
+    elevated = Color(0xFFD1DEE7),
+    text = Color(0xFF131A20),
+    textSecondary = Color(0xFF535E67),
+    focus = Color(0xFF228CCB),
+    rest = Color(0xFFA97B39),
+    exam = Color(0xFFCE635C),
+    onAccent = Color(0xFF04101B),
+    focusText = Color(0xFF026496),
+    restText = Color(0xFF815609),
+    examText = Color(0xFFA33C38),
+    onText = Color(0xFFF1F7FB),
+)
+
 fun AppTheme.colorScheme(light: Boolean): ColorScheme = when (this) {
     AppTheme.EMBER -> if (light) EmberLight else Ember
     AppTheme.STEEL -> if (light) SteelLight else Steel
@@ -373,6 +457,9 @@ fun AppTheme.colorScheme(light: Boolean): ColorScheme = when (this) {
     AppTheme.AMBER -> if (light) AmberLight else Amber
     AppTheme.MAGENTA -> if (light) MagentaLight else Magenta
     AppTheme.MINT -> if (light) MintLight else Mint
+    AppTheme.WILL -> if (light) WillLight else Will
+    AppTheme.FEAR -> if (light) FearLight else Fear
+    AppTheme.HOPE -> if (light) HopeLight else Hope
 }
 
 val ColorScheme.isLight: Boolean get() = background.luminance() > 0.5f
@@ -390,6 +477,9 @@ val ColorScheme.tertiaryBlock: Color get() = tertiaryFixed
 /** El bloque de Cesio en pausa: el color de su fase, suavizado. Con más, el texto no llega a 4.5 a 1. */
 internal fun ColorScheme.paused(block: Color): Color =
     block.copy(alpha = if (isLight) 0.45f else 0.30f).compositeOver(surfaceContainerHigh)
+
+/** El centro del reloj de Linterna, alumbrado con el color de su fase. */
+internal fun ColorScheme.lit(accent: Color): Color = accent.copy(alpha = 0.18f).compositeOver(surface)
 
 /** Fondo de archivar; eliminar usa `error`. Ambos llevan `onError` encima. */
 @Suppress("UnusedReceiverParameter")

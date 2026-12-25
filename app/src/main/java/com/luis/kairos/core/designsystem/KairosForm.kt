@@ -408,7 +408,7 @@ fun KairosButton(
                 else -> colors.onSurfaceVariant
             },
             textAlign = TextAlign.Center,
-            style = KairosTheme.type.title,
+            style = KairosTheme.type.button,
         )
     }
 }

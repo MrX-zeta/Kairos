@@ -136,7 +136,7 @@ private fun Tile(name: String, value: String, container: Color, nameColor: Color
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(name, Modifier.onBorder(12.dp, container), color = nameColor, style = KairosTheme.type.data)
-        FittedText(value, KairosTheme.type.symbol.copy(fontSize = 24.sp, lineHeight = 31.sp), valueColor)
+        FittedText(value, KairosTheme.type.symbol(24.sp, 31.sp), valueColor)
     }
 }
 
@@ -196,7 +196,7 @@ private fun SubjectBar(focus: SubjectFocus, fraction: Float) {
         // Los anchos van en sp, para que quepan con cualquier letra.
         FittedText(
             focus.subject?.symbol ?: "—",
-            type.symbol.copy(fontSize = 18.sp, lineHeight = 23.sp),
+            type.symbol(18.sp, 23.sp),
             ink,
             Modifier.width(with(density) { 28.sp.toDp() }),
             asWritten = true,

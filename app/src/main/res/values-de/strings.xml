@@ -378,6 +378,8 @@
     <string name="style_cesium_detail">Farbblock</string>
     <string name="style_terminal">Terminal</string>
     <string name="style_terminal_detail">Textblatt</string>
+    <string name="style_lantern">Laterne</string>
+    <string name="style_lantern_detail">Lichtwellen</string>
     <string name="theme_ember">Glut</string>
     <string name="theme_steel">Stahl</string>
     <string name="theme_bone">Knochen</string>
@@ -387,6 +389,9 @@
     <string name="theme_amber">Bernstein</string>
     <string name="theme_magenta">Magenta</string>
     <string name="theme_mint">Minze</string>
+    <string name="theme_will">Wille</string>
+    <string name="theme_fear">Furcht</string>
+    <string name="theme_hope">Hoffnung</string>
     <string name="appearance_mode">Modus</string>
     <string name="mode_system">System</string>
     <string name="mode_light">Hell</string>

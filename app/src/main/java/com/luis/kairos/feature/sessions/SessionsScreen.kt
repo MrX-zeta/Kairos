@@ -331,7 +331,7 @@ private fun Planned(sessions: List<PlannedSession>, today: LocalDate, onEdit: (L
                     // Repite el nombre: TalkBack no lo lee.
                     FittedText(
                         session.subject.symbol,
-                        type.symbol.copy(fontSize = 26.sp, lineHeight = 32.sp),
+                        type.symbol(26.sp, 32.sp),
                         session.subject.color.ink,
                         Modifier
                             .width(with(LocalDensity.current) { 42.sp.toDp() })

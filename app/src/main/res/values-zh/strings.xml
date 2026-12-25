@@ -365,6 +365,8 @@
     <string name="style_cesium_detail">色块</string>
     <string name="style_terminal">终端</string>
     <string name="style_terminal_detail">文字纸页</string>
+    <string name="style_lantern">提灯</string>
+    <string name="style_lantern_detail">光波</string>
     <string name="theme_ember">余烬</string>
     <string name="theme_steel">钢</string>
     <string name="theme_bone">骨白</string>
@@ -374,6 +376,9 @@
     <string name="theme_amber">琥珀</string>
     <string name="theme_magenta">品红</string>
     <string name="theme_mint">薄荷</string>
+    <string name="theme_will">意志</string>
+    <string name="theme_fear">恐惧</string>
+    <string name="theme_hope">希望</string>
     <string name="appearance_mode">模式</string>
     <string name="mode_system">跟随系统</string>
     <string name="mode_light">浅色</string>

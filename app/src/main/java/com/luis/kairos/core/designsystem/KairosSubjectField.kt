@@ -114,7 +114,7 @@ internal fun SubjectMenu(open: Boolean, onDismiss: () -> Unit, subjects: List<Su
 @Composable
 private fun Symbol(subject: Subject) = FittedText(
     subject.symbol,
-    KairosTheme.type.symbol.copy(fontSize = 26.sp, lineHeight = 32.sp),
+    KairosTheme.type.symbol(26.sp, 32.sp),
     subject.color.ink,
     Modifier.clearAndSetSemantics {},
     asWritten = true,

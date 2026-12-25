@@ -3,6 +3,7 @@ package com.luis.kairos.core.designsystem
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import com.luis.kairos.core.data.AppStyle
 import com.luis.kairos.core.data.AppTheme
 import com.luis.kairos.core.data.SubjectColor
 import org.junit.Assert.assertEquals
@@ -41,6 +42,18 @@ class ContrastTest {
                 Pair("$theme eliminar", c.onError to c.error),
                 Pair("$theme archivar", c.onError to c.archive),
             )
+        },
+    )
+
+    @Test
+    fun `el centro del reloj de Linterna cumple 4,5 a 1`() = assertContrast(
+        4.5f,
+        AppTheme.entries.filter { it.style == AppStyle.LANTERN }.flatMap { theme ->
+            listOf(theme.colorScheme(light = false), theme.colorScheme(light = true)).flatMap { c ->
+                listOf(c.primary to c.primaryText, c.secondary to c.secondaryText).flatMap { (accent, label) ->
+                    listOf(label, c.onSurface, c.onSurfaceVariant).map { Pair("$theme, claro ${c.isLight}", it to c.lit(accent)) }
+                }
+            }
         },
     )
 

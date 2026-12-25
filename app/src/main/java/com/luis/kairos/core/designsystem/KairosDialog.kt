@@ -18,7 +18,6 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -87,7 +86,7 @@ private fun DialogButton(text: String, container: Color, content: Color, onClick
             .padding(KairosTheme.spacing.betweenCards),
         contentAlignment = Alignment.Center,
     ) {
-        FittedText(text, KairosTheme.type.body.copy(fontWeight = FontWeight.SemiBold), content)
+        FittedText(text, KairosTheme.type.dialogButton, content)
     }
 }
 

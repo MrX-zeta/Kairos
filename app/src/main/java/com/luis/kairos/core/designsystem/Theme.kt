@@ -18,7 +18,12 @@ private val LocalStyle = staticCompositionLocalOf { AppStyle.KAIROS }
 private val RoundShapes = KairosShapes()
 private val SquareShapes = KairosShapes(square = true)
 
-private val AppStyle.type: KairosType get() = if (this == AppStyle.TERMINAL) TerminalType else InterType
+private val AppStyle.type: KairosType
+    get() = when (this) {
+        AppStyle.KAIROS, AppStyle.CESIUM -> InterType
+        AppStyle.TERMINAL -> TerminalType
+        AppStyle.LANTERN -> LanternType
+    }
 private val AppStyle.shapes: KairosShapes get() = if (this == AppStyle.TERMINAL) SquareShapes else RoundShapes
 
 private fun KairosShapes.material() = Shapes(small = tab, medium = control, large = card, extraLarge = clock)
