@@ -38,7 +38,7 @@ keyPassword=
 
 ## 4. Compilar
 
-Antes de cada versión nueva, en `app/build.gradle.kts` sube `versionCode` en 1 y cambia `versionName`. La 1.0.0 se publica con el `versionCode` más alto; los anteriores solo se probaron.
+La 1.0.0 se publica con el `versionCode` 7, que ya está puesto; del 1 al 6 solo se probaron. Antes de cada versión siguiente, en `app/build.gradle.kts` sube `versionCode` en 1 y cambia `versionName`.
 
 ```powershell
 .\gradlew.bat assembleRelease
@@ -139,7 +139,8 @@ Kairos es una app de Android para estudiar con Pomodoro. Funciona sin cuenta y s
 - Materias, horario y exámenes, con avisos 7 días y 1 día antes.
 - Estadísticas de lo que estudias, por día y por materia.
 - Apuntes por clase: fotos, PDF y PPTX.
-- Dos estilos, seis paletas y modo claro u oscuro.
+- Preparar repaso: en tres pasos eliges los apuntes, dices qué sabes y qué te confunde, y cuándo es tu examen. Kairos arma la guía y el plan.
+- Cuatro estilos con doce colores: Kairos, Cesio, Terminal y Linterna, en modo claro u oscuro.
 - Español, inglés, francés, alemán y chino.
 
 **Con una cuenta de Google (opcional)**
