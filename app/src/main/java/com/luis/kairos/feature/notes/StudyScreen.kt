@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -68,6 +67,7 @@ import com.luis.kairos.core.designsystem.KairosTextArea
 import com.luis.kairos.core.designsystem.KairosTextButton
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.KairosTimeDialog
+import com.luis.kairos.core.designsystem.Text
 import com.luis.kairos.core.designsystem.Touch
 import com.luis.kairos.core.designsystem.ViewShift
 import com.luis.kairos.core.designsystem.dateText

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,6 +31,7 @@ import com.luis.kairos.core.designsystem.KairosSubjectField
 import com.luis.kairos.core.designsystem.KairosSwitchRow
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.KairosTimeDialog
+import com.luis.kairos.core.designsystem.Text
 import com.luis.kairos.core.designsystem.elevated
 import com.luis.kairos.core.designsystem.rememberTimeFormat
 import java.time.LocalDate

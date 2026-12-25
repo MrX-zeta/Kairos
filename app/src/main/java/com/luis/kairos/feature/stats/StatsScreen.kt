@@ -1,25 +1,19 @@
 package com.luis.kairos.feature.stats
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -40,10 +34,15 @@ import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.data.SubjectFocus
 import com.luis.kairos.core.designsystem.FittedText
+import com.luis.kairos.core.designsystem.KairosBar
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.KairosTitle
+import com.luis.kairos.core.designsystem.Text
 import com.luis.kairos.core.designsystem.elevated
 import com.luis.kairos.core.designsystem.ink
+import com.luis.kairos.core.designsystem.onBorder
 import com.luis.kairos.core.designsystem.reliefScroll
+import com.luis.kairos.core.designsystem.titleRoom
 import java.time.LocalDate
 import java.time.YearMonth
 import kotlin.math.ceil
@@ -73,12 +72,7 @@ internal fun StatsScreen(
                 .padding(horizontal = margin),
             contentAlignment = Alignment.CenterStart,
         ) {
-            Text(
-                stringResource(R.string.nav_stats),
-                Modifier.semantics { heading() },
-                color = KairosTheme.colors.onSurface,
-                style = KairosTheme.type.screenTitle,
-            )
+            KairosTitle(stringResource(R.string.nav_stats), KairosTheme.type.screenTitle, prompt = true)
         }
         if (state == null) return@Column
         Column(
@@ -135,12 +129,13 @@ private fun Tile(name: String, value: String, container: Color, nameColor: Color
     Column(
         modifier
             .semantics(mergeDescendants = true) {}
-            .elevated(KairosTheme.shapes.card, container)
             .heightIn(min = 82.dp)
+            .then(if (container == KairosTheme.colors.surface) Modifier.titleRoom() else Modifier)
+            .elevated(KairosTheme.shapes.card, container)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(name, color = nameColor, style = KairosTheme.type.data)
+        Text(name, Modifier.onBorder(12.dp, container), color = nameColor, style = KairosTheme.type.data)
         FittedText(value, KairosTheme.type.symbol.copy(fontSize = 24.sp, lineHeight = 31.sp), valueColor)
     }
 }
@@ -152,13 +147,16 @@ private fun BySubject(subjects: List<SubjectFocus>) {
     Column(
         Modifier
             .fillMaxWidth()
+            .titleRoom()
             .elevated(KairosTheme.shapes.card, colors.surface)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
             stringResource(R.string.stats_by_subject),
-            Modifier.semantics { heading() },
+            Modifier
+                .onBorder(14.dp, colors.surface)
+                .semantics { heading() },
             color = colors.onSurface,
             style = type.support.copy(fontWeight = FontWeight.SemiBold),
         )
@@ -201,21 +199,9 @@ private fun SubjectBar(focus: SubjectFocus, fraction: Float) {
             type.symbol.copy(fontSize = 18.sp, lineHeight = 23.sp),
             ink,
             Modifier.width(with(density) { 28.sp.toDp() }),
+            asWritten = true,
         )
-        Box(
-            Modifier
-                .weight(1f)
-                .height(10.dp)
-                .clip(CircleShape)
-                .background(colors.surfaceContainerHigh),
-        ) {
-            Box(
-                Modifier
-                    .fillMaxWidth(fraction)
-                    .fillMaxHeight()
-                    .background(ink, CircleShape),
-            )
-        }
+        KairosBar(fraction, ink, Modifier.weight(1f))
         FittedText(
             hours,
             type.data.copy(textAlign = TextAlign.End),

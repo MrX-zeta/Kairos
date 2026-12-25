@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,11 +52,12 @@ import com.luis.kairos.core.designsystem.KairosSearchField
 import com.luis.kairos.core.designsystem.KairosSearchSuggestions
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.SearchSuggestion
-import com.luis.kairos.core.designsystem.toneIndication
+import com.luis.kairos.core.designsystem.Text
 import com.luis.kairos.core.designsystem.Touch
 import com.luis.kairos.core.designsystem.pressable
 import com.luis.kairos.core.designsystem.primaryText
 import com.luis.kairos.core.designsystem.rowMotion
+import com.luis.kairos.core.designsystem.toneIndication
 import java.time.LocalDate
 
 @Composable

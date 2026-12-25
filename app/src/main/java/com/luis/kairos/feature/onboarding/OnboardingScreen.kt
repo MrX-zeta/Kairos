@@ -37,7 +37,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -71,6 +70,7 @@ import com.luis.kairos.R
 import com.luis.kairos.core.designsystem.KairosButton
 import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.Text
 import com.luis.kairos.core.designsystem.Touch
 import com.luis.kairos.core.designsystem.pressable
 import kotlin.math.ceil

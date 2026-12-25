@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,11 +38,12 @@ import com.luis.kairos.core.designsystem.KairosLoader
 import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosSubscreenHeader
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.Text
 import com.luis.kairos.core.designsystem.dayText
 import com.luis.kairos.core.notes.NoteFiles
+import java.time.LocalDate
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 
 private const val MAX_ZOOM = 6f
 private const val DOUBLE_TAP_ZOOM = 2.5f

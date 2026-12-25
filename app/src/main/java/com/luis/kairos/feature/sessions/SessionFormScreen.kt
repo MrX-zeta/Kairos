@@ -1,7 +1,5 @@
 package com.luis.kairos.feature.sessions
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,7 +45,6 @@ import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.designsystem.FittedText
-import com.luis.kairos.core.designsystem.FocusBorder
 import com.luis.kairos.core.designsystem.KairosAddCard
 import com.luis.kairos.core.designsystem.KairosCalendar
 import com.luis.kairos.core.designsystem.KairosDialog
@@ -59,11 +55,14 @@ import com.luis.kairos.core.designsystem.KairosSessionCount
 import com.luis.kairos.core.designsystem.KairosSwitchRow
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.KairosTimeDialog
+import com.luis.kairos.core.designsystem.Text
+import com.luis.kairos.core.designsystem.chosen
 import com.luis.kairos.core.designsystem.container
 import com.luis.kairos.core.designsystem.dayText
 import com.luis.kairos.core.designsystem.elevated
 import com.luis.kairos.core.designsystem.ink
 import com.luis.kairos.core.designsystem.onSubject
+import com.luis.kairos.core.designsystem.panel
 import com.luis.kairos.core.designsystem.rememberTimeFormat
 import com.luis.kairos.core.designsystem.toneIndication
 import java.time.LocalDate
@@ -197,8 +196,8 @@ private fun SubjectTile(subject: Subject, selected: Boolean, modifier: Modifier 
         modifier
             .heightIn(min = 92.dp)
             .clip(shape)
-            .background(subject.color.container)
-            .then(if (selected) Modifier.border(FocusBorder, subject.color.ink, shape) else Modifier)
+            .panel(shape, subject.color.container, edge = subject.color.ink)
+            .then(if (selected) Modifier.chosen(subject.color.ink, shape) else Modifier)
             .selectable(selected, null, toneIndication(), role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 6.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
@@ -209,6 +208,7 @@ private fun SubjectTile(subject: Subject, selected: Boolean, modifier: Modifier 
             KairosTheme.type.symbol.copy(fontSize = 32.sp, lineHeight = 36.sp),
             subject.color.ink,
             Modifier.clearAndSetSemantics {},
+            asWritten = true,
         )
         Text(
             subject.name,

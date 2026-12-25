@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,6 +50,7 @@ import com.luis.kairos.core.designsystem.KairosButton
 import com.luis.kairos.core.designsystem.KairosSubscreenHeader
 import com.luis.kairos.core.designsystem.KairosSwitchRow
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.Text
 import com.luis.kairos.core.designsystem.elevated
 import com.luis.kairos.core.designsystem.primaryText
 import com.luis.kairos.core.designsystem.tertiaryText

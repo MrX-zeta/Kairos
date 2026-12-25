@@ -18,9 +18,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -61,6 +59,7 @@ import com.luis.kairos.core.designsystem.KairosRow
 import com.luis.kairos.core.designsystem.KairosSubscreenHeader
 import com.luis.kairos.core.designsystem.KairosTextButton
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.Text
 import com.luis.kairos.core.designsystem.dayText
 import com.luis.kairos.core.designsystem.tertiaryText
 import com.luis.kairos.core.designsystem.weekText
@@ -303,7 +302,7 @@ private fun NoteCell(note: Note, number: Int, files: NoteFiles?, onOpen: () -> U
                     .align(Alignment.TopEnd)
                     .padding(8.dp)
                     .size(28.dp)
-                    .background(KairosTheme.colors.surface, CircleShape),
+                    .background(KairosTheme.colors.surface, KairosTheme.shapes.circle),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(

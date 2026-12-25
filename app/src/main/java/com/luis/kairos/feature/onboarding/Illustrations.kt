@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -51,6 +50,7 @@ import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.MARKS
 import com.luis.kairos.core.designsystem.SubjectCell
+import com.luis.kairos.core.designsystem.Text
 import com.luis.kairos.core.designsystem.drawMarks
 import com.luis.kairos.core.designsystem.drawRay
 import com.luis.kairos.core.designsystem.tertiaryText

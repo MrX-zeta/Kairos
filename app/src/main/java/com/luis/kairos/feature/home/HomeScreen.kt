@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,11 +54,13 @@ import com.luis.kairos.core.designsystem.KairosAddCard
 import com.luis.kairos.core.designsystem.KairosDialog
 import com.luis.kairos.core.designsystem.KairosIconButton
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.KairosTitle
 import com.luis.kairos.core.designsystem.PriorityCard
 import com.luis.kairos.core.designsystem.PriorityLevel
 import com.luis.kairos.core.designsystem.SessionAction
 import com.luis.kairos.core.designsystem.SessionButton
 import com.luis.kairos.core.designsystem.SessionClock
+import com.luis.kairos.core.designsystem.Text
 import com.luis.kairos.core.designsystem.placementMotion
 import com.luis.kairos.core.designsystem.reliefScroll
 import com.luis.kairos.core.designsystem.totalMinutes
@@ -187,14 +188,7 @@ private fun Header(onSettings: () -> Unit) {
             Icon(painterResource(R.drawable.ic_logo_disc), contentDescription = null, tint = colors.onSurface)
             Icon(painterResource(R.drawable.ic_logo_session), contentDescription = null, tint = colors.primary)
         }
-        Text(
-            stringResource(R.string.app_name),
-            Modifier
-                .weight(1f)
-                .semantics { heading() },
-            color = colors.onSurface,
-            style = KairosTheme.type.subscreenTitle,
-        )
+        KairosTitle(stringResource(R.string.app_name), KairosTheme.type.subscreenTitle, Modifier.weight(1f))
         KairosIconButton(R.drawable.ic_settings, stringResource(R.string.home_settings), onSettings, filled = true)
     }
 }

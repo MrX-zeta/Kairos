@@ -15,9 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,6 +55,7 @@ import com.luis.kairos.core.designsystem.KairosSubjectField
 import com.luis.kairos.core.designsystem.KairosSubscreenHeader
 import com.luis.kairos.core.designsystem.KairosTextField
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.Text
 import com.luis.kairos.core.designsystem.elevated
 import com.luis.kairos.core.designsystem.rememberSkeleton
 
@@ -223,7 +222,7 @@ private fun CourseCard(item: CourseItem, onChange: (CourseChoice) -> Unit) {
                 Spacer(
                     Modifier
                         .size(24.dp)
-                        .border(FocusBorder, colors.onSurfaceVariant, CircleShape),
+                        .border(FocusBorder, colors.onSurfaceVariant, KairosTheme.shapes.circle),
                 )
             }
         }

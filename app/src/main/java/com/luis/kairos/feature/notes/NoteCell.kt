@@ -2,18 +2,19 @@ package com.luis.kairos.feature.notes
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -25,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import com.luis.kairos.R
 import com.luis.kairos.core.data.NoteType
 import com.luis.kairos.core.designsystem.KairosTheme
+import com.luis.kairos.core.designsystem.Text
 import com.luis.kairos.core.designsystem.Touch
 import com.luis.kairos.core.designsystem.pressable
 import com.luis.kairos.core.designsystem.primaryText
@@ -53,9 +55,11 @@ internal fun PhotoCell(
     Box(
         modifier
             .aspectRatio(CELL_RATIO)
+            // La foto no es un botón con fondo: en Terminal no lleva borde ni sombra.
+            .background(KairosTheme.colors.surface, KairosTheme.shapes.tab)
             .pressable(
                 KairosTheme.shapes.tab,
-                KairosTheme.colors.surface,
+                Color.Transparent,
                 Touch.RIPPLE,
                 flat = true,
                 onLongClickLabel = onLongClickLabel,
@@ -95,7 +99,7 @@ internal fun FileCell(
             .padding(12.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(type.name, color = colors.primaryText, maxLines = 1, style = KairosTheme.type.symbol.copy(fontSize = 28.sp, lineHeight = 32.sp))
+        Text(type.name, color = colors.primaryText, maxLines = 1, asWritten = true, style = KairosTheme.type.symbol.copy(fontSize = 28.sp, lineHeight = 32.sp))
         Text(name, color = colors.onSurface, overflow = TextOverflow.Ellipsis, maxLines = 3, style = KairosTheme.type.data.copy(lineHeight = 18.sp))
     }
 }

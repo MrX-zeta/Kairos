@@ -23,7 +23,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -63,7 +62,6 @@ import com.luis.kairos.core.data.MAX_TEXT_LENGTH
 import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.data.textLocale
 import com.luis.kairos.core.designsystem.FieldError
-import com.luis.kairos.core.designsystem.FocusBorder
 import com.luis.kairos.core.designsystem.KairosDayChips
 import com.luis.kairos.core.designsystem.KairosDialog
 import com.luis.kairos.core.designsystem.KairosFormScreen
@@ -73,8 +71,11 @@ import com.luis.kairos.core.designsystem.KairosTextField
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.KairosTimeDialog
 import com.luis.kairos.core.designsystem.SubjectCard
+import com.luis.kairos.core.designsystem.Text
+import com.luis.kairos.core.designsystem.chosen
 import com.luis.kairos.core.designsystem.container
 import com.luis.kairos.core.designsystem.ink
+import com.luis.kairos.core.designsystem.panel
 import com.luis.kairos.core.designsystem.rememberTimeFormat
 import com.luis.kairos.core.designsystem.weekText
 import java.io.Serializable
@@ -406,8 +407,8 @@ private fun RowScope.Swatch(color: SubjectColor, selected: Boolean, onClick: () 
             .widthIn(max = 40.dp)
             .aspectRatio(1f)
             .clip(shape)
-            .background(color.container)
-            .then(if (selected) Modifier.border(FocusBorder, color.ink, shape) else Modifier)
+            .panel(shape, color.container, edge = color.ink)
+            .then(if (selected) Modifier.chosen(color.ink, shape) else Modifier)
             .selectable(selected, role = Role.RadioButton, onClick = onClick)
             .semantics { contentDescription = name },
         contentAlignment = Alignment.Center,
@@ -418,7 +419,7 @@ private fun RowScope.Swatch(color: SubjectColor, selected: Boolean, onClick: () 
             Box(
                 Modifier
                     .size(16.dp)
-                    .background(color.ink, CircleShape),
+                    .background(color.ink, KairosTheme.shapes.circle),
             )
         }
     }
