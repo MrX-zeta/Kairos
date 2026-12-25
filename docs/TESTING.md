@@ -128,7 +128,7 @@ En un teléfono real, antes de cada release y cuando la tarea toque esa parte.
 
 ## Está hecho cuando
 
-- [ ] Cumple todo lo que pide `ai/handoff/siguiente.md`.
+- [ ] Cumple todo lo que pide la tarea.
 - [ ] Compilación, pruebas unitarias y lint pasan sin avisos nuevos.
 - [ ] La lógica nueva tiene su prueba.
 - [ ] Se vio en teléfono o emulador, o el reporte dice que falta.
