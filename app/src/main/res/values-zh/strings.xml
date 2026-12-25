@@ -384,8 +384,6 @@
     <string name="mode_light">浅色</string>
     <string name="mode_dark">深色</string>
     <string name="sample_subject_data">数据</string>
-    <string name="sample_subject_networks">网络</string>
-    <string name="sample_subject_calculus">微积分</string>
 
     <!-- Barra inferior y componentes -->
     <string name="nav_home">首页</string>
