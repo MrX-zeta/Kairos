@@ -140,8 +140,8 @@ internal class LanternCurves {
 }
 
 /**
- * Las curvas como una sola malla de triángulos. Como 25 trazos, Android rellena en cada cuadro una máscara
- * casi del tamaño de la pantalla por curva, y el reloj gasta más de diez veces lo que el de Kairos.
+ * Las curvas como una sola malla de triÃ¡ngulos. Como 25 trazos, Android rellena en cada cuadro una mÃ¡scara
+ * casi del tamaÃ±o de la pantalla por curva, y el reloj gasta mÃ¡s de diez veces lo que el de Kairos.
  * A lo ancho lleva cuatro puntos: los dos de afuera, transparentes, suavizan el borde en un pixel.
  */
 internal class CurveMesh {
@@ -395,7 +395,7 @@ private fun Curves(
     }
 }
 
-/** Android 9 no dibuja mallas en pantalla: ahí las curvas van como trazos. */
+/** Android 9 no dibuja mallas en pantalla: ahÃ­ las curvas van como trazos. */
 private val meshes = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
 
 private fun lerp(a: Offset, b: Offset, part: Float) = a + (b - a) * part
