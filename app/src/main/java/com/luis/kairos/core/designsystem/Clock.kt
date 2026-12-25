@@ -263,7 +263,7 @@ internal fun EndButton(color: ColorProducer, onClick: () -> Unit) {
 /** Texto con el color leído al dibujar. */
 @Composable
 private fun InkText(text: String, color: ColorProducer, style: TextStyle, modifier: Modifier = Modifier) =
-    BasicText(text, modifier, style = LocalTextStyle.current.merge(style), color = color)
+    BasicText(shown(text), modifier.spoken(text), style = LocalTextStyle.current.merge(style), color = color)
 
 /** Cuánto de descanso y cuánto de pausa lleva el reloj. Son partes y no colores: al cambiar de tema, cambia con todo lo demás. */
 private class PhaseTone(private val rest: State<Float>, private val pause: State<Float>) {
