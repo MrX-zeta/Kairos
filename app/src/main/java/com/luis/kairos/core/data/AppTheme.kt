@@ -1,12 +1,12 @@
 package com.luis.kairos.core.data
 
-/** El estilo cambia el cronómetro; el resto de la app es igual en ambos. */
-enum class AppStyle { KAIROS, CESIUM }
+/** Cómo se dibujan los componentes. Cuáles cambian está en DESIGN.md; ninguna pantalla lo pregunta. */
+enum class AppStyle { KAIROS, CESIUM, TERMINAL }
 
 /** [SYSTEM] sigue al teléfono. DataStore guarda su nombre: no se renombran. */
 enum class AppMode { SYSTEM, LIGHT, DARK }
 
-/** Los seis temas. DataStore guarda su nombre: no se renombran. */
+/** Los temas, tres por estilo. DataStore guarda su nombre: no se renombran. */
 enum class AppTheme(val style: AppStyle) {
     EMBER(AppStyle.KAIROS),
     STEEL(AppStyle.KAIROS),
@@ -14,4 +14,7 @@ enum class AppTheme(val style: AppStyle) {
     GROUPS(AppStyle.CESIUM),
     BLUE_LINE(AppStyle.CESIUM),
     PALE_GOLD(AppStyle.CESIUM),
+    AMBER(AppStyle.TERMINAL),
+    MAGENTA(AppStyle.TERMINAL),
+    MINT(AppStyle.TERMINAL),
 }

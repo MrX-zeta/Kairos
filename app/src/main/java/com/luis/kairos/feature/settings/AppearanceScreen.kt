@@ -48,18 +48,18 @@ import com.luis.kairos.core.data.AppStyle
 import com.luis.kairos.core.data.AppTheme
 import com.luis.kairos.core.data.Phase
 import com.luis.kairos.core.data.suggestSymbol
-import com.luis.kairos.core.designsystem.CesiumClock
 import com.luis.kairos.core.designsystem.FocusBorder
-import com.luis.kairos.core.designsystem.KairosClock
 import com.luis.kairos.core.designsystem.KairosSegmented
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.PriorityCard
 import com.luis.kairos.core.designsystem.PriorityLevel
 import com.luis.kairos.core.designsystem.SessionAction
 import com.luis.kairos.core.designsystem.SessionButton
+import com.luis.kairos.core.designsystem.SessionClock
 import com.luis.kairos.core.designsystem.colorScheme
 import com.luis.kairos.core.designsystem.elevated
 import com.luis.kairos.core.designsystem.isLight
+import com.luis.kairos.core.timer.SESSIONS_PER_CYCLE
 
 @Composable
 fun AppearanceScreen(viewModel: SettingsViewModel, onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -151,7 +151,7 @@ private fun StyleOption(theme: AppTheme, selected: Boolean) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(theme.style.label), color = colors.onSurface, style = type.title)
                 Text(
-                    stringResource(if (theme.style == AppStyle.KAIROS) R.string.style_kairos_detail else R.string.style_cesium_detail),
+                    stringResource(theme.style.detail),
                     color = colors.onSurfaceVariant,
                     style = type.label.copy(fontWeight = FontWeight.Normal),
                 )
@@ -224,18 +224,23 @@ private fun HomePreview(theme: AppTheme) = KairosTheme(theme, KairosTheme.colors
                     .padding(horizontal = KairosTheme.spacing.screenMargin, vertical = 8.dp),
                 verticalArrangement = gap,
             ) {
-                val clock = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                val label = stringResource(R.string.timer_focus)
-                val detail = stringResource(R.string.timer_session, 2)
-                val next = pluralStringResource(R.plurals.home_next_break, 5, 5)
-                if (theme.style == AppStyle.KAIROS) {
-                    KairosClock(Phase.FOCUS, false, { 1_104_000 }, 1_500_000, 2, label, detail, next, clock)
-                } else {
-                    val short = stringResource(R.string.home_session_short, 2)
-                    CesiumClock(Phase.FOCUS, false, { 1_104_000 }, 1_500_000, label, short, detail, next, clock)
-                }
+                SessionClock(
+                    Phase.FOCUS,
+                    idle = false,
+                    paused = false,
+                    { 1_104_000 },
+                    1_500_000,
+                    session = 2,
+                    SESSIONS_PER_CYCLE,
+                    stringResource(R.string.sample_subject_data),
+                    stringResource(R.string.timer_focus),
+                    stringResource(R.string.home_session_short, 2),
+                    stringResource(R.string.timer_session, 2),
+                    pluralStringResource(R.plurals.home_next_break, 5, 5),
+                    Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                )
                 Row(horizontalArrangement = gap) {
                     SessionButton(SessionAction.PAUSE, onClick = null, Modifier.weight(1f))
                     SessionButton(SessionAction.BREAK, onClick = null, Modifier.weight(1f))
@@ -266,6 +271,15 @@ private val AppStyle.label
     get() = when (this) {
         AppStyle.KAIROS -> R.string.app_name
         AppStyle.CESIUM -> R.string.style_cesium
+        AppStyle.TERMINAL -> R.string.style_terminal
+    }
+
+@get:StringRes
+private val AppStyle.detail
+    get() = when (this) {
+        AppStyle.KAIROS -> R.string.style_kairos_detail
+        AppStyle.CESIUM -> R.string.style_cesium_detail
+        AppStyle.TERMINAL -> R.string.style_terminal_detail
     }
 
 @get:StringRes
@@ -285,6 +299,9 @@ private val AppTheme.label
         AppTheme.GROUPS -> R.string.theme_groups
         AppTheme.BLUE_LINE -> R.string.theme_blue_line
         AppTheme.PALE_GOLD -> R.string.theme_pale_gold
+        AppTheme.AMBER -> R.string.theme_amber
+        AppTheme.MAGENTA -> R.string.theme_magenta
+        AppTheme.MINT -> R.string.theme_mint
     }
 
 /** «Kairos, Brasa» */

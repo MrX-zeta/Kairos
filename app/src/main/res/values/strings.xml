@@ -397,12 +397,17 @@
     <string name="style_kairos_detail">Carátula de reloj</string>
     <string name="style_cesium">Cesio</string>
     <string name="style_cesium_detail">Bloque de color</string>
+    <string name="style_terminal">Terminal</string>
+    <string name="style_terminal_detail">Hoja de texto</string>
     <string name="theme_ember">Brasa</string>
     <string name="theme_steel">Acero</string>
     <string name="theme_bone">Hueso</string>
     <string name="theme_groups">Grupos</string>
     <string name="theme_blue_line">Línea azul</string>
     <string name="theme_pale_gold">Oro pálido</string>
+    <string name="theme_amber">Ámbar</string>
+    <string name="theme_magenta">Magenta</string>
+    <string name="theme_mint">Menta</string>
     <string name="appearance_mode">Modo</string>
     <string name="mode_system">Sistema</string>
     <string name="mode_light">Claro</string>

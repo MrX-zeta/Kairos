@@ -376,12 +376,17 @@
     <string name="style_kairos_detail">Zifferblatt</string>
     <string name="style_cesium">Cäsium</string>
     <string name="style_cesium_detail">Farbblock</string>
+    <string name="style_terminal">Terminal</string>
+    <string name="style_terminal_detail">Textblatt</string>
     <string name="theme_ember">Glut</string>
     <string name="theme_steel">Stahl</string>
     <string name="theme_bone">Knochen</string>
     <string name="theme_groups">Gruppen</string>
     <string name="theme_blue_line">Blaue Linie</string>
     <string name="theme_pale_gold">Blassgold</string>
+    <string name="theme_amber">Bernstein</string>
+    <string name="theme_magenta">Magenta</string>
+    <string name="theme_mint">Minze</string>
     <string name="appearance_mode">Modus</string>
     <string name="mode_system">System</string>
     <string name="mode_light">Hell</string>

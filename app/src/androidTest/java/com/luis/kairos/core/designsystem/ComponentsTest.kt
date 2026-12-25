@@ -18,12 +18,14 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -43,6 +45,8 @@ import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import androidx.test.platform.app.InstrumentationRegistry
 import com.luis.kairos.R
+import com.luis.kairos.core.data.AppStyle
+import com.luis.kairos.core.data.AppTheme
 import com.luis.kairos.core.data.Phase
 import kotlin.math.hypot
 import org.junit.Assert.assertEquals
@@ -215,6 +219,30 @@ class ComponentsTest {
         val message = rule.onNodeWithText("Examen agregado").getUnclippedBoundsInRoot()
         val action = rule.onNodeWithText("Deshacer").assertIsDisplayed().getUnclippedBoundsInRoot()
         assertTrue(action.top >= message.bottom)
+    }
+
+    /** El dibujo es decorativo: TalkBack lee lo mismo en todos los estilos, y terminar es un botón. */
+    @Test
+    fun elRelojSeLeeIgualEnTodosLosEstilos() {
+        var theme by mutableStateOf(AppTheme.EMBER)
+        rule.setContent {
+            KairosTheme(theme) {
+                SessionClock(
+                    Phase.FOCUS, false, true, { 1_104_000 }, 1_500_000, 2, 4, "数据库", "En pausa", "2 de 4", "Sesión 2 de 4",
+                    "Después, descanso de 5 minutos", Modifier.width(328.dp), onEnd = { events += "terminar" },
+                )
+            }
+        }
+        fun read() = rule.onNode(hasContentDescription("Sesión 2 de 4", substring = true)).fetchSemanticsNode()
+            .config[SemanticsProperties.ContentDescription].single()
+        val kairos = read()
+        AppStyle.entries.forEach { style ->
+            theme = AppTheme.entries.first { it.style == style }
+            rule.waitForIdle()
+            assertEquals("$style", kairos, read())
+            rule.onNodeWithText(text(R.string.timer_end), ignoreCase = true).performClick()
+        }
+        assertEquals(AppStyle.entries.map { "terminar" }, events)
     }
 
     @Test

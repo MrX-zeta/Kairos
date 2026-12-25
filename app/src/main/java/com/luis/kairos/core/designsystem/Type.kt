@@ -31,6 +31,14 @@ private val Inter = FontFamily(
 
 private val SpaceGrotesk = FontFamily(Font(R.font.space_grotesk_bold, FontWeight.Bold))
 
+/** Sin ligaduras: en la hoja del reloj, cada letra va en su lugar. */
+internal val JetBrainsMono = FontFamily(
+    Font(R.font.jetbrains_mono_regular, FontWeight.Normal),
+    Font(R.font.jetbrains_mono_medium, FontWeight.Medium),
+    Font(R.font.jetbrains_mono_bold, FontWeight.Bold),
+    Font(R.font.jetbrains_mono_extrabold, FontWeight.ExtraBold),
+)
+
 private const val TABULAR = "tnum"
 
 /**

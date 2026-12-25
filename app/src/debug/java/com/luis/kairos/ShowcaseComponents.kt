@@ -15,13 +15,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.luis.kairos.core.data.AppStyle
 import com.luis.kairos.core.data.Phase
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
-import com.luis.kairos.core.designsystem.CesiumClock
 import com.luis.kairos.core.designsystem.KairosButton
-import com.luis.kairos.core.designsystem.KairosClock
 import com.luis.kairos.core.designsystem.KairosDayChips
 import com.luis.kairos.core.designsystem.KairosPickerField
 import com.luis.kairos.core.designsystem.KairosSearchField
@@ -36,6 +33,7 @@ import com.luis.kairos.core.designsystem.PriorityLevel
 import com.luis.kairos.core.designsystem.SearchSuggestion
 import com.luis.kairos.core.designsystem.SessionAction
 import com.luis.kairos.core.designsystem.SessionButton
+import com.luis.kairos.core.designsystem.SessionClock
 import com.luis.kairos.core.designsystem.SubjectCard
 import com.luis.kairos.core.designsystem.SubjectCell
 import java.time.DayOfWeek
@@ -63,21 +61,21 @@ internal fun ClockShowcase() {
         .heightIn(min = 489.dp)
     val gap = Arrangement.spacedBy(KairosTheme.spacing.betweenCards)
     Column(verticalArrangement = gap) {
-        if (KairosTheme.style == AppStyle.KAIROS) {
-            KairosClock(
-                phase,
-                paused,
-                { remaining },
-                total,
-                session = 2,
-                label,
-                detail,
-                next,
-                size,
-            )
-        } else {
-            CesiumClock(phase, paused, { remaining }, total, label, if (resting) "5 min" else "2 de 4", detail, next, size)
-        }
+        SessionClock(
+            phase,
+            idle = false,
+            paused,
+            { remaining },
+            total,
+            session = 2,
+            sessions = 4,
+            subject = "Bases de datos",
+            label,
+            if (resting) "5 min" else "2 de 4",
+            detail,
+            next,
+            size,
+        )
         Row(horizontalArrangement = gap) {
             SessionButton(
                 if (paused) SessionAction.RESUME else SessionAction.PAUSE,

@@ -34,7 +34,9 @@ private fun scheme(
     examText: Color = exam,
     focusBlock: Color = focus,
     restBlock: Color = rest,
+    examBlock: Color = exam,
     onText: Color = onAccent,
+    border: Color = textSecondary,
 ) = darkColorScheme(
     background = background,
     onBackground = text,
@@ -65,7 +67,7 @@ private fun scheme(
     onTertiaryContainer = text,
     inverseSurface = text,
     inverseOnSurface = onText,
-    outline = textSecondary,
+    outline = border,
     outlineVariant = elevated,
     error = Danger,
     onError = White,
@@ -79,6 +81,8 @@ private fun scheme(
     secondaryFixed = restBlock,
     onSecondaryFixed = onAccent,
     onSecondaryFixedVariant = restText,
+    tertiaryFixed = examBlock,
+    onTertiaryFixed = onAccent,
     onTertiaryFixedVariant = examText,
 )
 
@@ -262,6 +266,103 @@ private val PaleGoldLight = scheme(
     onText = Color(0xFFF9F6EB),
 )
 
+// En Terminal claro, los bloques conservan los acentos del oscuro: los separa del fondo su borde.
+private val Amber = scheme(
+    background = Color(0xFF0F0C07),
+    surface = Color(0xFF1C170D),
+    elevated = Color(0xFF2A2314),
+    text = Color(0xFFFFF6E0),
+    textSecondary = Color(0xFFB5A583),
+    focus = Color(0xFFFFB52E),
+    rest = Color(0xFF7FD4C1),
+    exam = Color(0xFFFF8370),
+    onAccent = Color(0xFF191204),
+)
+
+private val AmberLight = scheme(
+    background = Color(0xFFEFE9DB),
+    surface = Color(0xFFF9F5ED),
+    elevated = Color(0xFFE3DBC8),
+    text = Color(0xFF1C1912),
+    textSecondary = Color(0xFF615C50),
+    focus = Color(0xFFB17A05),
+    rest = Color(0xFF269380),
+    exam = Color(0xFFD75F4E),
+    onAccent = Color(0xFF191204),
+    focusText = Color(0xFF7E5602),
+    restText = Color(0xFF036B5B),
+    examText = Color(0xFFA93527),
+    focusBlock = Color(0xFFFFB52E),
+    restBlock = Color(0xFF7FD4C1),
+    examBlock = Color(0xFFFF8370),
+    onText = Color(0xFFF9F5ED),
+    border = Color(0xFF1C1912),
+)
+
+private val Magenta = scheme(
+    background = Color(0xFF140A10),
+    surface = Color(0xFF21121B),
+    elevated = Color(0xFF321C29),
+    text = Color(0xFFFFF0F7),
+    textSecondary = Color(0xFFBC9FAF),
+    focus = Color(0xFFFF7DB8),
+    rest = Color(0xFF8FD8E8),
+    exam = Color(0xFFFF9A6B),
+    onAccent = Color(0xFF1C0812),
+)
+
+private val MagentaLight = scheme(
+    background = Color(0xFFF5E4EA),
+    surface = Color(0xFFFDF3F6),
+    elevated = Color(0xFFEBD5DD),
+    text = Color(0xFF1F171A),
+    textSecondary = Color(0xFF66585D),
+    focus = Color(0xFFD55793),
+    rest = Color(0xFF198FA4),
+    exam = Color(0xFFC9693A),
+    onAccent = Color(0xFF1C0812),
+    focusText = Color(0xFFA82C6C),
+    restText = Color(0xFF026777),
+    examText = Color(0xFF9E420A),
+    focusBlock = Color(0xFFFF7DB8),
+    restBlock = Color(0xFF8FD8E8),
+    examBlock = Color(0xFFFF9A6B),
+    onText = Color(0xFFFDF3F6),
+    border = Color(0xFF1F171A),
+)
+
+private val Mint = scheme(
+    background = Color(0xFF07110F),
+    surface = Color(0xFF0F1F1C),
+    elevated = Color(0xFF193029),
+    text = Color(0xFFE9FAF5),
+    textSecondary = Color(0xFF8FB0A6),
+    focus = Color(0xFF7FD4C1),
+    rest = Color(0xFFFFC46B),
+    exam = Color(0xFFFF8F80),
+    onAccent = Color(0xFF04140F),
+)
+
+private val MintLight = scheme(
+    background = Color(0xFFDCEEE9),
+    surface = Color(0xFFEEF9F6),
+    elevated = Color(0xFFCAE2DC),
+    text = Color(0xFF121C19),
+    textSecondary = Color(0xFF51605C),
+    focus = Color(0xFF079681),
+    rest = Color(0xFFB17A11),
+    exam = Color(0xFFD06558),
+    onAccent = Color(0xFF04140F),
+    focusText = Color(0xFF006C5C),
+    restText = Color(0xFF825700),
+    examText = Color(0xFFA33D32),
+    focusBlock = Color(0xFF7FD4C1),
+    restBlock = Color(0xFFFFC46B),
+    examBlock = Color(0xFFFF8F80),
+    onText = Color(0xFFEEF9F6),
+    border = Color(0xFF121C19),
+)
+
 fun AppTheme.colorScheme(light: Boolean): ColorScheme = when (this) {
     AppTheme.EMBER -> if (light) EmberLight else Ember
     AppTheme.STEEL -> if (light) SteelLight else Steel
@@ -269,6 +370,9 @@ fun AppTheme.colorScheme(light: Boolean): ColorScheme = when (this) {
     AppTheme.GROUPS -> if (light) GroupsLight else Groups
     AppTheme.BLUE_LINE -> if (light) BlueLineLight else BlueLine
     AppTheme.PALE_GOLD -> if (light) PaleGoldLight else PaleGold
+    AppTheme.AMBER -> if (light) AmberLight else Amber
+    AppTheme.MAGENTA -> if (light) MagentaLight else Magenta
+    AppTheme.MINT -> if (light) MintLight else Mint
 }
 
 val ColorScheme.isLight: Boolean get() = background.luminance() > 0.5f
@@ -278,9 +382,10 @@ val ColorScheme.primaryText: Color get() = onPrimaryFixedVariant
 val ColorScheme.secondaryText: Color get() = onSecondaryFixedVariant
 val ColorScheme.tertiaryText: Color get() = onTertiaryFixedVariant
 
-/** Fondo del reloj de Cesio. Lleva `onPrimary` encima. */
+/** Los bloques rellenos: el reloj de Cesio y lo elegido en Terminal. Llevan `onPrimary` encima. */
 val ColorScheme.primaryBlock: Color get() = primaryFixed
 val ColorScheme.secondaryBlock: Color get() = secondaryFixed
+val ColorScheme.tertiaryBlock: Color get() = tertiaryFixed
 
 /** El bloque de Cesio en pausa: el color de su fase, suavizado. Con más, el texto no llega a 4.5 a 1. */
 internal fun ColorScheme.paused(block: Color): Color =
