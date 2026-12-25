@@ -1,5 +1,6 @@
 package com.luis.kairos.core.designsystem
 
+import android.graphics.Paint
 import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -18,12 +19,17 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.luis.kairos.core.data.AppStyle
 import com.luis.kairos.core.data.AppTheme
 import kotlin.math.PI
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.pow
@@ -48,11 +54,11 @@ private const val RADIUS = 0.46f
 fun KairosOrb(modifier: Modifier = Modifier) {
     val style = KairosTheme.style
     val color = KairosTheme.colors.primaryText
-    val figure = remember(style) {
-        when (style) {
-            AppStyle.KAIROS, AppStyle.TERMINAL, AppStyle.LANTERN -> Globe
-            AppStyle.CESIUM -> Cube()
-        }
+    val figure = when (style) {
+        AppStyle.KAIROS -> Globe.Dots
+        AppStyle.CESIUM -> remember { Cube() }
+        AppStyle.TERMINAL -> rememberMonoPaint(FontWeight.Bold).let { remember(it) { Letters(it) } }
+        AppStyle.LANTERN -> Globe.Cells
     }
     var time by remember { mutableLongStateOf(STILL) }
     LaunchedEffect(Unit) {
@@ -74,43 +80,78 @@ internal fun interface Orb {
 
 private const val SWEEP = 3_600L
 
-/** Un globo de puntos que gira, con un barrido de luz: cada punto se enciende al paso y se apaga despacio. */
-internal object Globe : Orb {
-    private const val ROWS = 7
-    private const val PER_ROW = 13
-    private const val DOT = 0.042f
-    private const val ROTATION = 14_000L
-    private val tiltCos = cos(0.38f)
-    private val tiltSin = sin(0.38f)
+/** El barrido de luz de los globos: de 0 a 1, según lo cerca que esté de esa longitud. Cada parte se enciende al paso y se apaga despacio. */
+internal fun sweep(longitude: Float, time: Long): Float {
+    val ahead = (longitude - (time % SWEEP) / SWEEP.toFloat() * HALF).mod(HALF)
+    return max(1 - ahead / 0.3f, 1 - (HALF - ahead) / 1.7f).coerceIn(0f, 1f)
+}
 
-    /** De 0 a 1, según lo cerca que esté la luz de esa longitud. */
-    fun light(longitude: Float, time: Long): Float {
-        val ahead = (longitude - (time % SWEEP) / SWEEP.toFloat() * HALF).mod(HALF)
-        return max(1 - ahead / 0.3f, 1 - (HALF - ahead) / 1.7f).coerceIn(0f, 1f)
-    }
-
+/** Un globo que gira, de puntos o de celdas. [dot] es la mitad de cada uno, en partes del lienzo. */
+internal class Globe private constructor(private val rows: Int, private val perRow: Int, private val dot: Float, private val square: Boolean) : Orb {
     override fun DrawScope.draw(time: Long, color: Color) {
         val radius = size.width * RADIUS
         val rotation = (time % ROTATION) / ROTATION.toFloat() * TURN
-        repeat(ROWS) { row ->
-            val latitude = -HALF / 2 + (row + 0.5f) / ROWS * HALF
+        repeat(rows) { row ->
+            val latitude = -HALF / 2 + (row + 0.5f) / rows * HALF
             val ring = cos(latitude)
-            val dots = (PER_ROW * ring).roundToInt().coerceAtLeast(3)
-            repeat(dots) { dot ->
-                val longitude = dot * TURN / dots + rotation
+            val dots = (perRow * ring).roundToInt().coerceAtLeast(3)
+            repeat(dots) { index ->
+                val longitude = index * TURN / dots + rotation
                 val flatY = sin(latitude)
                 val flatZ = ring * cos(longitude)
                 val z = flatY * tiltSin + flatZ * tiltCos
                 if (z < -0.05f) return@repeat
-                val light = light(longitude, time)
-                drawCircle(
-                    color,
-                    size.width * DOT * (0.55f + 0.45f * z) * (1 + 0.35f * light),
-                    center + Offset(ring * sin(longitude), flatY * tiltCos - flatZ * tiltSin) * radius,
-                    (0.3f + 0.7f * light) * depth(z),
-                )
+                val light = sweep(longitude, time)
+                val half = size.width * dot * (0.55f + 0.45f * z) * (1 + 0.35f * light)
+                val place = center + Offset(ring * sin(longitude), flatY * tiltCos - flatZ * tiltSin) * radius
+                val alpha = (0.3f + 0.7f * light) * depth(z)
+                if (square) drawRect(color, place - Offset(half, half), Size(half * 2, half * 2), alpha) else drawCircle(color, half, place, alpha)
             }
         }
+    }
+
+    companion object {
+        private const val ROTATION = 14_000L
+        private val tiltCos = cos(0.38f)
+        private val tiltSin = sin(0.38f)
+
+        val Dots = Globe(rows = 7, perRow = 13, dot = 0.042f, square = false)
+        val Cells = Globe(rows = 5, perRow = 9, dot = 0.06f, square = true)
+    }
+}
+
+/** El mismo barrido, escrito: el globo no gira, cambian sus letras. */
+internal class Letters(private val paint: Paint) : Orb {
+    override fun DrawScope.draw(time: Long, color: Color) {
+        val side = size.width * 0.96f
+        val cell = side / SIDE
+        val step = time / STEP_MS * STEP_MS
+        paint.color = color.toArgb()
+        paint.textSize = cell * 1.35f
+        paint.textAlign = Paint.Align.CENTER
+        val baseline = cell * 0.05f - (paint.ascent() + paint.descent()) / 2
+        drawIntoCanvas { canvas ->
+            repeat(SIDE) { row ->
+                val y = (row + 0.5f) / SIDE * 2 - 1
+                repeat(SIDE) { column ->
+                    val x = (column + 0.5f) / SIDE * 2 - 1
+                    if (x * x + y * y > 1) return@repeat
+                    val light = sweep(atan2(x, sqrt(1 - x * x - y * y)), step)
+                    paint.alpha = ((0.3f + 0.7f * light) * 255).roundToInt()
+                    val place = center + Offset(x, y) * (side / 2)
+                    canvas.nativeCanvas.drawText(letter(light), place.x, place.y + baseline, paint)
+                }
+            }
+        }
+    }
+
+    internal companion object {
+        private const val SIDE = 7
+
+        /** Cambia a saltos, como una terminal. */
+        private const val STEP_MS = 110L
+
+        fun letter(light: Float) = if (light > 0.66f) "#" else if (light > 0.3f) "+" else "·"
     }
 }
 

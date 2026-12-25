@@ -397,8 +397,6 @@
     <string name="mode_light">Hell</string>
     <string name="mode_dark">Dunkel</string>
     <string name="sample_subject_data">Daten</string>
-    <string name="sample_subject_networks">Netzwerke</string>
-    <string name="sample_subject_calculus">Analysis</string>
 
     <!-- Barra inferior y componentes -->
     <string name="nav_home">Start</string>

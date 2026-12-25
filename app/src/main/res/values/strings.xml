@@ -419,8 +419,6 @@
     <string name="mode_dark">Oscuro</string>
     <!-- Materias de ejemplo en la vista previa de cada estilo -->
     <string name="sample_subject_data">Datos</string>
-    <string name="sample_subject_networks">Redes</string>
-    <string name="sample_subject_calculus">Cálculo</string>
 
     <!-- Barra inferior y componentes -->
     <string name="nav_home">Inicio</string>

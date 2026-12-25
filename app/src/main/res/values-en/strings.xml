@@ -397,8 +397,6 @@
     <string name="mode_light">Light</string>
     <string name="mode_dark">Dark</string>
     <string name="sample_subject_data">Data</string>
-    <string name="sample_subject_networks">Networks</string>
-    <string name="sample_subject_calculus">Calculus</string>
 
     <!-- Barra inferior y componentes -->
     <string name="nav_home">Home</string>

@@ -411,8 +411,6 @@
     <string name="mode_light">Clair</string>
     <string name="mode_dark">Sombre</string>
     <string name="sample_subject_data">Données</string>
-    <string name="sample_subject_networks">Réseaux</string>
-    <string name="sample_subject_calculus">Calcul</string>
 
     <!-- Barra inferior y componentes -->
     <string name="nav_home">Accueil</string>

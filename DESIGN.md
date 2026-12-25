@@ -33,6 +33,15 @@ Un disco de reloj donde la K es el hueco que cortan las manecillas. La porción 
 
 El usuario elige un estilo y uno de sus tres colores. El inicial es Kairos, Brasa. Sin color dinámico de Android.
 
+| Estilo | Idea | Colores | Qué cambia |
+|---|---|---|---|
+| **Kairos** | La carátula de un reloj | Brasa, Acero, Hueso | Es la base de los demás |
+| **Cesio** | Un bloque de color con una celda por minuto | Grupos, Línea azul, Oro pálido | El reloj |
+| **Terminal** | Una hoja de texto que se escribe sola, con botones de arcade | Ámbar, Magenta, Menta | Letra, marcos, botones, barra inferior, mapa y títulos de toda la app |
+| **Linterna** | Curvas de luz que se apagan conforme pasa el tiempo | Voluntad, Miedo, Esperanza | El reloj, la barra de sesiones y la letra de títulos, botones y símbolos |
+
+Un estilo nunca cambia el lugar, el tamaño ni el texto de las cosas, ni los colores de las materias. Lo que cambia se decide en los componentes; ninguna pantalla pregunta qué estilo está activo. Lo que Terminal y Linterna no mencionan, lo heredan de Kairos.
+
 Cada tema tiene su versión oscura y su versión clara. En Apariencia se elige Sistema, Claro u Oscuro; de inicio es Oscuro.
 
 **Oscuro**
@@ -49,6 +58,19 @@ Cada tema tiene su versión oscura y su versión clara. En Apariencia se elige S
 | descanso | `secondary` | `#8C9A87` | `#E5C07B` | `#8FA3AD` | `#FFB35F` | `#F5D67B` | `#86B3AB` |
 | examen | `tertiary` | `#D88087` | `#F08A7C` | `#E8785A` | `#AE7ED0` | `#FF8F7D` | `#E28672` |
 | sobreAcento | `onPrimary`, `onSecondary`, `onTertiary` | `#14100C` | `#0A1018` | `#15140F` | `#0A0A0A` | `#060911` | `#14120C` |
+
+| Rol | Ámbar | Magenta | Menta | Voluntad | Miedo | Esperanza |
+|---|---|---|---|---|---|---|
+| Estilo | Terminal | Terminal | Terminal | Linterna | Linterna | Linterna |
+| fondo | `#0F0C07` | `#140A10` | `#07110F` | `#08120F` | `#0E1013` | `#081019` |
+| superficie | `#1C170D` | `#21121B` | `#0F1F1C` | `#10201B` | `#191C20` | `#101C29` |
+| elevada | `#2A2314` | `#321C29` | `#193029` | `#1B312A` | `#272C32` | `#1B2B3C` |
+| texto | `#FFF6E0` | `#FFF0F7` | `#E9FAF5` | `#F0F7F2` | `#F5F6F7` | `#EFF6FC` |
+| textoSecundario | `#B5A583` | `#BC9FAF` | `#8FB0A6` | `#9CB3A9` | `#A6ACB3` | `#9AAEC0` |
+| concentracion | `#FFB52E` | `#FF7DB8` | `#7FD4C1` | `#5FE0B0` | `#EBDC55` | `#5CBDFF` |
+| descanso | `#7FD4C1` | `#8FD8E8` | `#FFC46B` | `#E6C079` | `#8FB3C9` | `#F0C489` |
+| examen | `#FF8370` | `#FF9A6B` | `#FF8F80` | `#FF8A66` | `#F58A7A` | `#FF8F86` |
+| sobreAcento | `#191204` | `#1C0812` | `#04140F` | `#06120D` | `#13120A` | `#04101B` |
 
 En oscuro, los colores de texto y de bloque son los mismos acentos.
 
@@ -73,9 +95,29 @@ El fondo va teñido de la paleta; nunca es blanco puro.
 | concentracionBloque | `primaryBlock` | `#DE5D04` | `#3A89CE` | `#4B4130` | `#92EA98` | `#95C0FF` | `#E6C77C` |
 | descansoBloque | `secondaryBlock` | `#748B6E` | `#AC7D1C` | `#3E6474` | `#FEBB71` | `#F1D680` | `#93CBC0` |
 
-Todos los pares de texto cumplen 4.5:1 o más, en ambos modos.
+| Rol | Ámbar | Magenta | Menta | Voluntad | Miedo | Esperanza |
+|---|---|---|---|---|---|---|
+| Estilo | Terminal | Terminal | Terminal | Linterna | Linterna | Linterna |
+| fondo | `#EFE9DB` | `#F5E4EA` | `#DCEEE9` | `#E1EDE7` | `#EBEAE0` | `#E2EBF2` |
+| superficie | `#F9F5ED` | `#FDF3F6` | `#EEF9F6` | `#F1F8F4` | `#F7F6F0` | `#F1F7FB` |
+| elevada | `#E3DBC8` | `#EBD5DD` | `#CAE2DC` | `#D1E0D9` | `#DEDCCE` | `#D1DEE7` |
+| texto | `#1C1912` | `#1F171A` | `#121C19` | `#131C18` | `#1B1A12` | `#131A20` |
+| textoSecundario | `#615C50` | `#66585D` | `#51605C` | `#526059` | `#5E5D50` | `#535E67` |
+| concentracion | `#B17A05` | `#D55793` | `#079681` | `#04976E` | `#A67E04` | `#228CCB` |
+| descanso | `#269380` | `#198FA4` | `#B17A11` | `#A48038` | `#3D8CB6` | `#A97B39` |
+| examen | `#D75F4E` | `#C9693A` | `#D06558` | `#D46340` | `#CC6657` | `#CE635C` |
+| sobreAcento | `#191204` | `#1C0812` | `#04140F` | `#06120D` | `#13120A` | `#04101B` |
+| concentracionTexto | `#7E5602` | `#A82C6C` | `#006C5C` | `#036D4F` | `#785A00` | `#026496` |
+| descansoTexto | `#036B5B` | `#026777` | `#825700` | `#7C5901` | `#06658E` | `#815609` |
+| examenTexto | `#A93527` | `#9E420A` | `#A33D32` | `#A73A14` | `#A13F33` | `#A33C38` |
+
+Todos los pares de texto cumplen 4.5:1 o más, en ambos modos, y las marcas sobre `fondo` y `superficie`, 3:1 o más.
 
 **El acento en un texto usa su versión de texto,** y sobre `elevada` también en íconos, puntos y marcas. El vivo rellena botones, reloj y mapa de calor o dibuja un ícono sobre `fondo` y `superficie`; el de bloque es el fondo del reloj de Cesio. Sobre un relleno del color del texto va `superficie` en claro y `sobreAcento` en oscuro (`inverseOnSurface`).
+
+- **Bloques:** en Linterna son el acento vivo. En Terminal claro conservan los tres acentos del modo oscuro, siempre dentro de un borde de `texto`, que es el que los separa del fondo.
+- **Borde de Terminal:** `textoSecundario` en oscuro y `texto` en claro.
+- El nombre y los colores de Linterna son un guiño. Todo lo demás es propio: nada de faroles, anillos, emblemas ni frases de ninguna serie.
 
 ### Materias
 
@@ -100,7 +142,7 @@ Eliminar `#C93A3A` y archivar `#5C5F66`, ambos con texto blanco. El color nunca 
 
 ## Tipografía
 
-**Inter** para la interfaz y el reloj de estilo Kairos. **Space Grotesk Bold** solo para símbolos, cifras y el reloj de estilo Cesio. Ambas con licencia OFL y empaquetadas en la app. El chino usa la fuente del sistema.
+**Inter** para la interfaz y el reloj de estilo Kairos. **Space Grotesk Bold** solo para símbolos, cifras y el reloj de estilo Cesio. Terminal y Linterna traen la suya. Todas con licencia OFL y empaquetadas en la app. El chino usa la fuente del sistema, con los mismos marcos.
 
 | Uso | Fuente | Tamaño / línea |
 |---|---|---|
@@ -115,6 +157,17 @@ Eliminar `#C93A3A` y archivar `#5C5F66`, ambos con texto blanco. El color nunca 
 | Etiqueta mínima | Inter Medium | 13 |
 
 Los números que cambian usan cifras tabulares (`tnum`) para que no brinquen.
+
+### Letra de Terminal y Linterna
+
+| Estilo | Fuente | Uso |
+|---|---|---|
+| Terminal | JetBrains Mono | Todo, en minúsculas. Es solo visual: lo que se escribe se guarda tal cual, y los formularios, los símbolos y TalkBack lo conservan |
+| Linterna | Big Shoulders Display ExtraBold | Cifras y símbolos |
+| Linterna | Big Shoulders Display Bold | Títulos, botones y el rótulo del reloj, que va en mayúsculas |
+| Linterna | Inter | Lo demás |
+
+Las notificaciones conservan la letra del sistema y solo toman el acento.
 
 ## Forma y espacio
 
@@ -134,6 +187,16 @@ Los números que cambian usan cifras tabulares (`tnum`) para que no brinquen.
 
 «Vivo» es un relleno de acento, de examen o del color del texto.
 
+### Forma de Terminal
+
+- **Brutalismo ligero:** esquinas rectas, borde de 2 y sin relieve suave.
+- **Los botones y las tarjetas que se tocan** llevan sombra dura de 4, sin difuminar y del color de su borde. Lo que solo informa va sin sombra; también las pestañas, los campos, los interruptores, las filas de una lista y la barra inferior.
+- El título de una tarjeta va sobre su borde. Lo elegido va en bloque relleno.
+- Los círculos se vuelven cuadros: casillas, interruptores, colores y FAB.
+- Una materia con nombre largo usa hasta tres líneas; las dos tarjetas de su fila crecen parejas.
+
+Linterna conserva las esquinas y el relieve de Kairos.
+
 ## Componentes
 
 | Componente | Reglas |
@@ -144,11 +207,11 @@ Los números que cambian usan cifras tabulares (`tnum`) para que no brinquen.
 | **Elemento** | Tarjeta de Inicio: sesiones, símbolo, nombre y dato. Estados: ahora, alta, media y normal. Tocar la de ahora la quita. |
 | **Materia** | Bloque para el horario y celda para la lista, con su color. |
 | **Apunte** | Celda de 121 × 150 en tres columnas, dos con letra grande. La foto va recortada y sin sombra; el documento, en `elevada`, con su tipo y su nombre. Tocar lo abre y mantener pregunta si se elimina. Si no se pudo subir, lleva el ícono de aviso; si se quitó del cuaderno, una nube tachada: «Solo en tu teléfono». |
-| **Franja del cuaderno** | Arriba de los apuntes de una materia, en `elevada`: ícono, estado y una acción. Dice qué espera, qué se subió y qué falló. Mientras Gemini lee, el ícono es el orbe. Mientras sube no lleva ícono ni acción: el porcentaje y una línea de 4 con la pista en `textoSecundario` al 30 %, que avanza con lo ya mandado y nunca retrocede. Lo que se quitó del cuaderno va en una segunda línea, con «Volver a subir». TalkBack anuncia al empezar y al terminar, no cada porcentaje. |
+| **Franja del cuaderno** | Arriba de los apuntes de una materia, en `elevada`: ícono, estado y una acción. Dice qué espera, qué se subió y qué falló. Mientras Gemini lee, el ícono es el orbe. Mientras sube no lleva ícono ni acción: el porcentaje y una línea de 4 con la pista en `textoSecundario` al 30 %, que avanza con lo ya mandado y nunca retrocede. En Terminal es `[####··]` y en Linterna lleva un punto de luz en la punta. Lo que se quitó del cuaderno va en una segunda línea, con «Volver a subir». TalkBack anuncia al empezar y al terminar, no cada porcentaje. |
 | **Campo que crece** | «¿Qué sabes y qué te confunde?»: sin tope de renglones. Vacío enseña, en `textoSecundario`, frases que solo guían; TalkBack lee la pregunta y la ayuda, no las frases. La pantalla se desplaza y el cursor queda a la vista sobre el teclado. Al llegar al límite de caracteres, lo dice. |
 | **Pestaña Apuntes** | «Tu última clase», con cámara, archivo y «Preparar repaso»; debajo, todas las materias en las celdas de Sesiones, con sus apuntes y, al pie, lo más útil. Una materia abre una sola lista: la franja, la fila Temario y las clases por fecha, con los mismos tres botones fijos abajo. |
-| **Pasos** | «Preparar repaso»: tres círculos de 28 que crecen con la letra, unidos por una línea de 2. Los hechos llevan palomita y se tocan para volver; el actual va en `concentracion` y su nombre en `texto`. TalkBack dice «Paso 2 de 3, Qué sabes». |
-| **Orbe de lectura** | 32 dp, en la versión de texto del acento, junto a «Gemini los está leyendo». Cada estilo dibuja el suyo: en Kairos, un globo de puntos que recorre una luz; en Cesio, un cubo de Rubik redondo que se revuelve y se resuelve. Es adorno para TalkBack. |
+| **Pasos** | «Preparar repaso»: tres círculos de 28, cuadros en Terminal, que crecen con la letra, unidos por una línea de 2. Los hechos llevan palomita y se tocan para volver; el actual va en `concentracion` y su nombre en `texto`. TalkBack dice «Paso 2 de 3, Qué sabes». |
+| **Orbe de lectura** | 32 dp, en la versión de texto del acento, junto a «Gemini los está leyendo». Cada estilo dibuja el suyo: en Kairos, un globo de puntos que recorre una luz; en Cesio, un cubo de Rubik redondo que se revuelve y se resuelve; en Terminal, el mismo globo escrito con `·`, `+` y `#`; en Linterna, un globo de celdas con la misma luz. Es adorno para TalkBack. |
 | **Fecha encontrada** | La franja del cuaderno, bajo el campo: «¿Examen el jueves 4 feb?» y «Agregar», o «Cambiar» si ya había otra. |
 | **Navegación** | Cuatro destinos con ícono y etiqueta: Inicio, Sesiones, Apuntes y Estadísticas. Si un nombre no cabe, se encoge; nunca se corta. El activo usa `concentracion` y una píldora superior. |
 | **FAB** | Círculo de 56. Se abre en tres acciones con etiqueta: sesión, examen y materia. |
@@ -161,6 +224,20 @@ Los números que cambian usan cifras tabulares (`tnum`) para que no brinquen.
 | **Buscador** | Sugerencias con la coincidencia en negrita y búsquedas recientes. |
 | **Esqueletos** | Solo donde se espera a la red. Aparecen tras 150 ms, duran al menos 300 ms y miden lo mismo que lo que llega. Lo local solo reserva su espacio. TalkBack dice «Cargando» una vez. |
 | **Jalar para actualizar** | Solo en Materias y con Classroom conectado. El indicador es una carátula pequeña. |
+
+### Componentes de Terminal y Linterna
+
+| Componente | Terminal | Linterna |
+|---|---|---|
+| **Reloj** | Hoja de 50 × 30 letras: una por segundo. Repite el nombre de la materia y las cifras se forman con `#` | 25 curvas alrededor de las cifras; se apaga una por cada 1/25 de la fase. Un punto de luz marca la que sigue |
+| **Sesiones** | `[######] [##····]` | La barra de Kairos, con un punto de luz en la punta del tramo actual |
+| **Título de pantalla** | `> estadísticas_`. En una pantalla de detalle, volver o cerrar ocupa el lugar de `>` | Igual que en Kairos |
+| **Barra inferior** | Solo palabras, con un bloque de acento | Igual, con un resplandor leve en el indicador |
+| **Mapa de calor** | Bloques de un tono con la orilla pixelada. El día elegido va entre `[ ]`, a 2 de distancia por los cuatro lados | Igual que en Kairos |
+| **Horas por materia** | `[####····]` | Igual que en Kairos |
+| **Examen** | Se marca con `!`, además del color | Igual que en Kairos |
+
+**Apariencia** muestra los cuatro estilos en dos columnas, con su reloj quieto como vista previa, después los tres colores del estilo elegido y al final el modo.
 
 ### Respuesta al tocar
 
@@ -208,7 +285,7 @@ Al deslizar, la ilustración sigue al dedo, un poco más lenta que el texto. La 
 | Detalle, como Ajustes | Entra desde el final y sale por ahí mismo. |
 | Formularios y Buscar | Suben desde abajo y al cerrar bajan. El gesto de volver muestra esa misma salida. |
 | Pasos de «Preparar repaso» | El contenido entra 24 dp desde el lado hacia el que se avanza y la línea se llena con resorte. |
-| Orbe de lectura | Una vuelta dura 11 s en Kairos y 12 en Cesio. La luz pasa cada 2.8 s y cada giro del cubo dura 0.65. Sin destellos. Corre solo si se ve; con las animaciones desactivadas queda quieto. |
+| Orbe de lectura | Una vuelta dura 11 s en Kairos y Linterna, y 12 en Cesio; en Terminal no gira, cambian sus letras. La luz pasa cada 2.8 s y cada giro del cubo dura 0.65. Sin destellos. Corre solo si se ve; con las animaciones desactivadas queda quieto. |
 | Cambio de fase | El color pasa de concentración a descanso en 400 ms. |
 | Cambio de tema o de modo | Todo cambia a la vez, sin animación. |
 | Pausa y reanudar | El ícono cambia con fundido y escala desde 0.8 (180 ms), y el reloj cambia de color a la par. |
@@ -222,93 +299,7 @@ Al deslizar, la ilustración sigue al dedo, un poco más lenta que el texto. La 
 
 - Con «Quitar animaciones» activo, solo fundidos de hasta 100 ms.
 
-## Terminal y Linterna
-
-> Diseñados y aprobados, pero **todavía no están en la app**. Todo lo anterior describe Kairos y Cesio, que no cambian. Lo que aquí no se menciona se hereda.
-
-| Estilo | Idea | Colores | Qué cambia |
-|---|---|---|---|
-| **Terminal** | Una hoja de texto que se escribe sola, con botones de arcade | Ámbar, Magenta, Menta | Letra, marcos, botones, barra inferior, mapa y títulos de toda la app |
-| **Linterna** | Curvas de luz que se apagan conforme pasa el tiempo | Voluntad, Miedo, Esperanza | El reloj, la barra de sesiones y la letra de títulos, botones y símbolos |
-
-Un estilo nunca cambia el lugar, el tamaño ni el texto de las cosas, ni los colores de las materias. Lo que cambia se decide en los componentes; ninguna pantalla pregunta qué estilo está activo.
-
-### Sus colores
-
-**Oscuro**
-
-| Rol | Ámbar | Magenta | Menta | Voluntad | Miedo | Esperanza |
-|---|---|---|---|---|---|---|
-| Estilo | Terminal | Terminal | Terminal | Linterna | Linterna | Linterna |
-| fondo | `#0F0C07` | `#140A10` | `#07110F` | `#08120F` | `#0E1013` | `#081019` |
-| superficie | `#1C170D` | `#21121B` | `#0F1F1C` | `#10201B` | `#191C20` | `#101C29` |
-| elevada | `#2A2314` | `#321C29` | `#193029` | `#1B312A` | `#272C32` | `#1B2B3C` |
-| texto | `#FFF6E0` | `#FFF0F7` | `#E9FAF5` | `#F0F7F2` | `#F5F6F7` | `#EFF6FC` |
-| textoSecundario | `#B5A583` | `#BC9FAF` | `#8FB0A6` | `#9CB3A9` | `#A6ACB3` | `#9AAEC0` |
-| concentracion | `#FFB52E` | `#FF7DB8` | `#7FD4C1` | `#5FE0B0` | `#EBDC55` | `#5CBDFF` |
-| descanso | `#7FD4C1` | `#8FD8E8` | `#FFC46B` | `#E6C079` | `#8FB3C9` | `#F0C489` |
-| examen | `#FF8370` | `#FF9A6B` | `#FF8F80` | `#FF8A66` | `#F58A7A` | `#FF8F86` |
-| sobreAcento | `#191204` | `#1C0812` | `#04140F` | `#06120D` | `#13120A` | `#04101B` |
-
-**Claro**
-
-| Rol | Ámbar | Magenta | Menta | Voluntad | Miedo | Esperanza |
-|---|---|---|---|---|---|---|
-| Estilo | Terminal | Terminal | Terminal | Linterna | Linterna | Linterna |
-| fondo | `#EFE9DB` | `#F5E4EA` | `#DCEEE9` | `#E1EDE7` | `#EBEAE0` | `#E2EBF2` |
-| superficie | `#F9F5ED` | `#FDF3F6` | `#EEF9F6` | `#F1F8F4` | `#F7F6F0` | `#F1F7FB` |
-| elevada | `#E3DBC8` | `#EBD5DD` | `#CAE2DC` | `#D1E0D9` | `#DEDCCE` | `#D1DEE7` |
-| texto | `#1C1912` | `#1F171A` | `#121C19` | `#131C18` | `#1B1A12` | `#131A20` |
-| textoSecundario | `#615C50` | `#66585D` | `#51605C` | `#526059` | `#5E5D50` | `#535E67` |
-| concentracion | `#B17A05` | `#D55793` | `#079681` | `#04976E` | `#A67E04` | `#228CCB` |
-| descanso | `#269380` | `#198FA4` | `#B17A11` | `#A48038` | `#3D8CB6` | `#A97B39` |
-| examen | `#D75F4E` | `#C9693A` | `#D06558` | `#D46340` | `#CC6657` | `#CE635C` |
-| sobreAcento | `#191204` | `#1C0812` | `#04140F` | `#06120D` | `#13120A` | `#04101B` |
-| concentracionTexto | `#7E5602` | `#A82C6C` | `#006C5C` | `#036D4F` | `#785A00` | `#026496` |
-| descansoTexto | `#036B5B` | `#026777` | `#825700` | `#7C5901` | `#06658E` | `#815609` |
-| examenTexto | `#A93527` | `#9E420A` | `#A33D32` | `#A73A14` | `#A13F33` | `#A33C38` |
-
-- Todos los pares de texto cumplen 4.5:1 o más, y las marcas sobre `fondo` y `superficie`, 3:1 o más.
-- **Bloques:** en Linterna son el acento vivo. En Terminal claro conservan los tres acentos del modo oscuro, siempre dentro de un borde de `texto`, que es el que los separa del fondo.
-- **Borde de Terminal:** `textoSecundario` en oscuro y `texto` en claro.
-- El nombre y los colores de Linterna son un guiño. Todo lo demás es propio: nada de faroles, anillos, emblemas ni frases de ninguna serie.
-
-### Su tipografía
-
-| Estilo | Fuente | Uso |
-|---|---|---|
-| Terminal | JetBrains Mono | Todo, en minúsculas. Es solo visual: lo que se escribe se guarda tal cual, y los formularios, los símbolos y TalkBack lo conservan |
-| Linterna | Big Shoulders Display ExtraBold | Cifras y símbolos |
-| Linterna | Big Shoulders Display Bold | Títulos, botones y el rótulo del reloj, que va en mayúsculas |
-| Linterna | Inter | Lo demás |
-
-Ambas con licencia OFL. En chino se usa la fuente del sistema con los mismos marcos. Las notificaciones conservan la letra del sistema y solo toman el acento.
-
-### Forma de Terminal
-
-- **Brutalismo ligero:** esquinas rectas, borde de 2 y sin relieve suave.
-- **Los botones y las tarjetas que se tocan** llevan sombra dura de 4, sin difuminar y del color de su borde. Lo que solo informa va sin sombra; también las pestañas, los campos, los interruptores, las filas de una lista y la barra inferior.
-- El título de una tarjeta va sobre su borde. Lo elegido va en bloque relleno.
-- Los círculos se vuelven cuadros: casillas, interruptores, colores y FAB.
-- Una materia con nombre largo usa hasta tres líneas; las dos tarjetas de su fila crecen parejas.
-
-Linterna conserva las esquinas y el relieve de Kairos.
-
-### Sus componentes
-
-| Componente | Terminal | Linterna |
-|---|---|---|
-| **Reloj** | Hoja de 50 × 30 letras: una por segundo. Repite el nombre de la materia y las cifras se forman con `#` | 25 curvas alrededor de las cifras; se apaga una por cada 1/25 de la fase. Un punto de luz marca la que sigue |
-| **Sesiones** | `[######] [##····]` | La barra de Kairos, con un punto de luz en la punta del tramo actual |
-| **Título de pantalla** | `> estadísticas_`. En una pantalla de detalle, volver o cerrar ocupa el lugar de `>` | Igual que en Kairos |
-| **Barra inferior** | Solo palabras, con un bloque de acento | Igual, con un resplandor leve en el indicador |
-| **Mapa de calor** | Bloques de un tono con la orilla pixelada. El día elegido va entre `[ ]`, a 2 de distancia por los cuatro lados | Igual que en Kairos |
-| **Horas por materia** | `[####····]` | Igual que en Kairos |
-| **Examen** | Se marca con `!`, además del color | Igual que en Kairos |
-
-**Apariencia** muestra los cuatro estilos en dos columnas, con su reloj como vista previa, después los tres colores del estilo elegido y al final el modo.
-
-### Su movimiento
+### Movimiento de Terminal y Linterna
 
 | Dónde | Terminal | Linterna |
 |---|---|---|
