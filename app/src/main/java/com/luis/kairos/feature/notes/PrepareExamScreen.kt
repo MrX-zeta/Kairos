@@ -158,6 +158,12 @@ internal fun PrepareExamScreen(
     }
 }
 
+/** Faltan apuntes por subir, pero se puede continuar. */
+@Composable
+private fun PendingNotice(count: Int) {
+    if (count > 0) NotesNotice(pluralStringResource(R.plurals.review_pending, count, count))
+}
+
 @Composable
 private fun ExamCard(state: PrepareExamUiState, onAddExam: () -> Unit) {
     val colors = KairosTheme.colors

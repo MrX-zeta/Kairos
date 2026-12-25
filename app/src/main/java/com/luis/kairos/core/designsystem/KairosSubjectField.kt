@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -90,20 +88,10 @@ fun KairosSubjectField(
                     tint = selected?.color?.ink ?: colors.onSurfaceVariant,
                 )
             }
-            DropdownMenu(
-                open,
-                onDismissRequest = { open = false },
-                Modifier.width(maxWidth),
-                shape = KairosTheme.shapes.group,
-                containerColor = colors.surfaceContainerHigh,
-            ) {
+            KairosMenu(open, { open = false }, Modifier.width(maxWidth)) {
                 subjects.forEach { subject ->
-                    DropdownMenuItem(
-                        text = { Text(subject.name, color = colors.onSurface, style = KairosTheme.type.body) },
-                        onClick = { open = false; onSelect(subject) },
-                        // El ancho de «Wm», para que los nombres queden alineados.
-                        leadingIcon = { Box(Modifier.width(48.dp)) { Symbol(subject) } },
-                    )
+                    // El ancho de «Wm», para que los nombres queden alineados.
+                    KairosMenuItem(subject.name, { open = false; onSelect(subject) }) { Box(Modifier.width(48.dp)) { Symbol(subject) } }
                 }
             }
         }

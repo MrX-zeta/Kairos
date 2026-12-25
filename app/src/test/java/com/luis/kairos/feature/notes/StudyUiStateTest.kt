@@ -1,6 +1,5 @@
 package com.luis.kairos.feature.notes
 
-import com.luis.kairos.core.data.ClassTime
 import com.luis.kairos.core.data.Exam
 import com.luis.kairos.core.data.Note
 import com.luis.kairos.core.data.NoteKind
@@ -13,9 +12,7 @@ import com.luis.kairos.core.data.UpcomingExam
 import com.luis.kairos.core.data.UploadState
 import com.luis.kairos.core.google.GoogleState
 import com.luis.kairos.core.google.GoogleStatus
-import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -24,24 +21,12 @@ import org.junit.Test
 class StudyUiStateTest {
     /** Jueves. */
     private val today = LocalDate.of(2027, 1, 14)
-    private val subject = Subject(1, "Redes", "Re", SubjectColor.BLUE, classTimes = listOf(ClassTime(DayOfWeek.TUESDAY, LocalTime.of(7, 0), LocalTime.of(9, 0))))
+    private val subject = Subject(1, "Redes", "Re", SubjectColor.BLUE)
     private val notebook = SubjectNotebook(7, "notebooks/x", 4)
     private val connected = GoogleState(GoogleStatus.CONNECTED)
 
     private fun note(date: LocalDate = today, type: NoteType = NoteType.PHOTO, state: UploadState = UploadState.READY, kind: NoteKind = NoteKind.CLASS, notebookId: Long? = 7) =
         Note(0, 1, kind, date, "", type, null, state, notebookId)
-
-    @Test
-    fun `se repasa la clase mas reciente, la del horario o la de los apuntes`() {
-        val now = today.atTime(18, 0)
-        val tuesday = today.minusDays(2)
-        assertEquals(tuesday, reviewDate(subject, emptyList(), now))
-        assertEquals(tuesday, reviewDate(subject, listOf(note(today.minusDays(5))), now))
-        assertEquals(today, reviewDate(subject, listOf(note(today), note(tuesday)), now))
-        // El temario no es una clase, y una fecha que no ha llegado tampoco.
-        assertEquals(tuesday, reviewDate(subject, listOf(note(kind = NoteKind.SYLLABUS), note(today.plusDays(1))), now))
-        assertEquals(today, reviewDate(subject.copy(classTimes = emptyList()), emptyList(), now))
-    }
 
     @Test
     fun `solo con cuenta hay algo en camino`() {

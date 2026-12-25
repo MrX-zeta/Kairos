@@ -143,7 +143,7 @@ internal fun SubjectsIllustration(timeMs: () -> Float) = Stage(412f / 0.8f, 546f
         val index = row * 3 + column
         SubjectCell(
             subject,
-            schedule = "",
+            top = "",
             Modifier
                 .size(width = 186.dp, height = 158.dp)
                 .graphicsLayer {

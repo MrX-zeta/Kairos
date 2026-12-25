@@ -19,6 +19,7 @@ import com.luis.kairos.core.data.UpcomingExam
 import com.luis.kairos.core.data.UploadState
 import com.luis.kairos.core.data.today
 import com.luis.kairos.core.google.GoogleState
+import com.luis.kairos.core.google.GoogleStatus
 import com.luis.kairos.core.notes.NoteRepository
 import java.time.Clock
 import java.time.LocalDate
@@ -35,6 +36,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+
+/** Lo que se espera al dejar de escribir para guardar y para buscar una fecha. */
+internal const val WRITING_PAUSE_MS = 500L
 
 /** Con 25 minutos, dos horas y media. */
 private const val DEFAULT_SESSIONS = 6
@@ -160,3 +164,9 @@ class PrepareExamViewModel(
         if (loaded.value) scope.launch { save(text) }
     }
 }
+
+/** Los que faltan por llegar al cuaderno. Sin cuenta no va ninguno. */
+internal fun List<Note>.onTheWay(account: GoogleState): Int =
+    if (account.status == GoogleStatus.CONNECTED) count { it.upload in ON_THE_WAY } else 0
+
+private val ON_THE_WAY = setOf(UploadState.WAITING, UploadState.SENDING, UploadState.PROCESSING)

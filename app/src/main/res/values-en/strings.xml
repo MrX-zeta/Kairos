@@ -197,9 +197,9 @@
     <string name="sessions_no_times">No schedule</string>
     <string name="sessions_exams">Exams</string>
     <string name="sessions_empty_text">You’ll see your schedule and subjects here.</string>
-    <string name="sessions_open_subject">open its notes</string>
     <string name="sessions_hours">%1$s to %2$s</string>
     <string name="sessions_hours_now">%1$s to %2$s, now</string>
+    <string name="sessions_edit_subject">edit the subject</string>
     <string name="sessions_days_hours">%1$s, %2$s</string>
     <string name="sessions_free_day">No classes on %1$s. You can schedule a study session.</string>
     <plurals name="sessions_free_hours">
@@ -448,12 +448,27 @@
     <string name="search_recent_forget">Remove “%1$s”</string>
     <!-- Apuntes -->
     <string name="notes_title">Notes</string>
+    <string name="notes_open_subject">open its notes</string>
+    <string name="notes_last_class">Your last class</string>
+    <string name="notes_class_now">Your class right now</string>
+    <string name="notes_all_subjects">All your subjects</string>
+    <string name="notes_first_subject">Create your first subject</string>
+    <plurals name="notes_count">
+        <item quantity="one">%d note</item>
+        <item quantity="other">%d notes</item>
+    </plurals>
+    <string name="notes_none">No notes</string>
+    <string name="notes_exam_today">Exam today</string>
+    <string name="notes_exam_tomorrow">Exam tomorrow</string>
+    <plurals name="notes_exam_in_days">
+        <item quantity="one">Exam in %d day</item>
+        <item quantity="other">Exam in %d days</item>
+    </plurals>
+    <string name="notes_no_syllabus">No syllabus</string>
     <string name="notes_classes">Classes</string>
     <string name="notes_syllabus">Syllabus</string>
-    <string name="notes_empty_classes_title">Add your notes</string>
-    <string name="notes_empty_classes_text">Take photos of your notebook or choose the class slides.</string>
-    <string name="notes_empty_syllabus_title">Add your syllabus</string>
-    <string name="notes_empty_syllabus_text">It is usually handed out on the first day. Take a photo or choose the PDF.</string>
+    <string name="notes_empty_title">Add your notes</string>
+    <string name="notes_empty_text">Take a photo of your notebook or choose the class PDF. You can also share it from another app.</string>
     <string name="notes_take_photo">Take photo</string>
     <string name="notes_choose_file">Choose file</string>
     <string name="notes_photo">Photo %1$d</string>
@@ -497,10 +512,13 @@
         <item quantity="one">Gemini is reading it</item>
         <item quantity="other">Gemini is reading them</item>
     </plurals>
-    <string name="notes_upload_ready">%1$d of %2$d in your notebook</string>
+    <plurals name="notes_upload_ready">
+        <item quantity="one">%1$d of %2$d uploaded</item>
+        <item quantity="other">%1$d of %2$d uploaded</item>
+    </plurals>
     <plurals name="notes_upload_removed">
-        <item quantity="one">%d is no longer there</item>
-        <item quantity="other">%d are no longer there</item>
+        <item quantity="one">You removed %d in Gemini</item>
+        <item quantity="other">You removed %d in Gemini</item>
     </plurals>
     <string name="notes_upload_again">Upload again</string>
     <string name="notes_only_phone">Only on your phone</string>
@@ -518,18 +536,11 @@
     <string name="notes_not_uploaded">Couldn’t be uploaded</string>
 
     <!-- Repasar clase y Preparar examen -->
-    <string name="review_title">Review class</string>
-    <string name="review_photos_today">Today’s photos</string>
-    <string name="review_photos_of">Photos from %1$s</string>
-    <string name="review_remember">What do you remember? (optional)</string>
-    <string name="review_focus">Start a focus session</string>
-    <string name="review_copy_notice">Kairos copies your message. Paste it into the notebook chat to begin.</string>
     <plurals name="review_pending">
         <item quantity="one">%d note is still to be uploaded. You can go on: Gemini will use it when it arrives.</item>
         <item quantity="other">%d notes are still to be uploaded. You can go on: Gemini will use them when they arrive.</item>
     </plurals>
-    <string name="review_message">Review the class from %1$s with me, following “%2$s”.</string>
-    <string name="review_message_text">What I remember: %1$s</string>
+    <string name="study_title">Prepare review</string>
     <string name="prepare_title">Prepare for exam</string>
     <string name="prepare_no_date">No exam date yet</string>
     <string name="prepare_add_date">add the exam date</string>

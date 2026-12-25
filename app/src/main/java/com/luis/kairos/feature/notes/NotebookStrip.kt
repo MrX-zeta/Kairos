@@ -112,7 +112,7 @@ internal fun notebookStrip(
     }
 }
 
-/** La franja bajo las pestañas. [sent] es cuánto va, de 0 a 1, y [onOpen] es nulo si todavía no hay cuaderno. */
+/** La franja del cuaderno. [sent] es cuánto va, de 0 a 1, y [onOpen] es nulo si todavía no hay cuaderno. */
 @Composable
 internal fun NotebookStripRow(
     strip: NotebookStrip,
@@ -162,7 +162,7 @@ internal fun NotebookStripRow(
         )
         is NotebookStrip.Ready -> Strip(
             if (strip.count > 0) R.drawable.ic_check else R.drawable.ic_cloud_off,
-            stringResource(R.string.notes_upload_ready, strip.count, strip.count + strip.removed),
+            (strip.count + strip.removed).let { pluralStringResource(R.plurals.notes_upload_ready, it, strip.count, it) },
             open,
             modifier,
             strip.left?.let { pluralStringResource(R.plurals.notes_upload_left, it, it) },

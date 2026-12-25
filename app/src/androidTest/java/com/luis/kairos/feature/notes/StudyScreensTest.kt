@@ -81,11 +81,6 @@ class StudyScreensTest {
     fun el_mensaje_lleva_la_fecha_registrada_y_el_texto_tal_cual() {
         val spanish = context.withLocale(Locale.forLanguageTag("es-MX")).resources
         val date = LocalDate.of(2027, 1, 14)
-        assertEquals("Repasa la clase del jueves 14 de enero siguiendo «Cómo repasar».", spanish.reviewMessage(date, " "))
-        assertEquals(
-            "Repasa la clase del jueves 14 de enero siguiendo «Cómo repasar».\n\nLo que recuerdo: 100 % de\nla RAM",
-            spanish.reviewMessage(date, "100 % de\nla RAM"),
-        )
         assertEquals(
             "Prepárame para el examen de Redes siguiendo «Cómo preparar un examen». El examen es el jueves 14 de enero. " +
                 "Tengo 6 sesiones de 25 minutos para estudiar.\n\nParto de cero.",

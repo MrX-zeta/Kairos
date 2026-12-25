@@ -3,7 +3,9 @@ package com.luis.kairos.core.data
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -23,3 +25,11 @@ internal fun Clock.today(): Flow<LocalDate> = flow {
         delay(60_000)
     }
 }.distinctUntilChanged()
+
+/** La hora, cada vez que cambia el minuto: así «ahora» pasa a tiempo de una clase a otra. */
+internal fun Clock.minutes(): Flow<LocalDateTime> = flow {
+    while (true) {
+        emit(LocalDateTime.now(this@minutes).truncatedTo(ChronoUnit.MINUTES))
+        delay(60_000 - millis() % 60_000)
+    }
+}

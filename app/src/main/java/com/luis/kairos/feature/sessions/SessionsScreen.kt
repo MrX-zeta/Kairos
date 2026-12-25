@@ -7,13 +7,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -45,6 +41,7 @@ import com.luis.kairos.core.data.PlannedSession
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.data.textLocale
+import com.luis.kairos.core.designsystem.CellGrid
 import com.luis.kairos.core.designsystem.FabClearance
 import com.luis.kairos.core.designsystem.FittedText
 import com.luis.kairos.core.designsystem.KairosAddCard
@@ -85,7 +82,7 @@ fun SessionsScreen(
     onSelectTab: (SessionsTab) -> Unit,
     onSearch: () -> Unit,
     onAddSubject: () -> Unit,
-    onOpenSubject: (Long) -> Unit,
+    onEditSubject: (Long) -> Unit,
     onEditSession: (Long) -> Unit,
     exams: @Composable () -> Unit,
     /** Nulo sin una cuenta de Classroom conectada. */
@@ -111,7 +108,7 @@ fun SessionsScreen(
         viewModel::selectDay,
         onSearch,
         onAddSubject,
-        onOpenSubject,
+        onEditSubject,
         onEditSession,
         exams,
         modifier,
@@ -129,7 +126,7 @@ internal fun SessionsScreen(
     onSelectDay: (DayOfWeek) -> Unit,
     onSearch: () -> Unit,
     onAddSubject: () -> Unit,
-    onOpenSubject: (Long) -> Unit,
+    onEditSubject: (Long) -> Unit,
     onEditSession: (Long) -> Unit,
     exams: @Composable () -> Unit,
     modifier: Modifier = Modifier,
@@ -179,12 +176,12 @@ internal fun SessionsScreen(
                                 state,
                                 transitionSpec = { KairosMotion.sideways(targetState.day > initialState.day, shift) },
                                 contentKey = { it.day },
-                            ) { Schedule(it, onOpenSubject) }
+                            ) { Schedule(it, onEditSubject) }
                         }
                         if (state.planned.isNotEmpty()) Planned(state.planned, state.today, onEditSession, Modifier.placementMotion())
                     }
                     SessionsTab.SUBJECTS -> {
-                        val page = @Composable { Page { WithSubjects(state.subjects, onAddSubject) { Subjects(it, onOpenSubject) } } }
+                        val page = @Composable { Page { WithSubjects(state.subjects, onAddSubject) { Subjects(it, onEditSubject) } } }
                         if (onSync != null) PullToSync(syncing, onSync, page) else page()
                     }
                     SessionsTab.EXAMS -> exams()
@@ -224,7 +221,7 @@ private fun WithSubjects(
 }
 
 @Composable
-private fun Schedule(state: SessionsUiState, onOpenSubject: (Long) -> Unit) {
+private fun Schedule(state: SessionsUiState, onEditSubject: (Long) -> Unit) {
     if (state.schedule.isEmpty()) {
         val locale = LocalResources.current.textLocale
         FreeSlot(stringResource(R.string.sessions_free_day, state.day.getDisplayName(TextStyle.FULL, locale)))
@@ -243,8 +240,8 @@ private fun Schedule(state: SessionsUiState, onOpenSubject: (Long) -> Unit) {
                             Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 142.dp),
-                            onClickLabel = stringResource(R.string.sessions_open_subject),
-                            onClick = { onOpenSubject(item.subject.id) },
+                            onClickLabel = stringResource(R.string.sessions_edit_subject),
+                            onClick = { onEditSubject(item.subject.id) },
                         )
                     }
                 }
@@ -366,29 +363,14 @@ private fun Planned(sessions: List<PlannedSession>, today: LocalDate, onEdit: (L
 }
 
 @Composable
-private fun Subjects(subjects: List<Subject>, onOpenSubject: (Long) -> Unit) {
-    val gap = Arrangement.spacedBy(KairosTheme.spacing.betweenCards)
-    val columns = if (KairosTheme.largeFont) 1 else 2
-    Column(verticalArrangement = gap) {
-        subjects.chunked(columns).forEach { row ->
-            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = gap) {
-                row.forEach { subject ->
-                    key(subject.id) {
-                        SubjectCell(
-                            subject,
-                            daysText(subject.classTimes).ifEmpty { stringResource(R.string.sessions_no_times) },
-                            Modifier
-                                .weight(1f)
-                                .fillMaxHeight(),
-                            onClickLabel = stringResource(R.string.sessions_open_subject),
-                            onClick = { onOpenSubject(subject.id) },
-                        )
-                    }
-                }
-                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-            }
-        }
-    }
+private fun Subjects(subjects: List<Subject>, onEditSubject: (Long) -> Unit) = CellGrid(subjects, Subject::id) { subject, modifier ->
+    SubjectCell(
+        subject,
+        daysText(subject.classTimes).ifEmpty { stringResource(R.string.sessions_no_times) },
+        modifier,
+        onClickLabel = stringResource(R.string.sessions_edit_subject),
+        onClick = { onEditSubject(subject.id) },
+    )
 }
 
 @Preview(widthDp = 412, heightDp = 785)
@@ -416,7 +398,7 @@ private fun SessionsPreview(tab: SessionsTab = SessionsTab.SCHEDULE, subjects: L
         onSelectDay = {},
         onSearch = {},
         onAddSubject = {},
-        onOpenSubject = {},
+        onEditSubject = {},
         onEditSession = {},
         exams = {},
     )

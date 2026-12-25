@@ -190,9 +190,9 @@
     <string name="sessions_no_times">没有课表</string>
     <string name="sessions_exams">考试</string>
     <string name="sessions_empty_text">这里会显示你的课程表和科目。</string>
-    <string name="sessions_open_subject">打开笔记</string>
     <string name="sessions_hours">%1$s 至 %2$s</string>
     <string name="sessions_hours_now">%1$s 至 %2$s，正在上课</string>
+    <string name="sessions_edit_subject">编辑科目</string>
     <string name="sessions_days_hours">%1$s，%2$s</string>
     <string name="sessions_free_day">%1$s没有课。你可以安排一次学习计划。</string>
     <plurals name="sessions_free_hours">
@@ -433,12 +433,25 @@
     <string name="search_recent_forget">移除“%1$s”</string>
     <!-- Apuntes -->
     <string name="notes_title">笔记</string>
+    <string name="notes_open_subject">打开笔记</string>
+    <string name="notes_last_class">你的上一节课</string>
+    <string name="notes_class_now">你正在上的课</string>
+    <string name="notes_all_subjects">你的所有科目</string>
+    <string name="notes_first_subject">创建你的第一门科目</string>
+    <plurals name="notes_count">
+        <item quantity="other">%d 份笔记</item>
+    </plurals>
+    <string name="notes_none">没有笔记</string>
+    <string name="notes_exam_today">今天考试</string>
+    <string name="notes_exam_tomorrow">明天考试</string>
+    <plurals name="notes_exam_in_days">
+        <item quantity="other">%d 天后考试</item>
+    </plurals>
+    <string name="notes_no_syllabus">没有教学大纲</string>
     <string name="notes_classes">课堂</string>
     <string name="notes_syllabus">教学大纲</string>
-    <string name="notes_empty_classes_title">添加你的笔记</string>
-    <string name="notes_empty_classes_text">给笔记本拍照，或选择课堂幻灯片。</string>
-    <string name="notes_empty_syllabus_title">添加教学大纲</string>
-    <string name="notes_empty_syllabus_text">通常在第一天发放。拍张照片或选择 PDF。</string>
+    <string name="notes_empty_title">添加你的笔记</string>
+    <string name="notes_empty_text">给笔记本拍照，或选择课堂 PDF。也可以从其他应用分享。</string>
     <string name="notes_take_photo">拍照</string>
     <string name="notes_choose_file">选择文件</string>
     <string name="notes_photo">照片 %1$d</string>
@@ -480,9 +493,11 @@
     <plurals name="notes_upload_reading">
         <item quantity="other">Gemini 正在阅读</item>
     </plurals>
-    <string name="notes_upload_ready">%2$d 份中有 %1$d 份已在笔记本中</string>
+    <plurals name="notes_upload_ready">
+        <item quantity="other">已上传 %1$d/%2$d</item>
+    </plurals>
     <plurals name="notes_upload_removed">
-        <item quantity="other">%d 份已不在其中</item>
+        <item quantity="other">你在 Gemini 中移除了 %d 份</item>
     </plurals>
     <string name="notes_upload_again">重新上传</string>
     <string name="notes_only_phone">仅在手机上</string>
@@ -498,17 +513,10 @@
     <string name="notes_not_uploaded">未能上传</string>
 
     <!-- Repasar clase y Preparar examen -->
-    <string name="review_title">复习课程</string>
-    <string name="review_photos_today">今天的照片</string>
-    <string name="review_photos_of">%1$s的照片</string>
-    <string name="review_remember">你记得什么？（可选）</string>
-    <string name="review_focus">开始专注</string>
-    <string name="review_copy_notice">Kairos 会复制你的消息。把它粘贴到笔记本的聊天中即可开始。</string>
     <plurals name="review_pending">
         <item quantity="other">还有 %d 份笔记未上传。你可以继续：上传后 Gemini 就会用到。</item>
     </plurals>
-    <string name="review_message">请按照“%2$s”和我一起复习%1$s的课。</string>
-    <string name="review_message_text">我记得的内容：%1$s</string>
+    <string name="study_title">准备复习</string>
     <string name="prepare_title">准备考试</string>
     <string name="prepare_no_date">还没有考试日期</string>
     <string name="prepare_add_date">添加考试日期</string>

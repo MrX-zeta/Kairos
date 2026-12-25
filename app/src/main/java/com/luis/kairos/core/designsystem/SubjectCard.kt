@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
@@ -70,12 +72,37 @@ fun SubjectCard(
     }
 }
 
-/** Celda de materia para la lista. */
+/** Celdas de dos en dos o, con letra grande, una por fila. Las de una fila miden lo mismo. */
+@Composable
+fun <T> CellGrid(items: List<T>, id: (T) -> Long, modifier: Modifier = Modifier, cell: @Composable (T, Modifier) -> Unit) {
+    val gap = Arrangement.spacedBy(KairosTheme.spacing.betweenCards)
+    val columns = if (KairosTheme.largeFont) 1 else 2
+    Column(modifier, verticalArrangement = gap) {
+        items.chunked(columns).forEach { row ->
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = gap) {
+                row.forEach { item ->
+                    key(id(item)) {
+                        cell(
+                            item,
+                            Modifier
+                                .weight(1f)
+                                .fillMaxHeight(),
+                        )
+                    }
+                }
+                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+/** Celda de materia para la lista. [top] va arriba y [foot], bajo el nombre. */
 @Composable
 fun SubjectCell(
     subject: Subject,
-    schedule: String,
+    top: String,
     modifier: Modifier = Modifier,
+    foot: String? = subject.teacher,
     onClickLabel: String? = null,
     onClick: (() -> Unit)? = null,
 ) {
@@ -90,7 +117,7 @@ fun SubjectCell(
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Column {
-            Text(schedule, color = ink, style = type.label)
+            Text(top, color = ink, style = type.label)
             FittedText(
                 subject.symbol,
                 type.symbol.copy(fontSize = 44.sp, lineHeight = 52.sp),
@@ -107,7 +134,7 @@ fun SubjectCell(
                 color = KairosTheme.colors.onSubject,
                 style = type.support.copy(fontWeight = FontWeight.SemiBold, lineHeight = 19.sp),
             )
-            subject.teacher?.let { Text(it, color = ink, style = type.label.copy(fontWeight = FontWeight.Normal)) }
+            foot?.let { Text(it, color = ink, style = type.label.copy(fontWeight = FontWeight.Normal)) }
         }
     }
 }

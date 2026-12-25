@@ -1,6 +1,7 @@
 package com.luis.kairos.core.notes
 
 import com.luis.kairos.core.data.Note
+import com.luis.kairos.core.data.NoteCount
 import com.luis.kairos.core.data.NoteKind
 import com.luis.kairos.core.data.NoteType
 import com.luis.kairos.core.data.SubjectNotebook
@@ -28,6 +29,8 @@ class NoteRepository(
 ) {
     /** Primero la fecha más nueva; en el mismo día, como se agregaron. */
     fun notes(subjectId: Long): Flow<List<Note>> = dao.observe(subjectId).map { rows -> rows.map(NoteEntity::toModel) }
+
+    fun counts(): Flow<List<NoteCount>> = dao.observeCounts()
 
     fun note(id: Long): Flow<Note?> = dao.observeOne(id).map { it?.toModel() }
 

@@ -1,5 +1,6 @@
 package com.luis.kairos.feature.notes
 
+import com.luis.kairos.core.data.ClassTime
 import com.luis.kairos.core.data.NoteKind
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.notes.NewNote
@@ -34,7 +35,7 @@ data class NewNotesUiState(
 
 /** La materia y la fecha que se proponen salen de la última clase: de todas o, si ya hay materia, de la suya. */
 internal fun newNotesUiState(form: NewNotesForm, subjects: List<Subject>, now: LocalDateTime): NewNotesUiState {
-    val subject = subjects.find { it.id == form.subjectId } ?: subjects.lastClass(now)?.first ?: subjects.singleOrNull()
+    val subject = subjects.find { it.id == form.subjectId } ?: subjects.lastClass(now)?.subject ?: subjects.singleOrNull()
     val today = now.toLocalDate()
     return NewNotesUiState(
         files = emptyList(),
@@ -42,17 +43,20 @@ internal fun newNotesUiState(form: NewNotesForm, subjects: List<Subject>, now: L
         working = false,
         subjects = subjects,
         subject = subject,
-        date = form.date ?: listOfNotNull(subject).lastClass(now)?.second ?: today,
+        date = form.date ?: listOfNotNull(subject).lastClass(now)?.date ?: today,
         today = today,
         kind = form.kind,
     )
 }
 
-/** La materia y el día de la clase en curso o, si no hay, de la última. */
-internal fun List<Subject>.lastClass(now: LocalDateTime): Pair<Subject, LocalDate>? =
-    flatMap { subject -> subject.classTimes.map { subject to it.start.lastBefore(it.day, now) } }
-        .maxByOrNull { it.second }
-        ?.let { (subject, start) -> subject to start.toLocalDate() }
+internal data class LastClass(val subject: Subject, val date: LocalDate, val time: ClassTime) {
+    fun isAt(now: LocalDateTime): Boolean = now < date.atTime(time.end)
+}
 
-private fun LocalTime.lastBefore(day: DayOfWeek, now: LocalDateTime): LocalDateTime =
-    now.with(TemporalAdjusters.previousOrSame(day)).with(this).let { if (it > now) it.minusWeeks(1) else it }
+/** La clase en curso o, si no hay, la última. */
+internal fun List<Subject>.lastClass(now: LocalDateTime): LastClass? =
+    flatMap { subject -> subject.classTimes.map { LastClass(subject, it.start.lastBefore(it.day, now), it) } }
+        .maxByOrNull { it.date.atTime(it.time.start) }
+
+private fun LocalTime.lastBefore(day: DayOfWeek, now: LocalDateTime): LocalDate =
+    now.toLocalDate().with(TemporalAdjusters.previousOrSame(day)).let { if (it.atTime(this) > now) it.minusWeeks(1) else it }
