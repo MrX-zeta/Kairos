@@ -17,7 +17,7 @@ class ContrastTest {
     private val ColorScheme.levels get() = listOf("fondo" to background, "superficie" to surface, "elevada" to surfaceContainerHigh)
 
     @Test
-    fun `los textos de los doce esquemas cumplen 4,5 a 1`() = assertContrast(
+    fun `los textos de todos los esquemas cumplen 4,5 a 1`() = assertContrast(
         4.5f,
         schemes.flatMap { (theme, c) ->
             c.levels.flatMap { (name, background) ->
@@ -34,6 +34,7 @@ class ContrastTest {
                 Pair("$theme sobre examen", c.onTertiary to c.tertiary),
                 Pair("$theme sobre el bloque de concentración", c.onPrimary to c.primaryBlock),
                 Pair("$theme sobre el bloque de descanso", c.onPrimary to c.secondaryBlock),
+                Pair("$theme sobre el bloque de examen", c.onTertiary to c.tertiaryBlock),
                 Pair("$theme reloj de Cesio en pausa", c.onSurface to c.paused(c.primaryBlock)),
                 Pair("$theme reloj de Cesio en pausa del descanso", c.onSurface to c.paused(c.secondaryBlock)),
                 Pair("$theme botón Pausa", c.inverseOnSurface to c.onSurface),
@@ -44,7 +45,7 @@ class ContrastTest {
     )
 
     @Test
-    fun `los íconos y las marcas de los doce esquemas cumplen 3 a 1`() = assertContrast(
+    fun `los íconos y las marcas de todos los esquemas cumplen 3 a 1`() = assertContrast(
         3f,
         schemes.flatMap { (theme, c) ->
             // Sobre `elevada` van con su versión de texto, que ya se revisa arriba con 4,5 a 1.
@@ -74,7 +75,7 @@ class ContrastTest {
 
     /** En «Próximas sesiones», en Estadísticas y en el color sugerido, la tinta va fuera de su fondo. */
     @Test
-    fun `la tinta de las materias cumple 4,5 a 1 en los doce esquemas`() = assertContrast(
+    fun `la tinta de las materias cumple 4,5 a 1 en todos los esquemas`() = assertContrast(
         4.5f,
         schemes.flatMap { (theme, c) ->
             SubjectColor.entries.flatMap { subject ->

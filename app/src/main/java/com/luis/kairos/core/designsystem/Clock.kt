@@ -50,6 +50,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.luis.kairos.R
+import com.luis.kairos.core.data.AppStyle
 import com.luis.kairos.core.data.AppTheme
 import com.luis.kairos.core.data.Phase
 import kotlin.math.PI
@@ -57,7 +58,6 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 internal const val MARKS = 100
-private const val SESSIONS = 4
 private const val MINUTE_MS = 60_000L
 
 /** Lado de la carátula en Figma; sus radios y trazos se escalan desde aquí. */
@@ -69,14 +69,41 @@ private const val FACE_TEXT = 0.72f
 private const val CELL_OFF = 0.2f
 
 /**
+ * El cronómetro, como lo dibuja cada estilo. [remainingMs] se lee al dibujar. [session] es la que
+ * corre o, en un descanso, la que acaba de terminar, de [sessions]. [subject] es la materia elegida:
+ * nulo mientras se lee, y vacío si no hay. Con [onEnd], el botón de terminar ocupa el lugar de [next].
+ */
+@Composable
+fun SessionClock(
+    phase: Phase,
+    idle: Boolean,
+    paused: Boolean,
+    remainingMs: () -> Long,
+    totalMs: Long,
+    session: Int,
+    sessions: Int,
+    subject: String?,
+    label: String,
+    shortDetail: String,
+    detail: String,
+    next: String,
+    modifier: Modifier = Modifier,
+    onEnd: (() -> Unit)? = null,
+) = when (KairosTheme.style) {
+    AppStyle.KAIROS -> KairosClock(phase, paused, remainingMs, totalMs, session, label, detail, next, modifier, sessions, onEnd)
+    AppStyle.CESIUM -> CesiumClock(phase, paused, remainingMs, totalMs, label, shortDetail, detail, next, modifier, onEnd)
+    AppStyle.TERMINAL -> TerminalClock(phase, idle, paused, remainingMs, totalMs, session, sessions, subject, label, detail, next, modifier, onEnd)
+}
+
+/**
  * Carátula de 100 marcas que se apagan conforme pasa el tiempo.
  *
  * [remainingMs] se lee al dibujar, así que cada segundo solo se rehace el texto. [session] es la
- * que corre o, en un descanso, la que acaba de terminar (1 a 4). Con [onEnd], el botón de terminar
+ * que corre o, en un descanso, la que acaba de terminar. Con [onEnd], el botón de terminar
  * ocupa el lugar de [next].
  */
 @Composable
-fun KairosClock(
+internal fun KairosClock(
     phase: Phase,
     paused: Boolean,
     remainingMs: () -> Long,
@@ -86,6 +113,7 @@ fun KairosClock(
     detail: String,
     next: String,
     modifier: Modifier = Modifier,
+    sessions: Int = 4,
     onEnd: (() -> Unit)? = null,
 ) {
     val colors = KairosTheme.colors
@@ -126,7 +154,7 @@ fun KairosClock(
             Modifier.padding(top = KairosTheme.spacing.betweenSections),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Cycle(phase, session, elapsed, accent)
+            Cycle(phase, session, sessions, elapsed, accent)
             // Los márgenes del texto son los del botón: al pausar, nada se mueve.
             if (onEnd == null) {
                 Text(
@@ -151,7 +179,7 @@ fun KairosClock(
  * ocupa el lugar de los minutos.
  */
 @Composable
-fun CesiumClock(
+internal fun CesiumClock(
     phase: Phase,
     paused: Boolean,
     remainingMs: () -> Long,
@@ -213,7 +241,7 @@ fun CesiumClock(
 }
 
 @Composable
-private fun EndButton(color: ColorProducer, onClick: () -> Unit) {
+internal fun EndButton(color: ColorProducer, onClick: () -> Unit) {
     Box(
         Modifier
             .heightIn(min = KairosTheme.spacing.minTouch)
@@ -289,15 +317,19 @@ internal fun DrawScope.drawRay(center: Offset, unit: Float, mark: Float, reach: 
     drawLine(color, center + direction * reach.start, center + direction * reach.endInclusive, width * unit, StrokeCap.Round)
 }
 
-/** Las cuatro sesiones antes del descanso largo. */
+/** Las sesiones que lleva el ciclo, con la parte de la que corre. [marks] va de 0 a 100. */
+internal fun cycleDone(phase: Phase, session: Int, marks: Float): Float =
+    if (phase == Phase.FOCUS) session - 1 + marks / MARKS else session.toFloat()
+
+/** Las sesiones antes del descanso largo, un tramo por cada una. */
 @Composable
-private fun Cycle(phase: Phase, session: Int, elapsed: State<Float>, accent: ColorProducer) {
+private fun Cycle(phase: Phase, session: Int, sessions: Int, elapsed: State<Float>, accent: ColorProducer) {
     val track = KairosTheme.colors.surfaceContainerHigh
-    Canvas(Modifier.size(width = 200.dp, height = 6.dp)) {
-        val done = if (phase == Phase.FOCUS) session - 1 + elapsed.value / MARKS else session.toFloat()
+    Canvas(Modifier.size(width = 52.dp * sessions - 8.dp, height = 6.dp)) {
+        val done = cycleDone(phase, session, elapsed.value)
         val width = 44.dp.toPx()
         val radius = CornerRadius(size.height / 2)
-        repeat(SESSIONS) {
+        repeat(sessions) {
             val start = Offset(it * (width + 8.dp.toPx()), 0f)
             drawRoundRect(track, start, Size(width, size.height), radius)
             val part = (done - it).coerceIn(0f, 1f)
@@ -337,7 +369,7 @@ private fun ClockTime(remainingMs: () -> Long, style: TextStyle, color: ColorPro
 
 /** Un solo nodo para TalkBack, por minutos: con segundos hablaría sin parar. */
 @Composable
-private fun Modifier.clockSemantics(remainingMs: () -> Long, label: String, vararg details: String): Modifier {
+internal fun Modifier.clockSemantics(remainingMs: () -> Long, label: String, vararg details: String): Modifier {
     val minutes by remember(remainingMs) { derivedStateOf { totalMinutes(remainingMs()) } }
     val left = pluralStringResource(R.plurals.clock_remaining, minutes, minutes)
     return clearAndSetSemantics { contentDescription = listOf(label, left, *details).filter(String::isNotEmpty).joinToString(". ") }

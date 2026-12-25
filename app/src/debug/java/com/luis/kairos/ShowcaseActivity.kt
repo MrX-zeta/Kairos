@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.luis.kairos.core.data.AppStyle
 import com.luis.kairos.core.data.AppTheme
 import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.designsystem.KairosDialog
@@ -128,11 +127,8 @@ private fun TokenShowcase() {
     val colors = KairosTheme.colors
     val type = KairosTheme.type
     Column(verticalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenSections)) {
-        Text(
-            "18:24",
-            style = if (KairosTheme.style == AppStyle.KAIROS) type.clockKairos else type.clockCesium,
-            color = colors.onSurface,
-        )
+        Text("18:24", style = type.clockKairos, color = colors.onSurface)
+        Text("18:24", style = type.clockCesium, color = colors.onSurface)
         Text("symbol Da 67", style = type.symbol, color = colors.primaryText)
         Text("screenTitle", style = type.screenTitle, color = colors.onSurface)
         Text("subscreenTitle", style = type.subscreenTitle, color = colors.onSurface)

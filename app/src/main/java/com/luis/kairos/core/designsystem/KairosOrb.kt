@@ -50,7 +50,7 @@ fun KairosOrb(modifier: Modifier = Modifier) {
     val color = KairosTheme.colors.primaryText
     val figure = remember(style) {
         when (style) {
-            AppStyle.KAIROS -> Globe
+            AppStyle.KAIROS, AppStyle.TERMINAL -> Globe
             AppStyle.CESIUM -> Cube()
         }
     }

@@ -45,16 +45,13 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.luis.kairos.R
-import com.luis.kairos.core.data.AppStyle
 import com.luis.kairos.core.data.AppTheme
 import com.luis.kairos.core.data.Phase
 import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
 import com.luis.kairos.core.data.SubjectOverview
-import com.luis.kairos.core.designsystem.CesiumClock
 import com.luis.kairos.core.designsystem.KairosAddCard
-import com.luis.kairos.core.designsystem.KairosClock
 import com.luis.kairos.core.designsystem.KairosDialog
 import com.luis.kairos.core.designsystem.KairosIconButton
 import com.luis.kairos.core.designsystem.KairosTheme
@@ -62,9 +59,11 @@ import com.luis.kairos.core.designsystem.PriorityCard
 import com.luis.kairos.core.designsystem.PriorityLevel
 import com.luis.kairos.core.designsystem.SessionAction
 import com.luis.kairos.core.designsystem.SessionButton
+import com.luis.kairos.core.designsystem.SessionClock
 import com.luis.kairos.core.designsystem.placementMotion
 import com.luis.kairos.core.designsystem.reliefScroll
 import com.luis.kairos.core.designsystem.totalMinutes
+import com.luis.kairos.core.timer.SESSIONS_PER_CYCLE
 import com.luis.kairos.core.timer.TimerState
 import com.luis.kairos.core.timer.TimerStatus
 import kotlinx.coroutines.delay
@@ -249,18 +248,27 @@ private fun Clock(state: HomeUiState, remainingMs: () -> Long, onEnd: () -> Unit
         )
         is Next.Focus -> stringResource(R.string.timer_next_session, next.session)
     }
-    val width = Modifier.fillMaxWidth()
-    val end = onEnd.takeIf { paused }
-    if (KairosTheme.style == AppStyle.KAIROS) {
-        KairosClock(timer.phase, paused, remainingMs, timer.durationMs, state.session, label, detail, next, width, end)
+    val short = if (focus) {
+        stringResource(R.string.home_session_short, state.session)
     } else {
-        val short = if (focus) {
-            stringResource(R.string.home_session_short, state.session)
-        } else {
-            stringResource(R.string.home_break_short, totalMinutes(timer.durationMs))
-        }
-        CesiumClock(timer.phase, paused, remainingMs, timer.durationMs, label, short, detail, next, width, end)
+        stringResource(R.string.home_break_short, totalMinutes(timer.durationMs))
     }
+    SessionClock(
+        timer.phase,
+        idle = timer.status == TimerStatus.IDLE,
+        paused,
+        remainingMs,
+        timer.durationMs,
+        state.session,
+        SESSIONS_PER_CYCLE,
+        subject = state.subjects?.let { all -> all.find { it.level == PriorityLevel.NOW }?.overview?.subject?.name.orEmpty() },
+        label,
+        short,
+        detail,
+        next,
+        Modifier.fillMaxWidth(),
+        onEnd.takeIf { paused },
+    )
 }
 
 @Composable
