@@ -37,6 +37,8 @@ class ReminderScheduler(
     private val examTime: () -> LocalTime = { EXAM_REMINDER_TIME },
     /** Cuándo vence el permiso de cada cuenta conectada. */
     private val accountExpiry: Flow<Map<GoogleUse, Instant>> = flowOf(emptyMap()),
+    /** Las sesiones que salieron de un repaso. */
+    private val studySessions: Flow<Set<Long>> = flowOf(emptySet()),
 ) {
     private val mutex = Mutex()
 
@@ -81,7 +83,8 @@ class ReminderScheduler(
             sessions.observeFrom(LocalDate.now(clock).minusDays(1)),
             settings,
             accountExpiry,
-        ) { exams, sessions, settings, expiry ->
-            remindersFor(exams, sessions, settings, clock.zone, examTime(), expiry)
+            studySessions,
+        ) { exams, sessions, settings, expiry, study ->
+            remindersFor(exams, sessions, settings, clock.zone, examTime(), expiry, study)
         }
 }
