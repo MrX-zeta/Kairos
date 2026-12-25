@@ -552,6 +552,7 @@ fun KairosNavHost(
                         },
                         addSubject,
                         onAddExam = { id -> navController.open(SUBJECT_EXAM_FORM.replace("{$ID}", "$id")) },
+                        editExam,
                         onSchedule = exams::schedule,
                         onNotice = showFailed,
                         onSaved = { id -> showNotes(STUDY, id) },

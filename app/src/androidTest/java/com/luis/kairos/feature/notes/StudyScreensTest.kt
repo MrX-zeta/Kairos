@@ -23,6 +23,7 @@ import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
@@ -69,11 +70,15 @@ import com.luis.kairos.core.notebook.planText
 import com.luis.kairos.core.notes.NewNote
 import com.luis.kairos.core.notes.NoteFiles
 import com.luis.kairos.core.notes.NoteRepository
+import com.luis.kairos.feature.exams.ExamFormScreen
+import com.luis.kairos.feature.exams.ExamFormViewModel
 import com.luis.kairos.feature.exams.ExamsViewModel
 import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -105,6 +110,7 @@ class StudyScreensTest {
     private val store = ViewModelStore()
     private val saving = SupervisorJob()
     private val calls = mutableListOf<String>()
+    private var editing by mutableStateOf(false)
 
     /** No el del sistema: mientras se esconde, el teclado se queda con él. */
     private lateinit var back: OnBackPressedDispatcher
@@ -149,6 +155,7 @@ class StudyScreensTest {
                 val texts = DeviceNotebookTexts(context)
                 StudyViewModel(1, SavedStateHandle(), subjects.subjects, exams, notes, study, flowOf(Settings()), clock, scope, texts::plan)
             }
+            initializer { ExamFormViewModel(1, SavedStateHandle(), exams, subjects.subjects, flowOf(Settings()), clock) }
         }
         val provider = ViewModelProvider.create(store, factory)
         rule.setContent {
@@ -156,6 +163,11 @@ class StudyScreensTest {
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides camera) {
                 DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(fontScale)) {
                     KairosTheme {
+                        if (editing) {
+                            val close = { editing = false }
+                            ExamFormScreen(provider[ExamFormViewModel::class], onAddSubject = {}, onClose = close, onDone = { close() })
+                            return@KairosTheme
+                        }
                         StudyScreen(
                             provider[NewNotesViewModel::class],
                             start,
@@ -163,6 +175,7 @@ class StudyScreensTest {
                             study = { provider[StudyViewModel::class] },
                             onAddSubject = {},
                             onAddExam = { calls += "examen $it" },
+                            onEditExam = { calls += "editar $it"; editing = true },
                             onSchedule,
                             onNotice = {},
                             onSaved = { calls += "guardado $it" },
@@ -349,6 +362,34 @@ class StudyScreensTest {
             saving.children.forEach { it.join() }
             assertEquals("ese lunes falté", study.draft(1))
         }
+    }
+
+    @Test
+    fun el_examen_se_edita_desde_el_paso_3_y_el_plan_sale_con_la_fecha_nueva() {
+        val first = today.plusMonths(1).withDayOfMonth(10)
+        val second = first.withDayOfMonth(17)
+        show(StudyStart.PREPARE)
+        runBlocking { exams.save(Exam(subject = subjects.subjects.first().single(), date = first)) }
+        rule.waitUntil(5_000) { shows(text(R.string.study_question)) }
+        write("los índices ni idea")
+        press(R.string.study_continue)
+        rule.waitUntil(5_000) { shows(text(R.string.prepare_sessions)) }
+        rule.onNodeWithContentDescription(text(R.string.session_more)).performClick()
+
+        rule.onNode(hasText("Redes") and hasClickAction()).performClick()
+        rule.waitUntil(5_000) { shows(text(R.string.exam_edit_title)) }
+        assertEquals("editar 1", calls.single())
+        rule.onNodeWithContentDescription(second.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(context.resources.configuration.locales[0])))
+            .performScrollTo().performClick()
+        press(R.string.exam_save)
+        rule.waitUntil(5_000) { shows(text(R.string.prepare_sessions)) }
+        assertEquals(listOf(second), dates())
+
+        // Lo escrito y las sesiones siguen igual.
+        press(R.string.study_done)
+        rule.waitUntil(5_000) { calls.last() == "listo 1" }
+        val plan = files.file(checkNotNull(plan()).file).readText()
+        listOf("17", "7", "los índices ni idea").forEach { assertTrue("$it: $plan", it in plan) }
     }
 
     @Test
