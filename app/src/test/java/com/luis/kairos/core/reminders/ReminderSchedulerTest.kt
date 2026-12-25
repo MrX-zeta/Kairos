@@ -309,6 +309,13 @@ class ReminderSchedulerTest {
     }
 
     @Test
+    fun `el aviso sabe si su sesion sale de un repaso`() {
+        val session = PlannedSession(1, Subject(name = "Redes", symbol = "Re", color = SubjectColor.BLUE), date("2026-12-24"), LocalTime.of(16, 30), 1)
+        val reminders = remindersFor(emptyList(), listOf(session, session.copy(id = 2)), Settings(), clock.zone, LocalTime.of(18, 0), studySessions = setOf(2L))
+        assertEquals(listOf(1L to false, 2L to true), reminders.map { (it as Reminder.OfSession).session.id to it.study })
+    }
+
+    @Test
     fun `recalcular dos veces da lo mismo`() = runTest {
         saveExam(date("2027-01-20"))
         saveSession("2026-12-24T16:30", notify = true)

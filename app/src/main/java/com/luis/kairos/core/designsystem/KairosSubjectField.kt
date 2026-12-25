@@ -88,12 +88,7 @@ fun KairosSubjectField(
                     tint = selected?.color?.ink ?: colors.onSurfaceVariant,
                 )
             }
-            KairosMenu(open, { open = false }, Modifier.width(maxWidth)) {
-                subjects.forEach { subject ->
-                    // El ancho de «Wm», para que los nombres queden alineados.
-                    KairosMenuItem(subject.name, { open = false; onSelect(subject) }) { Box(Modifier.width(48.dp)) { Symbol(subject) } }
-                }
-            }
+            SubjectMenu(open, { open = false }, subjects, onSelect, Modifier.width(maxWidth))
         }
         if (error != null) {
             Text(
@@ -105,6 +100,15 @@ fun KairosSubjectField(
         }
     }
 }
+
+@Composable
+internal fun SubjectMenu(open: Boolean, onDismiss: () -> Unit, subjects: List<Subject>, onSelect: (Subject) -> Unit, modifier: Modifier = Modifier) =
+    KairosMenu(open, onDismiss, modifier) {
+        subjects.forEach { subject ->
+            // El ancho de «Wm», para que los nombres queden alineados.
+            KairosMenuItem(subject.name, { onDismiss(); onSelect(subject) }) { Box(Modifier.width(48.dp)) { Symbol(subject) } }
+        }
+    }
 
 /** Repite el nombre: TalkBack no lo lee. */
 @Composable

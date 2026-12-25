@@ -48,15 +48,16 @@ data class SessionRecord(
     val completed: Boolean,
 )
 
-/** Dónde se ve un apunte. Room guarda el nombre de estos tres: no se renombran sin migración. */
-enum class NoteKind { CLASS, SYLLABUS }
+/** Dónde se ve un apunte. `PLAN` es «Mi plan»: se sube igual, pero no es un apunte. Room guarda el nombre de estos tres: no se renombran sin migración. */
+enum class NoteKind { CLASS, SYLLABUS, PLAN }
 
-enum class NoteType { PHOTO, PDF, PPTX }
+/** `TEXT` solo lo escribe Kairos. */
+enum class NoteType { PHOTO, PDF, PPTX, TEXT }
 
 /** Cómo va su subida al cuaderno. `REMOVED`: se subió, pero ya no está ahí. */
 enum class UploadState { WAITING, SENDING, PROCESSING, READY, FAILED, REMOVED }
 
-/** Una foto o un archivo de la materia. [name] solo lo traen los archivos. */
+/** Una foto o un archivo de la materia, o su plan. [name] no lo traen las fotos. */
 data class Note(
     val id: Long,
     val subjectId: Long,
@@ -77,4 +78,4 @@ data class NoteCount(val subjectId: Long, val total: Int, val hasSyllabus: Boole
 data class UploadProblem(val code: String, val unreadable: Boolean)
 
 /** El cuaderno que recibe lo nuevo de una materia. [sources] son las que tenía la última vez que se vio. */
-data class SubjectNotebook(val id: Long, val remoteId: String, val sources: Int)
+data class SubjectNotebook(val id: Long, val remoteId: String, val sources: Int, val name: String = "")

@@ -32,7 +32,8 @@ sealed interface Reminder {
         override fun isTimely(now: Instant, zone: ZoneId) = at.atZone(zone).toLocalDate() == now.atZone(zone).toLocalDate()
     }
 
-    data class OfSession(override val at: Instant, val session: PlannedSession) : Reminder {
+    /** Con [study], sale de un repaso y su cuaderno ya está listo. */
+    data class OfSession(override val at: Instant, val session: PlannedSession, val study: Boolean = false) : Reminder {
         override val key get() = "session:${session.id}:${session.date}:${session.start}"
 
         override fun isTimely(now: Instant, zone: ZoneId) = Duration.between(at, now) <= MAX_SESSION_DELAY
@@ -56,6 +57,7 @@ fun remindersFor(
     zone: ZoneId,
     examTime: LocalTime = EXAM_REMINDER_TIME,
     accountExpiry: Map<GoogleUse, Instant> = emptyMap(),
+    studySessions: Set<Long> = emptySet(),
 ): List<Reminder> = buildList {
     fun LocalDate.instant(time: LocalTime) = atTime(time).atZone(zone).toInstant()
     for (exam in exams) {
@@ -64,6 +66,6 @@ fun remindersFor(
     }
     for ((use, expiresAt) in accountExpiry) add(Reminder.OfAccount(expiresAt - Duration.ofDays(1), use, expiresAt))
     for (session in sessions) {
-        if (session.notify) add(Reminder.OfSession(session.date.instant(session.start), session))
+        if (session.notify) add(Reminder.OfSession(session.date.instant(session.start), session, session.id in studySessions))
     }
 }.sortedBy { it.at }

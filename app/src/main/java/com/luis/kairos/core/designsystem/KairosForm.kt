@@ -54,6 +54,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.luis.kairos.R
@@ -110,7 +111,8 @@ fun KairosTextArea(
     onValueChange: (String) -> Unit,
     limit: Int,
     modifier: Modifier = Modifier,
-    placeholder: String = "",
+    /** Frases que guían, una por renglón. TalkBack no las lee: ya dice la etiqueta. */
+    hints: List<String> = emptyList(),
     heading: Boolean = false,
     minHeight: Dp = 130.dp,
 ) {
@@ -132,7 +134,11 @@ fun KairosTextArea(
             decorationBox = { field ->
                 FieldFrame(label, error = null, focused, minHeight = minHeight, heading = heading) {
                     Box(Modifier.weight(1f).align(Alignment.Top)) {
-                        if (value.isEmpty()) Placeholder(placeholder)
+                        if (value.isEmpty()) {
+                            Column(Modifier.clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                hints.forEach { Placeholder(it, lineHeight = 24.sp) }
+                            }
+                        }
                         field()
                     }
                 }
@@ -151,8 +157,8 @@ internal fun String.fit(new: String, limit: Int): String {
 }
 
 @Composable
-private fun Placeholder(text: String, modifier: Modifier = Modifier) =
-    Text(text, modifier, color = KairosTheme.colors.onSurfaceVariant, style = KairosTheme.type.body)
+private fun Placeholder(text: String, modifier: Modifier = Modifier, lineHeight: TextUnit = TextUnit.Unspecified) =
+    Text(text, modifier, color = KairosTheme.colors.onSurfaceVariant, lineHeight = lineHeight, style = KairosTheme.type.body)
 
 /**
  * Campo que no se escribe: al tocarlo abre su selector, como el de hora.

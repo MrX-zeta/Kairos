@@ -135,7 +135,7 @@ data class NotebookEntity(
     @ColumnInfo("created_at") val createdAt: Long,
 )
 
-/** Una foto o un archivo. [file] es su nombre en la carpeta privada, puesto por Kairos; [name], el que traía un archivo. */
+/** Una foto, un archivo o un plan. [file] es su nombre en la carpeta privada, puesto por Kairos; [name], el que traía un archivo o el del plan. */
 @Entity(
     tableName = "notes",
     foreignKeys = [
@@ -164,7 +164,7 @@ data class NoteEntity(
     @ColumnInfo("created_at") val createdAt: Long,
 )
 
-/** Lo escrito para repasar la clase de [date] o, sin fecha, para preparar un examen. */
+/** Lo escrito para repasar una materia. [examId] y [date] son de antes de la 1.0.0, cuando había uno por clase y por examen. */
 @Entity(
     tableName = "drafts",
     foreignKeys = [

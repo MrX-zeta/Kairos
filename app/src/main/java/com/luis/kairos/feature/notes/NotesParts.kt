@@ -54,9 +54,9 @@ internal fun rememberFilePicker(onFiles: (List<Uri>) -> Unit, onNotice: (String)
     }
 }
 
-/** De qué materia es. Con [onClick], la abre. */
+/** De qué materia es. [onClick] la abre o, con la flecha de [icon], la cambia. */
 @Composable
-internal fun SubjectBar(subject: Subject, detail: String?, onClickLabel: String? = null, onClick: (() -> Unit)? = null) {
+internal fun SubjectBar(subject: Subject, detail: String?, onClickLabel: String? = null, @DrawableRes icon: Int? = null, onClick: (() -> Unit)? = null) {
     val ink = subject.color.ink
     val type = KairosTheme.type
     Row(
@@ -74,6 +74,7 @@ internal fun SubjectBar(subject: Subject, detail: String?, onClickLabel: String?
             Text(subject.name, color = KairosTheme.colors.onSubject, style = type.title)
             if (detail != null) Text(detail, color = ink, style = type.data)
         }
+        if (icon != null) Icon(painterResource(icon), contentDescription = null, Modifier.size(20.dp), tint = ink)
     }
 }
 

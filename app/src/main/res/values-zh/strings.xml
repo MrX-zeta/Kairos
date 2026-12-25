@@ -63,6 +63,7 @@
     <string name="reminder_exam_date">%1$s。</string>
     <string name="reminder_exam_date_time">%1$s %2$s。</string>
     <string name="reminder_session">该学习%1$s了</string>
+    <string name="reminder_study">打开你的笔记本，写下“%1$s”</string>
     <plurals name="reminder_session_count">
         <item quantity="other">你计划了 %d 轮。</item>
     </plurals>
@@ -120,8 +121,7 @@
     <string name="notebook_lost_text">请重新登录，以继续上传笔记。</string>
     <string name="notebook_name">%1$s · 考试 %2$d</string>
     <string name="notebook_syllabus">教学大纲</string>
-    <string name="notebook_how_to_review">如何复习</string>
-    <string name="notebook_how_to_prepare">如何准备考试</string>
+    <string name="notebook_how_to_study">如何学习</string>
     <string name="notebook_send_pending">上传待处理的笔记</string>
     <plurals name="notebook_waiting">
         <item quantity="other">%d 份等待网络</item>
@@ -448,7 +448,7 @@
         <item quantity="other">%d 天后考试</item>
     </plurals>
     <string name="notes_no_syllabus">没有教学大纲</string>
-    <string name="notes_classes">课堂</string>
+    <string name="notes_class_today">今天的课</string>
     <string name="notes_syllabus">教学大纲</string>
     <string name="notes_empty_title">添加你的笔记</string>
     <string name="notes_empty_text">给笔记本拍照，或选择课堂 PDF。也可以从其他应用分享。</string>
@@ -460,21 +460,19 @@
     <string name="notes_delete_title">删除这条笔记？</string>
     <string name="notes_delete_text">将从手机中删除。如果已在你的笔记本中，它会留在那里。</string>
     <string name="notes_no_app">手机上没有可以执行此操作的应用。</string>
-    <string name="notes_photos_title">新照片</string>
-    <string name="notes_photos_day">%1$s，%2$s</string>
-    <string name="notes_photos_syllabus">%1$s，教学大纲</string>
     <string name="notes_photo_another">再拍一张</string>
     <string name="notes_photo_gallery">选择照片</string>
-    <string name="notes_photos_done">完成</string>
-    <string name="notes_photos_notice">请检查是否清晰。点“完成”后，就不能再通过 Kairos 从笔记本中移除。</string>
     <string name="notes_photo_failed">无法读取照片。请重新拍摄。</string>
     <string name="notes_remove">移除</string>
     <string name="notes_remove_named">移除“%1$s”</string>
     <string name="notes_discard_text">你添加的照片和文件将会丢失。</string>
-    <string name="notes_save_title">保存到笔记</string>
-    <string name="notes_save">保存</string>
-    <string name="notes_save_notice">请检查科目和日期。点“保存”后，就不能再通过 Kairos 从笔记本中移除。</string>
-    <string name="notes_class">课程日期</string>
+    <string name="notes_add_title">添加笔记</string>
+    <string name="notes_save_continue">保存并继续</string>
+    <string name="notes_save_only">仅保存</string>
+    <string name="notes_save_in">保存到</string>
+    <string name="notes_other_date">其他日期</string>
+    <string name="notes_saved_in">已保存到%1$s</string>
+    <string name="notes_class_of">%1$s的课</string>
     <string name="notes_needs_subject">你的文件会保存在其中，不会丢失。</string>
     <plurals name="notes_files">
         <item quantity="other">%d 个文件</item>
@@ -508,22 +506,46 @@
         <item quantity="other">%d 份笔记未能上传</item>
     </plurals>
     <string name="notes_upload_failed_notice">点按查看原因并重试。</string>
+    <string name="notes_plan_failed">你的计划未能上传</string>
     <string name="notes_upload_unreadable_file">“%1$s”可能有密码保护或无法读取。（代码 %2$s）</string>
     <string name="notes_upload_unreadable_photo">Google 无法读取这张照片。（代码 %1$s）</string>
     <string name="notes_not_uploaded">未能上传</string>
 
-    <!-- Repasar clase y Preparar examen -->
-    <plurals name="review_pending">
-        <item quantity="other">还有 %d 份笔记未上传。你可以继续：上传后 Gemini 就会用到。</item>
-    </plurals>
+    <!-- Preparar repaso, «Repaso listo» y «Mi plan» -->
     <string name="study_title">准备复习</string>
-    <string name="prepare_title">准备考试</string>
-    <string name="prepare_no_date">还没有考试日期</string>
-    <string name="prepare_add_date">添加考试日期</string>
-    <string name="prepare_question">你准备得怎么样？</string>
-    <string name="prepare_hint">想到什么就写什么：你会的、让你困惑的和没学过的。</string>
-    <string name="prepare_help_empty">如果什么都不会，就留空。Gemini 会从你的教学大纲和笔记中找出主题。</string>
-    <string name="prepare_help_text">顺序和对错都没关系：Gemini 会用问题来检验。</string>
+    <string name="study_step_spoken">第 %1$d 步，共 %2$d 步，%3$s</string>
+    <string name="study_step_know">你会什么</string>
+    <string name="study_step_when">时间</string>
+    <string name="study_continue">继续</string>
+    <string name="study_scope">你想复习什么？</string>
+    <string name="study_scope_class">上一节课</string>
+    <string name="study_scope_all">整个考试阶段</string>
+    <string name="study_question">你会什么，什么让你困惑？</string>
+    <string-array name="study_hints">
+        <item>我已经明白…</item>
+        <item>让我困惑的是…</item>
+        <item>我没学过或缺了…</item>
+        <item>老师的评分方式是…（如果你知道）</item>
+        <item>上次考试有…（如果你有）</item>
+    </string-array>
+    <string name="study_help">只写适用的，顺序不限。如果是第一次上这位老师的课，就不用写那一项。</string>
+    <string name="study_exam_date">考试日期</string>
+    <string name="study_remind">提醒我学习</string>
+    <string name="study_done">准备好</string>
+    <string name="study_word">开始吧</string>
+    <string name="ready_title">复习已就绪</string>
+    <string name="ready_write">写下“%1$s”</string>
+    <string name="ready_text">在电脑上打开 notebook.google.com 的笔记本。你的笔记和计划都在里面。</string>
+    <string name="ready_uploading">正在上传你的计划</string>
+    <string name="ready_offline">联网后会自动上传</string>
+    <string name="ready_offline_wifi">连接 Wi-Fi 后会自动上传</string>
+    <string name="ready_offline_text">现在可以关闭。</string>
+    <string name="ready_saved">你的计划在手机里</string>
+    <string name="ready_saved_text">连接 Gemini Notebook，把计划和笔记一起上传，或分享到其他应用。</string>
+    <string name="ready_connect">连接 Gemini Notebook</string>
+    <string name="ready_notebook">笔记本</string>
+    <string name="ready_reminder">提醒</string>
+    <string name="ready_start">现在学习</string>
     <string name="prepare_found">%1$s考试？</string>
     <string name="prepare_change_question">改为%1$s？</string>
     <string name="prepare_change">更改</string>
@@ -537,21 +559,19 @@
     <plurals name="prepare_hours_half">
         <item quantity="other">约 %d 个半小时</item>
     </plurals>
-    <string name="prepare_in_notebook">在你的笔记本中</string>
-    <string name="prepare_in_notes">在你的笔记中</string>
-    <string name="prepare_nothing">还没有内容</string>
-    <plurals name="prepare_photos">
-        <item quantity="other">%d 张照片</item>
+    <plurals name="plan_sessions">
+        <item quantity="other">%1$d 轮，每轮 %2$d 分钟</item>
     </plurals>
-    <string name="prepare_photos_files">%1$s和%2$s</string>
-    <string name="prepare_empty_title">打开空笔记本？</string>
-    <string name="prepare_empty_text">里面没有教学大纲、照片或文件，你也没有写任何内容：Gemini 不会知道考试考什么。</string>
-    <string name="prepare_empty_open">仍然打开</string>
-    <string name="prepare_message">请按照“%2$s”帮我准备%1$s考试。</string>
-    <string name="prepare_message_date">考试时间是%1$s。</string>
-    <plurals name="prepare_message_sessions">
-        <item quantity="other">我有 %1$d 轮、每轮 %2$d 分钟的学习时间。</item>
-    </plurals>
-    <string name="prepare_message_text">我目前的情况：%1$s</string>
-    <string name="prepare_message_zero">我从零开始。</string>
+    <string name="plan_name">我的计划 · %1$s</string>
+    <!-- Patrones de DateTimeFormatter: «24 de diciembre de 2026, 18:05» y «jueves 7 de enero de 2027» -->
+    <string name="plan_name_pattern">yyyy年M月d日 HH:mm</string>
+    <string name="plan_date_pattern">yyyy年M月d日EEEE</string>
+    <string name="plan_subject">科目：</string>
+    <string name="plan_scope">我想看：</string>
+    <string name="plan_scope_class">%1$s的课</string>
+    <string name="plan_scope_all">整个考试阶段</string>
+    <string name="plan_exam">考试：</string>
+    <string name="plan_time">时间：</string>
+    <string name="plan_heading">我会的、让我困惑的和我缺的</string>
+    <string name="plan_empty">我从零开始。</string>
 </resources>

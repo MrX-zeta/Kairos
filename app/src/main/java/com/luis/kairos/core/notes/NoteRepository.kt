@@ -14,6 +14,7 @@ import java.time.Clock
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
@@ -34,8 +35,11 @@ class NoteRepository(
 
     fun note(id: Long): Flow<Note?> = dao.observeOne(id).map { it?.toModel() }
 
+    /** El plan más reciente de una materia. */
+    fun plan(subjectId: Long): Flow<Note?> = dao.observePlan(subjectId).map { it?.toModel() }
+
     fun notebook(subjectId: Long): Flow<SubjectNotebook?> =
-        notebooks.observeLatest(subjectId).map { row -> row?.let { SubjectNotebook(it.id, it.remoteId, it.sources) } }
+        notebooks.observeLatest(subjectId).map { row -> row?.let { SubjectNotebook(it.id, it.remoteId, it.sources, it.name) } }
 
     /** Todos o ninguno. Los archivos ya están en su lugar: guardar es solo anotarlos. */
     suspend fun save(subjectId: Long, kind: NoteKind, date: LocalDate, new: List<NewNote>) = dao.insert(
@@ -53,6 +57,34 @@ class NoteRepository(
             )
         },
     )
+
+    /** Deja un plan listo para subir. Si nada cambió desde el último de hoy, sigue siendo ese. */
+    suspend fun savePlan(subjectId: Long, name: String, body: String) = withContext(Dispatchers.IO) {
+        val today = LocalDate.now(clock).toEpochDay()
+        val last = dao.observePlan(subjectId).first()
+        if (last != null && last.date == today && last.upload != UploadState.REMOVED && bodyOf(last) == body) {
+            if (last.upload == UploadState.FAILED) dao.retry(subjectId)
+            return@withContext
+        }
+        dao.insert(
+            listOf(
+                NoteEntity(
+                    subjectId = subjectId,
+                    kind = NoteKind.PLAN,
+                    date = today,
+                    file = files.write("# $name\n\n$body"),
+                    type = NoteType.TEXT,
+                    name = name,
+                    upload = UploadState.WAITING,
+                    createdAt = clock.millis(),
+                ),
+            ),
+        )
+        // El de antes ya no sirve si no salió del teléfono. Su archivo lo quita [clean], por si justo se está mandando.
+        if (last?.upload == UploadState.WAITING || last?.upload == UploadState.FAILED) dao.delete(listOf(last.id))
+    }
+
+    private fun bodyOf(plan: NoteEntity): String? = files.file(plan.file).takeIf { it.exists() }?.readText()?.substringAfter("\n\n")
 
     suspend fun delete(note: Note) = withContext(Dispatchers.IO) {
         dao.delete(listOf(note.id))

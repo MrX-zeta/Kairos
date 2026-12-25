@@ -12,6 +12,9 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.temporal.TemporalAdjusters
 
+/** Cómo se abre «Preparar repaso»: tomando fotos, con archivos elegidos o, sin agregar nada, en el paso 2. */
+enum class StudyStart { CAMERA, FILES, PREPARE }
+
 /** Lo que ya se sabe o se cambió a mano; lo nulo se propone. */
 data class NewNotesForm(val subjectId: Long? = null, val date: LocalDate? = null, val kind: NoteKind = NoteKind.CLASS) : Serializable
 
@@ -23,27 +26,37 @@ data class NewNotesUiState(
     val subjects: List<Subject>,
     val subject: Subject?,
     val date: LocalDate,
+    /** La de su última clase o, sin horario, hoy. */
+    val proposed: LocalDate,
     val today: LocalDate,
     val kind: NoteKind,
+    val step: Int = 0,
     /** Ya se intentó guardar sin materia. */
     val showErrors: Boolean = false,
-    /** La materia donde se guardaron. La pantalla lo atiende al cerrarse. */
-    val savedTo: Long? = null,
+    /** Los archivos ya son apuntes de la materia. */
+    val saved: Boolean = false,
+    /** Se eligió «Solo guardar». La pantalla lo atiende al cerrarse. */
+    val finished: Boolean = false,
 ) {
-    val ready: Boolean get() = files.isNotEmpty() && subject != null && !working
+    val unsaved: Boolean get() = !saved && (files.isNotEmpty() || working)
+
+    /** Se puede ir al paso 2 aunque no se agregue nada. */
+    val ready: Boolean get() = subject != null && !working
 }
 
 /** La materia y la fecha que se proponen salen de la última clase: de todas o, si ya hay materia, de la suya. */
 internal fun newNotesUiState(form: NewNotesForm, subjects: List<Subject>, now: LocalDateTime): NewNotesUiState {
     val subject = subjects.find { it.id == form.subjectId } ?: subjects.lastClass(now)?.subject ?: subjects.singleOrNull()
     val today = now.toLocalDate()
+    val proposed = listOfNotNull(subject).lastClass(now)?.date ?: today
     return NewNotesUiState(
         files = emptyList(),
         refused = emptyList(),
         working = false,
         subjects = subjects,
         subject = subject,
-        date = form.date ?: listOfNotNull(subject).lastClass(now)?.date ?: today,
+        date = form.date ?: proposed,
+        proposed = proposed,
         today = today,
         kind = form.kind,
     )

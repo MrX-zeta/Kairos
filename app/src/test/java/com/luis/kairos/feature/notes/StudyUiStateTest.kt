@@ -7,7 +7,6 @@ import com.luis.kairos.core.data.NoteType
 import com.luis.kairos.core.data.Settings
 import com.luis.kairos.core.data.Subject
 import com.luis.kairos.core.data.SubjectColor
-import com.luis.kairos.core.data.SubjectNotebook
 import com.luis.kairos.core.data.UpcomingExam
 import com.luis.kairos.core.data.UploadState
 import com.luis.kairos.core.google.GoogleState
@@ -22,50 +21,56 @@ class StudyUiStateTest {
     /** Jueves. */
     private val today = LocalDate.of(2027, 1, 14)
     private val subject = Subject(1, "Redes", "Re", SubjectColor.BLUE)
-    private val notebook = SubjectNotebook(7, "notebooks/x", 4)
-    private val connected = GoogleState(GoogleStatus.CONNECTED)
 
-    private fun note(date: LocalDate = today, type: NoteType = NoteType.PHOTO, state: UploadState = UploadState.READY, kind: NoteKind = NoteKind.CLASS, notebookId: Long? = 7) =
-        Note(0, 1, kind, date, "", type, null, state, notebookId)
+    private fun note(date: LocalDate = today, kind: NoteKind = NoteKind.CLASS, state: UploadState = UploadState.READY) =
+        Note(0, 1, kind, date, "", NoteType.PHOTO, null, state)
 
-    @Test
-    fun `solo con cuenta hay algo en camino`() {
-        val notes = UploadState.entries.map { note(state = it) }
-        assertEquals(3, notes.onTheWay(connected))
-        assertEquals(0, notes.onTheWay(GoogleState()))
-    }
+    private fun exam(days: Int, id: Long = 1) = UpcomingExam(Exam(id, subject, today.plusDays(days.toLong())), days)
 
-    private fun state(
-        exams: List<UpcomingExam> = emptyList(),
-        notes: List<Note> = emptyList(),
-        notebook: SubjectNotebook? = this.notebook,
-        found: LocalDate? = null,
-    ) = prepareExamUiState(subject, exams, today, notes, notebook, connected, Settings(), 6, found)
+    private fun state(exams: List<UpcomingExam> = emptyList(), notes: List<Note> = listOf(note()), form: StudyForm = StudyForm(), found: LocalDate? = null) =
+        studyUiState(form, subject, exams, today, notes, Settings(), found)
 
     @Test
     fun `propone la fecha del texto solo si falta registrarla`() {
         val date = today.plusDays(21)
-        val exam = UpcomingExam(Exam(1, subject, date), 21)
         assertEquals(date, state(found = date).found)
-        assertEquals(null, state(listOf(exam), found = date).found)
-        assertEquals(date.plusDays(7), state(listOf(exam), found = date.plusDays(7)).found)
+        assertEquals(null, state(listOf(exam(21)), found = date).found)
+        assertEquals(date.plusDays(7), state(listOf(exam(21)), found = date.plusDays(7)).found)
         // Ya es la de otro examen de la materia.
-        val second = UpcomingExam(Exam(2, subject, date.plusDays(7)), 28)
-        assertEquals(null, state(listOf(exam, second), found = date.plusDays(7)).found)
+        assertEquals(null, state(listOf(exam(21), exam(28, id = 2)), found = date.plusDays(7)).found)
     }
 
     @Test
-    fun `cuenta lo que hay en el cuaderno de ahora o, sin cuaderno, en apuntes`() {
-        val notes = listOf(note(), note(type = NoteType.PDF), note(notebookId = 3), note(state = UploadState.WAITING, notebookId = null))
-        assertEquals(listOf(1, 1, 1), state(notes = notes).run { listOf(photos, files, pending) })
-        assertEquals(listOf(3, 1), state(notes = notes, notebook = null).run { listOf(photos, files) })
+    fun `propone el parcial solo con el examen cerca y respeta lo elegido`() {
+        assertFalse(state().wholeTerm)
+        assertFalse(state(listOf(exam(8))).wholeTerm)
+        assertTrue(state(listOf(exam(7))).wholeTerm)
+        assertTrue(state(listOf(exam(0))).wholeTerm)
+        assertFalse(state(listOf(exam(7)), form = StudyForm(wholeTerm = false)).wholeTerm)
+        assertTrue(state(form = StudyForm(wholeTerm = true)).wholeTerm)
     }
 
     @Test
-    fun `no hay nada si ni en el cuaderno ni en camino`() {
-        assertTrue(state().nothing)
-        assertTrue(state(notes = listOf(note(state = UploadState.FAILED))).nothing)
-        assertFalse(state(notes = listOf(note(state = UploadState.WAITING, notebookId = null))).nothing)
-        assertFalse(state(notes = listOf(note(kind = NoteKind.SYLLABUS, type = NoteType.PDF))).nothing)
+    fun `la ultima clase es la mas nueva y el temario no cuenta`() {
+        val notes = listOf(note(today.minusDays(9)), note(today.minusDays(2)), note(kind = NoteKind.SYLLABUS))
+        assertEquals(today.minusDays(2), state(notes = notes).lastClass)
+        // Sin clases solo queda el parcial, aunque se haya elegido otra cosa.
+        val none = state(notes = notes.takeLast(1), form = StudyForm(wholeTerm = false))
+        assertEquals(null to true, none.lastClass to none.wholeTerm)
+    }
+
+    @Test
+    fun `el plan dice si se sube, si espera internet o si fallo`() {
+        val connected = GoogleState(GoogleStatus.CONNECTED)
+        fun status(state: UploadState, uploading: Boolean) = planStatus(note(kind = NoteKind.PLAN, state = state), connected, uploading)
+        assertEquals(PlanStatus.SENDING, status(UploadState.WAITING, true))
+        assertEquals(PlanStatus.WAITING, status(UploadState.WAITING, false))
+        // Google ya lo tiene: no hay que esperar a que lo lea.
+        assertEquals(PlanStatus.READY, status(UploadState.PROCESSING, true))
+        assertEquals(PlanStatus.READY, status(UploadState.READY, false))
+        assertEquals(PlanStatus.FAILED, status(UploadState.FAILED, true))
+        listOf(GoogleStatus.RECONNECT, GoogleState().status).forEach {
+            assertEquals(PlanStatus.UNCONNECTED, planStatus(note(), GoogleState(it), true))
+        }
     }
 }
