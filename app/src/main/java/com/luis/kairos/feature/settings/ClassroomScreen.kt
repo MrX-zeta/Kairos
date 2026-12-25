@@ -251,7 +251,7 @@ internal fun Intro(@DrawableRes icon: Int, @StringRes title: Int, @StringRes tex
             stringResource(title),
             Modifier.semantics { heading() },
             color = colors.onSurface,
-            style = type.title.copy(fontSize = 24.sp, lineHeight = 30.sp),
+            style = type.dialogTitle.copy(fontSize = 24.sp, lineHeight = 30.sp),
         )
         if (text != null) Text(stringResource(text), color = colors.onSurfaceVariant, style = type.body)
     }

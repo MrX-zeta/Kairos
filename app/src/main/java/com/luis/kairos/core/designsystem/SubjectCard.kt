@@ -120,7 +120,7 @@ fun SubjectCell(
             Text(top, color = ink, style = type.label)
             FittedText(
                 subject.symbol,
-                type.symbol.copy(fontSize = 44.sp, lineHeight = 52.sp),
+                type.symbol(44.sp, 52.sp),
                 ink,
                 Modifier.clearAndSetSemantics {},
                 asWritten = true,

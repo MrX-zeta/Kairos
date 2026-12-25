@@ -99,7 +99,7 @@ internal fun FileCell(
             .padding(12.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(type.name, color = colors.primaryText, maxLines = 1, asWritten = true, style = KairosTheme.type.symbol.copy(fontSize = 28.sp, lineHeight = 32.sp))
+        Text(type.name, color = colors.primaryText, maxLines = 1, asWritten = true, style = KairosTheme.type.symbol(28.sp, 32.sp))
         Text(name, color = colors.onSurface, overflow = TextOverflow.Ellipsis, maxLines = 3, style = KairosTheme.type.data.copy(lineHeight = 18.sp))
     }
 }

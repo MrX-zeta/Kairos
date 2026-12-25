@@ -52,7 +52,7 @@ fun KairosSessionCount(title: String, detail: String, count: Int, onChange: (Int
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                FittedText("$count", type.symbol.copy(fontSize = 26.sp, lineHeight = 32.sp), colors.onSurface)
+                FittedText("$count", type.symbol(26.sp, 32.sp), colors.onSurface)
             }
             StepButton(R.drawable.ic_plus, stringResource(R.string.session_more), count < SESSION_COUNT_RANGE.last) { onChange(count + 1) }
         }

@@ -187,7 +187,7 @@ internal fun ExamsIllustration(timeMs: () -> Float) = Stage(412f, 530f, Modifier
                     iconTint = colors.tertiaryText,
                 )
                 Exam -> Day(
-                    day, colors.tertiary, colors.onTertiary, KairosTheme.type.symbol.copy(fontSize = 20.sp, lineHeight = 26.sp), R.drawable.ic_calendar,
+                    day, colors.tertiary, colors.onTertiary, KairosTheme.type.symbol(20.sp, 26.sp), R.drawable.ic_calendar,
                     Modifier.graphicsLayer {
                         alpha = progress(timeMs(), EXAM_AT, KairosMotion.PRESS)
                         val scale = lerp(0.8f, 1f, progress(timeMs(), EXAM_AT, EXAM_MS, SubtleBounce))

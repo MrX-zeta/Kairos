@@ -98,7 +98,7 @@ fun SessionButton(action: SessionAction, onClick: (() -> Unit)?, modifier: Modif
         }
         FittedText(
             label,
-            KairosTheme.type.title,
+            KairosTheme.type.button,
             if (skips) colors.onSurface else colors.inverseOnSurface,
             Modifier.weight(1f, fill = false),
         )

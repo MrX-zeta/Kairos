@@ -399,6 +399,8 @@
     <string name="style_cesium_detail">Bloque de color</string>
     <string name="style_terminal">Terminal</string>
     <string name="style_terminal_detail">Hoja de texto</string>
+    <string name="style_lantern">Linterna</string>
+    <string name="style_lantern_detail">Ondas de luz</string>
     <string name="theme_ember">Brasa</string>
     <string name="theme_steel">Acero</string>
     <string name="theme_bone">Hueso</string>
@@ -408,6 +410,9 @@
     <string name="theme_amber">Ámbar</string>
     <string name="theme_magenta">Magenta</string>
     <string name="theme_mint">Menta</string>
+    <string name="theme_will">Voluntad</string>
+    <string name="theme_fear">Miedo</string>
+    <string name="theme_hope">Esperanza</string>
     <string name="appearance_mode">Modo</string>
     <string name="mode_system">Sistema</string>
     <string name="mode_light">Claro</string>

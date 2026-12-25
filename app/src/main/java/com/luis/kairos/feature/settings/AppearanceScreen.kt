@@ -241,6 +241,7 @@ private fun HomePreview(theme: AppTheme) = KairosTheme(theme, KairosTheme.colors
                     Modifier
                         .fillMaxWidth()
                         .weight(1f),
+                    still = true,
                 )
                 Row(horizontalArrangement = gap) {
                     SessionButton(SessionAction.PAUSE, onClick = null, Modifier.weight(1f))
@@ -273,6 +274,7 @@ private val AppStyle.label
         AppStyle.KAIROS -> R.string.app_name
         AppStyle.CESIUM -> R.string.style_cesium
         AppStyle.TERMINAL -> R.string.style_terminal
+        AppStyle.LANTERN -> R.string.style_lantern
     }
 
 @get:StringRes
@@ -281,6 +283,7 @@ private val AppStyle.detail
         AppStyle.KAIROS -> R.string.style_kairos_detail
         AppStyle.CESIUM -> R.string.style_cesium_detail
         AppStyle.TERMINAL -> R.string.style_terminal_detail
+        AppStyle.LANTERN -> R.string.style_lantern_detail
     }
 
 @get:StringRes
@@ -303,6 +306,9 @@ private val AppTheme.label
         AppTheme.AMBER -> R.string.theme_amber
         AppTheme.MAGENTA -> R.string.theme_magenta
         AppTheme.MINT -> R.string.theme_mint
+        AppTheme.WILL -> R.string.theme_will
+        AppTheme.FEAR -> R.string.theme_fear
+        AppTheme.HOPE -> R.string.theme_hope
     }
 
 /** «Kairos, Brasa» */

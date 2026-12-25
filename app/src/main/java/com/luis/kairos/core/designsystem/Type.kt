@@ -49,6 +49,11 @@ internal val JetBrainsMono = FontFamily(
     Font(R.font.jetbrains_mono_extrabold, FontWeight.ExtraBold),
 )
 
+private val BigShoulders = FontFamily(
+    Font(R.font.big_shoulders_display_bold, FontWeight.Bold),
+    Font(R.font.big_shoulders_display_extrabold, FontWeight.ExtraBold),
+)
+
 private const val TABULAR = "tnum"
 
 /**
@@ -110,6 +115,7 @@ class KairosType internal constructor(
     ),
     val clockStatus: TextStyle = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 18.sp),
     val title: TextStyle = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, hyphens = Hyphens.Auto),
+    val button: TextStyle = title,
     val body: TextStyle = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Normal, fontSize = 16.sp, hyphens = Hyphens.Auto),
     val support: TextStyle = TextStyle(
         fontFamily = Inter,
@@ -126,7 +132,12 @@ class KairosType internal constructor(
         hyphens = Hyphens.Auto,
     ),
     val label: TextStyle = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 13.sp, hyphens = Hyphens.Auto),
-)
+    val dialogButton: TextStyle = body.copy(fontWeight = FontWeight.SemiBold),
+    private val symbolScale: Float = 1f,
+) {
+    /** Un símbolo o una cifra de otro tamaño, dado en la letra de Kairos. */
+    fun symbol(size: TextUnit, lineHeight: TextUnit): TextStyle = symbol.copy(fontSize = size * symbolScale, lineHeight = lineHeight)
+}
 
 /** Kairos y Cesio. */
 internal val InterType = KairosType()
@@ -148,6 +159,23 @@ internal val TerminalType = KairosType(
     support = mono(13.sp, FontWeight.Medium),
     data = mono(12.5.sp, FontWeight.Medium),
     label = mono(12.sp, FontWeight.Medium),
+)
+
+private fun shoulders(size: TextUnit, weight: FontWeight, lineHeight: TextUnit = TextUnit.Unspecified) =
+    TextStyle(fontFamily = BigShoulders, fontWeight = weight, fontSize = size, lineHeight = lineHeight, hyphens = Hyphens.Auto)
+
+/** Más grande que la de Inter: es muy angosta y así ocupa lo mismo. */
+internal val LanternType = KairosType(
+    symbol = shoulders(44.sp, FontWeight.ExtraBold, 48.sp),
+    onboardingNumber = shoulders(200.sp, FontWeight.ExtraBold),
+    onboardingTitle = shoulders(44.sp, FontWeight.Bold, 48.sp),
+    screenTitle = shoulders(35.sp, FontWeight.Bold),
+    subscreenTitle = shoulders(28.sp, FontWeight.Bold),
+    dialogTitle = shoulders(25.sp, FontWeight.Bold, 30.sp),
+    clockStatus = shoulders(20.sp, FontWeight.Bold),
+    button = shoulders(24.sp, FontWeight.Bold),
+    dialogButton = shoulders(21.sp, FontWeight.Bold),
+    symbolScale = 1.11f,
 )
 
 /**

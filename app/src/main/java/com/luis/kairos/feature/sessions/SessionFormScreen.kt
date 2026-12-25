@@ -205,7 +205,7 @@ private fun SubjectTile(subject: Subject, selected: Boolean, modifier: Modifier 
     ) {
         FittedText(
             subject.symbol,
-            KairosTheme.type.symbol.copy(fontSize = 32.sp, lineHeight = 36.sp),
+            KairosTheme.type.symbol(32.sp, 36.sp),
             subject.color.ink,
             Modifier.clearAndSetSemantics {},
             asWritten = true,

@@ -378,6 +378,8 @@
     <string name="style_cesium_detail">Block of color</string>
     <string name="style_terminal">Terminal</string>
     <string name="style_terminal_detail">Sheet of text</string>
+    <string name="style_lantern">Lantern</string>
+    <string name="style_lantern_detail">Waves of light</string>
     <string name="theme_ember">Ember</string>
     <string name="theme_steel">Steel</string>
     <string name="theme_bone">Bone</string>
@@ -387,6 +389,9 @@
     <string name="theme_amber">Amber</string>
     <string name="theme_magenta">Magenta</string>
     <string name="theme_mint">Mint</string>
+    <string name="theme_will">Will</string>
+    <string name="theme_fear">Fear</string>
+    <string name="theme_hope">Hope</string>
     <string name="appearance_mode">Mode</string>
     <string name="mode_system">System</string>
     <string name="mode_light">Light</string>
