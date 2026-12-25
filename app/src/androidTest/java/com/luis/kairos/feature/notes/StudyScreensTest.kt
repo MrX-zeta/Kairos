@@ -234,6 +234,7 @@ class StudyScreensTest {
         val camera = FakeCamera(context).apply { answers += listOf(false, true, true) }
         show(StudyStart.CAMERA, camera)
         // La primera se canceló: no se cierra, y se puede intentar otra vez.
+        rule.waitUntil(5_000) { shows(text(R.string.notes_take_photo)) }
         press(R.string.notes_take_photo)
         rule.waitUntil(5_000) { shows(text(R.string.notes_remove)) }
         press(R.string.notes_photo_another)
