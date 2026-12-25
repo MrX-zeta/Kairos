@@ -38,7 +38,7 @@ keyPassword=
 
 ## 4. Compilar
 
-Antes de cada versión nueva, en `app/build.gradle.kts` sube `versionCode` en 1 y cambia `versionName`. La 5 es la que se publica como 1.0.0; las anteriores solo se probaron.
+Antes de cada versión nueva, en `app/build.gradle.kts` sube `versionCode` en 1 y cambia `versionName`. La 1.0.0 se publica con el `versionCode` más alto; los anteriores solo se probaron.
 
 ```powershell
 .\gradlew.bat assembleRelease
