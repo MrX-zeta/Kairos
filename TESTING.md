@@ -21,6 +21,8 @@ Un error en esta lista detiene cualquier otra tarea.
 | Estadísticas | Unitaria y DAO | Medianoche, mes sin datos, fase saltada, materia borrada |
 | Detección de exámenes | Unitaria | Fechas en español, sin año, sin fecha, «examen» que no es aviso |
 | Conexión y revisión de Classroom | Unitaria, con cliente falso | Permiso vencido, sin internet, curso sin permiso, anuncio repetido, editado o ya decidido, desconectar a la mitad |
+| Preparar repaso | Unitaria y DAO | Con y sin examen, borrador usado otro día, borradores de una versión anterior, plan sin cambios, mover la sesión en lugar de sumar otra |
+| Subida al cuaderno | Instrumentada, con cliente falso | Corte a la mitad, sin respuesta, fuente quitada, cuaderno lleno, el plan al final y una sola vez |
 | Dos cuentas de Google | Unitaria, con cliente falso | Cada una con su cuenta, la misma en las dos, conexión vieja sin cuenta, cuenta que no sirve |
 | Lectura de Google | Instrumentada, sin red | Páginas, campos vacíos, respuesta enorme o mal formada, causa del error |
 | Validaciones | Unitaria | Los límites de [SECURITY.md](SECURITY.md) |
@@ -111,7 +113,9 @@ En un teléfono real, antes de cada release y cuando la tarea toque esa parte.
 - [ ] Cerrar la app a media subida, o quitar el internet: termina sola al volver, y la línea sigue donde iba.
 - [ ] Quitar en Gemini Notebook una fuente subida hace más de 2 minutos y volver a Kairos: se marca y «Volver a subir» la regresa una sola vez.
 - [ ] Un PDF con contraseña dice por qué no se pudo leer.
-- [ ] «Repasar clase» y «Preparar examen» abren su cuaderno, y al pegar el mensaje Gemini sigue sus instrucciones.
+- [ ] «Preparar repaso» deja «Cómo estudiar» y «Mi plan» en el cuaderno. En la computadora, «Empecemos» hace que Gemini tome el plan más reciente y siga la guía.
+- [ ] Dos repasos distintos el mismo día dejan dos planes; uno igual no se sube otra vez.
+- [ ] «Avisarme para estudiar» llega a su hora, y «Estudiar ahora» inicia la sesión y abre el cuaderno.
 
 **Uso general**
 - [ ] Modo avión.
@@ -120,7 +124,7 @@ En un teléfono real, antes de cada release y cuando la tarea toque esa parte.
 - [ ] Letra al 200 % y «Quitar animaciones».
 - [ ] Los 5 idiomas sin textos cortados.
 - [ ] Android 9 y la versión más nueva disponible.
-- [ ] Instalar encima de la versión anterior conserva los datos.
+- [ ] Instalar encima de la versión anterior conserva los datos: materias, exámenes, apuntes, cuadernos y borradores.
 
 ## Está hecho cuando
 

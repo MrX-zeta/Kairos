@@ -112,11 +112,11 @@ Decidir sobre una sugerencia decide por todos los anuncios de esa materia y ese 
 |---|---|---|
 | `id` | INTEGER | Llave primaria |
 | `subject_id` | INTEGER | Se borra con la materia |
-| `kind` | TEXT | `CLASS` o `SYLLABUS` |
-| `date` | INTEGER | Día de la clase; en el temario, el día en que se agregó |
+| `kind` | TEXT | `CLASS`, `SYLLABUS` o `PLAN`. Los planes no se cuentan ni se ven como apuntes |
+| `date` | INTEGER | Día de la clase; en el temario y en un plan, el día en que se agregó |
 | `file` | TEXT | Único. Nombre al azar dentro de `files/notes` |
-| `type` | TEXT | `PHOTO`, `PDF` o `PPTX` |
-| `name` | TEXT, opcional | El que traía un documento; las fotos no lo guardan |
+| `type` | TEXT | `PHOTO`, `PDF`, `PPTX` o `TEXT`, solo para un plan |
+| `name` | TEXT, opcional | El que traía un documento, o «Mi plan» con su fecha y su hora; las fotos no lo guardan |
 | `upload` | TEXT | `WAITING`, `SENDING`, `PROCESSING`, `READY`, `FAILED` o `REMOVED`, si se subió y ya no está en el cuaderno |
 | `notebook_id` | INTEGER, opcional | Cuaderno al que se sube |
 | `title` | TEXT, opcional | Su nombre en el cuaderno; se guarda antes de subirlo, para no repetirlo |
@@ -139,16 +139,16 @@ Borrar un apunte o su materia borra también su archivo. Al abrir la app se limp
 | `sources` | INTEGER | Fuentes que tenía la última vez que se leyó |
 | `created_at` | INTEGER | |
 
-### `drafts` · lo que se escribe al repasar o preparar un examen
+### `drafts` · lo que se escribe al preparar un repaso
 | Columna | Tipo | Notas |
 |---|---|---|
 | `id` | INTEGER | Llave primaria |
 | `subject_id` | INTEGER | Se borra con la materia |
-| `exam_id` | INTEGER, opcional | Se borra con el examen |
-| `date` | INTEGER, opcional | La clase que se repasa |
+| `exam_id` | INTEGER, opcional | Ya no se usa; se borra con el examen |
+| `date` | INTEGER, opcional | Ya no se usa |
 | `text` | TEXT | Hasta 4,000 caracteres |
 
-Uno por clase (`date`) y uno por examen (`exam_id`). Sin examen registrado, los dos van vacíos, y al registrarlo pasa a ser suyo. Deshacer ese examen conserva el texto. Vacío, se borra.
+Uno por materia. Antes había uno por clase (`date`) y uno por examen (`exam_id`): se lee el más reciente, y al escribir se quitan los demás. Vacío, se borra. Las dos columnas se quedan para no migrar la base.
 
 ### `search_recents` · búsquedas recientes
 | Columna | Tipo | Notas |
@@ -189,6 +189,7 @@ Uno por clase (`date`) y uno por examen (`exam_id`). Sin examen registrado, los 
 - **`kairos_reminders`:** hasta qué momento se atendieron los avisos y cuáles ya tocaron.
 - **`kairos_classroom`:** estado de la conexión, cuándo se autorizó, cuenta, última revisión y si se detectan exámenes. Sin token.
 - **`kairos_notebook`:** lo mismo para Gemini Notebook, y si se sube solo con wifi.
+- **`kairos_study`:** de cada materia, qué día se usó su borrador y qué sesión programó su último repaso.
 - **`kairos_timer`:** fase, estado, hora de fin, tiempo restante, posición en el ciclo, materia y referencia del arranque.
 
 ## Migraciones
@@ -208,4 +209,4 @@ Uno por clase (`date`) y uno por examen (`exam_id`). Sin examen registrado, los 
 | Cuentas de Google | Solo el nombre, en DataStore y fuera de la copia de seguridad |
 | Tokens de Google | No se guardan |
 
-La copia de seguridad de Android incluye la base y los ajustes, para no perder el historial al cambiar de teléfono. El cronómetro en curso, los avisos atendidos, los archivos de los apuntes y las conexiones con Google se excluyen: en otro teléfono hay que volver a entrar.
+La copia de seguridad de Android incluye la base, los ajustes y `kairos_study`, para no perder el historial al cambiar de teléfono. El cronómetro en curso, los avisos atendidos, los archivos de los apuntes y las conexiones con Google se excluyen: en otro teléfono hay que volver a entrar.
