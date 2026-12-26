@@ -122,6 +122,7 @@ fun PriorityCard(
             overflow = TextOverflow.Ellipsis,
             // Con letra grande una palabra ya no cabe en una línea.
             maxLines = if (LocalDensity.current.fontScale > 1f) 2 else 1,
+            asWritten = true,
             style = type.data.copy(fontWeight = FontWeight.SemiBold),
         )
         Text(

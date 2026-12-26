@@ -108,6 +108,7 @@ private fun Showcase() {
                 action = "Deshacer",
                 onAction = { notice = null },
                 key = notice,
+                name = "Redes",
             )
         }
         if (dialog) {
@@ -117,6 +118,7 @@ private fun Showcase() {
                 confirm = "Eliminar",
                 onConfirm = { dialog = false; notify() },
                 onDismiss = { dialog = false },
+                names = listOf("Redes"),
             )
         }
     }

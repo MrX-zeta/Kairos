@@ -165,7 +165,7 @@ class StudyScreensTest {
                     KairosTheme {
                         if (editing) {
                             val close = { editing = false }
-                            ExamFormScreen(provider[ExamFormViewModel::class], onAddSubject = {}, onClose = close, onDone = { close() })
+                            ExamFormScreen(provider[ExamFormViewModel::class], onAddSubject = {}, onClose = close, onDone = { _, _ -> close() })
                             return@KairosTheme
                         }
                         StudyScreen(

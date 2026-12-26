@@ -56,12 +56,12 @@ class TerminalSheetTest {
     }
 
     @Test
-    fun `un nombre que rompería la cuadrícula se cambia por kairos`() {
+    fun `un nombre que rompería la cuadrícula se cambia por Kairos`() {
         // Como la fuente: lo que no trae mide otra cosa.
         val width = { text: String -> text.sumOf { if (it.code < 0x500) 6.0 else 10.0 }.toFloat() }
-        assertEquals("ética i", sheetName(" Ética I ", "kairos", width))
-        assertEquals("ética", sheetName("E\u0301tica", "kairos", width))
-        listOf("", "数据库", "Redes 🌐").forEach { assertEquals("kairos", sheetName(it, "kairos", width)) }
+        assertEquals("Ética I", sheetName(" Ética I ", "Kairos", width))
+        assertEquals("Ética", sheetName("E\u0301tica", "Kairos", width))
+        listOf("", "数据库", "Redes 🌐").forEach { assertEquals("Kairos", sheetName(it, "Kairos", width)) }
     }
 
     @Test

@@ -179,8 +179,8 @@ internal val LanternType = KairosType(
 )
 
 /**
- * El texto de la app. En Terminal se ve en minúsculas, pero TalkBack lee el de siempre.
- * Con [asWritten] no cambia: es para los símbolos y para lo que el usuario escribió en un formulario.
+ * El texto de la app. En Terminal se ve en minúsculas, menos los nombres, y TalkBack lee el de siempre.
+ * Con [asWritten] no cambia: es para lo que solo es un símbolo o un nombre. [names] son los que lleva un texto sin comillas.
  */
 @Composable
 fun Text(
@@ -193,10 +193,11 @@ fun Text(
     softWrap: Boolean = true,
     maxLines: Int = Int.MAX_VALUE,
     asWritten: Boolean = false,
+    names: List<String> = emptyList(),
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     style: TextStyle = LocalTextStyle.current,
 ) = MaterialText(
-    if (asWritten) text else shown(text),
+    if (asWritten) text else shown(text, names),
     if (asWritten) modifier else modifier.spoken(text),
     color,
     textAlign = textAlign,
@@ -208,10 +209,30 @@ fun Text(
     style = style,
 )
 
-/** Como se ve [text] en este estilo. */
+/** Como se ve [text] en este estilo. [names] van como se escribieron. */
 @Composable
 @ReadOnlyComposable
-internal fun shown(text: String): String = if (KairosTheme.style == AppStyle.TERMINAL) text.lowercase() else text
+internal fun shown(text: String, names: List<String> = emptyList()): String =
+    if (KairosTheme.style == AppStyle.TERMINAL) text.lowerSentences(names) else text
+
+/**
+ * La mayúscula que abre una oración, salvo la de una sigla, un nombre propio o el «I» del inglés.
+ * El punto de «am 29. Dezember» no cierra una oración.
+ */
+private val SentenceStart = Regex("""(?:^|\n|(?<!(?:^|[\s\u00A0])\d{1,2})[.?!][\s\u00A0]+)[¿¡]?(?!(?:Kairos|Google|Classroom|Gemini|I)(?!\p{Ll}))\p{Lu}(?!\p{Lu})""")
+
+/** Entre comillas va lo que alguien escribió: un archivo, una búsqueda o un anuncio. */
+private val Quoted = Regex("[«„“].*[»“”]")
+
+/** Baja solo la primera letra de cada oración: en nuestros textos, las demás mayúsculas son de nombres. */
+internal fun String.lowerSentences(names: List<String> = emptyList()): String {
+    // El nombre completo: el de la materia «E» no está en «Examen».
+    val named = names.filter { it.isNotBlank() }.map { Regex("(?<!\\p{L})${Regex.escape(it)}(?!\\p{L})") }
+    val kept = (named + Quoted).flatMap { it.findAll(this) }.map { it.range }
+    return SentenceStart.replace(this) { start ->
+        if (kept.any { start.range.last in it }) start.value else start.value.dropLast(1) + start.value.last().lowercase()
+    }
+}
 
 /** Lo que lee TalkBack, si no es lo que se ve. */
 @Composable

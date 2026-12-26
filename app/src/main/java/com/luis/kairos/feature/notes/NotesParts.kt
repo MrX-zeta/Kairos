@@ -71,7 +71,7 @@ internal fun SubjectBar(subject: Subject, detail: String?, onClickLabel: String?
         // El símbolo repite el nombre: TalkBack no lo lee.
         Text(subject.symbol, Modifier.clearAndSetSemantics {}, color = ink, softWrap = false, asWritten = true, style = type.symbol)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(subject.name, color = KairosTheme.colors.onSubject, style = type.title)
+            Text(subject.name, color = KairosTheme.colors.onSubject, asWritten = true, style = type.title)
             if (detail != null) Text(detail, color = ink, style = type.data)
         }
         if (icon != null) Icon(painterResource(icon), contentDescription = null, Modifier.size(20.dp), tint = ink)

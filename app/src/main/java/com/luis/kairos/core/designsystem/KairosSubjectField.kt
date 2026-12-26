@@ -106,7 +106,7 @@ internal fun SubjectMenu(open: Boolean, onDismiss: () -> Unit, subjects: List<Su
     KairosMenu(open, onDismiss, modifier) {
         subjects.forEach { subject ->
             // El ancho de «Wm», para que los nombres queden alineados.
-            KairosMenuItem(subject.name, { onDismiss(); onSelect(subject) }) { Box(Modifier.width(48.dp)) { Symbol(subject) } }
+            KairosMenuItem(subject.name, { onDismiss(); onSelect(subject) }, asWritten = true) { Box(Modifier.width(48.dp)) { Symbol(subject) } }
         }
     }
 

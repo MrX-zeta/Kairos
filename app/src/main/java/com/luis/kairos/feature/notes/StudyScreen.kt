@@ -333,7 +333,7 @@ private fun ExamCard(exam: UpcomingExam, onClick: () -> Unit) {
     ) {
         ExamDays(exam.daysLeft, ink, ink)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(exam.exam.subject.name, color = ink, style = KairosTheme.type.body.copy(fontWeight = FontWeight.SemiBold))
+            Text(exam.exam.subject.name, color = ink, asWritten = true, style = KairosTheme.type.body.copy(fontWeight = FontWeight.SemiBold))
             Text(examDate(exam.exam), color = ink, style = KairosTheme.type.data.copy(fontWeight = FontWeight.Normal))
         }
         Icon(painterResource(R.drawable.ic_right), contentDescription = null, Modifier.size(20.dp), tint = ink)

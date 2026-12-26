@@ -55,6 +55,7 @@ import com.luis.kairos.core.designsystem.dateText
 import com.luis.kairos.core.designsystem.elevated
 import com.luis.kairos.core.designsystem.pressable
 import com.luis.kairos.core.designsystem.primaryText
+import com.luis.kairos.core.designsystem.shown
 import com.luis.kairos.core.designsystem.weekText
 import com.luis.kairos.core.notes.MAX_FILES
 import com.luis.kairos.core.notes.NewNote
@@ -104,7 +105,7 @@ internal fun AddNotesStep(
         SubjectChoice(state, onSelect = { subject -> onChange { it.copy(subjectId = subject.id) } }, onAddSubject)
         when {
             state.saved -> Text(
-                stringResource(R.string.notes_saved_in, placeText(state)),
+                stringResource(R.string.notes_saved_in, shown(placeText(state))),
                 color = KairosTheme.colors.onSurfaceVariant,
                 style = KairosTheme.type.support.copy(fontWeight = FontWeight.Normal),
             )
@@ -163,6 +164,7 @@ private fun FileRow(note: NewNote, onRemove: ((NewNote) -> Unit)?) {
             color = colors.onSurface,
             overflow = TextOverflow.Ellipsis,
             maxLines = if (KairosTheme.largeFont) 2 else 1,
+            asWritten = note.name != null,
             style = KairosTheme.type.body.copy(fontWeight = FontWeight.Medium),
         )
         Text(

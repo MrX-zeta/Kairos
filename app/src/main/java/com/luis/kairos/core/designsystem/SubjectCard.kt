@@ -60,12 +60,12 @@ fun SubjectCard(
                 .fillMaxHeight(),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text(subject.name, color = KairosTheme.colors.onSubject, style = type.title.copy(lineHeight = 22.sp))
+            Text(subject.name, color = KairosTheme.colors.onSubject, asWritten = true, style = type.title.copy(lineHeight = 22.sp))
             Column(
                 Modifier.padding(top = KairosTheme.spacing.betweenCards),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                subject.teacher?.let { Text(it, color = ink, style = type.data.copy(fontWeight = FontWeight.Normal)) }
+                subject.teacher?.let { Text(it, color = ink, asWritten = true, style = type.data.copy(fontWeight = FontWeight.Normal)) }
                 Text(schedule, color = ink, style = type.data)
             }
         }
@@ -133,9 +133,10 @@ fun SubjectCell(
             Text(
                 subject.name,
                 color = KairosTheme.colors.onSubject,
+                asWritten = true,
                 style = type.support.copy(fontWeight = FontWeight.SemiBold, lineHeight = 19.sp),
             )
-            foot?.let { Text(it, color = ink, style = type.label.copy(fontWeight = FontWeight.Normal)) }
+            foot?.let { Text(it, color = ink, asWritten = it == subject.teacher, style = type.label.copy(fontWeight = FontWeight.Normal)) }
         }
     }
 }

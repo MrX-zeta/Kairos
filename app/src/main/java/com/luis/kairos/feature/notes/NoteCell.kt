@@ -74,11 +74,11 @@ internal fun PhotoCell(
     }
 }
 
-/** Un documento se ve por su tipo y su nombre. */
+/** Un documento se ve por su tipo y su nombre, si lo tiene. */
 @Composable
 internal fun FileCell(
     type: NoteType,
-    name: String,
+    name: String?,
     modifier: Modifier = Modifier,
     onLongClickLabel: String? = null,
     onLongClick: (() -> Unit)? = null,
@@ -100,7 +100,7 @@ internal fun FileCell(
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(type.name, color = colors.primaryText, maxLines = 1, asWritten = true, style = KairosTheme.type.symbol(28.sp, 32.sp))
-        Text(name, color = colors.onSurface, overflow = TextOverflow.Ellipsis, maxLines = 3, style = KairosTheme.type.data.copy(lineHeight = 18.sp))
+        Text(name ?: stringResource(R.string.notes_unnamed), color = colors.onSurface, overflow = TextOverflow.Ellipsis, maxLines = 3, asWritten = name != null, style = KairosTheme.type.data.copy(lineHeight = 18.sp))
     }
 }
 

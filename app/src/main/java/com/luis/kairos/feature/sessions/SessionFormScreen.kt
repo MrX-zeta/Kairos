@@ -77,17 +77,18 @@ fun SessionFormScreen(
     viewModel: SessionFormViewModel,
     onAddSubject: () -> Unit,
     onClose: () -> Unit,
-    onDone: (message: String) -> Unit,
+    onDone: (message: String, name: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val current by viewModel.uiState.collectAsStateWithLifecycle()
     val state = current ?: return
     state.result?.let { result ->
+        val name = state.subject?.name.orEmpty()
         val message = stringResource(
             if (result == SessionFormResult.SAVED) R.string.session_saved else R.string.session_deleted,
-            state.subject?.name.orEmpty(),
+            name,
         )
-        LaunchedEffect(result) { onDone(message) }
+        LaunchedEffect(result) { onDone(message, name) }
     }
     SessionFormScreen(state, viewModel::change, viewModel::save, viewModel::delete, onAddSubject, onClose, modifier)
 }
@@ -155,6 +156,7 @@ internal fun SessionFormScreen(
             stringResource(R.string.swipe_delete),
             onConfirm = { deleting = false; onDelete() },
             onDismiss = { deleting = false },
+            names = listOfNotNull(state.subject?.name),
         )
     }
 }
@@ -213,6 +215,7 @@ private fun SubjectTile(subject: Subject, selected: Boolean, modifier: Modifier 
             subject.name,
             color = KairosTheme.colors.onSubject,
             textAlign = TextAlign.Center,
+            asWritten = true,
             style = KairosTheme.type.label.copy(lineHeight = 16.sp),
         )
     }

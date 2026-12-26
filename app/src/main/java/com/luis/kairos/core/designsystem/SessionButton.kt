@@ -74,7 +74,7 @@ fun SessionButton(action: SessionAction, onClick: (() -> Unit)?, modifier: Modif
         val label = stringResource(action.label)
         if (terminal) {
             FittedText(
-                "${action.mark} $label",
+                "${action.mark} ${shown(label)}",
                 KairosTheme.type.title.copy(fontSize = 17.sp, fontWeight = if (skips) FontWeight.Bold else FontWeight.ExtraBold),
                 ink,
                 Modifier.weight(1f, fill = false).spoken(label),

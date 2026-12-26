@@ -214,6 +214,7 @@ private fun CourseCard(item: CourseItem, onChange: (CourseChoice) -> Unit) {
                 item.course.name.ifBlank { stringResource(R.string.courses_new_subject) },
                 Modifier.weight(1f),
                 color = colors.onSurface,
+                asWritten = item.course.name.isNotBlank(),
                 style = KairosTheme.type.body.copy(fontWeight = FontWeight.Medium),
             )
             if (item.marked) {

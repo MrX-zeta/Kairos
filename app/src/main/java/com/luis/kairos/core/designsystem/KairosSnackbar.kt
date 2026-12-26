@@ -49,6 +49,8 @@ fun KairosSnackbar(
     onAction: () -> Unit = {},
     key: Any? = message,
     @DrawableRes icon: Int = R.drawable.ic_check,
+    /** El nombre que lleva [message]. */
+    name: String? = null,
 ) {
     val accessibility = LocalAccessibilityManager.current
     val currentOnDismiss by rememberUpdatedState(onDismiss)
@@ -65,7 +67,7 @@ fun KairosSnackbar(
         currentOnDismiss()
     }
     AnimatedContent(
-        message?.let { Triple(it, action, icon) },
+        message?.let { Content(it, name, action, icon) },
         modifier.fillMaxWidth(),
         transitionSpec = {
             val enter = tween<Float>(KairosMotion.SNACKBAR_ENTER, easing = KairosMotion.easeOut)
@@ -79,11 +81,11 @@ fun KairosSnackbar(
         if (content == null) return@AnimatedContent
         val colors = KairosTheme.colors
         val type = KairosTheme.type
-        val (text, button, mark) = content
+        val (text, name, button, mark) = content
         val label = @Composable { modifier: Modifier ->
             Row(modifier, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                 Icon(painterResource(mark), contentDescription = null, Modifier.size(20.dp), tint = colors.inverseOnSurface)
-                Text(text, Modifier.padding(vertical = 12.dp), color = colors.inverseOnSurface, style = type.support)
+                Text(text, Modifier.padding(vertical = 12.dp), color = colors.inverseOnSurface, names = listOfNotNull(name), style = type.support)
             }
         }
         val actionButton = @Composable { modifier: Modifier ->
@@ -119,6 +121,8 @@ fun KairosSnackbar(
         }
     }
 }
+
+private data class Content(val text: String, val name: String?, val action: String?, @param:DrawableRes val icon: Int)
 
 @Preview
 @Composable

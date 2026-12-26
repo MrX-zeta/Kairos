@@ -30,6 +30,8 @@ fun KairosRow(
     onClickLabel: String? = null,
     onLongClickLabel: String? = null,
     onLongClick: (() -> Unit)? = null,
+    /** Si [value] es un nombre. */
+    asWritten: Boolean = false,
     onClick: () -> Unit,
 ) {
     val colors = KairosTheme.colors
@@ -42,6 +44,7 @@ fun KairosRow(
             textAlign = align,
             overflow = TextOverflow.Ellipsis,
             maxLines = 2,
+            asWritten = asWritten,
             style = KairosTheme.type.support.copy(fontWeight = FontWeight.Normal),
         )
     }

@@ -94,7 +94,7 @@ private data class Picking(val day: DayOfWeek, val index: Int, val hour: Hour) :
 fun SubjectFormScreen(
     viewModel: SubjectFormViewModel,
     onClose: () -> Unit,
-    onDone: (message: String) -> Unit,
+    onDone: (message: String, name: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val current by viewModel.uiState.collectAsStateWithLifecycle()
@@ -104,7 +104,7 @@ fun SubjectFormScreen(
             if (result == SubjectFormResult.SAVED) R.string.subject_saved else R.string.subject_deleted,
             state.subject.name,
         )
-        LaunchedEffect(result) { onDone(message) }
+        LaunchedEffect(result) { onDone(message, state.subject.name) }
     }
     SubjectFormScreen(state, viewModel::change, viewModel::save, viewModel::delete, onClose, modifier)
 }
@@ -153,6 +153,7 @@ internal fun SubjectFormScreen(
             stringResource(R.string.swipe_delete),
             onConfirm = { deleting = false; onDelete() },
             onDismiss = { deleting = false },
+            names = listOf(state.subject.name),
         )
     }
 }
