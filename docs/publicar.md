@@ -38,7 +38,7 @@ keyPassword=
 
 ## 4. Compilar
 
-La 1.0.0 se publica con el `versionCode` 9, que ya está puesto; del 1 al 8 solo se probaron. Antes de cada versión siguiente, en `app/build.gradle.kts` sube `versionCode` en 1 y cambia `versionName`.
+Cada versión lleva su `versionName` y un `versionCode` mayor que el anterior, en `app/build.gradle.kts`. Comprueba que los dos sean los de la versión que vas a publicar.
 
 ```powershell
 .\gradlew.bat assembleRelease
@@ -89,11 +89,17 @@ No hay nada que copiar a la app: Google la reconoce por su paquete y su firma. N
 
 Solo cuando el paso 8 está completo. **No vuelvas a compilar:** se sube el mismo APK que probaste. Uno nuevo tendría otro SHA-256.
 
-Guarda el APK con su nombre y comprueba que su SHA-256 es el que ya anotaste:
+Escribe qué versión publicas. Las órdenes de este paso la usan, así que córrelas todas en la misma ventana:
 
 ```powershell
-Copy-Item app\build\outputs\apk\release\app-release.apk "$HOME\Downloads\Kairos-1.0.0.apk"
-Get-FileHash "$HOME\Downloads\Kairos-1.0.0.apk" -Algorithm SHA256
+$version = "1.1.0"
+```
+
+Guarda el APK con su nombre y comprueba que su SHA-256 es el del README:
+
+```powershell
+Copy-Item app\build\outputs\apk\release\app-release.apk "$HOME\Downloads\Kairos-$version.apk"
+Get-FileHash "$HOME\Downloads\Kairos-$version.apk" -Algorithm SHA256
 ```
 
 Une `development` en `main`:
@@ -103,7 +109,7 @@ git switch development
 git pull --ff-only
 git switch main
 git pull --ff-only
-git merge --no-ff development -m "Publica Kairos 1.0.0"
+git merge --no-ff development -m "Publica Kairos $version"
 ```
 
 Las dos ramas deben quedar iguales. Esto no debe mostrar nada:
@@ -115,23 +121,39 @@ git diff --stat development main
 Crea la etiqueta, sube ambas y vuelve a `development`:
 
 ```powershell
-git tag -a v1.0.0 -m "Kairos 1.0.0"
+git tag -a "v$version" -m "Kairos $version"
 git push origin main
-git push origin v1.0.0
+git push origin "v$version"
 git switch development
 ```
 
-Crea el release en el navegador:
+Crea el release en el navegador. Esta orden lo abre con su etiqueta:
 
-1. Abre [un release nuevo con `v1.0.0`](https://github.com/MrX-zeta/Kairos/releases/new?tag=v1.0.0).
-2. Título: `Kairos 1.0.0`.
-3. Pega las notas de abajo y cambia `PEGA_AQUÍ` por el SHA-256.
-4. Arrastra `Kairos-1.0.0.apk` y espera a que termine de subir.
-5. **Publish release.** Después descárgalo en el teléfono y comprueba que se instala encima de la versión que ya tienes.
+```powershell
+Start-Process "https://github.com/MrX-zeta/Kairos/releases/new?tag=v$version"
+```
+
+1. Título: `Kairos` y la versión.
+2. Pega las notas de abajo y cambia `PEGA_AQUÍ` por el SHA-256.
+3. Arrastra el APK que guardaste en Descargas y espera a que termine de subir.
+4. **Publish release.** Después descárgalo en el teléfono y comprueba que se instala encima de la versión que ya tienes.
 
 ### Notas del release
 
+Son las de la 1.1.0. En cada versión cambia «Lo nuevo» y el nombre del APK.
+
 ```markdown
+**Lo nuevo en la 1.1.0**
+- Dos materias ya no se pueden cruzar: al guardar, Kairos te dice con cuál choca y te lleva a la hora.
+- El horario abre en el día de hoy, sin saltos.
+- Al poner la hora de una clase, el reloj abre donde termina la anterior.
+- Si preparas un repaso sin apuntes, te avisa y te deja agregar uno.
+- En el estilo Terminal, los nombres de tus materias, profesores y archivos se ven como los escribiste.
+
+Se instala encima de la 1.0.0 y conserva tus datos. Si ya tenías dos materias cruzadas, siguen igual hasta que cambies sus horas.
+
+---
+
 Kairos es una app de Android para estudiar con Pomodoro. Funciona sin cuenta y sin internet. No tiene servidor: tus datos se quedan en tu teléfono y, si la usas, en la copia de seguridad de Android.
 
 **Qué hace**
@@ -151,7 +173,7 @@ Por ahora, estas dos funciones solo sirven con las cuentas agregadas al proyecto
 
 **Cómo instalarla**
 1. Necesitas Android 9 o posterior.
-2. Descarga `Kairos-1.0.0.apk` en el teléfono y ábrelo.
+2. Descarga `Kairos-1.1.0.apk` en el teléfono y ábrelo.
 3. Si Android lo pide, permite instalar apps desde tu navegador.
 
 **Para comprobar la descarga**

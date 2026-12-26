@@ -16,12 +16,14 @@ Un error en esta lista detiene cualquier otra tarea.
 |---|---|---|
 | Motor del cronómetro | Unitaria, con reloj falso | Pausar, reanudar, saltar, 4 sesiones y descanso largo, proceso muerto, fin mientras estaba cerrada, cambio de hora, reinicio |
 | Recordatorios | Unitaria | Fecha pasada, edición, archivado, cambio de zona, recalcular dos veces |
+| Horario | Unitaria y Compose | Volver otro día abre en hoy desde el primer cuadro, cruce con otra materia, cruce de antes, clases que se tocan |
+| Nombres en Terminal | Unitaria | Una y dos oraciones, nombre al inicio, sigla, alemán, comillas |
 | Símbolo y color sugeridos | Unitaria | Acentos, mayúsculas, palabra específica contra general, color ocupado, 8 ocupados |
 | Prioridad | Unitaria | 0, 7, 8, 21 y 22 días |
 | Estadísticas | Unitaria y DAO | Medianoche, mes sin datos, fase saltada, materia borrada |
 | Detección de exámenes | Unitaria | Fechas en español, sin año, sin fecha, «examen» que no es aviso |
 | Conexión y revisión de Classroom | Unitaria, con cliente falso | Permiso vencido, sin internet, curso sin permiso, anuncio repetido, editado o ya decidido, desconectar a la mitad |
-| Preparar repaso | Unitaria y DAO | Con y sin examen, borrador usado otro día, borradores de una versión anterior, plan sin cambios, mover la sesión en lugar de sumar otra |
+| Preparar repaso | Unitaria y DAO | Sin apuntes, con y sin examen, borrador usado otro día, borradores de una versión anterior, plan sin cambios, mover la sesión en lugar de sumar otra |
 | Subida al cuaderno | Instrumentada, con cliente falso | Corte a la mitad, sin respuesta, fuente quitada, cuaderno lleno, el plan al final y una sola vez |
 | Dos cuentas de Google | Unitaria, con cliente falso | Cada una con su cuenta, la misma en las dos, conexión vieja sin cuenta, cuenta que no sirve |
 | Lectura de Google | Instrumentada, sin red | Páginas, campos vacíos, respuesta enorme o mal formada, causa del error |
@@ -116,6 +118,9 @@ En un teléfono real, antes de cada release y cuando la tarea toque esa parte.
 - [ ] «Preparar repaso» deja «Cómo estudiar» y «Mi plan» en el cuaderno. En la computadora, «Empecemos» hace que Gemini tome el plan más reciente y siga la guía.
 - [ ] Dos repasos distintos el mismo día dejan dos planes; uno igual no se sube otra vez.
 - [ ] «Avisarme para estudiar» llega a su hora, y «Estudiar ahora» inicia la sesión y abre el cuaderno.
+
+**Horario**
+- [ ] Dejar elegido otro día, volver al día siguiente: abre en hoy sin que el indicador se mueva.
 
 **Uso general**
 - [ ] Modo avión.
