@@ -25,6 +25,8 @@ enum class InputError {
     CLASS_TIME_ORDER,
     CLASS_TOO_LONG,
     CLASS_OVERLAP,
+    /** Con una clase de otra materia. */
+    SUBJECT_OVERLAP,
     TOO_MANY_CLASSES,
     EXAM_DATE_OUT_OF_RANGE,
     SESSION_COUNT_OUT_OF_RANGE,
@@ -56,6 +58,25 @@ fun Subject.isNameTaken(saved: List<Subject>): Boolean {
     return own.none { it.name.isSameNameAs(name) } && others.any { it.name.isSameNameAs(name) }
 }
 
+/**
+ * Las materias con las que se cruza, y en cuáles de sus clases. Sin cambiar las horas no hay cruce, ni con uno
+ * guardado antes de la 1.1.0: si no, esa materia ya no se podría editar.
+ */
+fun Subject.clashes(saved: List<Subject>): Map<Subject, List<ClassTime>> {
+    val (own, others) = saved.partition { it.id == id }
+    if (own.any { it.classTimes.toSet() == classTimes.toSet() }) return emptyMap()
+    return others
+        .associateWith { other -> other.classTimes.filter { theirs -> classTimes.any { it.day == theirs.day && it.overlaps(theirs) } } }
+        .filterValues { it.isNotEmpty() }
+}
+
+/** Todo lo que impide guardarla junto a las [saved]. */
+fun Subject.errors(saved: List<Subject>): Set<InputError> = buildSet {
+    addAll(errors())
+    if (isNameTaken(saved)) add(InputError.NAME_TAKEN)
+    if (clashes(saved).isNotEmpty()) add(InputError.SUBJECT_OVERLAP)
+}
+
 /** Los errores de cada materia nueva de la lista. Tampoco se repiten entre ellas: el choque se avisa en la segunda. */
 fun List<Subject>.newErrors(saved: List<Subject>): List<Set<InputError>> = mapIndexed { index, subject ->
     val taken = (saved + take(index)).any { it.name.isSameNameAs(subject.name) }
@@ -83,7 +104,7 @@ fun ClassTime.error(): InputError? = when {
     else -> null
 }
 
-/** Una que empieza cuando termina la otra no se cruza. */
+/** Dos del mismo día. Una que empieza cuando termina la otra no se cruza. */
 fun ClassTime.overlaps(other: ClassTime): Boolean = start < other.end && other.start < end
 
 fun Exam.errors(today: LocalDate): Set<InputError> =

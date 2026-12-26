@@ -36,7 +36,7 @@ class SubjectRepository(
 
     suspend fun save(subject: Subject): SaveResult {
         val tidy = subject.tidy()
-        val errors = if (tidy.isNameTaken(subjects.first())) tidy.errors() + InputError.NAME_TAKEN else tidy.errors()
+        val errors = tidy.errors(subjects.first())
         if (errors.isNotEmpty()) return SaveResult.Invalid(errors)
         val previous = dao.find(tidy.id)
         val id = dao.save(

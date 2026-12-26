@@ -251,6 +251,18 @@
     <string name="subject_hour_order">Termina antes de empezar. Cambia una de las dos horas.</string>
     <string name="subject_hour_too_long">Una clase dura hasta 5 horas. Revisa la hora.</string>
     <string name="subject_hour_overlap">Se cruza con la otra hora de este día.</string>
+    <string name="subject_clash_title">Se cruza con %1$s</string>
+    <plurals name="subject_clash_title_many">
+        <item quantity="one">Se cruza con %1$d materia</item>
+        <item quantity="many">Se cruza con %1$d materias</item>
+        <item quantity="other">Se cruza con %1$d materias</item>
+    </plurals>
+    <!-- «lunes y miércoles, de 9:00 a 11:00» -->
+    <string name="subject_clash_when">%1$s, de %2$s a %3$s</string>
+    <string name="subject_clash_line">%1$s: %2$s</string>
+    <string name="subject_clash_text">%1$s. Cambia la hora para guardar la materia.</string>
+    <string name="subject_clash_text_many">%1$s\nCambia la hora para guardar la materia.</string>
+    <string name="subject_clash_action">Cambiar hora</string>
     <string name="subject_hour_add">Agregar otra hora</string>
     <string name="subject_hour_remove">Quitar esta hora</string>
     <string name="subject_save">Guardar materia</string>

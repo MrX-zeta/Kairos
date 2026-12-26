@@ -32,8 +32,11 @@ sealed interface ScheduleItem {
     data class Free(override val start: LocalTime, val minutes: Int) : ScheduleItem
 }
 
-/** El día que se tocó y cuándo: al día siguiente, el horario vuelve a abrir en hoy. */
-data class PickedDay(val day: DayOfWeek, val on: LocalDate)
+/** El día que se tocó, cuándo y en qué visita: al día siguiente o al volver a entrar, el horario abre en hoy. */
+data class PickedDay(val day: DayOfWeek, val on: LocalDate, val arrival: Int = 0)
+
+/** [now] solo hace que se vuelva a calcular cada minuto. */
+data class SessionsData(val subjects: List<Subject>?, val planned: List<PlannedSession>, val now: LocalDateTime, val picked: PickedDay?)
 
 internal fun sessionsUiState(
     subjects: List<Subject>?,

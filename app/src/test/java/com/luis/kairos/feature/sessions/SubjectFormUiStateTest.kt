@@ -152,6 +152,63 @@ class SubjectFormUiStateTest {
         assertEquals(setOf(InputError.NAME_TAKEN), edit(saved) { copy(name = "etica") }.errors)
     }
 
+    private val bases = redes.copy(id = 6, name = "Bases de datos", classTimes = listOf(ClassTime(MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0))))
+
+    @Test
+    fun `cruzarse con otra materia se avisa en la clase que se cruza`() {
+        val form = SubjectForm("Ética", days = setOf(MONDAY, FRIDAY))
+        val state = new(form.with(MONDAY, listOf(hours(6, 7), hours(9, 11))).with(FRIDAY, listOf(hours(8, 10))), listOf(bases))
+        assertEquals(setOf(InputError.SUBJECT_OVERLAP), state.errors)
+        assertEquals(mapOf(bases to bases.classTimes), state.clashes)
+        assertEquals(MONDAY to 1, state.firstHourError)
+        assertEquals(listOf("Bases de datos"), state.clashesOf(MONDAY, 1))
+        assertEquals(emptyList<String>(), state.clashesOf(MONDAY, 0))
+        assertTrue(state.onlyClashes)
+        assertFalse(state.isValid)
+        // Primero lo que falta en los campos.
+        assertFalse(new(state.form.copy(symbol = ""), listOf(bases)).onlyClashes)
+        assertFalse(new(state.form.with(FRIDAY, listOf(ClassHours())), listOf(bases)).onlyClashes)
+    }
+
+    @Test
+    fun `quien ya tenía un cruce edita lo demás, pero no sus horas`() {
+        val saved = listOf(redes, bases)
+        assertTrue(edit(saved) { copy(name = "Redes II", teacher = "") }.isValid)
+        assertEquals(setOf(InputError.SUBJECT_OVERLAP), edit(saved) { toggle(WEDNESDAY) }.errors)
+        assertTrue(edit(saved) { with(MONDAY, listOf(hours(10, 12))) }.isValid)
+    }
+
+    @Test
+    fun `Empieza abre donde termina la última clase del día`() {
+        val form = SubjectForm("Ética", days = setOf(MONDAY, TUESDAY)).with(MONDAY, listOf(ClassHours()))
+        assertEquals(LocalTime.of(10, 0), new(form, listOf(redes, bases)).startOn(MONDAY))
+        // También cuentan las de este formulario.
+        val own = form.with(MONDAY, listOf(hours(13, 15), ClassHours()))
+        assertEquals(LocalTime.of(15, 0), new(own, listOf(redes, bases)).startOn(MONDAY))
+    }
+
+    @Test
+    fun `sin clases ese día, Empieza abre en la hora de entrada más común`() {
+        val week = redes.copy(
+            classTimes = listOf(
+                ClassTime(MONDAY, nine, LocalTime.of(10, 0)),
+                ClassTime(TUESDAY, seven, nine),
+                ClassTime(TUESDAY, nine, LocalTime.of(11, 0)),
+                ClassTime(WEDNESDAY, nine, LocalTime.of(11, 0)),
+            ),
+        )
+        assertEquals(nine, new(null, listOf(week)).startOn(FRIDAY))
+        // Empatadas, la más temprana.
+        assertEquals(seven, new(null, listOf(redes)).startOn(FRIDAY))
+        assertEquals(seven, new(null).startOn(FRIDAY))
+    }
+
+    @Test
+    fun `Termina abre una hora después sin pasar al otro día`() {
+        assertEquals(LocalTime.of(8, 0), seven.oneHourLater())
+        assertEquals(LocalTime.of(23, 59), LocalTime.of(23, 30).oneHourLater())
+    }
+
     @Test
     fun `volver a dejar todo como estaba ya no cuenta como cambio`() {
         assertTrue(new(SubjectForm("R")).changed)
