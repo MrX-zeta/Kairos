@@ -41,6 +41,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.room.Room
+import androidx.test.espresso.Espresso
 import androidx.test.platform.app.InstrumentationRegistry
 import com.luis.kairos.MemoryPreferences
 import com.luis.kairos.R
@@ -144,7 +145,7 @@ class StudyScreensTest {
         }
     }
 
-    private fun show(start: StudyStart, camera: FakeCamera = FakeCamera(context), fontScale: Float = 1f, onSchedule: (Subject, LocalDate, Exam?) -> Unit = { _, _, _ -> }) {
+    private fun show(start: StudyStart, camera: FakeCamera = FakeCamera(context), fontScale: Float = 1f, connected: Boolean = false, onSchedule: (Subject, LocalDate, Exam?) -> Unit = { _, _, _ -> }) {
         runBlocking { subjects.save(Subject(name = "Redes", symbol = "Re", color = SubjectColor.BLUE)) }
         val factory = viewModelFactory {
             initializer {
@@ -181,6 +182,7 @@ class StudyScreensTest {
                             onSaved = { calls += "guardado $it" },
                             onReady = { calls += "listo $it" },
                             onClose = { calls += "cerrar" },
+                            connected,
                         )
                     }
                 }
@@ -338,7 +340,7 @@ class StudyScreensTest {
     fun la_fecha_del_texto_se_agrega_se_cambia_y_se_deshace_solo_al_tocarla() {
         val examsModel = ExamsViewModel(exams, flowOf(emptyList()), ExamSuggestionRepository(database.suggestions(), clock))
         show(StudyStart.PREPARE, fontScale = 2f, onSchedule = examsModel::schedule)
-        rule.waitUntil(5_000) { shows(text(R.string.study_question)) }
+        withoutNotes()
 
         val first = today.plusDays(20)
         val second = today.plusDays(27)
@@ -370,7 +372,7 @@ class StudyScreensTest {
         val second = first.withDayOfMonth(17)
         show(StudyStart.PREPARE)
         runBlocking { exams.save(Exam(subject = subjects.subjects.first().single(), date = first)) }
-        rule.waitUntil(5_000) { shows(text(R.string.study_question)) }
+        withoutNotes()
         write("los índices ni idea")
         press(R.string.study_continue)
         rule.waitUntil(5_000) { shows(text(R.string.prepare_sessions)) }
@@ -395,7 +397,7 @@ class StudyScreensTest {
     @Test
     fun el_aviso_se_propone_a_la_hora_en_punto_y_programa_una_sesion() {
         show(StudyStart.PREPARE)
-        rule.waitUntil(5_000) { shows(text(R.string.study_question)) }
+        withoutNotes()
         press(R.string.study_continue)
         rule.onNodeWithText(text(R.string.study_remind)).performScrollTo().performClick()
         rule.waitUntil(5_000) { rule.onAllNodesWithText(text(R.string.study_step_when)).fetchSemanticsNodes().isNotEmpty() }
@@ -404,6 +406,60 @@ class StudyScreensTest {
         val session = checkNotNull(runBlocking { study.session(1).first() })
         assertEquals(Triple(0, 1, true), Triple(session.start.minute, session.count, session.notify))
         assertTrue(session.date.atTime(session.start) > LocalDateTime.now(clock))
+    }
+
+    @Test
+    fun sin_apuntes_avisa_una_sola_vez() {
+        show(StudyStart.PREPARE, fontScale = 2f, connected = true)
+        rule.waitUntil(5_000) { shows(text(R.string.study_no_notes_title)) }
+        rule.onNodeWithText(text(R.string.study_no_notes_gemini)).assertIsDisplayed()
+        Espresso.pressBack()
+        rule.waitUntil(5_000) { !shows(text(R.string.study_no_notes_title)) }
+        assertEquals(emptyList<String>(), calls)
+        press(R.string.study_continue)
+        rule.waitUntil(5_000) { shows(text(R.string.study_exam_date)) }
+        rule.runOnIdle { back.onBackPressed() }
+        rule.waitUntil(5_000) { shows(text(R.string.study_question)) }
+        assertFalse(shows(text(R.string.study_no_notes_title)))
+    }
+
+    @Test
+    fun sin_apuntes_agregar_lleva_al_paso_1_y_guardar_uno_no_vuelve_a_avisar() {
+        val camera = FakeCamera(context).apply { answers += true }
+        show(StudyStart.PREPARE, camera)
+        rule.waitUntil(5_000) { shows(text(R.string.study_no_notes_text)) }
+        press(R.string.suggestion_add)
+        rule.waitUntil(5_000) { shows(text(R.string.notes_take_photo)) }
+        step(1, R.string.notes_title).assertIsSelected()
+        press(R.string.notes_take_photo)
+        rule.waitUntil(5_000) { shows(text(R.string.notes_remove)) }
+        press(R.string.notes_save_continue)
+        rule.waitUntil(5_000) { shows(text(R.string.study_question)) }
+        assertFalse(shows(text(R.string.study_no_notes_title)))
+    }
+
+    @Test
+    fun continuar_sin_agregar_nada_avisa_y_un_plan_no_cuenta_como_apunte() {
+        val camera = FakeCamera(context).apply { answers += false }
+        show(StudyStart.CAMERA, camera)
+        runBlocking { notes.savePlan(1, "Mi plan", "texto") }
+        rule.waitUntil(5_000) { shows(text(R.string.study_continue)) }
+        assertFalse(shows(text(R.string.study_no_notes_title)))
+        press(R.string.study_continue)
+        rule.waitUntil(5_000) { shows(text(R.string.study_no_notes_title)) }
+    }
+
+    @Test
+    fun con_temario_no_avisa() {
+        val photo = files.newPhoto()
+        runBlocking {
+            subjects.save(Subject(name = "Redes", symbol = "Re", color = SubjectColor.BLUE))
+            files.file(photo).writeText("x")
+            notes.save(1, NoteKind.SYLLABUS, today, listOf(NewNote(photo, NoteType.PDF, "Temario", 1)))
+        }
+        show(StudyStart.PREPARE)
+        rule.waitUntil(5_000) { shows(text(R.string.study_question)) }
+        assertFalse(shows(text(R.string.study_no_notes_title)))
     }
 
     @Test
@@ -473,6 +529,13 @@ class StudyScreensTest {
         today = today,
         kind = NoteKind.CLASS,
     )
+
+    /** Pasa el aviso de que no hay apuntes. */
+    private fun withoutNotes() {
+        rule.waitUntil(5_000) { shows(text(R.string.study_no_notes_title)) }
+        press(R.string.study_no_notes_skip)
+        rule.waitUntil(5_000) { !shows(text(R.string.study_no_notes_title)) }
+    }
 
     private fun written(date: LocalDate) = "${date.dayOfMonth} de ${MONTHS[date.monthValue - 1]}"
 

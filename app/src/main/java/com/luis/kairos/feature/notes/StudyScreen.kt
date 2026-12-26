@@ -56,6 +56,7 @@ import com.luis.kairos.core.data.shortDateInside
 import com.luis.kairos.core.designsystem.ExamDays
 import com.luis.kairos.core.designsystem.FieldError
 import com.luis.kairos.core.designsystem.KairosCalendar
+import com.luis.kairos.core.designsystem.KairosDialog
 import com.luis.kairos.core.designsystem.KairosFormScreen
 import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosRow
@@ -102,6 +103,8 @@ fun StudyScreen(
     onSaved: (subjectId: Long) -> Unit,
     onReady: (subjectId: Long) -> Unit,
     onClose: () -> Unit,
+    /** Si los apuntes llegan a un cuaderno. */
+    connected: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val current by viewModel.uiState.collectAsStateWithLifecycle()
@@ -124,6 +127,8 @@ fun StudyScreen(
             takePhoto()
         }
     }
+    // Antes de cualquier salida: si no, se olvida.
+    var warned by rememberSaveable { mutableStateOf(false) }
     val notes = current ?: return
     val subject = notes.subject
     // Se lee desde el paso 1: así el 2 entra completo.
@@ -133,6 +138,18 @@ fun StudyScreen(
     if (notes.finished && subject != null) LaunchedEffect(Unit) { onSaved(subject.id) }
     if (planned?.finished == true) LaunchedEffect(Unit) { onReady(planned.subject.id) }
     val step = notes.step
+    // Lo recién guardado puede tardar un momento en llegar a [planned].
+    if (step == KNOW && !warned && planned?.noNotes == true && !notes.saved && !notes.working && notes.files.isEmpty()) {
+        KairosDialog(
+            stringResource(R.string.study_no_notes_title),
+            stringResource(if (connected) R.string.study_no_notes_gemini else R.string.study_no_notes_text),
+            stringResource(R.string.suggestion_add),
+            onConfirm = { warned = true; viewModel.goTo(NOTES) },
+            onDismiss = { warned = true },
+            cancel = stringResource(R.string.study_no_notes_skip),
+            danger = false,
+        )
+    }
     StudySteps(
         step,
         viewModel::goTo,
@@ -430,6 +447,7 @@ private val previewStudy = Subject(1, "Informática forense", "If", SubjectColor
         UpcomingExam(Exam(1, subject, LocalDate.of(2027, 1, 19), LocalTime.of(10, 0)), 5),
         today = LocalDate.of(2027, 1, 14),
         lastClass = LocalDate.of(2027, 1, 14),
+        noNotes = false,
         wholeTerm = true,
         sessions = 6,
         focusMinutes = 25,

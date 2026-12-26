@@ -219,7 +219,7 @@ Linterna conserva las esquinas y el relieve de Kairos.
 | **Mapa de calor** | Una columna por semana, de lunes a viernes. Celdas cuadradas de hasta 48 dp; el ancho que sobra se reparte entre las columnas. |
 | **Calendario** | Un mes, de lunes a domingo. Filas de 48 dp con una marca de 40. |
 | **Exámenes anteriores** | Fila al final de la lista, solo si hay. Cada uno lleva Eliminar y, si se archivó y aún no pasa, Recuperar. |
-| **Diálogo** | Título, texto breve y dos botones sobre fondo oscurecido. Se cierra con Atrás, con Esc y al tocar fuera. |
+| **Diálogo** | Título, texto breve y dos botones sobre fondo oscurecido. El principal va en rojo si borra o pierde algo; si no, en `concentracion`. Con una sola salida lleva un botón, a todo lo ancho. Se cierra con Atrás, con Esc y al tocar fuera. |
 | **Deslizar** | A la izquierda aparecen Archivar y Eliminar. Las mismas acciones existen para TalkBack. |
 | **Buscador** | Sugerencias con la coincidencia en negrita y búsquedas recientes. |
 | **Esqueletos** | Solo donde se espera a la red. Aparecen tras 150 ms, duran al menos 300 ms y miden lo mismo que lo que llega. Lo local solo reserva su espacio. TalkBack dice «Cargando» una vez. |
@@ -248,7 +248,7 @@ Cada elemento da **una sola** respuesta. Empieza al bajar el dedo y no se dispar
 | Botón principal, FAB, Pausa y Descanso | Baja a 0.97 y su sombra se acorta |
 | Tarjetas y filas que abren algo o eligen materia | Cambian un poco de tono |
 | Botones de solo ícono o de texto, y días del calendario | Onda recortada a su forma |
-| Pestañas, días del horario y barra inferior | Nada: responde el indicador al moverse |
+| Pestañas, días del horario y barra inferior | Nada: responde el indicador al moverse. Solo viaja al tocar: el horario abre ya en hoy |
 | Interruptores y opciones | Solo su propio cambio |
 
 Con teclado, el foco siempre se ve.

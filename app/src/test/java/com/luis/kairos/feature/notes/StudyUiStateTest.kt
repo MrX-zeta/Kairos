@@ -31,6 +31,14 @@ class StudyUiStateTest {
         studyUiState(form, subject, exams, today, notes, Settings(), found)
 
     @Test
+    fun `va sin apuntes si no hay clases ni temario, aunque haya planes`() {
+        assertEquals(true, state(notes = emptyList()).noNotes)
+        assertEquals(true, state(notes = listOf(note().copy(kind = NoteKind.PLAN))).noNotes)
+        assertEquals(false, state(notes = listOf(note().copy(kind = NoteKind.SYLLABUS))).noNotes)
+        assertEquals(false, state().noNotes)
+    }
+
+    @Test
     fun `propone la fecha del texto solo si falta registrarla`() {
         val date = today.plusDays(21)
         assertEquals(date, state(found = date).found)

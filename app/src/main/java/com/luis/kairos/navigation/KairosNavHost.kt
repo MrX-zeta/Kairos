@@ -574,6 +574,7 @@ fun KairosNavHost(
                         },
                         // Lo que llegó de otra app vuelve a ella.
                         onClose = { if (entry.subjectId == null) activity?.finish() else navController.popBackStack(STUDY, inclusive = true) },
+                        connected = notebook.status == GoogleStatus.CONNECTED,
                         Modifier.safeDrawingPadding(),
                     )
                 }
