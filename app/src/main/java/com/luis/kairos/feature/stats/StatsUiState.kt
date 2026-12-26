@@ -18,7 +18,7 @@ data class StatsUiState(
     val selected: LocalDate?,
 )
 
-/** Una columna del mapa. [days] va de lunes a viernes, con nulo en los días de otro mes. */
+/** Una columna del mapa. [days] va de lunes a domingo, con nulo en los días de otro mes. */
 data class HeatWeek(val monday: LocalDate, val showMonth: Boolean, val days: List<HeatDay?>)
 
 /** [stats] es nulo si ese día no se estudió. */
@@ -53,10 +53,7 @@ internal fun statsUiState(
 }
 
 private fun heatWeeks(month: YearMonth, days: Map<LocalDate, DayStats>): List<HeatWeek> {
-    val weeks = month.weeks()
-        .map { week -> week.take(DayOfWeek.FRIDAY.value).map { date -> date?.let { HeatDay(it, days[it]) } } }
-        // Un mes que empieza en sábado o domingo no gana una columna vacía.
-        .filter { week -> week.any { it != null } }
+    val weeks = month.weeks().map { week -> week.map { date -> date?.let { HeatDay(it, days[it]) } } }
     val mondays = weeks.map { it.firstNotNullOf { day -> day?.date }.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) }
     return weeks.mapIndexed { index, week ->
         // El mes se escribe al empezar y al cambiar: «30 nov», «7 dic», «14».
