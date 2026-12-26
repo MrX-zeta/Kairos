@@ -599,6 +599,10 @@
     <string name="study_exam_date">Fecha del examen</string>
     <string name="study_remind">Avisarme para estudiar</string>
     <string name="study_done">Dejar listo</string>
+    <string name="study_no_notes_title">Vas sin apuntes</string>
+    <string name="study_no_notes_text">Tu plan solo llevará lo que escribas. Puedes agregar una foto o un archivo antes de seguir.</string>
+    <string name="study_no_notes_gemini">Gemini solo tendrá lo que escribas. Puedes agregar una foto o un archivo antes de seguir.</string>
+    <string name="study_no_notes_skip">Seguir así</string>
     <string name="study_word">Empecemos</string>
     <string name="ready_title">Repaso listo</string>
     <string name="ready_write">Escribe «%1$s»</string>

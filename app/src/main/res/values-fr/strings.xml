@@ -599,6 +599,10 @@
     <string name="study_exam_date">Date de l’examen</string>
     <string name="study_remind">Me rappeler d’étudier</string>
     <string name="study_done">Tout préparer</string>
+    <string name="study_no_notes_title">Tu n’as pas encore de notes</string>
+    <string name="study_no_notes_text">Ton plan ne contiendra que ce que tu écris. Tu peux ajouter une photo ou un fichier avant de continuer.</string>
+    <string name="study_no_notes_gemini">Gemini n’aura que ce que tu écris. Tu peux ajouter une photo ou un fichier avant de continuer.</string>
+    <string name="study_no_notes_skip">Continuer ainsi</string>
     <string name="study_word">Commençons</string>
     <string name="ready_title">Révision prête</string>
     <string name="ready_write">Écris « %1$s »</string>

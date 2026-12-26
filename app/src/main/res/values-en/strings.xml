@@ -574,6 +574,10 @@
     <string name="study_exam_date">Exam date</string>
     <string name="study_remind">Remind me to study</string>
     <string name="study_done">Get it ready</string>
+    <string name="study_no_notes_title">You have no notes yet</string>
+    <string name="study_no_notes_text">Your plan will only include what you write. You can add a photo or a file before you continue.</string>
+    <string name="study_no_notes_gemini">Gemini will only have what you write. You can add a photo or a file before you continue.</string>
+    <string name="study_no_notes_skip">Continue anyway</string>
     <string name="study_word">Let’s start</string>
     <string name="ready_title">Review ready</string>
     <string name="ready_write">Write “%1$s”</string>

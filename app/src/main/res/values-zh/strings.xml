@@ -550,6 +550,10 @@
     <string name="study_exam_date">考试日期</string>
     <string name="study_remind">提醒我学习</string>
     <string name="study_done">准备好</string>
+    <string name="study_no_notes_title">你还没有笔记</string>
+    <string name="study_no_notes_text">你的计划只会包含你写的内容。继续之前，你可以添加照片或文件。</string>
+    <string name="study_no_notes_gemini">Gemini 只会看到你写的内容。继续之前，你可以添加照片或文件。</string>
+    <string name="study_no_notes_skip">就这样继续</string>
     <string name="study_word">开始吧</string>
     <string name="ready_title">复习已就绪</string>
     <string name="ready_write">写下“%1$s”</string>

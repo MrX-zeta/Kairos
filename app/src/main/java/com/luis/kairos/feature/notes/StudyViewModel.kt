@@ -54,6 +54,8 @@ data class StudyUiState(
     val today: LocalDate,
     /** El día de su última clase con apuntes. Nulo si no hay. */
     val lastClass: LocalDate?,
+    /** Ni una clase ni temario. Los planes no cuentan. */
+    val noNotes: Boolean,
     /** Se repasa todo el parcial y no solo la última clase. */
     val wholeTerm: Boolean,
     val sessions: Int,
@@ -86,6 +88,7 @@ internal fun studyUiState(
         exam,
         today,
         lastClass,
+        noNotes = notes.none { it.kind != NoteKind.PLAN },
         wholeTerm = lastClass == null || form.wholeTerm ?: (exam != null && exam.daysLeft <= EXAM_IS_NEAR_DAYS),
         form.sessions,
         settings.focusMinutes,
