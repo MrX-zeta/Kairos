@@ -146,6 +146,7 @@ Son las de la 1.1.0. En cada versión cambia «Lo nuevo» y el nombre del APK.
 **Lo nuevo en la 1.1.0**
 - Dos materias ya no se pueden cruzar: al guardar, Kairos te dice con cuál choca y te lleva a la hora.
 - El horario abre en el día de hoy, sin saltos.
+- El mapa de calor incluye sábado y domingo.
 - Al poner la hora de una clase, el reloj abre donde termina la anterior.
 - Si preparas un repaso sin apuntes, te avisa y te deja agregar uno.
 - En el estilo Terminal, los nombres de tus materias, profesores y archivos se ven como los escribiste.
