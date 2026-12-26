@@ -167,7 +167,8 @@ class SubjectFormScreenTest {
             node(R.string.subject_clash_action).assertIsDisplayed()
             rule.onNode(hasText(title) and isHeading()).assertIsDisplayed()
             if (it == 0) node(R.string.subject_clash_action).performClick() else Espresso.pressBack()
-            node(R.string.subject_clash_action).assertDoesNotExist()
+            // Atrás llega por el sistema: puede tardar.
+            rule.waitUntil(5_000) { rule.onAllNodesWithText(context.getString(R.string.subject_clash_action)).fetchSemanticsNodes().isEmpty() }
             rule.onAllNodesWithText(title).assertCountEquals(2)[0].assertIsDisplayed()
         }
         assertEquals(1, runBlocking { subjects.subjects.first() }.size)
