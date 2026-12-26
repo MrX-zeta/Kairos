@@ -18,6 +18,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
@@ -33,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luis.kairos.R
 import com.luis.kairos.core.data.ClassTime
@@ -50,6 +54,7 @@ import com.luis.kairos.core.designsystem.KairosMotion
 import com.luis.kairos.core.designsystem.KairosSegmented
 import com.luis.kairos.core.designsystem.KairosTheme
 import com.luis.kairos.core.designsystem.KairosTitle
+import com.luis.kairos.core.designsystem.LocalArrival
 import com.luis.kairos.core.designsystem.SubjectCard
 import com.luis.kairos.core.designsystem.SubjectCell
 import com.luis.kairos.core.designsystem.Text
@@ -93,7 +98,15 @@ fun SessionsScreen(
     onSynced: (GoogleResult<Int>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val data by viewModel.data.collectAsStateWithLifecycle()
+    val arrival = LocalArrival.current
+    // Al volver a la app, la hora se lee antes del primer cuadro.
+    var starts by remember { mutableIntStateOf(0) }
+    LifecycleStartEffect(Unit) {
+        starts++
+        onStopOrDispose {}
+    }
+    val state = remember(data, arrival, starts) { viewModel.uiState(data, arrival) }
     val syncing by viewModel.syncing.collectAsStateWithLifecycle()
     val synced by viewModel.synced.collectAsStateWithLifecycle()
     LaunchedEffect(synced) {
@@ -106,7 +119,7 @@ fun SessionsScreen(
         state,
         tab,
         onSelectTab,
-        viewModel::selectDay,
+        { viewModel.selectDay(it, arrival) },
         onSearch,
         onAddSubject,
         onEditSubject,
@@ -164,13 +177,16 @@ internal fun SessionsScreen(
             pages.SaveableStateProvider(shown) {
                 when (shown) {
                     SessionsTab.SCHEDULE -> Page {
-                        KairosDayChips(setOf(state.day), onSelectDay, single = true)
-                        WithSubjects(state.subjects, onAddSubject) {
-                            AnimatedContent(
-                                state,
-                                transitionSpec = { KairosMotion.sideways(targetState.day > initialState.day, shift) },
-                                contentKey = { it.day },
-                            ) { Schedule(it, onEditSubject) }
+                        // Otro día u otra visita empiezan de nuevo: el indicador no viaja hasta hoy.
+                        key(state.today, LocalArrival.current) {
+                            KairosDayChips(setOf(state.day), onSelectDay, single = true)
+                            WithSubjects(state.subjects, onAddSubject) {
+                                AnimatedContent(
+                                    state,
+                                    transitionSpec = { KairosMotion.sideways(targetState.day > initialState.day, shift) },
+                                    contentKey = { it.day },
+                                ) { Schedule(it, onEditSubject) }
+                            }
                         }
                         if (state.planned.isNotEmpty()) Planned(state.planned, state.today, onEditSession, Modifier.placementMotion())
                     }

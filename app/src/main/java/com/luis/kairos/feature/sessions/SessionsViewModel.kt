@@ -10,6 +10,7 @@ import java.time.Clock
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -48,19 +49,28 @@ class SessionsViewModel(
 
     private val picked = MutableStateFlow<PickedDay?>(null)
 
-    val uiState: StateFlow<SessionsUiState> = combine(
+    /** Lo último que se leyó. Al volver puede ser de ayer: la pantalla lo pasa por [uiState]. */
+    val data: StateFlow<SessionsData> = combine(
         subjects,
         planned.observeFrom(LocalDate.now(clock)),
         clock.minutes(),
         picked,
-        ::sessionsUiState,
+        ::SessionsData,
     ).stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
-        sessionsUiState(subjects = null, planned = emptyList(), LocalDateTime.now(clock), picked = null),
+        SessionsData(subjects = null, planned = emptyList(), LocalDateTime.now(clock), picked = null),
     )
 
-    fun selectDay(day: DayOfWeek) {
-        picked.value = PickedDay(day, LocalDate.now(clock))
+    /** [data] con la hora de este momento. El día elegido solo vale en la misma visita, [arrival]. */
+    fun uiState(data: SessionsData, arrival: Int): SessionsUiState = sessionsUiState(
+        data.subjects,
+        data.planned,
+        LocalDateTime.now(clock).truncatedTo(ChronoUnit.MINUTES),
+        data.picked?.takeIf { it.arrival == arrival },
+    )
+
+    fun selectDay(day: DayOfWeek, arrival: Int) {
+        picked.value = PickedDay(day, LocalDate.now(clock), arrival)
     }
 }
