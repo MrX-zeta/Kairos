@@ -127,6 +127,8 @@ fun StudyScreen(
             takePhoto()
         }
     }
+    // Antes de cualquier salida: si no, se olvida.
+    var warned by rememberSaveable { mutableStateOf(false) }
     val notes = current ?: return
     val subject = notes.subject
     // Se lee desde el paso 1: así el 2 entra completo.
@@ -136,7 +138,6 @@ fun StudyScreen(
     if (notes.finished && subject != null) LaunchedEffect(Unit) { onSaved(subject.id) }
     if (planned?.finished == true) LaunchedEffect(Unit) { onReady(planned.subject.id) }
     val step = notes.step
-    var warned by rememberSaveable { mutableStateOf(false) }
     // Lo recién guardado puede tardar un momento en llegar a [planned].
     if (step == KNOW && !warned && planned?.noNotes == true && !notes.saved && !notes.working && notes.files.isEmpty()) {
         KairosDialog(
