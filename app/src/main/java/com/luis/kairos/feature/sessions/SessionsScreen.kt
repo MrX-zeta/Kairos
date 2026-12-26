@@ -339,7 +339,7 @@ private fun Planned(sessions: List<PlannedSession>, today: LocalDate, onEdit: (L
                         asWritten = true,
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(session.subject.name, color = colors.onSurface, style = type.body.copy(fontWeight = FontWeight.SemiBold))
+                        Text(session.subject.name, color = colors.onSurface, asWritten = true, style = type.body.copy(fontWeight = FontWeight.SemiBold))
                         Text(
                             stringResource(
                                 R.string.planned_detail,

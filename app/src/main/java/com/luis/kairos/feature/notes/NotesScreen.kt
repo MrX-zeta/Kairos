@@ -224,6 +224,7 @@ private fun SyllabusRow(
             only.mark?.icon ?: R.drawable.ic_right,
             onLongClickLabel = stringResource(R.string.swipe_delete),
             onLongClick = { onDelete(only) },
+            asWritten = only.type != NoteType.PHOTO && only.name != null,
         ) { onOpen(only) }
     } else {
         KairosRow(
@@ -263,7 +264,7 @@ private fun NoteCell(note: Note, number: Int, files: NoteFiles?, onOpen: () -> U
         if (note.type == NoteType.PHOTO) {
             PhotoCell(note.file, files, stringResource(R.string.notes_photo, number), cell, delete, onDelete, onOpen)
         } else {
-            FileCell(note.type, note.name ?: stringResource(R.string.notes_unnamed), cell, delete, onDelete, onOpen)
+            FileCell(note.type, note.name, cell, delete, onDelete, onOpen)
         }
         if (mark != null) {
             Box(

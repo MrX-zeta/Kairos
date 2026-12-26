@@ -44,14 +44,15 @@ fun ExamFormScreen(
     viewModel: ExamFormViewModel,
     onAddSubject: () -> Unit,
     onClose: () -> Unit,
-    onDone: (message: String) -> Unit,
+    onDone: (message: String, name: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val current by viewModel.uiState.collectAsStateWithLifecycle()
     val state = current ?: return
     if (state.saved) {
-        val message = stringResource(R.string.exam_saved, state.subject?.name.orEmpty())
-        LaunchedEffect(Unit) { onDone(message) }
+        val name = state.subject?.name.orEmpty()
+        val message = stringResource(R.string.exam_saved, name)
+        LaunchedEffect(Unit) { onDone(message, name) }
     }
     ExamFormScreen(state, viewModel::change, viewModel::save, onAddSubject, onClose, modifier)
 }

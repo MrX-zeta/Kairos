@@ -162,7 +162,7 @@ Los números que cambian usan cifras tabulares (`tnum`) para que no brinquen.
 
 | Estilo | Fuente | Uso |
 |---|---|---|
-| Terminal | JetBrains Mono | Todo, en minúsculas. Es solo visual: lo que se escribe se guarda tal cual, y los formularios, los símbolos y TalkBack lo conservan |
+| Terminal | JetBrains Mono | Todo. La interfaz va en minúsculas: baja la primera letra de cada oración. Los nombres van como se escribieron: materias, profesores, archivos, cuentas, lo que cita un anuncio, siglas, y Kairos, Google, Classroom y Gemini. Es solo visual: TalkBack lee el texto original |
 | Linterna | Big Shoulders Display ExtraBold | Cifras y símbolos |
 | Linterna | Big Shoulders Display Bold | Títulos, botones y el rótulo del reloj, que va en mayúsculas |
 | Linterna | Inter | Lo demás |
@@ -229,7 +229,7 @@ Linterna conserva las esquinas y el relieve de Kairos.
 
 | Componente | Terminal | Linterna |
 |---|---|---|
-| **Reloj** | Hoja de 50 × 30 letras: una por segundo. Repite el nombre de la materia y las cifras se forman con `#` | 25 curvas alrededor de las cifras; se apaga una por cada 1/25 de la fase. Un punto de luz marca la que sigue |
+| **Reloj** | Hoja de 50 × 30 letras: una por segundo. Repite el nombre de la materia, como se escribió, y las cifras se forman con `#` | 25 curvas alrededor de las cifras; se apaga una por cada 1/25 de la fase. Un punto de luz marca la que sigue |
 | **Sesiones** | `[######] [##····]` | La barra de Kairos, con un punto de luz en la punta del tramo actual |
 | **Título de pantalla** | `> estadísticas_`. En una pantalla de detalle, volver o cerrar ocupa el lugar de `>` | Igual que en Kairos |
 | **Barra inferior** | Solo palabras, con un bloque de acento | Igual, con un resplandor leve en el indicador |

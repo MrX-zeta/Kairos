@@ -96,7 +96,7 @@ class ExamsTest {
         val viewModel = ExamFormViewModel(0, SavedStateHandle(), exams, subjects.subjects, flowOf(Settings(examDayNotice = false)), clock)
         rule.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
-                KairosTheme { ExamFormScreen(viewModel, onAddSubject = {}, onClose = {}, onDone = { messages += it }) }
+                KairosTheme { ExamFormScreen(viewModel, onAddSubject = {}, onClose = {}, onDone = { message, _ -> messages += message }) }
             }
         }
         val save = text(R.string.exam_save)
@@ -163,7 +163,7 @@ class ExamsTest {
         val viewModel = ExamFormViewModel(
             0, SavedStateHandle(), exams, subjects.subjects, flowOf(Settings()), clock, "c/1", suggestions,
         )
-        rule.setContent { KairosTheme { ExamFormScreen(viewModel, onAddSubject = {}, onClose = {}, onDone = {}) } }
+        rule.setContent { KairosTheme { ExamFormScreen(viewModel, onAddSubject = {}, onClose = {}, onDone = { _, _ -> }) } }
         rule.waitUntil { viewModel.uiState.value != null }
         val state = checkNotNull(viewModel.uiState.value)
         assertEquals(ExamForm(subjectId = 1, date = tomorrow), state.form)
@@ -238,7 +238,7 @@ class ExamsTest {
         rule.setContent {
             KairosTheme {
                 if (previous) {
-                    PreviousExamsScreen(viewModel, onBack = { previous = false }, onNotice = { notices += it })
+                    PreviousExamsScreen(viewModel, onBack = { previous = false }, onNotice = { message, _ -> notices += message })
                 } else {
                     ExamsTab(viewModel, onAdd = {}, onEdit = {}, onEditSuggestion = {}, onPrevious = { previous = true })
                 }

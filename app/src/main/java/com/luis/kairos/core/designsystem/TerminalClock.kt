@@ -57,7 +57,7 @@ private val SheetMargin = 10.dp
 private const val SESSION_CELLS = 6
 
 /** Cuando no hay materia, o su nombre no cabe en la cuadrícula. */
-private const val NO_NAME = "kairos"
+private const val NO_NAME = "Kairos"
 
 /**
  * Hoja de texto que se escribe sola: una letra por cada 1/1500 de la fase. [remainingMs] se lee al

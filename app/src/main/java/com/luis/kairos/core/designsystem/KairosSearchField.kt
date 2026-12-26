@@ -100,7 +100,8 @@ fun KairosSearchField(
     }
 }
 
-data class SearchSuggestion(@param:DrawableRes val icon: Int, val title: String, val detail: String)
+/** [names] son los que llevan el título y el detalle. */
+data class SearchSuggestion(@param:DrawableRes val icon: Int, val title: String, val detail: String, val names: List<String> = emptyList())
 
 /** Resultados bajo la barra, con lo que coincide en negrita. [onSelect] recibe su posición. */
 @Composable
@@ -131,7 +132,7 @@ fun KairosSearchSuggestions(
                 Icon(painterResource(suggestion.icon), contentDescription = null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     MaterialText(
-                        highlight(shown(suggestion.title), query),
+                        highlight(shown(suggestion.title, suggestion.names), query),
                         Modifier.spoken(suggestion.title),
                         color = colors.onSurface,
                         style = type.body.copy(lineHeight = 22.sp),
@@ -139,6 +140,7 @@ fun KairosSearchSuggestions(
                     Text(
                         suggestion.detail,
                         color = colors.onSurfaceVariant,
+                        names = suggestion.names,
                         style = type.data.copy(fontWeight = FontWeight.Normal),
                     )
                 }

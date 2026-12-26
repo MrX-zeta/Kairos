@@ -37,12 +37,14 @@ fun KairosDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     cancel: String = stringResource(R.string.dialog_cancel),
+    /** Los nombres que lleva el texto. */
+    names: List<String> = emptyList(),
 ) {
     // El ancho va fijo y no con margen: el margen contaría como tocar dentro.
     val screen = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
     val width = minOf(MaxWidth, screen - KairosTheme.spacing.screenMargin * 4)
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
-        DialogCard(title, text, confirm, cancel, onConfirm, onDismiss, modifier.width(width))
+        DialogCard(title, text, confirm, cancel, onConfirm, onDismiss, modifier.width(width), names)
     }
 }
 
@@ -55,6 +57,7 @@ private fun DialogCard(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    names: List<String> = emptyList(),
 ) {
     val colors = KairosTheme.colors
     val type = KairosTheme.type
@@ -65,8 +68,8 @@ private fun DialogCard(
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(title, Modifier.semantics { heading() }, color = colors.onSurface, style = type.dialogTitle)
-        Text(text, color = colors.onSurfaceVariant, style = type.body.copy(lineHeight = 22.sp))
+        Text(title, Modifier.semantics { heading() }, color = colors.onSurface, names = names, style = type.dialogTitle)
+        Text(text, color = colors.onSurfaceVariant, names = names, style = type.body.copy(lineHeight = 22.sp))
         Row(
             Modifier.padding(top = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenCards),

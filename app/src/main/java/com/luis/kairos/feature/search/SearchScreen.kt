@@ -156,8 +156,14 @@ private fun SearchResult.suggestion(query: String): SearchSuggestion = when (thi
         R.drawable.ic_book,
         subject.name,
         subject.teacher?.takeIf { byTeacher(query) } ?: stringResource(R.string.search_subject),
+        listOfNotNull(subject.name, subject.teacher),
     )
-    is SearchResult.OfExam -> SearchSuggestion(R.drawable.ic_calendar, title, LocalResources.current.shortDate(upcoming.exam.date))
+    is SearchResult.OfExam -> SearchSuggestion(
+        R.drawable.ic_calendar,
+        title,
+        LocalResources.current.shortDate(upcoming.exam.date),
+        listOf(upcoming.exam.subject.name),
+    )
 }
 
 @Composable
@@ -218,7 +224,7 @@ private fun Recent(recent: String, onSearch: (String) -> Unit, onForget: (String
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(painterResource(R.drawable.ic_clock), contentDescription = null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
-        Text(recent, Modifier.weight(1f), color = colors.onSurface, style = KairosTheme.type.body)
+        Text(recent, Modifier.weight(1f), color = colors.onSurface, asWritten = true, style = KairosTheme.type.body)
         KairosIconButton(
             R.drawable.ic_close,
             stringResource(R.string.search_recent_forget, recent),

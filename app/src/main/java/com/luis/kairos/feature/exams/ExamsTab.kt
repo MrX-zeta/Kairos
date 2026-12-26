@@ -138,6 +138,7 @@ internal fun ExamsTab(
             stringResource(R.string.swipe_delete),
             onConfirm = { deleting = null; onDelete(exam) },
             onDismiss = { deleting = null },
+            names = listOf(exam.subject.name),
         )
     }
 }
@@ -205,6 +206,7 @@ private fun ExamRow(
                 color = text,
                 overflow = TextOverflow.Ellipsis,
                 maxLines = if (KairosTheme.largeFont) 3 else 1,
+                asWritten = true,
                 style = KairosTheme.type.body.copy(fontWeight = FontWeight.SemiBold),
             )
             Text(examDate(exam), color = quiet, style = KairosTheme.type.data.copy(fontWeight = FontWeight.Normal))

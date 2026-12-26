@@ -63,7 +63,7 @@ class SubjectFormScreenTest {
         val viewModel = SubjectFormViewModel(id = 0, SavedStateHandle(), subjects)
         rule.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
-                KairosTheme { SubjectFormScreen(viewModel, onClose = {}, onDone = { messages += it }) }
+                KairosTheme { SubjectFormScreen(viewModel, onClose = {}, onDone = { message, _ -> messages += message }) }
             }
         }
         val save = context.getString(R.string.subject_save)
@@ -86,7 +86,7 @@ class SubjectFormScreenTest {
     fun registraTresDiasConSuHoraEnUnaSolaMateria() {
         val saved = SavedStateHandle()
         var viewModel by mutableStateOf(SubjectFormViewModel(id = 0, saved, subjects))
-        rule.setContent { KairosTheme { SubjectFormScreen(viewModel, onClose = {}, onDone = { messages += it }) } }
+        rule.setContent { KairosTheme { SubjectFormScreen(viewModel, onClose = {}, onDone = { message, _ -> messages += message }) } }
         val save = context.getString(R.string.subject_save)
         rule.waitUntil(5_000) { rule.onAllNodesWithText(save).fetchSemanticsNodes().isNotEmpty() }
         node(R.string.subject_name).performTextInput("Redes")

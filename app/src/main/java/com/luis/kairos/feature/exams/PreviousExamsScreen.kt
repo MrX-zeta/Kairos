@@ -47,15 +47,15 @@ import java.time.LocalTime
 
 /** Los exámenes archivados y los que ya pasaron. Al quedarse sin ninguno, se cierra. */
 @Composable
-fun PreviousExamsScreen(viewModel: ExamsViewModel, onBack: () -> Unit, onNotice: (String) -> Unit, modifier: Modifier = Modifier) {
+fun PreviousExamsScreen(viewModel: ExamsViewModel, onBack: () -> Unit, onNotice: (message: String, name: String) -> Unit, modifier: Modifier = Modifier) {
     val exams by viewModel.previous.collectAsStateWithLifecycle()
     val resources = LocalResources.current
     val empty = exams?.isEmpty() == true
     LaunchedEffect(empty) { if (empty) onBack() }
     PreviousExamsScreen(
         exams.orEmpty(),
-        onRecover = { viewModel.recover(it); onNotice(resources.getString(R.string.exam_recovered, it.subject.name)) },
-        onDelete = { viewModel.deletePrevious(it); onNotice(resources.getString(R.string.exam_deleted, it.subject.name)) },
+        onRecover = { viewModel.recover(it); onNotice(resources.getString(R.string.exam_recovered, it.subject.name), it.subject.name) },
+        onDelete = { viewModel.deletePrevious(it); onNotice(resources.getString(R.string.exam_deleted, it.subject.name), it.subject.name) },
         onBack,
         modifier,
     )
@@ -94,6 +94,7 @@ internal fun PreviousExamsScreen(
             stringResource(R.string.swipe_delete),
             onConfirm = { deleting = null; onDelete(exam) },
             onDismiss = { deleting = null },
+            names = listOf(exam.subject.name),
         )
     }
 }
@@ -111,7 +112,7 @@ private fun PreviousExamRow(exam: Exam, onRecover: (() -> Unit)?, onDelete: () -
     ) {
         // El botón ya trae su propio margen abajo.
         Column(Modifier.weight(1f).padding(top = 14.dp, bottom = if (onRecover == null) 14.dp else 0.dp)) {
-            Text(exam.subject.name, color = colors.onSurface, style = type.body.copy(fontWeight = FontWeight.SemiBold))
+            Text(exam.subject.name, color = colors.onSurface, asWritten = true, style = type.body.copy(fontWeight = FontWeight.SemiBold))
             Text(
                 examDate(exam),
                 Modifier.padding(top = 3.dp),

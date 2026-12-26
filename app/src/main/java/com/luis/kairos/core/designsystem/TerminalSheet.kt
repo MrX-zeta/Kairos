@@ -83,9 +83,9 @@ internal class SheetDigits(val seconds: Long) {
     }
 }
 
-/** En minúsculas, o [other] si sus letras no miden lo mismo que las de la hoja: romperían la cuadrícula. */
+/** Como se escribió, o [other] si sus letras no miden lo mismo que las de la hoja: romperían la cuadrícula. */
 internal fun sheetName(name: String, other: String, width: (String) -> Float): String {
-    val text = Normalizer.normalize(name.trim().lowercase(), Normalizer.Form.NFC)
+    val text = Normalizer.normalize(name.trim(), Normalizer.Form.NFC)
     val cell = width("0")
     val fits = text.isNotEmpty() && text.none(Char::isSurrogate) && abs(width(text) - cell * text.length) < cell / 10
     return if (fits) text else other

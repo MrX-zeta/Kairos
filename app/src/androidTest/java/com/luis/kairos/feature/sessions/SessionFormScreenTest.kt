@@ -60,7 +60,7 @@ class SessionFormScreenTest {
             SessionFormViewModel(id = 0, SavedStateHandle(), sessions, subjects.subjects, flowOf(Settings()), clock)
         rule.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
-                KairosTheme { SessionFormScreen(viewModel, onAddSubject = {}, onClose = {}, onDone = { messages += it }) }
+                KairosTheme { SessionFormScreen(viewModel, onAddSubject = {}, onClose = {}, onDone = { message, _ -> messages += message }) }
             }
         }
         val save = context.getString(R.string.session_save)

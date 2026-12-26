@@ -21,8 +21,8 @@ fun KairosMenu(open: Boolean, onDismiss: () -> Unit, modifier: Modifier = Modifi
 )
 
 @Composable
-fun KairosMenuItem(text: String, onClick: () -> Unit, icon: @Composable () -> Unit) = DropdownMenuItem(
-    text = { Text(text, color = KairosTheme.colors.onSurface, style = KairosTheme.type.body) },
+fun KairosMenuItem(text: String, onClick: () -> Unit, asWritten: Boolean = false, icon: @Composable () -> Unit) = DropdownMenuItem(
+    text = { Text(text, color = KairosTheme.colors.onSurface, asWritten = asWritten, style = KairosTheme.type.body) },
     onClick = onClick,
     leadingIcon = icon,
 )

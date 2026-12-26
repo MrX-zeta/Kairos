@@ -259,13 +259,14 @@ class ComponentsTest {
                     KairosTitle("Estadísticas", KairosTheme.type.screenTitle, Modifier.background(KairosTheme.colors.background), prompt = true)
                 }
                 Text("Redes", onTextLayout = { shown += it.layoutInput.text.text })
+                Text("Redes el 29. Dezember. Únete a Redes", names = listOf("Redes"), onTextLayout = { shown += it.layoutInput.text.text })
                 Text("Bd", asWritten = true, onTextLayout = { shown += it.layoutInput.text.text })
             }
         }
         // Desde el primer cuadro, aunque todavía se esté escribiendo.
         rule.onNodeWithText("Estadísticas").assertIsDisplayed()
         rule.onNodeWithText("Redes").assertIsDisplayed()
-        assertEquals(listOf("redes", "Bd"), shown.distinct())
+        assertEquals(listOf("redes", "Redes el 29. Dezember. únete a Redes", "Bd"), shown.distinct())
 
         // Se escribe al entrar, y al volver a entrar; su lugar no cambia.
         fun ink() = rule.onNodeWithText("Estadísticas").captureToImage().toPixelMap().let { map ->

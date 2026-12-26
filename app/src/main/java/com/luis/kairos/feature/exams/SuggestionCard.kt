@@ -67,7 +67,7 @@ internal fun SuggestionCard(
                 style = type.support.copy(fontWeight = FontWeight.SemiBold),
             )
         }
-        Text(stringResource(R.string.suggestion_title, suggestion.subject.name), color = colors.onSurface, style = type.title)
+        Text(stringResource(R.string.suggestion_title, suggestion.subject.name), color = colors.onSurface, names = listOf(suggestion.subject.name), style = type.title)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(painterResource(R.drawable.ic_calendar), contentDescription = null, Modifier.size(20.dp), tint = colors.tertiaryText)
             Text(resources.shortDate(suggestion.date), color = colors.tertiaryText, style = type.title)

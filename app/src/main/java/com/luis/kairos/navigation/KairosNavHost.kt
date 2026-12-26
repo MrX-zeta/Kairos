@@ -204,6 +204,8 @@ fun KairosNavHost(
     val enter = KairosMotion.screenEnter
     val exit = KairosMotion.screenExit
     var notice by rememberSaveable { mutableStateOf<String?>(null) }
+    // La materia que nombra ese aviso.
+    var noticeName by rememberSaveable { mutableStateOf<String?>(null) }
     var failed by rememberSaveable { mutableStateOf(false) }
     var barHeight by remember { mutableIntStateOf(0) }
     val barDp = with(LocalDensity.current) { barHeight.toDp() }
@@ -244,7 +246,8 @@ fun KairosNavHost(
     }
     val changed by home.changed.collectAsStateWithLifecycle()
     val clearNotices = { notice = null; exams.forget(); home.forget() }
-    val show = { message: String -> clearNotices(); failed = false; notice = message }
+    val showNamed = { message: String, name: String? -> clearNotices(); failed = false; notice = message; noticeName = name }
+    val show = { message: String -> showNamed(message, null) }
     val resources = LocalResources.current
     val showFailed = { message: String -> show(message); failed = true }
     val openOutside = { intent: Intent ->
@@ -408,7 +411,7 @@ fun KairosNavHost(
                     SubjectFormScreen(
                         viewModel { SubjectFormViewModel(id, createSavedStateHandle(), container.subjects) },
                         onClose = close,
-                        onDone = { message -> show(message); close() },
+                        onDone = { message, name -> showNamed(message, name); close() },
                         Modifier.safeDrawingPadding(),
                     )
                 }
@@ -426,7 +429,7 @@ fun KairosNavHost(
                         },
                         addSubject,
                         onClose = close,
-                        onDone = { message -> show(message); close() },
+                        onDone = { message, name -> showNamed(message, name); close() },
                         Modifier.safeDrawingPadding(),
                     )
                 }
@@ -446,7 +449,7 @@ fun KairosNavHost(
                         },
                         addSubject,
                         onClose = { close() },
-                        onDone = { message -> show(message); close() },
+                        onDone = { message, name -> showNamed(message, name); close() },
                         Modifier.safeDrawingPadding(),
                     )
                 }
@@ -467,7 +470,7 @@ fun KairosNavHost(
                         },
                         addSubject,
                         onClose = { close() },
-                        onDone = { message -> show(message); close() },
+                        onDone = { message, name -> showNamed(message, name); close() },
                         Modifier.safeDrawingPadding(),
                     )
                 }
@@ -485,7 +488,7 @@ fun KairosNavHost(
                         },
                         addSubject,
                         onClose = close,
-                        onDone = { message -> show(message); close() },
+                        onDone = { message, name -> showNamed(message, name); close() },
                         Modifier.safeDrawingPadding(),
                     )
                 }
@@ -601,7 +604,7 @@ fun KairosNavHost(
                     PreviousExamsScreen(
                         exams,
                         onBack = { navController.popBackStack(PREVIOUS_EXAMS, inclusive = true) },
-                        onNotice = show,
+                        onNotice = showNamed,
                         Modifier.safeDrawingPadding(),
                     )
                 }
@@ -705,6 +708,7 @@ fun KairosNavHost(
             onAction = { if (added != null || removed != null) exams.undo() else home.undo() },
             key = added ?: removed ?: changed ?: notice,
             icon = if (failed && notice != null) R.drawable.ic_alert else R.drawable.ic_check,
+            name = (added?.subject ?: removed?.exam?.subject ?: changed?.subject)?.name ?: noticeName,
         )
     }
 }
