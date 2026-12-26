@@ -6,7 +6,7 @@ App de Android para estudiar con Pomodoro: lleva el tiempo, tus materias, tus ex
 
 <p align="center"><img src="docs/readme/estilos.png" alt="El cronómetro en los cuatro estilos de Kairos: Kairos, Cesio, Terminal y Linterna" width="100%"></p>
 
-**[Descargar Kairos 1.0.0](https://github.com/MrX-zeta/Kairos/releases/tag/v1.0.0)** · Gratis, sin anuncios y sin cuenta.
+**[Descargar Kairos 1.1.0](https://github.com/MrX-zeta/Kairos/releases/tag/v1.1.0)** · Gratis, sin anuncios y sin cuenta.
 
 ---
 
@@ -52,12 +52,12 @@ Kairos acompaña, no califica: no hay rachas, puntos ni metas.
 
 Necesitas Android 9 o posterior.
 
-1. Descarga `Kairos-1.0.0.apk` del [release `v1.0.0`](https://github.com/MrX-zeta/Kairos/releases/tag/v1.0.0) en el teléfono y ábrelo.
+1. Descarga `Kairos-1.1.0.apk` del [release `v1.1.0`](https://github.com/MrX-zeta/Kairos/releases/tag/v1.1.0) en el teléfono y ábrelo.
 2. Si Android lo pide, permite instalar apps desde tu navegador.
 
 Para comprobar la descarga:
 
-- SHA-256 del APK: `da2f4fdb912fce2435512b214a72c23268779c6203713d9d338691f13647545b`
+- SHA-256 del APK: `d6c9b55b1d900e40c393efa0902b89bafab5c75210b13e442e5b554cc1d7c06e`
 - SHA-256 del certificado de firma: `48ced17ebfce8c60da17ff378d4ce85e50dba086298f022ad965a96dbb3d3e91`
 
 ---
@@ -134,7 +134,7 @@ cd Kairos
 
 En Windows, usa `.\gradlew.bat`. La compilación de prueba no necesita ninguna llave y trae cuentas falsas de Google para probar Classroom y Gemini Notebook ([cómo usarlas](docs/TESTING.md#google-sin-una-cuenta)).
 
-**Pruebas:** 261 unitarias y 119 instrumentadas.
+**Pruebas:** 274 unitarias y 128 instrumentadas.
 
 ```bash
 ./gradlew testDebugUnitTest
