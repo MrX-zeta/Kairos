@@ -57,7 +57,7 @@ Necesitas Android 9 o posterior.
 
 Para comprobar la descarga:
 
-- SHA-256 del APK: `d6c9b55b1d900e40c393efa0902b89bafab5c75210b13e442e5b554cc1d7c06e`
+- SHA-256 del APK: `ee2efde7865827adf2fb5539c450fe958e9ea2ef97661031962ef46d342127cf`
 - SHA-256 del certificado de firma: `48ced17ebfce8c60da17ff378d4ce85e50dba086298f022ad965a96dbb3d3e91`
 
 ---
@@ -134,7 +134,7 @@ cd Kairos
 
 En Windows, usa `.\gradlew.bat`. La compilación de prueba no necesita ninguna llave y trae cuentas falsas de Google para probar Classroom y Gemini Notebook ([cómo usarlas](docs/TESTING.md#google-sin-una-cuenta)).
 
-**Pruebas:** 274 unitarias y 128 instrumentadas.
+**Pruebas:** 275 unitarias y 128 instrumentadas.
 
 ```bash
 ./gradlew testDebugUnitTest
