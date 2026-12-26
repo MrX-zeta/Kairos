@@ -94,4 +94,20 @@ class ValidationTest {
         assertEquals(setOf(InputError.SESSION_COUNT_OUT_OF_RANGE), of(13))
         assertEquals(setOf(InputError.SESSION_IN_THE_PAST), of(4, LocalTime.of(17, 59)))
     }
+
+    @Test
+    fun `dos materias no se cruzan, y tocarse no es cruzarse`() {
+        fun at(id: Long, day: DayOfWeek, start: Int, end: Int) =
+            Subject(id, "Materia $id", "Ma", SubjectColor.BLUE, classTimes = listOf(ClassTime(day, LocalTime.of(start, 0), LocalTime.of(end, 0))))
+        val saved = listOf(at(1, DayOfWeek.MONDAY, 9, 11), at(2, DayOfWeek.TUESDAY, 9, 11), at(3, DayOfWeek.MONDAY, 10, 12))
+        assertEquals(setOf(InputError.SUBJECT_OVERLAP), at(0, DayOfWeek.MONDAY, 10, 11).errors(saved))
+        assertEquals(listOf(1L, 3L), at(0, DayOfWeek.MONDAY, 10, 11).clashes(saved).keys.map { it.id })
+        assertEquals(emptySet<InputError>(), at(0, DayOfWeek.MONDAY, 7, 9).errors(saved))
+        assertEquals(emptySet<InputError>(), at(0, DayOfWeek.MONDAY, 12, 14).errors(saved))
+        assertEquals(emptySet<InputError>(), at(0, DayOfWeek.WEDNESDAY, 9, 11).errors(saved))
+        // Las 1 y 3 ya se cruzaban: se edita lo demás, pero no sus horas.
+        assertEquals(emptySet<InputError>(), saved[0].copy(name = "Otra").errors(saved))
+        assertEquals(setOf(InputError.SUBJECT_OVERLAP), at(1, DayOfWeek.MONDAY, 9, 12).errors(saved))
+        assertEquals(emptySet<InputError>(), at(1, DayOfWeek.MONDAY, 8, 10).errors(saved))
+    }
 }

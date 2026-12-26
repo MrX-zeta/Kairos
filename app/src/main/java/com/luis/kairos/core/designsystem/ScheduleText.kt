@@ -20,6 +20,7 @@ import com.luis.kairos.core.data.textLocale
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
 
 /** «Lun y mié» */
 @Composable
@@ -52,6 +53,16 @@ internal fun dayText(date: LocalDate, today: LocalDate): String {
 internal fun hoursText(start: LocalTime, end: LocalTime, now: Boolean = false): String {
     val time = rememberTimeFormat()
     return stringResource(if (now) R.string.sessions_hours_now else R.string.sessions_hours, time(start), time(end))
+}
+
+/** «lunes y miércoles, de 9:00 a 11:00». Si cambia la hora, «lunes, de 9:00 a 11:00 y miércoles, de 10:00 a 12:00». */
+@Composable
+internal fun fullWeekText(times: List<ClassTime>): String {
+    val locale = LocalResources.current.textLocale
+    val list = ListFormatter.getInstance(locale)
+    val time = rememberTimeFormat()
+    val groups = times.groupBy({ it.start to it.end }, { it.day.getDisplayName(TextStyle.FULL, locale) })
+    return list.format(groups.map { (hours, days) -> stringResource(R.string.subject_clash_when, list.format(days.distinct()), time(hours.first), time(hours.second)) })
 }
 
 /** «Lun y mié, 7:00 a 9:00», o solo los días si cada uno tiene su hora. */

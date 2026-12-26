@@ -248,10 +248,11 @@ private fun FieldFrame(
 
 /** Aparece al guardar, lejos del foco: TalkBack lo dice solo. */
 @Composable
-internal fun FieldError(text: String, modifier: Modifier = Modifier) = Text(
+internal fun FieldError(text: String, modifier: Modifier = Modifier, names: List<String> = emptyList()) = Text(
     text,
     modifier.semantics { liveRegion = LiveRegionMode.Polite },
     color = KairosTheme.colors.onSurface,
+    names = names,
     style = KairosTheme.type.label,
 )
 

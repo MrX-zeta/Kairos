@@ -10,6 +10,8 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -21,6 +23,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
+import androidx.test.espresso.Espresso
 import androidx.test.platform.app.InstrumentationRegistry
 import com.luis.kairos.R
 import com.luis.kairos.core.data.ClassTime
@@ -102,16 +105,18 @@ class SubjectFormScreenTest {
         rule.onAllNodesWithText(context.getString(R.string.form_hour_missing)).assertCountEquals(4)
         rule.onNodeWithContentDescription(context.getString(R.string.subject_hour_remove)).performClick()
 
-        // El reloj del fin abre en la hora del inicio: aceptarla sin girarlo no vale.
+        // Sin horario, el reloj abre a las 7:00 y el del fin una hora después: aceptarlos sin girarlos vale.
         repeat(2) {
             rule.onAllNodesWithText(context.getString(R.string.subject_hour_hint))[0].performClick()
             node(R.string.time_confirm).performClick()
         }
-        node(R.string.subject_hour_order).assertIsDisplayed()
+        rule.onAllNodesWithText(context.getString(R.string.form_hour_missing)).assertCountEquals(2)
+        val monday = ClassHours(LocalTime.of(7, 0), LocalTime.of(8, 0))
+        rule.runOnIdle { assertEquals(listOf(monday), viewModel.uiState.value!!.form.on(DayOfWeek.MONDAY)) }
 
         // A medio llenar, Android cierra el proceso.
         rule.runOnIdle { viewModel = SubjectFormViewModel(id = 0, saved, subjects) }
-        node(R.string.subject_hour_order).assertExists()
+        rule.onAllNodesWithText(context.getString(R.string.form_hour_missing)).assertCountEquals(2)
         fun hours(start: Int) = listOf(ClassHours(LocalTime.of(start, 0), LocalTime.of(start + 2, 0)))
         rule.runOnIdle {
             val form = viewModel.uiState.value!!.form
@@ -137,6 +142,56 @@ class SubjectFormScreenTest {
         assertEquals(SaveResult.Invalid(setOf(InputError.NAME_TAKEN)), subjects.save(redes.copy(name = " RÉDES ")))
         assertEquals(SaveResult.Saved(1), subjects.save(redes.copy(id = 1, teacher = "Iván")))
         assertEquals(1, subjects.subjects.first().size)
+    }
+
+    @Test
+    fun unCruceNoSeGuardaYLlevaALaHora() {
+        fun lesson(day: DayOfWeek, start: Int) = ClassTime(day, LocalTime.of(start, 0), LocalTime.of(start + 2, 0))
+        val bases = Subject(name = "Bases de datos", symbol = "Bd", color = SubjectColor.BLUE, classTimes = listOf(lesson(DayOfWeek.MONDAY, 9), lesson(DayOfWeek.WEDNESDAY, 9)))
+        runBlocking { subjects.save(bases) }
+        val viewModel = SubjectFormViewModel(id = 0, SavedStateHandle(), subjects)
+        rule.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
+                KairosTheme { SubjectFormScreen(viewModel, onClose = {}, onDone = { message, _ -> messages += message }) }
+            }
+        }
+        rule.waitUntil(5_000) { viewModel.uiState.value != null }
+        val days = setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY)
+        fun at(start: Int) = listOf(ClassHours(LocalTime.of(start, 0), LocalTime.of(start + 2, 0)))
+        rule.runOnIdle { viewModel.change(SubjectForm("Redes", days = days, hours = days.associateWith { at(10) })) }
+        val title = context.getString(R.string.subject_clash_title, "Bases de datos")
+
+        // «Cambiar hora» y Atrás hacen lo mismo.
+        repeat(2) {
+            node(R.string.subject_save).performClick()
+            node(R.string.subject_clash_action).assertIsDisplayed()
+            rule.onNode(hasText(title) and isHeading()).assertIsDisplayed()
+            if (it == 0) node(R.string.subject_clash_action).performClick() else Espresso.pressBack()
+            node(R.string.subject_clash_action).assertDoesNotExist()
+            rule.onAllNodesWithText(title).assertCountEquals(2)[0].assertIsDisplayed()
+        }
+        assertEquals(1, runBlocking { subjects.subjects.first() }.size)
+
+        // Tocarse no es cruzarse.
+        rule.runOnIdle { viewModel.change(viewModel.uiState.value!!.form.copy(hours = days.associateWith { at(11) })) }
+        rule.onAllNodesWithText(title).assertCountEquals(0)
+        node(R.string.subject_save).performClick()
+        rule.waitUntil(5_000) { messages.isNotEmpty() }
+    }
+
+    @Test
+    fun elRepositorioRechazaUnCruceSalvoElDeAntes() = runBlocking {
+        fun subject(name: String, start: Int) =
+            Subject(name = name, symbol = "Aa", color = SubjectColor.BLUE, classTimes = listOf(ClassTime(DayOfWeek.MONDAY, LocalTime.of(start, 0), LocalTime.of(start + 2, 0))))
+        assertEquals(SaveResult.Saved(1), subjects.save(subject("Redes", 9)))
+        assertEquals(SaveResult.Invalid(setOf(InputError.SUBJECT_OVERLAP)), subjects.save(subject("Bases", 10)))
+        assertEquals(SaveResult.Saved(2), subjects.save(subject("Bases", 11)))
+        // Un cruce guardado con la 1.0.0, que no lo revisaba.
+        database.openHelper.writableDatabase.execSQL("UPDATE class_times SET start_minute = 600 WHERE subject_id = 2")
+        val old = subjects.subjects.first().first { it.id == 2L }
+        assertEquals(LocalTime.of(10, 0), old.classTimes.single().start)
+        assertEquals(SaveResult.Saved(2), subjects.save(old.copy(teacher = "Iván")))
+        assertEquals(SaveResult.Invalid(setOf(InputError.SUBJECT_OVERLAP)), subjects.save(old.copy(classTimes = subject("", 8).classTimes)))
     }
 
     private fun name(day: DayOfWeek) = day.getDisplayName(TextStyle.FULL_STANDALONE, context.resources.configuration.locales[0])

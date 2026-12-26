@@ -235,6 +235,16 @@
     <string name="subject_hour_order">结束时间早于开始时间。请修改其中一个。</string>
     <string name="subject_hour_too_long">一节课最长 5 小时。请检查时间。</string>
     <string name="subject_hour_overlap">与当天的另一个时间重叠。</string>
+    <string name="subject_clash_title">与%1$s时间冲突</string>
+    <plurals name="subject_clash_title_many">
+        <item quantity="other">与 %1$d 门科目时间冲突</item>
+    </plurals>
+    <!-- «lunes y miércoles, de 9:00 a 11:00» -->
+    <string name="subject_clash_when">%1$s，%2$s 至 %3$s</string>
+    <string name="subject_clash_line">%1$s：%2$s</string>
+    <string name="subject_clash_text">%1$s。修改时间后才能保存科目。</string>
+    <string name="subject_clash_text_many">%1$s\n修改时间后才能保存科目。</string>
+    <string name="subject_clash_action">修改时间</string>
     <string name="subject_hour_add">再添加一个时间</string>
     <string name="subject_hour_remove">移除这个时间</string>
     <string name="subject_save">保存科目</string>

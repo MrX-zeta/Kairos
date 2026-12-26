@@ -244,6 +244,17 @@
     <string name="subject_hour_order">Das Ende liegt vor dem Beginn. Ändere eine der beiden Uhrzeiten.</string>
     <string name="subject_hour_too_long">Ein Unterricht dauert höchstens 5 Stunden. Prüfe die Uhrzeit.</string>
     <string name="subject_hour_overlap">Sie überschneidet sich mit der anderen Uhrzeit an diesem Tag.</string>
+    <string name="subject_clash_title">Überschneidet sich mit %1$s</string>
+    <plurals name="subject_clash_title_many">
+        <item quantity="one">Überschneidet sich mit %1$d Fach</item>
+        <item quantity="other">Überschneidet sich mit %1$d Fächern</item>
+    </plurals>
+    <!-- «lunes y miércoles, de 9:00 a 11:00» -->
+    <string name="subject_clash_when">%1$s, von %2$s bis %3$s</string>
+    <string name="subject_clash_line">%1$s: %2$s</string>
+    <string name="subject_clash_text">%1$s. Ändere die Uhrzeit, um das Fach zu speichern.</string>
+    <string name="subject_clash_text_many">%1$s\nÄndere die Uhrzeit, um das Fach zu speichern.</string>
+    <string name="subject_clash_action">Uhrzeit ändern</string>
     <string name="subject_hour_add">Weitere Uhrzeit hinzufügen</string>
     <string name="subject_hour_remove">Diese Uhrzeit entfernen</string>
     <string name="subject_save">Fach speichern</string>

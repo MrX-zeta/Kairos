@@ -27,7 +27,10 @@ import com.luis.kairos.R
 
 private val MaxWidth = 348.dp
 
-/** Confirma algo que no se puede deshacer. La plataforma lo cierra con Atrás, con Esc y al tocar fuera. */
+/**
+ * Pide una decisión. La plataforma lo cierra con Atrás, con Esc y al tocar fuera. Sin [cancel] lleva un solo botón.
+ * Con [danger], el que confirma va en rojo: borra o pierde algo.
+ */
 @Composable
 fun KairosDialog(
     title: String,
@@ -36,7 +39,8 @@ fun KairosDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    cancel: String = stringResource(R.string.dialog_cancel),
+    cancel: String? = stringResource(R.string.dialog_cancel),
+    danger: Boolean = true,
     /** Los nombres que lleva el texto. */
     names: List<String> = emptyList(),
 ) {
@@ -44,7 +48,7 @@ fun KairosDialog(
     val screen = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
     val width = minOf(MaxWidth, screen - KairosTheme.spacing.screenMargin * 4)
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
-        DialogCard(title, text, confirm, cancel, onConfirm, onDismiss, modifier.width(width), names)
+        DialogCard(title, text, confirm, cancel, onConfirm, onDismiss, modifier.width(width), danger, names)
     }
 }
 
@@ -53,10 +57,11 @@ private fun DialogCard(
     title: String,
     text: String,
     confirm: String,
-    cancel: String,
+    cancel: String?,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    danger: Boolean = true,
     names: List<String> = emptyList(),
 ) {
     val colors = KairosTheme.colors
@@ -74,8 +79,14 @@ private fun DialogCard(
             Modifier.padding(top = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(KairosTheme.spacing.betweenCards),
         ) {
-            DialogButton(cancel, colors.surface, colors.onSurface, onDismiss, Modifier.weight(1f))
-            DialogButton(confirm, colors.error, colors.onError, onConfirm, Modifier.weight(1f))
+            if (cancel != null) DialogButton(cancel, colors.surface, colors.onSurface, onDismiss, Modifier.weight(1f))
+            DialogButton(
+                confirm,
+                if (danger) colors.error else colors.primary,
+                if (danger) colors.onError else colors.onPrimary,
+                onConfirm,
+                Modifier.weight(1f),
+            )
         }
     }
 }

@@ -244,6 +244,17 @@
     <string name="subject_hour_order">It ends before it starts. Change one of the two times.</string>
     <string name="subject_hour_too_long">A class lasts up to 5 hours. Check the time.</string>
     <string name="subject_hour_overlap">It overlaps with the other time on this day.</string>
+    <string name="subject_clash_title">Overlaps with %1$s</string>
+    <plurals name="subject_clash_title_many">
+        <item quantity="one">Overlaps with %1$d subject</item>
+        <item quantity="other">Overlaps with %1$d subjects</item>
+    </plurals>
+    <!-- «lunes y miércoles, de 9:00 a 11:00» -->
+    <string name="subject_clash_when">%1$s, from %2$s to %3$s</string>
+    <string name="subject_clash_line">%1$s: %2$s</string>
+    <string name="subject_clash_text">%1$s. Change the time to save the subject.</string>
+    <string name="subject_clash_text_many">%1$s\nChange the time to save the subject.</string>
+    <string name="subject_clash_action">Change time</string>
     <string name="subject_hour_add">Add another time</string>
     <string name="subject_hour_remove">Remove this time</string>
     <string name="subject_save">Save subject</string>
