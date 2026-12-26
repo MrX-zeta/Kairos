@@ -38,6 +38,10 @@ Estudiantes con clases entre semana y exámenes repartidos en varias materias. L
 **Materias**
 - La app propone un símbolo de dos letras y un color según el nombre. Ambos se pueden cambiar.
 - Si el color sugerido ya está ocupado, propone el siguiente libre.
+- Dos materias no se cruzan. Al guardar, la app dice con cuál choca y lleva a la hora. Una clase puede empezar cuando termina otra.
+- Un cruce guardado antes de la 1.1.0 no bloquea la materia: se edita lo demás. Cambiar sus horas sí exige que no se crucen.
+- El horario abre en hoy; en fin de semana, en lunes. El día que se elige dura hasta ir a otro destino o hasta el día siguiente.
+- El reloj de «Empieza» abre donde termina la última clase de ese día, o en la hora de entrada más común; el de «Termina», una hora después. No se guarda nada hasta confirmar.
 
 **Apuntes**
 - Tienen su pestaña. Arriba está tu última clase, o la que está en curso; abajo, todas las materias. En Sesiones, tocar una materia la edita.
@@ -49,6 +53,7 @@ Estudiantes con clases entre semana y exámenes repartidos en varias materias. L
 **Preparar repaso**
 - Se prepara en el teléfono y se estudia en la computadora: Kairos deja en el cuaderno la guía y tu plan, y allá solo se escribe «Empecemos». La conversación no se puede iniciar desde Kairos.
 - Son tres pasos: Apuntes, Qué sabes y Cuándo. Nada es obligatorio y nada se pierde al ir y volver.
+- Sin ningún apunte ni temario, avisa una vez al llegar al paso 2 y ofrece agregar uno. Se puede seguir así.
 - Se repasa la última clase o todo el parcial. Se propone el parcial si el examen está a 7 días o menos.
 - Hay un borrador por materia, de hasta 4,000 caracteres, que se guarda solo. Al dejar listo el repaso queda usado: otro día se empieza de nuevo.
 - Si el texto dice la fecha del examen, Kairos ofrece agregarla o cambiarla. Nunca la guarda solo, y se puede deshacer.

@@ -53,7 +53,7 @@ No hay servidor que valide, así que valida la app, en el repositorio y no solo 
 |---|---|
 | Nombre y profesor | Sin espacios sobrantes, hasta 80 caracteres; el nombre no puede quedar vacío |
 | Símbolo | 1 o 2 letras |
-| Horas de clase | Fin mayor que inicio, hasta 5 horas, y hasta dos por día que no se crucen |
+| Horas de clase | Fin mayor que inicio, hasta 5 horas, y hasta dos por día. No se cruzan entre sí ni con las de otra materia, salvo un cruce de antes de la 1.1.0 mientras no cambien sus horas |
 | Nombre de materia | No se repite, sin distinguir acentos, mayúsculas ni espacios |
 | Examen | De hoy a un año |
 | Sesiones programadas | 1 a 12 |
