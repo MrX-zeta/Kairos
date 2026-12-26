@@ -106,7 +106,7 @@ class KairosDatabaseTest {
 
     @Test
     fun los_apuntes_se_cuentan_por_materia_y_se_sabe_si_hay_temario() = runBlocking {
-        val (first, second, empty) = List(3) { saveSubject(networks.copy(name = "Redes $it")).id }
+        val (first, second, empty) = List(3) { saveSubject(networks.copy(name = "Redes $it", classTimes = emptyList())).id }
         val kinds = listOf(first to NoteKind.CLASS, first to NoteKind.SYLLABUS, second to NoteKind.CLASS, second to NoteKind.PLAN, empty to NoteKind.PLAN)
         database.notes().insert(
             kinds.mapIndexed { index, (id, kind) -> NoteEntity(0, id, kind, today.toEpochDay(), "$index", NoteType.PHOTO, null, UploadState.READY, createdAt = 0) },
@@ -159,7 +159,7 @@ class KairosDatabaseTest {
     @Test
     fun cada_materia_lleva_su_estudio_y_su_examen_mas_cercano() = runBlocking {
         val near = saveSubject()
-        val quiet = saveSubject(networks.copy(name = "Álgebra", symbol = "Al"))
+        val quiet = saveSubject(networks.copy(name = "Álgebra", symbol = "Al", classTimes = emptyList()))
         val start = record(near.id).startedAt
         log.record(record(near.id))
         // Saltada: suma tiempo pero no sesión. El descanso y lo de otra materia no cuentan.
@@ -193,7 +193,7 @@ class KairosDatabaseTest {
         val month = YearMonth.from(today)
         assertNull(log.firstMonth.first())
         val saved = saveSubject()
-        val deleted = saveSubject(networks.copy(name = "Álgebra", symbol = "Al"))
+        val deleted = saveSubject(networks.copy(name = "Álgebra", symbol = "Al", classTimes = emptyList()))
         val start = record(null).startedAt
         log.record(record(saved.id))
         log.record(record(deleted.id).copy(startedAt = start.plusSeconds(1), activeMs = 600_000, completed = false))
