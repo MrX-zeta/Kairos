@@ -25,10 +25,10 @@ class StatsUiStateTest {
     private fun StatsUiState.labels() = weeks.map { if (it.showMonth) "${it.monday.dayOfMonth}/${it.monday.monthValue}" else "${it.monday.dayOfMonth}" }
 
     @Test
-    fun `las semanas van de lunes a viernes y dicen su mes al empezar y al cambiar`() {
+    fun `las semanas van de lunes a domingo y dicen su mes al empezar y al cambiar`() {
         val weeks = state().weeks
         assertEquals(listOf("30/11", "7/12", "14", "21", "28"), state().labels())
-        assertTrue(weeks.all { it.days.size == 5 })
+        assertTrue(weeks.all { it.days.size == 7 })
         // Diciembre empieza en martes y acaba en jueves.
         assertNull(weeks.first().days.first())
         assertEquals(LocalDate.of(2026, 12, 1), weeks.first().days[1]?.date)
@@ -36,14 +36,24 @@ class StatsUiStateTest {
     }
 
     @Test
-    fun `ningun mes tiene una semana vacia ni mas de cinco`() {
+    fun `todos los dias del mes salen una vez, tambien los del fin de semana`() {
         (0L..60).map { december.minusMonths(it) }.forEach { month ->
             val weeks = state(month).weeks
-            assertTrue("$month", weeks.size in 4..5)
+            assertEquals((1..month.lengthOfMonth()).map(month::atDay), weeks.flatMap { it.days }.mapNotNull { it?.date })
             assertTrue("$month", weeks.all { week -> week.days.any { it != null } })
         }
-        // Agosto de 2026 empieza en sábado.
-        assertEquals(listOf("3/8", "10", "17", "24", "31"), state(YearMonth.of(2026, 8)).labels())
+        // Noviembre de 2026 empieza en domingo y lleva seis columnas; agosto, en sábado.
+        assertEquals(listOf("26/10", "2/11", "9", "16", "23", "30"), state(YearMonth.of(2026, 11)).labels())
+        assertEquals(listOf(null, null, null, null, null, null, LocalDate.of(2026, 11, 1)), state(YearMonth.of(2026, 11)).weeks.first().days.map { it?.date })
+        assertEquals(listOf("27/7", "3/8", "10", "17", "24", "31"), state(YearMonth.of(2026, 8)).labels())
+    }
+
+    @Test
+    fun `lo estudiado en sabado tiene su celda`() {
+        val saturday = LocalDate.of(2026, 12, 19)
+        val state = state(days = mapOf(saturday to DayStats(3, 60_000)), selected = saturday)
+        assertEquals(HeatDay(saturday, DayStats(3, 60_000)), state.weeks[2].days[5])
+        assertEquals(saturday, state.selected)
     }
 
     @Test

@@ -20,7 +20,7 @@ android {
         applicationId = "com.luis.kairos"
         minSdk = 28
         targetSdk = 37
-        versionCode = 10
+        versionCode = 11
         versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

@@ -21,8 +21,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.luis.kairos.core.data.AppStyle
 
@@ -80,7 +80,7 @@ fun Modifier.heatDay(level: Int, seed: Int, light: () -> Float, selected: Boolea
                     drawPath(inner, full, alpha = on)
                     drawPath(worn, full, alpha = on * 0.72f)
                 }
-                if (today && !selected) brackets(Offset.Zero, size.width, mark)
+                if (today && !selected) brackets(Offset.Zero, size, mark)
             }
         }
     }
@@ -108,9 +108,9 @@ fun Modifier.heatFuture(): Modifier {
     return drawBehind { drawRect(dot, center - Offset(1.dp.toPx(), 1.dp.toPx()), Size(2.dp.toPx(), 2.dp.toPx())) }
 }
 
-/** En Terminal, el `[ ]` que abraza el día elegido y se desliza al elegir otro. [place] es la esquina de su celda, que mide [side]. */
+/** En Terminal, el `[ ]` que abraza el día elegido y se desliza al elegir otro. [place] es la esquina de su celda, que mide [cell]. */
 @Composable
-fun Modifier.daySelector(place: DpOffset?, side: Dp): Modifier {
+fun Modifier.daySelector(place: DpOffset?, cell: DpSize): Modifier {
     val color = KairosTheme.colors.onSurface
     val at = remember { Animatable(place ?: DpOffset.Zero, DpOffset.VectorConverter) }
     var shown by remember { mutableStateOf(place != null) }
@@ -128,7 +128,7 @@ fun Modifier.daySelector(place: DpOffset?, side: Dp): Modifier {
     if (KairosTheme.style != AppStyle.TERMINAL) return this
     return drawWithContent {
         drawContent()
-        if (shown && place != null) brackets(Offset(at.value.x.toPx(), at.value.y.toPx()), side.toPx(), color)
+        if (shown && place != null) brackets(Offset(at.value.x.toPx(), at.value.y.toPx()), cell.toSize(), color)
     }
 }
 
@@ -139,15 +139,15 @@ private val BracketGap = 2.dp
 private val BracketStroke = 3.dp
 private val BracketArm = 10.dp
 
-/** `[ ]` alrededor del bloque de la celda en [cell], con la misma separación por los cuatro lados. */
-private fun DrawScope.brackets(cell: Offset, side: Float, color: Color) {
+/** `[ ]` alrededor del bloque de la celda en [place], que mide [cell], con la misma separación por los cuatro lados. */
+private fun DrawScope.brackets(place: Offset, cell: Size, color: Color) {
     val stroke = BracketStroke.toPx()
     val room = BracketGap.toPx() + stroke
-    val height = side * BLOCK_ROWS / BLOCK_COLUMNS
-    val left = cell.x - room
-    val top = cell.y + (side - height) / 2 - room
-    val right = cell.x + side + room
-    val bottom = cell.y + (side + height) / 2 + room
+    val height = cell.width * BLOCK_ROWS / BLOCK_COLUMNS
+    val left = place.x - room
+    val top = place.y + (cell.height - height) / 2 - room
+    val right = place.x + cell.width + room
+    val bottom = place.y + (cell.height + height) / 2 + room
     val arm = BracketArm.toPx()
     listOf(left, right - stroke).forEach { drawRect(color, Offset(it, top), Size(stroke, bottom - top)) }
     listOf(left, right - arm).forEach { x -> listOf(top, bottom - stroke).forEach { y -> drawRect(color, Offset(x, y), Size(arm, stroke)) } }

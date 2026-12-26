@@ -35,8 +35,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.luis.kairos.R
@@ -63,8 +63,11 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-private val MaxDay = 48.dp
+private val MaxDay = DpSize(48.dp, 42.dp)
 private val Gap = 6.dp
+
+/** Las columnas de casi todos los meses. */
+private const val USUAL_WEEKS = 5
 
 @Composable
 internal fun HeatMap(
@@ -100,21 +103,25 @@ internal fun HeatMap(
     }
 }
 
-/** Celdas cuadradas de hasta [MaxDay]; el ancho que sobra se reparte entre las columnas. [elapsedMs] es lo que lleva la entrada. */
+/** Celdas de hasta [MaxDay]; el ancho que sobra se reparte entre las columnas. [elapsedMs] es lo que lleva la entrada. */
 @Composable
 private fun Weeks(state: StatsUiState, elapsedMs: () -> Float, onDay: (LocalDate) -> Unit) = BoxWithConstraints {
     val locale = LocalResources.current.textLocale
     val withMonth = DateTimeFormatter.ofPattern(stringResource(R.string.stats_week_pattern), locale)
     // Mide 30 y crece igual que su letra de 13 sp.
     val names = with(LocalDensity.current) { 13.sp.toDp() } * (30 / 13f)
-    val side = minOf(MaxDay, (maxWidth - names - Gap * state.weeks.size) / state.weeks.size)
+    val room = maxWidth - names
+    fun width(weeks: Int) = minOf(MaxDay.width, (room - Gap * weeks) / weeks)
+    val width = width(state.weeks.size)
+    // Con seis columnas no baja más: con la separación, tocar un día mide lo mismo que con cinco.
+    val cell = DpSize(width, maxOf(width * (MaxDay.height / MaxDay.width), width(USUAL_WEEKS) - Gap))
     // Las columnas se reparten el ancho que sobra.
-    val step = side + (maxWidth - names - side * state.weeks.size) / state.weeks.size
+    val step = room / state.weeks.size
     val chosen = state.weeks.indices.firstNotNullOfOrNull { week ->
         val row = state.weeks[week].days.indexOfFirst { it != null && it.date == state.selected }
-        if (row < 0) null else DpOffset(names + step * (week + 1) - side, (side + Gap) * row)
+        if (row < 0) null else DpOffset(names + step * (week + 1) - cell.width, (cell.height + Gap) * row)
     }
-    Row(Modifier.fillMaxWidth().daySelector(chosen, side), horizontalArrangement = Arrangement.SpaceBetween) {
+    Row(Modifier.fillMaxWidth().daySelector(chosen, cell), horizontalArrangement = Arrangement.SpaceBetween) {
         Column(
             // Cada celda ya se anuncia con su fecha.
             Modifier
@@ -122,24 +129,24 @@ private fun Weeks(state: StatsUiState, elapsedMs: () -> Float, onDay: (LocalDate
                 .clearAndSetSemantics {},
             verticalArrangement = Arrangement.spacedBy(Gap),
         ) {
-            DayOfWeek.entries.take(DayOfWeek.FRIDAY.value).forEach { day ->
-                Box(Modifier.height(side), contentAlignment = Alignment.CenterStart) {
+            DayOfWeek.entries.forEach { day ->
+                Box(Modifier.height(cell.height), contentAlignment = Alignment.CenterStart) {
                     Label(day.shortName(locale).replaceFirstChar { it.titlecase(locale) })
                 }
             }
         }
         state.weeks.forEachIndexed { index, week ->
             Column(
-                Modifier.width(side),
+                Modifier.width(cell.width),
                 verticalArrangement = Arrangement.spacedBy(Gap),
             ) {
                 week.days.forEachIndexed { row, day ->
                     if (day == null) {
-                        Spacer(Modifier.size(side))
+                        Spacer(Modifier.size(cell))
                     } else {
                         // En diagonal, desde arriba a la izquierda.
                         val order = (index + row) / (state.weeks.lastIndex + week.days.lastIndex).toFloat()
-                        Day(day, state, side, { heatLight(order, elapsedMs()) }) { onDay(day.date) }
+                        Day(day, state, cell, { heatLight(order, elapsedMs()) }) { onDay(day.date) }
                     }
                 }
                 Label(
@@ -158,8 +165,8 @@ private fun Label(text: String, modifier: Modifier = Modifier) =
     FittedText(text, KairosTheme.type.label.copy(textAlign = TextAlign.Center), KairosTheme.colors.onSurfaceVariant, modifier)
 
 @Composable
-private fun Day(day: HeatDay, state: StatsUiState, side: Dp, light: () -> Float, onClick: () -> Unit) {
-    val size = Modifier.size(side)
+private fun Day(day: HeatDay, state: StatsUiState, cell: DpSize, light: () -> Float, onClick: () -> Unit) {
+    val size = Modifier.size(cell)
     if (day.date > state.today) {
         Spacer(size.heatFuture())
         return

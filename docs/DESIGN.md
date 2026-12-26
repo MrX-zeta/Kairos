@@ -174,7 +174,7 @@ Las notificaciones conservan la letra del sistema y solo toman el acento.
 - **Esquinas:** reloj 30, tarjetas y botones 22, controles chicos 16, pestañas 14.
 - **Espacio:** 8 entre tarjetas, 16 de margen, 24 entre secciones.
 - **Relieve:** lo elevado lleva cuatro capas. Solo es decoración: el contraste y los estados no dependen de él. El bloque del reloj de Cesio va plano.
-- **Área táctil:** 48 dp como mínimo. En una pantalla de 360 dp, las celdas del mapa de calor miden 47 y la separación completa el toque.
+- **Área táctil:** 48 dp como mínimo. Las celdas del mapa de calor miden 48 × 42 y la separación completa el alto. En una pantalla de 360 dp, un día mide 47 al tocarlo; en un mes de seis columnas, 44 de ancho.
 
 ### Relieve
 
@@ -216,7 +216,7 @@ Linterna conserva las esquinas y el relieve de Kairos.
 | **Navegación** | Cuatro destinos con ícono y etiqueta: Inicio, Sesiones, Apuntes y Estadísticas. Si un nombre no cabe, se encoge; nunca se corta. El activo usa `concentracion` y una píldora superior. |
 | **FAB** | Círculo de 56. Se abre en tres acciones con etiqueta: sesión, examen y materia. |
 | **Snackbar** | Ícono, una línea y acción. Sube en 250 ms y se va a los 4 s. |
-| **Mapa de calor** | Una columna por semana, de lunes a viernes. Celdas cuadradas de hasta 48 dp; el ancho que sobra se reparte entre las columnas. |
+| **Mapa de calor** | Una columna por semana, de lunes a domingo. Celdas de hasta 48 × 42 con 6 de separación; el ancho que sobra se reparte entre las columnas. Si la columna es más angosta, el alto baja en proporción; con seis columnas se queda en el de cinco, para no perder toque. |
 | **Calendario** | Un mes, de lunes a domingo. Filas de 48 dp con una marca de 40. |
 | **Exámenes anteriores** | Fila al final de la lista, solo si hay. Cada uno lleva Eliminar y, si se archivó y aún no pasa, Recuperar. |
 | **Diálogo** | Título, texto breve y dos botones sobre fondo oscurecido. El principal va en rojo si borra o pierde algo; si no, en `concentracion`. Con una sola salida lleva un botón, a todo lo ancho. Se cierra con Atrás, con Esc y al tocar fuera. |
